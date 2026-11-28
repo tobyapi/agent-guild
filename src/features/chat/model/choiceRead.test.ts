@@ -36,7 +36,7 @@ it.each([
   ['an old version', (s: Surface) => void (s.version = '0.9')],
   ['another catalog', (s: Surface) => void (s.createSurface.catalogId = 'https://example.com/catalog.json')],
   ['an extra key', (s: Surface) => void (s.createSurface.sendDataModel = true)],
-  ['two choices', (s: Surface) => void s.createSurface.dataModel.o.pop()],
+  ['one choice', (s: Surface) => void s.createSurface.dataModel.o.splice(1)],
   ['a mention', (s: Surface) => void (s.createSurface.dataModel.o[1] = { t: 'B. @白竜 に頼む' })],
   ['a full-width mention', (s: Surface) => void (s.createSurface.dataModel.o[1] = { t: 'B. ＠白竜 に頼む' })],
   ['a link', (s: Surface) => void (s.createSurface.dataModel.o[0] = { t: 'A. https://example.com を見る' })],
@@ -198,9 +198,4 @@ it.each([
 
 it('accepts pretty-printed JSON', () => {
   expect(read(proposal(JSON.stringify(sampleSurface(), null, 2)))?.kind).toBe('buttons');
-});
-
-it('shows only three labels as text when there are four choices', () => {
-  const four = edited((s) => void s.createSurface.dataModel.o.push({ t: 'D. 別の案' }));
-  expect(read(four)).toMatchObject({ kind: 'fallback', labels: SAMPLE_LABELS });
 });

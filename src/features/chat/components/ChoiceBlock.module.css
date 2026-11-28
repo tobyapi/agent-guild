@@ -1,5 +1,7 @@
 /* 選択肢ボタン（a2ui ブロック。docs/design.md §7.2）。本文の下に並べる。浮かせない */
 .choices {
+  /* 狭いときにボタンを縦1列にするため、自分の幅で切り替える */
+  container-type: inline-size;
   display: grid;
   grid-column: 2;
   gap: var(--space-1);
@@ -24,6 +26,25 @@
   text-align: start;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* 「そのほか」: アプリが足すボタン。点線枠で AI の選択肢と見分け、少し離して最後に置く */
+.buttons > .other {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  margin-inline-start: var(--space-2);
+}
+
+/* 狭いときは1行1個・全幅（A〜E が上から順に読め、押し間違いが減る） */
+@container (inline-size < 28rem) {
+  .buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .buttons > .other {
+    margin-inline-start: 0;
+  }
 }
 
 .buttons > .choice[aria-pressed='true'] {

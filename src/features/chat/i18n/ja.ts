@@ -102,4 +102,5 @@ export const ja = {
   choicePartial: '一部の選択肢を読み取れません。選択肢をもう一度聞いてください',
   choiceUnreadable: '選択肢を読み取れません。ボタンからは送れません',
   choiceRaw: '元のブロックを表示',
+  choiceOther: 'そのほか（入力欄で答える）',
 };

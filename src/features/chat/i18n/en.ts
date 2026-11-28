@@ -105,4 +105,5 @@ export const en: Messages<typeof ja> = {
   choicePartial: 'Some choices could not be read. Please ask for the choices again',
   choiceUnreadable: 'Could not read the choices. They cannot be sent with buttons',
   choiceRaw: 'Show the original block',
+  choiceOther: 'Other (reply in the box)',
 };

@@ -8,6 +8,7 @@ import type { MentionOption } from '../model/mentionQuery';
 import { sendMessage } from '../store';
 import type { ComposerAttachments } from './useComposerAttachments';
 import { useMentionCompletion } from './useMentionCompletion';
+import { useMentionRequests } from './useMentionRequests';
 import { useSnippetInsertion } from './useSnippetInsertion';
 
 /**
@@ -48,6 +49,8 @@ export function useComposer(
 
   /** 定型文の差し込み（IME 変換中は確定まで待つ）。insertSnippet の参照は描画をまたいで変わらない */
   const snippets = useSnippetInsertion(channelId, textareaRef, pendingCaret);
+  /** 「そのほか」ボタンからの「@名前 」 */
+  useMentionRequests(channelId, textareaRef, pendingCaret);
 
   const submit = () => {
     const content = text.trim();
