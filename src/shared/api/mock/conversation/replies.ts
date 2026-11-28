@@ -1,6 +1,7 @@
 // モックのエージェントの返答。LLM の代わりに、本人の設定（相談相手になるか・割り振れるか）・口調・きっかけに応じた定型文を返す。
 import { HUMAN_ID } from '@/shared/types/domain';
 import type { Agent, Message, MessageKind, Skill } from '@/shared/types/domain';
+import { choiceCountOf, choiceReply } from './choiceReplies';
 import { managerPlan, reportPlan, taskPlan } from './delegationReplies';
 import type { MockJob } from './routing';
 
@@ -119,6 +120,8 @@ export function planReply(ctx: ReplyContext): ReplyPlan {
   if (ctx.job.mode === 'report') return reportPlan(ctx);
   const trigger = ctx.job.triggers.at(-1);
   const topic = topicOf(trigger);
+  const choices = ctx.job.mode === 'reply' ? choiceCountOf(trigger) : null;
+  if (choices !== null) return { steps: steps(ctx, topic), content: choiceReply(choices, topic), kind: 'chat' };
   if (ctx.job.mode === 'reply' && ctx.agent.canDelegate) return managerPlan(ctx, topic);
   return { steps: steps(ctx, topic), content: content(ctx, trigger, topic), kind: 'chat' };
 }
