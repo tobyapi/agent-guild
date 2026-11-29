@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { applyLanguage } from '@/shared/i18n';
 import { HUMAN_ID } from '@/shared/types/domain';
@@ -7,10 +7,17 @@ import type { Message } from '@/shared/types/domain';
 import { useChoiceStore } from '../choiceStore';
 import type { AuthorView } from '../model/authors';
 import type { ChoiceGate } from '../model/choiceRead';
-import { fence, message, PROMPT_SAMPLE, proposal, SAMPLE_LABELS } from '../model/choiceFixtures.test-support';
+import {
+  fence,
+  message,
+  PROMPT_SAMPLE,
+  proposal,
+  SAMPLE_LABELS,
+  sampleSurface,
+} from '../model/choiceFixtures.test-support';
 import { MessageItem } from './MessageItem';
 
-const sending = vi.hoisted(() => ({ sendChoice: vi.fn() }));
+const sending = vi.hoisted(() => ({ sendChoice: vi.fn(), startOtherReply: vi.fn() }));
 vi.mock('@/features/frames', () => ({ MemberAvatar: () => null }));
 vi.mock('@/features/agents', () => ({ TagBadge: () => null, getAllAgents: () => [] }));
 vi.mock('@/features/channels', () => ({ useChannelsStore: { getState: () => ({ channels: [] }) } }));
@@ -31,7 +38,7 @@ const author: AuthorView = {
   deleted: false,
 };
 
-function show(item: Message, gate: ChoiceGate = 'open', human = false) {
+function show(item: Message, gate: ChoiceGate = 'open', human = false, answer?: number | null) {
   return render(
     <MessageItem
       message={item}
@@ -44,16 +51,24 @@ function show(item: Message, gate: ChoiceGate = 'open', human = false) {
       taskLink={undefined}
       highlight={undefined}
       choiceGate={gate}
+      choiceAnswer={answer}
     />,
   );
 }
 
 const buttons = () => SAMPLE_LABELS.map((label) => screen.getByRole<HTMLButtonElement>('button', { name: label }));
+const other = () => screen.getByRole<HTMLButtonElement>('button', { name: 'そのほか（入力欄で答える）' });
+const withLabels = (labels: string[]) => {
+  const surface = sampleSurface();
+  surface.createSurface.dataModel.o = labels.map((t) => ({ t }));
+  return proposal(JSON.stringify(surface));
+};
 
 beforeEach(() => applyLanguage('ja'));
 afterEach(() => {
   cleanup();
   sending.sendChoice.mockReset();
+  sending.startOtherReply.mockReset();
   useChoiceStore.setState({ sending: {} });
 });
 
@@ -80,15 +95,21 @@ it.each([
 ] as const)('keeps %s choices visible but disabled with the reason', (gate, reason) => {
   show(message(), gate);
   expect(buttons().every((button) => button.disabled)).toBe(true);
+  expect(other().disabled).toBe(true);
   expect(screen.getByText(new RegExp(reason))).toBeDefined();
   fireEvent.click(buttons()[0]!);
+  fireEvent.click(other());
   expect(sending.sendChoice).not.toHaveBeenCalled();
+  expect(sending.startOtherReply).not.toHaveBeenCalled();
 });
 
 it('disables the buttons while a choice in the channel is being sent', () => {
   useChoiceStore.setState({ sending: { c: true } });
   show(message());
   expect(buttons().every((button) => button.disabled)).toBe(true);
+  expect(other().disabled).toBe(true);
+  fireEvent.click(other());
+  expect(sending.startOtherReply).not.toHaveBeenCalled();
   expect(screen.getByText('選択を送信しています…')).toBeDefined();
 });
 
@@ -132,4 +153,45 @@ it('keeps skill usage labels next to the buttons (notify and skill-usage are str
   const view = show(message({ skillUsage }));
   expect(buttons()).toHaveLength(3);
   expect(view.container.querySelector('details summary')?.textContent).toBe('スキルの記録');
+});
+
+it("adds the app's own other button last, which starts a reply instead of sending", () => {
+  show(message({ id: 'p' }));
+  const all = within(screen.getByRole('group', { name: '選択肢' })).getAllByRole<HTMLButtonElement>('button');
+  expect(all).toHaveLength(4);
+  expect(all.at(-1)).toBe(other());
+  expect(other().hasAttribute('data-choice-other')).toBe(true);
+  expect(other().hasAttribute('aria-pressed')).toBe(false);
+  fireEvent.click(other());
+  expect(sending.startOtherReply).toHaveBeenCalledWith({ channelId: 'c', messageId: 'p', authorId: 'agent-a' });
+  expect(sending.sendChoice).not.toHaveBeenCalled();
+});
+
+it.each([
+  [2, ['A. 進める', 'B. 止める']],
+  [5, ['A. 調べる', 'B. 設計する', 'C. 作る', 'D. 任せる', 'E. 止める']],
+])('shows %i choices and the other button', (count, labels) => {
+  show(message({ content: withLabels(labels) }));
+  const group = within(screen.getByRole('group', { name: '選択肢' }));
+  expect(group.getAllByRole('button')).toHaveLength(count + 1);
+  labels.forEach((label) => expect(group.getByRole('button', { name: label })).toBeDefined());
+});
+
+it('keeps an AI label "E. そのほか" as a sending choice, separate from the app\'s other button', () => {
+  const labels = ['A. 調べる', 'B. 作る', 'C. 任せる', 'D. 止める', 'E. そのほか'];
+  show(message({ id: 'p', content: withLabels(labels) }));
+  const ai = screen.getByRole<HTMLButtonElement>('button', { name: 'E. そのほか' });
+  expect(ai.hasAttribute('data-choice-other')).toBe(false);
+  expect(ai).not.toBe(other());
+  fireEvent.click(ai);
+  expect(sending.sendChoice).toHaveBeenCalledWith(expect.objectContaining({ label: 'E. そのほか', index: 4 }));
+  expect(sending.startOtherReply).not.toHaveBeenCalled();
+});
+
+it('disables the other button on an answered proposal without marking it pressed', () => {
+  show(message(), 'closed', false, 1);
+  expect(other().disabled).toBe(true);
+  expect(other().hasAttribute('aria-pressed')).toBe(false);
+  expect(buttons().map((button) => button.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
+  expect(screen.getByText('回答済み')).toBeDefined();
 });

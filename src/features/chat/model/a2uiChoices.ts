@@ -1,5 +1,5 @@
 // a2ui ブロックの検証: AIギルドが受け付けるのは、指示文の見本と同じ形の A2UI v1.0 createSurface だけ。
-// Basic Catalog の Row が、Button テンプレート（子は Text）を dataModel.o の3件へ展開する形（docs/design.md §7.2）。
+// Basic Catalog の Row が、Button テンプレート（子は Text）を dataModel.o の2〜5件へ展開する形（docs/design.md §7.2）。
 // 部品 ID は見本と違ってもよいが、字種・重複・参照は確かめる。通らなければボタンを作らない。
 
 export const A2UI_VERSION = '1.0';
@@ -7,9 +7,11 @@ export const BASIC_CATALOG_ID = 'https://a2ui.org/specification/v1_0/catalogs/ba
 export const CHOICE_EVENT = 'pick';
 /** 見本の JSON 本体は約430字。これより大きいものは読まない */
 export const A2UI_MAX_LENGTH = 4000;
-export const CHOICE_COUNT = 3;
+/** 選択肢の数（「そのほか」はアプリが別に足すので含めない） */
+export const CHOICE_MIN = 2;
+export const CHOICE_MAX = 5;
 export const CHOICE_LABEL_MAX = 60;
-const PREFIXES = ['A.', 'B.', 'C.'];
+const PREFIXES = ['A.', 'B.', 'C.', 'D.', 'E.'];
 const ID_PATTERN = /^[\p{XID_Start}_]\p{XID_Continue}*$/u;
 
 type Json = Record<string, unknown>;
@@ -37,9 +39,10 @@ export function labelProblem(label: string, index: number): string | null {
   return null;
 }
 
-/** dataModel.o の3件のラベル。形が違えば null */
+/** dataModel.o の2〜5件のラベル。形が違えば null */
 function readLabels(dataModel: unknown): string[] | null {
-  if (!hasKeys(dataModel, ['o']) || !Array.isArray(dataModel.o) || dataModel.o.length !== CHOICE_COUNT) return null;
+  if (!hasKeys(dataModel, ['o']) || !Array.isArray(dataModel.o)) return null;
+  if (dataModel.o.length < CHOICE_MIN || dataModel.o.length > CHOICE_MAX) return null;
   const labels = dataModel.o.map((item: unknown) =>
     hasKeys(item, ['t']) && typeof item.t === 'string' ? item.t : null,
   );
@@ -84,7 +87,7 @@ function hasChoiceTree(byId: Map<string, Json>): boolean {
   return isPickAction(button.action) && isLabelText(text) && new Set([root.id, button.id, text.id]).size === 3;
 }
 
-/** 読み取った JSON が見本の形なら3つのラベル、違えば null */
+/** 読み取った JSON が見本の形なら2〜5つのラベル、違えば null */
 export function readChoiceSurface(value: unknown): string[] | null {
   if (!hasKeys(value, ['version', 'createSurface']) || value.version !== A2UI_VERSION) return null;
   const surface = value.createSurface;

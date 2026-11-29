@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyLanguage } from '@/shared/i18n';
 import { HUMAN_ID } from '@/shared/types/domain';
 import type { Agent, Channel, Message } from '@/shared/types/domain';
 import { chatApi } from './api';
-import { sendChoice, useChoiceStore, type ChoiceRequest } from './choiceStore';
-import { humanMessage, message, proposal, SAMPLE_LABELS } from './model/choiceFixtures.test-support';
+import { sendChoice, startOtherReply, useChoiceStore, type ChoiceRequest } from './choiceStore';
+import { onMentionRequest, type MentionRequest } from './composerRequests';
+import { humanMessage, message, proposal, SAMPLE_LABELS, sampleSurface } from './model/choiceFixtures.test-support';
 import { useChatStore } from './store';
 
 const agents = vi.hoisted(() => ({ list: [] as Agent[] }));
@@ -128,4 +129,60 @@ it('does not send when a newer broken proposal arrived before the click', async 
   expect(send).not.toHaveBeenCalled();
   expect(toast.notifyError).toHaveBeenCalledTimes(1);
   expect(useChoiceStore.getState().sending.c).toBeUndefined();
+});
+
+it('sends D. and E. of a five-choice proposal', async () => {
+  const surface = sampleSurface();
+  surface.createSurface.dataModel.o = ['A. 調べる', 'B. 設計する', 'C. 作る', 'D. 任せる', 'E. 止める'].map((t) => ({
+    t,
+  }));
+  setLog([message({ id: 'p', content: proposal(JSON.stringify(surface)) })]);
+  const send = vi.spyOn(chatApi, 'send').mockResolvedValue(humanMessage('@白竜2 E. 止める'));
+  expect(await sendChoice({ ...request(0), label: 'E. 止める', index: 4 })).toBe(true);
+  expect(send).toHaveBeenCalledWith('c', '@白竜2 E. 止める', []);
+});
+
+describe('the other button', () => {
+  const target = { channelId: 'c', messageId: 'p', authorId: 'agent-a' };
+  const received: MentionRequest[] = [];
+  let dispose = () => {};
+  beforeEach(() => {
+    received.length = 0;
+    dispose = onMentionRequest('c', (mention) => received.push(mention));
+  });
+  afterEach(() => dispose());
+
+  it('asks the composer for "@current name " without sending anything', () => {
+    agents.list = [{ ...agent, name: '白竜3' }, { id: 'gone', name: '白竜', deletedAt: 1 } as Agent];
+    const send = vi.spyOn(chatApi, 'send');
+    expect(startOtherReply(target)).toBe(true);
+    expect(send).not.toHaveBeenCalled();
+    expect(received).toHaveLength(1);
+    expect(received[0]?.author).toMatchObject({ id: 'agent-a', name: '白竜3' });
+    // 下書きの判定には削除されていない全員を使う
+    expect(received[0]?.everyone.map((candidate) => candidate.id)).toEqual(['agent-a']);
+  });
+
+  it('does nothing while a choice in the channel is being sent', () => {
+    useChoiceStore.setState({ sending: { c: true } });
+    expect(startOtherReply(target)).toBe(false);
+    expect(received).toHaveLength(0);
+    expect(toast.notifyError).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['deleted', () => void (agents.list = [{ ...agent, deletedAt: 1 }]), '削除されたため'],
+    ['outside the channel', () => void (channels.list = [{ ...channel, memberIds: [HUMAN_ID] }]), 'いないため'],
+    ['answered', () => setLog([proposalMessage, humanMessage()]), '新しい発言があるため'],
+  ])('shows the reason and leaves the composer alone when the proposer is %s', (_name, arrange, reason) => {
+    arrange();
+    expect(startOtherReply(target)).toBe(false);
+    expect(received).toHaveLength(0);
+    expect(String(toast.notifyError.mock.calls[0]?.[0])).toContain(reason);
+  });
+
+  it('returns false when no composer is shown for the channel', () => {
+    dispose();
+    expect(startOtherReply(target)).toBe(false);
+  });
 });

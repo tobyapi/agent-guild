@@ -1343,22 +1343,22 @@
     },
     {
       "file": "src/features/chat/components/ChoiceBlock.module.css",
-      "line": 31,
+      "line": 52,
       "expression": "opacity: 1;"
     },
     {
       "file": "src/features/chat/components/ChoiceBlock.module.css",
-      "line": 35,
+      "line": 56,
       "expression": "color: var(--accent);"
     },
     {
       "file": "src/features/chat/components/ChoiceBlock.module.css",
-      "line": 41,
+      "line": 62,
       "expression": "color: var(--text-muted);"
     },
     {
       "file": "src/features/chat/components/ChoiceBlock.module.css",
-      "line": 53,
+      "line": 74,
       "expression": "color: var(--text-muted);"
     },
     {
@@ -18096,7 +18096,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:31",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:52",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -18106,14 +18106,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 31,
+              "line": 52,
               "expression": "opacity: 1;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:35",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:56",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -18123,14 +18123,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 35,
+              "line": 56,
               "expression": "color: var(--accent);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:41",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:62",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -18140,14 +18140,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 41,
+              "line": 62,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:53",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:74",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -18157,7 +18157,7 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 53,
+              "line": 74,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -34187,7 +34187,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:31",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:52",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -34197,14 +34197,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 31,
+              "line": 52,
               "expression": "opacity: 1;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:35",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:56",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -34214,14 +34214,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 35,
+              "line": 56,
               "expression": "color: var(--accent);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:41",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:62",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -34231,14 +34231,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 41,
+              "line": 62,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:53",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:74",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -34248,7 +34248,7 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 53,
+              "line": 74,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -48878,7 +48878,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:31",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:52",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48888,14 +48888,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 31,
+              "line": 52,
               "expression": "opacity: 1;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:35",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:56",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48905,14 +48905,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 35,
+              "line": 56,
               "expression": "color: var(--accent);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:41",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:62",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48922,14 +48922,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 41,
+              "line": 62,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:53",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:74",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48939,7 +48939,7 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 53,
+              "line": 74,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -63569,7 +63569,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:31",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:52",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -63579,14 +63579,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 31,
+              "line": 52,
               "expression": "opacity: 1;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:35",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:56",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -63596,14 +63596,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 35,
+              "line": 56,
               "expression": "color: var(--accent);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:41",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:62",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -63613,14 +63613,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 41,
+              "line": 62,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:53",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:74",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -63630,7 +63630,7 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 53,
+              "line": 74,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -79660,7 +79660,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:31",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:52",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79670,14 +79670,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 31,
+              "line": 52,
               "expression": "opacity: 1;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:35",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:56",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79687,14 +79687,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 35,
+              "line": 56,
               "expression": "color: var(--accent);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:41",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:62",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79704,14 +79704,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 41,
+              "line": 62,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:53",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:74",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79721,7 +79721,7 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 53,
+              "line": 74,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -94351,7 +94351,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:31",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:52",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -94361,14 +94361,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 31,
+              "line": 52,
               "expression": "opacity: 1;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:35",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:56",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -94378,14 +94378,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 35,
+              "line": 56,
               "expression": "color: var(--accent);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:41",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:62",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -94395,14 +94395,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 41,
+              "line": 62,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/ChoiceBlock.module.css:53",
+          "name": "src/features/chat/components/ChoiceBlock.module.css:74",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -94412,7 +94412,7 @@
           "sources": [
             {
               "file": "src/features/chat/components/ChoiceBlock.module.css",
-              "line": 53,
+              "line": 74,
               "expression": "color: var(--text-muted);"
             }
           ],

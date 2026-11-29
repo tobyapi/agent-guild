@@ -1,5 +1,6 @@
+import { cx } from '@/shared/lib/cx';
 import { Button } from '@/shared/ui';
-import { sendChoice, useChoiceSending } from '../choiceStore';
+import { sendChoice, startOtherReply, useChoiceSending } from '../choiceStore';
 import type { ChoiceGate, ChoiceRead } from '../model/choiceRead';
 import { t } from '../i18n';
 import styles from './ChoiceBlock.module.css';
@@ -64,9 +65,33 @@ function ChoiceButtons({
             {label}
           </Button>
         ))}
+        <OtherButton
+          disabled={gate !== 'open' || sending}
+          onClick={() => void startOtherReply({ channelId, messageId, authorId })}
+        />
       </div>
       {note && <p className={styles.note}>{note}</p>}
     </div>
+  );
+}
+
+/**
+ * 「そのほか」: アプリが必ず最後に足すボタン（AI の出力からは作らない）。押しても送らず、入力欄に「@名前 」を用意する。
+ * 接頭辞なし・点線枠・鉛筆の印で AI の選択肢（必ず A.〜E. で始まる）と見分けられる。選ぶボタンではないので aria-pressed は持たない
+ */
+function OtherButton({ disabled, onClick }: { disabled: boolean; onClick: () => void }) {
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      className={cx(styles.choice, styles.other)}
+      data-choice-other=""
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <span aria-hidden="true">✎ </span>
+      {t('choiceOther')}
+    </Button>
   );
 }
 

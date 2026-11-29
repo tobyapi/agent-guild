@@ -5,9 +5,9 @@ import type { Channel, Message } from '@/shared/types/domain';
 import { findA2uiBlock, removeA2uiBlock } from '@/shared/lib/a2uiBlock';
 import { removeTasksBlock } from '@/shared/lib/tasksBlock';
 import type { AuthorView } from './authors';
-import { A2UI_MAX_LENGTH, CHOICE_COUNT, readChoiceSurface, readJson } from './a2uiChoices';
+import { A2UI_MAX_LENGTH, CHOICE_MAX, CHOICE_MIN, readChoiceSurface, readJson } from './a2uiChoices';
 
-/** unsupported: 3つ読めたがボタンにできない / partial: 一部だけ読めた / unreadable: 読めない */
+/** unsupported: 2〜5つ読めたがボタンにできない / partial: 一部だけ読めた / unreadable: 読めない */
 export type ChoiceFallbackReason = 'unsupported' | 'partial' | 'unreadable';
 
 export type ChoiceRead =
@@ -45,7 +45,7 @@ export function salvageLabels(body: string): string[] {
   if (!open) return [];
   const labels: string[] = [];
   ITEM.lastIndex = open.index + open[0].length;
-  for (let match = ITEM.exec(text); match && labels.length < CHOICE_COUNT + 1; match = ITEM.exec(text)) {
+  for (let match = ITEM.exec(text); match && labels.length < CHOICE_MAX + 1; match = ITEM.exec(text)) {
     try {
       labels.push(JSON.parse(match[1] ?? '') as string);
     } catch {
@@ -55,18 +55,23 @@ export function salvageLabels(body: string): string[] {
   return labels;
 }
 
-function fallback(labels: string[], raw: string | null): ChoiceRead {
-  const shown = labels.slice(0, CHOICE_COUNT).map(displayLabel);
-  const reason = labels.length === CHOICE_COUNT ? 'unsupported' : labels.length > 0 ? 'partial' : 'unreadable';
+/**
+ * ボタンにできないときの表示。complete は「読めた JSON から取り出した（件数で揃っているか判断できる）」か。
+ * 壊れた JSON から字句で拾ったものは、後ろが欠けていても分からないので、何件でも partial にする
+ */
+function fallback(labels: string[], raw: string | null, complete: boolean): ChoiceRead {
+  const shown = labels.slice(0, CHOICE_MAX).map(displayLabel);
+  const inRange = labels.length >= CHOICE_MIN && labels.length <= CHOICE_MAX;
+  const reason = complete && inRange ? 'unsupported' : labels.length > 0 ? 'partial' : 'unreadable';
   return { kind: 'fallback', reason, labels: shown, raw: raw === null ? null : raw.slice(0, A2UI_MAX_LENGTH) };
 }
 
-/** ブロックの中身を読む。閉じていなければボタンにしない */
+/** ブロックの中身を読む。閉じていなければボタンにしない（JSON は読んで、表示の理由を決めるのに使う） */
 export function readChoiceBlock(body: string, closed: boolean): ChoiceRead {
-  const json = closed ? readJson(body) : { ok: false as const };
-  if (!json.ok) return fallback(salvageLabels(body), body);
-  const labels = readChoiceSurface(json.value);
-  return labels ? { kind: 'buttons', labels } : fallback(labelsFromValue(json.value), body);
+  const json = readJson(body);
+  if (!json.ok) return fallback(salvageLabels(body), body, false);
+  const labels = closed ? readChoiceSurface(json.value) : null;
+  return labels ? { kind: 'buttons', labels } : fallback(labelsFromValue(json.value), body, true);
 }
 
 /** 確定した AI の発言（kind が chat）だけが対象。人間の発言・途中投稿・自発投稿・エラーは本文そのまま */

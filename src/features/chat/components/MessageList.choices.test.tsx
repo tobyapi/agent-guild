@@ -61,11 +61,24 @@ vi.mock('../hooks/useAuthorResolver', () => {
 
 const channel = { id: 'c', name: '開発', topic: '', memberIds: [HUMAN_ID, 'agent-a', 'agent-gone'] } as Channel;
 
-/** 発言ごとの3つのボタン（発言の article の中） */
-function buttonsOf(item: Message): HTMLButtonElement[] {
+function articleOf(item: Message): HTMLElement {
   const article = document.getElementById(messageElementId(item.id));
   if (!article) throw new Error(`no message ${item.id}`);
-  return within(article).getAllByRole<HTMLButtonElement>('button');
+  return article;
+}
+
+/** 発言ごとの AI の選択肢ボタン（アプリが足す「そのほか」は除く） */
+function buttonsOf(item: Message): HTMLButtonElement[] {
+  return within(articleOf(item))
+    .getAllByRole<HTMLButtonElement>('button')
+    .filter((button) => !button.hasAttribute('data-choice-other'));
+}
+
+/** 発言の「そのほか」ボタン */
+function otherOf(item: Message): HTMLButtonElement {
+  const found = articleOf(item).querySelector<HTMLButtonElement>('button[data-choice-other]');
+  if (!found) throw new Error(`no other button in ${item.id}`);
+  return found;
 }
 
 function show(messages: Message[]) {
@@ -87,6 +100,8 @@ it('makes only the newest of two proposals clickable', () => {
   show([old, latest]);
   expect(enabled(old)).toBe(0);
   expect(enabled(latest)).toBe(3);
+  expect(otherOf(old).disabled).toBe(true);
+  expect(otherOf(latest).disabled).toBe(false);
 });
 
 it('closes every proposal after a human message and marks the sent choice as answered', () => {
@@ -97,6 +112,8 @@ it('closes every proposal after a human message and marks the sent choice as ans
   const picked = buttonsOf(first).map((button) => button.getAttribute('aria-pressed'));
   expect(picked).toEqual(['false', 'false', 'true']);
   expect(buttonsOf(first)[2]?.textContent).toContain('✓');
+  expect(otherOf(first).disabled).toBe(true);
+  expect(otherOf(first).hasAttribute('aria-pressed')).toBe(false);
   expect(buttonsOf(second).some((button) => button.getAttribute('aria-pressed') === 'true')).toBe(false);
   expect(screen.getAllByText('回答済み')).toHaveLength(2);
   expect(screen.queryByText(/新しい発言があるため/)).toBeNull();

@@ -102,4 +102,5 @@ export const zhHant: Messages<typeof ja> = {
   choicePartial: '部分選項無法讀取。請再詢問一次選項',
   choiceUnreadable: '無法讀取選項。無法透過按鈕傳送',
   choiceRaw: '顯示原始區塊',
+  choiceOther: '其他（在輸入框中回覆）',
 };

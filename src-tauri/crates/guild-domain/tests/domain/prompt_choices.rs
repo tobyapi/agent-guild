@@ -16,10 +16,13 @@ fn choices_rule_has_one_sample_block_in_the_output_rules() {
         let (system, _) = build(subject, "off", Language::Ja, &history[..3], &job, None);
         assert_eq!(system.matches("```a2ui\n").count(), 1, "{subject}");
         let rules = &system[system.find("## 出力のルール").unwrap()..];
-        assert!(rules.contains("人間に3択を尋ねる最終返答"), "{subject}");
+        assert!(rules.contains("人間に2〜5択を尋ねる最終返答"), "{subject}");
         assert!(rules.contains("notify と skill-usage はこのブロックの後"), "{subject}");
         assert!(rules.contains("30字以内の1行"), "{subject}");
-        assert!(rules.contains("3択以外では付けません"), "{subject}");
+        assert!(rules.contains("{\"t\":\"…\"} を2〜5個並べます"), "{subject}");
+        assert!(rules.contains("A.／B.／C.／D.／E. を順に付けた"), "{subject}");
+        assert!(rules.contains("「そのほか」はアプリが自動で足すので書きません"), "{subject}");
+        assert!(rules.contains("選択肢が1つや6つ以上のとき"), "{subject}");
         assert!(rules.contains("\"catalogId\":\"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json\""));
     }
 }

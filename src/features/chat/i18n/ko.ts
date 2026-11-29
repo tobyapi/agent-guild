@@ -104,4 +104,5 @@ export const ko: Messages<typeof ja> = {
   choicePartial: '일부 선택지를 읽을 수 없습니다. 선택지를 다시 물어봐 주세요',
   choiceUnreadable: '선택지를 읽을 수 없습니다. 버튼으로 보낼 수 없습니다',
   choiceRaw: '원래 블록 보기',
+  choiceOther: '기타 (입력란에서 답하기)',
 };

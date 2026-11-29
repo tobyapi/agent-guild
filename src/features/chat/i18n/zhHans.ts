@@ -102,4 +102,5 @@ export const zhHans: Messages<typeof ja> = {
   choicePartial: '部分选项无法读取。请再询问一次选项',
   choiceUnreadable: '无法读取选项。无法通过按钮发送',
   choiceRaw: '显示原始代码块',
+  choiceOther: '其他（在输入框中回复）',
 };
