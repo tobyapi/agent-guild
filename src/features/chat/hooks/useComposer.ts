@@ -12,7 +12,7 @@ import { useMentionRequests } from './useMentionRequests';
 import { useSnippetInsertion } from './useSnippetInsertion';
 
 /**
- * 入力欄: Enter で送信・Shift+Enter で改行・IME 変換中の Enter は送信しない・@ でメンション補完。
+ * 入力欄: Enter で送信（押しっぱなしの繰り返しは送らない）・Shift+Enter で改行・IME 変換中の Enter は送信しない・@ でメンション補完。
  * textarea の ref は呼び出し側が持つ（フックは描画中に ref を読まない）。添えた画像・ファイルは本文と一緒に送る
  */
 export function useComposer(
@@ -85,6 +85,8 @@ export function useComposer(
     if (!isImeComposing(key) && completion.open && handleCompletionKey(event)) return;
     if (!shouldSubmit(key)) return;
     event.preventDefault();
+    // 押しっぱなしで続けて届く Enter は送らない（「そのほか」で Enter を押したままだと「@名前」だけが送られる）
+    if (event.repeat) return;
     submit();
   };
 
