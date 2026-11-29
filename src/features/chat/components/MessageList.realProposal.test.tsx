@@ -127,6 +127,7 @@ it('sends "@Claude B. ..." once from a real unanswered v1.0.14 proposal and then
   const sent = humanMessage('@Claude B. コードチェックだけで区切る');
   const send = vi.spyOn(chatApi, 'send').mockResolvedValue(sent);
   // 連打・A のあとの別の選択肢でも送るのは1回だけ
+  // 送信が1回で済むのは、押したあとボタンが無効になるから。送信中の重ね押しを止める仕組みは choiceStore.test.ts で確かめている
   fireEvent.click(screen.getByRole('button', { name: 'B. コードチェックだけで区切る' }));
   fireEvent.click(screen.getByRole('button', { name: 'B. コードチェックだけで区切る' }));
   fireEvent.click(screen.getByRole('button', { name: 'C. いったん止める' }));
