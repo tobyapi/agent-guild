@@ -9,6 +9,7 @@ import { sendMessage } from '../store';
 import type { ComposerAttachments } from './useComposerAttachments';
 import { useMentionCompletion } from './useMentionCompletion';
 import { useMentionRequests } from './useMentionRequests';
+import { replaceUndoable } from './undoableEdit';
 import { useSnippetInsertion } from './useSnippetInsertion';
 
 /**
@@ -56,6 +57,7 @@ export function useComposer(
     const content = text.trim();
     const { attachments } = pending;
     if (content === '' && attachments.length === 0) return;
+    clearBox(textareaRef.current);
     setText('');
     pending.clear();
     completion.close();
@@ -107,6 +109,16 @@ export function useComposer(
   };
 
   return { text, completion, listId, pick, submit, onKeyDown, onChange, onSelect, onBlur, ...snippets };
+}
+
+/**
+ * 送ったあと入力欄を空にする。入力欄にフォーカスがある（Enter で送った）ときは取り消しの履歴に載る方法で消す。
+ * 直接空にすると、それより前の古い取り消しが次の下書きの上でずれて当たり、文字が混ざる（「@ハル @ハル later」）。
+ * フォーカスがほか（送信ボタン）にあるときはフォーカスを動かさず、呼び出し側が直接空にする
+ */
+function clearBox(textarea: HTMLTextAreaElement | null): void {
+  if (!textarea || document.activeElement !== textarea || textarea.value === '') return;
+  replaceUndoable(textarea, 0, textarea.value.length, '', '');
 }
 
 /**
