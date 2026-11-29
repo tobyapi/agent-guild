@@ -19,5 +19,10 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.{ts,tsx}', 'agent-runner/src/**/*.test.ts'],
     environment: 'node',
+    // Node 25 から組み込みの localStorage が既定で有効になり、--localstorage-file がないと中身のない（clear などの
+    // 関数がない）オブジェクトを返す。それが globalThis に先にあるので、jsdom の環境でも jsdom の Storage に
+    // 置き換わらず「localStorage.clear is not a function」になる。テストの worker では組み込みのほうを切る
+    // （CI の Node 24 では既定で無効なので、付けても変わらない）
+    execArgv: ['--no-experimental-webstorage'],
   },
 });
