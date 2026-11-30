@@ -30,6 +30,7 @@ export const ko: Messages<typeof ja> = {
   keyFormat: 'API 키를 한 줄, 2560바이트 이내로 입력하십시오.',
   skillName: '스킬 이름이 올바르지 않습니다: {name}',
   skillDuplicate: '스킬 이름이 중복됩니다: {name}',
+  skillDestination: '스킬을 배치할 경로에는 링크를 사용할 수 없습니다',
   skillAssetsLimit: '스킬 {name}의 첨부 파일이 한도(합계 {megabytes}MB・{files}개 파일)를 초과했습니다',
   skillDir: '스킬 {name}의 폴더를 읽을 수 없습니다(절대 경로 폴더가 필요합니다): {dir}',
   skillAssetOutside: '압축 해제 위치 밖을 가리키는 첨부 파일입니다: {path}',

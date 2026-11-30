@@ -30,6 +30,7 @@ export const zhHant: Messages<typeof ja> = {
   keyFormat: '請輸入單行且不超過 2560 位元組的 API 金鑰。',
   skillName: '技能名稱無效: {name}',
   skillDuplicate: '技能名稱重複: {name}',
+  skillDestination: '技能展開路徑不能包含連結',
   skillAssetsLimit: '技能 {name} 的附屬檔案超出上限（合計 {megabytes}MB・{files} 個檔案）',
   skillDir: '無法讀取技能 {name} 的資料夾（需要絕對路徑的資料夾）: {dir}',
   skillAssetOutside: '附屬檔案指向展開位置之外: {path}',

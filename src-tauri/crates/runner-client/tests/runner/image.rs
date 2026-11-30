@@ -7,6 +7,7 @@ use crate::support::{no_updates, ready_client, updates, within};
 fn image_request(prompt: &str, output: std::path::PathBuf) -> ImageRequest {
     ImageRequest {
         backend: "fake".to_owned(),
+        data_root: r"C:\data".into(),
         workspace: r"C:\data\tools\frames\work".into(),
         state_dir: r"C:\data\tools\frames\state\fake".into(),
         // 枠の生成ではシステムプロンプトを足さない（空ならアダプタは何も渡さない）
@@ -42,6 +43,7 @@ async fn image_sends_the_protocol_shape_and_relays_activity() {
         serde_json::from_str(&std::fs::read_to_string(&output).expect("output に書かれる")).expect("JSON");
     assert_eq!(sent["type"], "image");
     assert_eq!(sent["id"], "frame-1");
+    assert_eq!(sent["dataRoot"], r"C:\data");
     assert_eq!(sent["stateDir"], r"C:\data\tools\frames\state\fake");
     assert_eq!(sent["systemPrompt"], "");
     assert_eq!(sent["output"], output.to_string_lossy().as_ref());

@@ -111,6 +111,7 @@ export function request(role = '専門家'): RunRequest {
     type: 'run',
     id: 'secret-test',
     backend: 'claude',
+    dataRoot: root,
     workspace,
     stateDir: join(root, 'state'),
     readableDirs: [peer],

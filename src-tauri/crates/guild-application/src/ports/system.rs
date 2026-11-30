@@ -26,6 +26,8 @@ pub trait EventPublisher: Send + Sync {
 /// エージェントの作業場所（agents/<id>/work、全チャンネル共通）とアダプタの管理領域
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WorkspacePaths {
+    /// canonicalize 済みのデータフォルダ。ランナーが work/state の実体をこの中に束縛する。
+    pub data_root: PathBuf,
     pub work: PathBuf,
     pub state: PathBuf,
 }

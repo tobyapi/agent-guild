@@ -12,7 +12,7 @@ import { PROTOCOL_VERSION, type ErrorCode, type RunnerEvent, type RunnerRequest 
 import { decodeRequest } from './request-decoder.ts';
 import { t } from './texts/index.ts';
 import { runContext } from './dispatcher-run-context.ts';
-import { prepareRunWorkspace } from './dispatcher-workspace.ts';
+import { prepareRunWorkspace, validateImageWorkspace } from './dispatcher-workspace.ts';
 import { BackgroundJobs } from './backgrounds/jobs.ts';
 import { themeWork } from './themes/codex.ts';
 
@@ -166,6 +166,7 @@ export class Dispatcher {
       const onActivity = (detail: string): void => {
         if (isCurrent()) this.#options.send({ type: 'activity', id, detail });
       };
+      await validateImageWorkspace(request, signal);
       await image(request, { signal, onActivity });
       return '';
     });
