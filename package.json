@@ -1,6 +1,6 @@
 {
   "name": "agent-guild",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
