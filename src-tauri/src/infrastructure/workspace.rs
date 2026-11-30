@@ -16,9 +16,12 @@ use guild_domain::ids::AgentId;
 use super::data_dir::{check_managed_layout, managed_layout_message, safe_component, AGENTS_DIR};
 use super::file_manager;
 
+mod memory;
 mod messages;
 
 const MEMORY_FILE: &str = "MEMORY.md";
+/// ランナーのファイル読み取りと同じ上限。これより大きいメモは末尾のこの長さだけを読む（プロンプトに入るのは末尾だけ）。
+pub(super) const MAX_MEMORY_BYTES: u64 = 32 * 1024;
 /// エージェントに属さない実行の作業場所の置き場所（データフォルダの直下）
 const TOOLS_DIR: &str = "tools";
 /// Windows で使用中のファイルが消せないときの再試行
@@ -69,7 +72,8 @@ impl Workspace for FsWorkspace {
     }
 
     fn read_memory(&self, agent: &AgentId) -> AppResult<String> {
-        match fs::read_to_string(self.work_dir(agent).join(MEMORY_FILE)) {
+        let component = safe_component(agent.as_str());
+        match memory::read_memory_file(&self.agents_root, &component, &self.work_dir(agent)) {
             Ok(text) => Ok(text),
             Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(String::new()),
             Err(error) => Err(storage(error)),
