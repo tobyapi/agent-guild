@@ -4,7 +4,15 @@ import type { DecodeResult } from './request-decoder.ts';
 import type { JsonObject } from './line-parser.ts';
 import { decodeSkills } from './skill-payload-decoder.ts';
 
-const IMAGE_STRING_FIELDS = ['backend', 'dataRoot', 'workspace', 'stateDir', 'systemPrompt', 'prompt', 'output'] as const;
+const IMAGE_STRING_FIELDS = [
+  'backend',
+  'dataRoot',
+  'workspace',
+  'stateDir',
+  'systemPrompt',
+  'prompt',
+  'output',
+] as const;
 type ImageField = (typeof IMAGE_STRING_FIELDS)[number];
 
 const hasStrings = (value: JsonObject): value is JsonObject & Record<ImageField, string> =>

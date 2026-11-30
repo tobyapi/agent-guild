@@ -10,6 +10,7 @@ use super::TempDir;
 use crate::bootstrap::boot::open;
 use crate::bootstrap::paths::AppPaths;
 use crate::infrastructure::data_dir::{read_marker, MarkerState};
+#[cfg(unix)]
 use crate::infrastructure::plain_path::plain_path;
 
 fn paths(data_dir: PathBuf, source: StorageSource) -> AppPaths {

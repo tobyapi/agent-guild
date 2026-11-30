@@ -177,9 +177,7 @@ function decodeImages(value: unknown): ImagePayload[] | null {
 }
 
 function decodeStrings(value: unknown): string[] | null {
-  if (!Array.isArray(value)) return null;
-  const items: unknown[] = value;
-  return items.every(isString) ? items : null;
+  return Array.isArray(value) && value.every(isString) ? value : null;
 }
 
 /** API キーを保存できるバックエンド ID の形（資格情報の名前になる。保存できるバックエンドかは Dispatcher が確かめる） */

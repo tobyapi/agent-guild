@@ -98,9 +98,7 @@ fn checked_entries(path: &Path) -> Result<Vec<PathBuf>, ManagedLayoutError> {
     fs::read_dir(path)
         .map_err(|error| ManagedLayoutError::Inspect(path.to_path_buf(), error))?
         .map(|entry| {
-            entry
-                .map(|entry| entry.path())
-                .map_err(|error| ManagedLayoutError::Inspect(path.to_path_buf(), error))
+            entry.map(|entry| entry.path()).map_err(|error| ManagedLayoutError::Inspect(path.to_path_buf(), error))
         })
         .collect()
 }

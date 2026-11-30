@@ -61,11 +61,7 @@ impl Workspace for FsWorkspace {
     fn prepare_scratch(&self, purpose: &str, backend: &str) -> AppResult<WorkspacePaths> {
         check_managed_layout(&self.data_root).map_err(|error| AppError::Storage(managed_layout_message(&error)))?;
         let root = self.tools_root.join(safe_component(purpose));
-        prepare_dirs(
-            self.data_root.clone(),
-            root.join("work"),
-            root.join("state").join(safe_component(backend)),
-        )
+        prepare_dirs(self.data_root.clone(), root.join("work"), root.join("state").join(safe_component(backend)))
     }
 
     fn work_dir(&self, agent: &AgentId) -> PathBuf {
