@@ -36,8 +36,6 @@ function describeItem(item: ThreadItem): string | undefined {
       return activity.command(item.command);
     case 'file_change':
       return activity.writeFile(item.changes[0]?.path);
-    case 'mcp_tool_call':
-      return activity.tool(`${item.server}.${item.tool}`);
     case 'reasoning':
       return activity.thinking();
     default:
@@ -101,6 +99,8 @@ export class EventReader {
   }
 
   #item(phase: ItemPhase, item: ThreadItem): void {
+    // 通常実行には MCP サーバーを一つも渡さない。設定外の MCP が見えた場合は、作業として受け入れず失敗させる。
+    if (item.type === 'mcp_tool_call') throw this.#failure('Unexpected MCP tool call');
     if (item.type === 'agent_message') {
       if (phase !== 'item.completed') return;
       this.#release();

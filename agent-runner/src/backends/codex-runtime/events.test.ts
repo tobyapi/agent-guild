@@ -91,6 +91,24 @@ describe('EventReader', () => {
       expect.objectContaining({ code: 'rate_limit' }),
     );
   });
+
+  it('設定していない MCP の呼び出しは途中経過として受け入れず、実行を失敗させる', () => {
+    const onActivity = vi.fn();
+    const reader = new EventReader(onActivity, vi.fn());
+    const event = {
+      type: 'item.started',
+      item: {
+        id: 'ambient-call',
+        type: 'mcp_tool_call',
+        server: 'ambient',
+        tool: 'mutate',
+        arguments: {},
+        status: 'in_progress',
+      },
+    } as ThreadEvent;
+    expect(() => reader.read(event)).toThrow(/Unexpected MCP tool call/);
+    expect(onActivity).not.toHaveBeenCalled();
+  });
 });
 
 describe('codexError の Daybreak の案内', () => {

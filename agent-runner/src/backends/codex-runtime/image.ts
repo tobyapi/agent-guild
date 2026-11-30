@@ -12,8 +12,9 @@ import { BackendError, type ImageContext, type ImageRequest } from '../types.ts'
 import { codexError, EventReader } from './events.ts';
 import { codexNotFound, findCodex } from './executable.ts';
 import { generatedImagesDir, isPngFile, newestPng } from './generated-images.ts';
+import { withIsolatedCodexHome } from './home.ts';
 import { imageConfig, imageThreadOptions } from './image-options.ts';
-import { codexCatalog, codexHome } from './models.ts';
+import { codexCatalog } from './models.ts';
 import { installCodexSkills, referSkills } from './skills.ts';
 import { MAX_SYSTEM_PROMPT_LENGTH } from './options.ts';
 import { t } from './texts/index.ts';
@@ -32,27 +33,29 @@ export async function generateCodexImage(request: ImageRequest, { signal, onActi
     await installCodexSkills(request.workspace, request.skills);
     await rm(request.output, { force: true });
     const env = processEnv();
-    const codex = new Codex({
-      config: imageConfig(request.systemPrompt),
-      codexPathOverride: executable.path,
-      env: withPathDirs(executable.pathDirs, env) ?? env,
+    await withIsolatedCodexHome(env, async (isolatedEnv) => {
+      const codex = new Codex({
+        config: imageConfig(request.systemPrompt),
+        codexPathOverride: executable.path,
+        env: withPathDirs(executable.pathDirs, isolatedEnv) ?? isolatedEnv,
+      });
+      const thread = codex.startThread(imageThreadOptions(request.workspace, codexCatalog()));
+      onActivity(t('drawing'));
+      const { events } = await thread.runStreamed(referSkills(request.workspace, request.skills, request.prompt), {
+        signal,
+      });
+      const reader = new EventReader(onActivity, () => undefined);
+      let threadId: string | null = null;
+      for await (const event of events) {
+        if (event.type === 'thread.started') threadId = event.thread_id;
+        reader.read(event);
+      }
+      if (await isPngFile(request.output)) return;
+      const image = threadId === null ? null : await newestPng(generatedImagesDir(isolatedEnv.CODEX_HOME, threadId));
+      if (image === null) throw new BackendError('internal', missingImage(reader.finalText));
+      await mkdir(dirname(request.output), { recursive: true });
+      await copyFile(image, request.output);
     });
-    const thread = codex.startThread(imageThreadOptions(request.workspace, codexCatalog()));
-    onActivity(t('drawing'));
-    const { events } = await thread.runStreamed(referSkills(request.workspace, request.skills, request.prompt), {
-      signal,
-    });
-    const reader = new EventReader(onActivity, () => undefined);
-    let threadId: string | null = null;
-    for await (const event of events) {
-      if (event.type === 'thread.started') threadId = event.thread_id;
-      reader.read(event);
-    }
-    if (await isPngFile(request.output)) return;
-    const image = threadId === null ? null : await newestPng(generatedImagesDir(codexHome(), threadId));
-    if (image === null) throw new BackendError('internal', missingImage(reader.finalText));
-    await mkdir(dirname(request.output), { recursive: true });
-    await copyFile(image, request.output);
   } catch (error) {
     if (error instanceof BackendError || signal.aborted) throw error;
     throw codexError(errorMessage(error));

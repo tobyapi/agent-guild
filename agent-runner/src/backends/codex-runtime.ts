@@ -2,6 +2,7 @@ import { Codex, type CodexOptions, type ThreadOptions } from '@openai/codex-sdk'
 import { errorMessage } from '../log.ts';
 import { codexError, EventReader } from './codex-runtime/events.ts';
 import { codexNotFound, findCodex } from './codex-runtime/executable.ts';
+import { withIsolatedCodexHome } from './codex-runtime/home.ts';
 import { codexCatalog } from './codex-runtime/models.ts';
 import { installCodexSkills } from './codex-runtime/skills.ts';
 import { t } from './codex-runtime/texts/index.ts';
@@ -20,6 +21,8 @@ import { BackendError, rejectUnenforceable, type ModelCatalog, type RunContext, 
 
 export interface CodexProvider {
   label: string;
+  /** per-run は利用者の設定を隔離する。provider はアプリが専用 CODEX_HOME を管理するプロバイダー用。 */
+  home: 'per-run' | 'provider';
   config: NonNullable<CodexOptions['config']>;
   env: Record<string, string>;
   catalog: ModelCatalog;
@@ -30,7 +33,7 @@ function defaultProvider(): CodexProvider {
   const env = Object.fromEntries(
     Object.entries(process.env).filter((entry): entry is [string, string] => entry[1] !== undefined),
   );
-  return { label: 'Codex', config: {}, catalog: codexCatalog(), env, failure: codexError };
+  return { label: 'Codex', home: 'per-run', config: {}, catalog: codexCatalog(), env, failure: codexError };
 }
 
 async function requireWindowsSandbox(mode: ThreadOptions['sandboxMode']): Promise<void> {
@@ -63,21 +66,26 @@ export async function runCodex(
   try {
     await installCodexSkills(request.workspace, request.skills);
     signal.throwIfAborted();
-    const codex = new Codex({
-      config: { ...provider.config, ...codexConfig(request) },
-      codexPathOverride: executable.path,
-      env: withPathDirs(executable.pathDirs, provider.env) ?? provider.env,
-    });
-    if (options.model) onUsage({ model: options.model });
-    const thread = codex.startThread(options);
-    const cyberAccessProgram = accessProgramOf(request, provider.catalog);
-    const { events } = await thread.runStreamed(threadInput(request), {
-      signal,
-      ...(cyberAccessProgram === undefined ? {} : { cyberAccessProgram }),
-    });
-    const reader = new EventReader(onActivity, onPost, provider.failure, onUsage);
-    for await (const event of events) reader.read(event);
-    return reader.finalText;
+    const execute = async (env: Record<string, string>): Promise<string> => {
+      const codex = new Codex({
+        config: { ...provider.config, ...codexConfig(request) },
+        codexPathOverride: executable.path,
+        env: withPathDirs(executable.pathDirs, env) ?? env,
+      });
+      if (options.model) onUsage({ model: options.model });
+      const thread = codex.startThread(options);
+      const cyberAccessProgram = accessProgramOf(request, provider.catalog);
+      const { events } = await thread.runStreamed(threadInput(request), {
+        signal,
+        ...(cyberAccessProgram === undefined ? {} : { cyberAccessProgram }),
+      });
+      const reader = new EventReader(onActivity, onPost, provider.failure, onUsage);
+      for await (const event of events) reader.read(event);
+      return reader.finalText;
+    };
+    return provider.home === 'per-run'
+      ? await withIsolatedCodexHome(provider.env, execute)
+      : await execute(provider.env);
   } catch (error) {
     if (error instanceof BackendError || signal.aborted) throw error;
     throw provider.failure(errorMessage(error));

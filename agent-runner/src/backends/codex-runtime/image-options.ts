@@ -20,6 +20,7 @@ export const IMAGE_FEATURES = {
   apps: false,
   plugins: false,
   multi_agent: false,
+  multi_agent_v2: false,
   browser_use: false,
   computer_use: false,
   in_app_browser: false,

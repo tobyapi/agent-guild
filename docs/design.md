@@ -542,9 +542,9 @@ settings.json version 1 に任意の `desktopNotifications: boolean` を追加�
 
 初期レンダラーはCodexのデスクトップ認証に対応する。codex features list（5秒・128 KiB上限）でimage_generationの機能名を確認する。API認証モード・CLI非対応ならbackgroundGenerationをfalseにする。CLI機能と認証状態の確認であり、アカウントの生成枠や画像生成の成功を保証しない。他のバックエンドにはbackground関数を登録しない。
 
-OS一時領域のguild-background-<ランダム>/を毎回新規作成し、新規SDKスレッドで描く。横長約16:9・中央を静かに・文字やロゴなしの専用指示を使う。会話履歴、人格、共通指示、枠スキルは渡さない。workspace-write、確認なし、Web検索とコマンドの通信なしで実行する。Windowsでは既存のOS隔離が必要。SDKは利用者のCodex設定・認証を読むため、外部ファイルの読み取り等をプロンプトだけで完全に禁止する仕組みではない。
+OS一時領域のguild-background-<ランダム>/を毎回新規作成し、新規SDKスレッドで描く。横長約16:9・中央を静かに・文字やロゴなしの専用指示を使う。会話履歴、人格、共通指示、枠スキルは渡さない。workspace-write、確認なし、Web検索とコマンドの通信なしで実行する。Windowsでは既存のOS隔離が必要。SDKは実行ごとの新しいCODEX_HOMEを使い、利用者の認証だけを写して設定・Apps・plugins・MCPサーバーを持ち込まない。外部ファイルの読み取り自体はCodexのsandboxの制約が残る。
 
-出力は一時領域直下のbackground.png固定。リンクでない通常ファイル、open前後のdev/ino、読取合計5 MiB+1 byteを確認し、1 byte〜5 MiBだけをbase64で返す。ランナーとRustの両側で容量を制限する。BackgroundJobsは実行と後片付けが終わるまで排他を保つ。finallyで一時領域を再試行付きで削除する。Codex自身のセッション・画像キャッシュは削除しない。プロセス強制終了時には一時領域が残る可能性がある。
+出力は一時領域直下のbackground.png固定。リンクでない通常ファイル、open前後のdev/ino、読取合計5 MiB+1 byteを確認し、1 byte〜5 MiBだけをbase64で返す。ランナーとRustの両側で容量を制限する。BackgroundJobsは実行と後片付けが終わるまで排他を保つ。finallyで作業場所と実行ごとのCODEX_HOMEを削除する。プロセス強制終了時には一時領域が残る可能性がある。
 
 Rustで上限付きbase64解読後、既存のBackgroundService.import(bytes)へ渡す。import_background_imageと同じストアの形式・5 MiB・画素数・縮小・メタデータ除去・PNG化を必ず通す。ストアの仕様は変更しない。フロントへ返すのは保存済みUUIDだけで、URLや絶対パスは背景として受け取らない。
 

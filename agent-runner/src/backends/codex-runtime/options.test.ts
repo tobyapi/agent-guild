@@ -124,6 +124,15 @@ describe('codexConfig', () => {
     expect(codexConfig(request(WORKER))).toMatchObject({
       developer_instructions: 'あなたはソラだ',
       project_doc_max_bytes: 0,
+      features: {
+        apps: false,
+        plugins: false,
+        multi_agent: false,
+        multi_agent_v2: false,
+        browser_use: false,
+        computer_use: false,
+        in_app_browser: false,
+      },
       sandbox_workspace_write: { exclude_tmpdir_env_var: true, exclude_slash_tmp: true },
     });
   });

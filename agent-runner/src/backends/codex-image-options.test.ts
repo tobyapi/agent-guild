@@ -26,7 +26,11 @@ vi.mock('./codex-runtime/executable.ts', () => ({
 }));
 import { codexAdapter } from './codex.ts';
 
-const harness = codexImageHarness(mock.stream);
+const harness = codexImageHarness(mock.stream, () => {
+  const options = mock.construct.mock.calls[mock.construct.mock.calls.length - 1]?.[0] as
+    { env?: Record<string, string> } | undefined;
+  return options?.env?.CODEX_HOME;
+});
 beforeEach(harness.setUp);
 afterEach(harness.tearDown);
 
@@ -46,6 +50,7 @@ describe('Codex の image の道具', () => {
         apps: false,
         plugins: false,
         multi_agent: false,
+        multi_agent_v2: false,
         browser_use: false,
         computer_use: false,
         in_app_browser: false,

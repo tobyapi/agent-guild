@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { backendAuthMode, codexAuthEnvironment } from '../backends/auth-mode.ts';
 import { findCodex } from '../backends/codex-runtime/executable.ts';
+import { withIsolatedCodexHome } from '../backends/codex-runtime/home.ts';
+import { DISABLED_USER_FEATURES } from '../backends/codex-runtime/options.ts';
 import { prepareCommandSandbox } from '../backends/command-sandbox.ts';
 import { withPathDirs } from '../backends/executables.ts';
 import { SECRET_ENV_GLOBS } from '../backends/agent-env.ts';
@@ -41,28 +43,30 @@ export async function codexBackground(prompt: string, signal: AbortSignal): Prom
   const workspace = await mkdtemp(join(tmpdir(), 'guild-background-'));
   try {
     const env = await codexAuthEnvironment(process.env);
-    const codex = new Codex({
-      codexPathOverride: executable.path,
-      env: withPathDirs(executable.pathDirs, env) ?? env,
-      config: {
-        features: { image_generation: true },
-        project_doc_max_bytes: 0,
-        developer_instructions:
-          'Create only the requested chat background. Do not read unrelated files, use skills, contact MCP services, or delegate. Use the built-in image generation tool. Save the final image in the working directory as background.png. If the tool saves it elsewhere, copy only that generated image to background.png.',
-        sandbox_workspace_write: { exclude_tmpdir_env_var: true, exclude_slash_tmp: true },
-        shell_environment_policy: { exclude: [...SECRET_ENV_GLOBS] },
-        ...(process.platform === 'win32' ? { windows: { sandbox: 'mxc' } } : {}),
-      },
+    await withIsolatedCodexHome(env, async (isolatedEnv) => {
+      const codex = new Codex({
+        codexPathOverride: executable.path,
+        env: withPathDirs(executable.pathDirs, isolatedEnv) ?? isolatedEnv,
+        config: {
+          features: { ...DISABLED_USER_FEATURES, image_generation: true },
+          project_doc_max_bytes: 0,
+          developer_instructions:
+            'Create only the requested chat background. Do not read unrelated files, use skills, contact MCP services, or delegate. Use the built-in image generation tool. Save the final image in the working directory as background.png. If the tool saves it elsewhere, copy only that generated image to background.png.',
+          sandbox_workspace_write: { exclude_tmpdir_env_var: true, exclude_slash_tmp: true },
+          shell_environment_policy: { exclude: [...SECRET_ENV_GLOBS] },
+          ...(process.platform === 'win32' ? { windows: { sandbox: 'mxc' } } : {}),
+        },
+      });
+      const thread = codex.startThread({
+        workingDirectory: workspace,
+        skipGitRepoCheck: true,
+        sandboxMode: 'workspace-write',
+        approvalPolicy: 'never',
+        webSearchMode: 'disabled',
+        networkAccessEnabled: false,
+      });
+      await thread.run(prompt, { signal });
     });
-    const thread = codex.startThread({
-      workingDirectory: workspace,
-      skipGitRepoCheck: true,
-      sandboxMode: 'workspace-write',
-      approvalPolicy: 'never',
-      webSearchMode: 'disabled',
-      networkAccessEnabled: false,
-    });
-    await thread.run(prompt, { signal });
     signal.throwIfAborted();
     return await readCandidate(join(workspace, 'background.png'));
   } finally {
