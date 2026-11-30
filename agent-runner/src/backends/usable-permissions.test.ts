@@ -103,11 +103,12 @@ describe('Ollama は、隔離できない PC ではコマンドと PC 全体へ�
 });
 
 describe('絞ったあとの権限は、各アダプタが守れる', () => {
-  it('Claude: コマンドは、外への書き込みと Web も許す役割でだけ残る', () => {
+  it('Claude: 隔離がない申告ではコマンドが残らず、ほかの権限は守れる組み合わせになる', () => {
+    const backend = info('claude');
     for (const granted of EVERY_GRANT) {
-      const usable = usablePermissions(granted, info('claude'));
+      const usable = usablePermissions(granted, backend);
       expect(claudeReason(usable)).toBeNull();
-      if (usable.runCommands) expect(usable.writeAnywhere && usable.webFetch && usable.webSearch).toBe(true);
+      expect(usable.runCommands).toBe(false);
     }
   });
 

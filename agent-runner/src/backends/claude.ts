@@ -4,7 +4,7 @@
 
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import { errorMessage } from '../log.ts';
-import { prepareCommandSandbox } from './command-sandbox.ts';
+import { commandSandboxReady, prepareCommandSandbox } from './command-sandbox.ts';
 import { OPERATION_CHECK_OPTION } from './claude/check.ts';
 import { claudeNotFound, findClaude } from './claude/executable.ts';
 import { claudePrompt } from './claude/input.ts';
@@ -96,7 +96,7 @@ async function run(request: RunRequest, { signal, onActivity, onPost, onUsage }:
   try {
     const pluginDir = request.permissions.skills ? await writeSkillPlugin(request.stateDir, request.skills) : null;
     const options = claudeOptions(request, { abortController, pluginDir, onPost, onUsage, executable });
-    options.env = await claudeAuthEnvironment(options.env ?? process.env);
+    options.env = await claudeAuthEnvironment(options.env ?? {});
     const prompt = await claudePrompt(request.prompt, request.images);
     if (options.model) onUsage({ model: options.model });
     return await consumeMessages(query({ prompt, options }), onActivity, onUsage, options.maxTurns);
@@ -118,9 +118,16 @@ async function login(context: LoginContext): Promise<void> {
 }
 
 export const claudeAdapter: BackendAdapter = {
-  // コマンドの規則は、隔離が使える PC では要らなくなる（作業者以外の役割も、隔離の中でコマンドを使える）
-  info: () => ({ ...info(), permissionRules: permissionRules() }),
-  // コマンドの隔離が使えるかを先に確かめる（info() の規則が、この結果を使う）
+  // コマンドは、アプリ側の隔離を使えると確かめた PC でだけ提供する。Claude Code 内蔵の Bash には戻さない。
+  info: () => {
+    const descriptor = info();
+    return {
+      ...descriptor,
+      capabilities: { ...descriptor.capabilities, runCommands: commandSandboxReady() },
+      permissionRules: permissionRules(),
+    };
+  },
+  // コマンドの隔離が使えるかを先に確かめる（info() の capabilities が、この結果を使う）
   probe: async () => {
     await prepareCommandSandbox();
     return probeClaude();

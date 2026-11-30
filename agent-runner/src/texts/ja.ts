@@ -28,6 +28,7 @@ export const ja = {
   keyFormat: 'APIキーを1行・2560バイト以内で入力してください。',
   skillName: 'スキル名が不正です: {name}',
   skillDuplicate: 'スキル名が重複しています: {name}',
+  skillDestination: 'スキルの展開先にリンクは使えません',
   skillAssetsLimit: 'スキル {name} で付属ファイルが上限（合計 {megabytes}MB・{files} ファイル）を超えました',
   skillDir: 'スキル {name} のフォルダを読めません（絶対パスのフォルダが必要です）: {dir}',
   skillAssetOutside: '展開先の外を指す付属ファイルです: {path}',

@@ -20,6 +20,7 @@ const request = (permissions: Permissions, options: Record<string, unknown> = {}
   type: 'run',
   id: 'j1',
   backend: 'claude',
+  dataRoot: '/data',
   workspace: '/data/a1/work',
   stateDir: '/data/a1/state/claude',
   readableDirs: ['/data/a0/work'],
@@ -42,15 +43,15 @@ const run = (pluginDir: string | null = null): ClaudeRun => ({
 });
 
 describe('toolsFor', () => {
-  it('権限ごとに使えるツールを決める（専門家は書き込みなし、コマンドは runCommands のときだけ）', () => {
+  it('権限ごとに使える組み込みツールを決め、認証環境を継ぐ Bash は渡さない', () => {
     expect(toolsFor(WORKER)).toEqual(['WebSearch', 'WebFetch', 'Read', 'Glob', 'Grep', 'Write', 'Edit', 'Skill']);
     expect(toolsFor(EXPERT)).toEqual(['WebSearch', 'WebFetch', 'Read', 'Glob', 'Grep', 'Skill', 'Write', 'Edit']);
     expect(
       toolsFor({ ...EXPERT, readFiles: false, readAnywhere: false, skills: false }),
       'MEMORY.md のための読み書き',
     ).toEqual(['WebSearch', 'WebFetch', 'Read', 'Write', 'Edit']);
-    // 内蔵の Bash は隔離に入れられないので、読み書き（外も）と Web をすべて許す役割にだけ渡す
-    expect(toolsFor({ ...WORKER, writeAnywhere: true, runCommands: true })).toContain('Bash');
+    // コマンド権限が広い作業者も、コマンドは別の隔離された guild 道具を使う
+    expect(toolsFor({ ...WORKER, writeAnywhere: true, runCommands: true })).not.toContain('Bash');
     expect(toolsFor({ ...WORKER, runCommands: true })).not.toContain('Bash');
   });
 });

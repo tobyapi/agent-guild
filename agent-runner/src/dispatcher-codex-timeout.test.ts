@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
@@ -43,9 +43,9 @@ it.each([
   ['cancelled', true],
 ] as const)('Codex の %s で後処理中の作業場所を守る（猶予超過: %s）', async (code, exceedGrace) => {
   startThread.mockClear();
-  const root = await mkdtemp(join(tmpdir(), 'guild-codex-timeout-'));
-  const workspace = join(root, 'work');
-  const stateDir = join(root, 'state', 'codex');
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'guild-codex-timeout-')));
+  const workspace = join(root, 'agents', 'a1', 'work');
+  const stateDir = join(root, 'agents', 'a1', 'state', 'codex');
   const stateFile = join(stateDir, 'in-use');
   const skillPath = join(workspace, '.agents', 'skills', 'review', 'SKILL.md');
   const actualFs = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises');
@@ -78,6 +78,7 @@ it.each([
       value: {
         ...runRequest('codex'),
         id,
+        dataRoot: root,
         workspace,
         stateDir,
         prepareWorkspace: true,

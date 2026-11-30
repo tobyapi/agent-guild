@@ -201,7 +201,7 @@
         "readAnywhere": true,
         "writeFiles": true,
         "writeAnywhere": true,
-        "runCommands": true,
+        "runCommands": false,
         "skills": true
       },
       "status": "ready",
@@ -221,16 +221,6 @@
           "when": "writeAnywhere",
           "requires": [
             "writeFiles"
-          ]
-        },
-        {
-          "when": "runCommands",
-          "requires": [
-            "readFiles",
-            "writeFiles",
-            "writeAnywhere",
-            "webFetch",
-            "webSearch"
           ]
         }
       ],
