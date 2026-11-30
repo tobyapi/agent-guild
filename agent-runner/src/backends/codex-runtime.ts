@@ -78,7 +78,9 @@ export async function runCodex(
       for await (const event of events) reader.read(event);
       return reader.finalText;
     };
-    return provider.home === 'per-run' ? await withIsolatedCodexHome(provider.env, execute) : await execute(provider.env);
+    return provider.home === 'per-run'
+      ? await withIsolatedCodexHome(provider.env, execute)
+      : await execute(provider.env);
   } catch (error) {
     if (error instanceof BackendError || signal.aborted) throw error;
     throw provider.failure(errorMessage(error));

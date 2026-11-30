@@ -13,10 +13,7 @@ const fake = vi.hoisted(() => ({
 }));
 vi.mock('@openai/codex-sdk', () => ({
   Codex: class {
-    constructor(options: {
-      config: Record<string, unknown>;
-      env: Record<string, string> & { CODEX_HOME: string };
-    }) {
+    constructor(options: { config: Record<string, unknown>; env: Record<string, string> & { CODEX_HOME: string } }) {
       fake.config = options.config;
       fake.home = options.env.CODEX_HOME;
     }

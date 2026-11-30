@@ -28,8 +28,7 @@ import { codexAdapter } from './codex.ts';
 
 const harness = codexImageHarness(mock.stream, () => {
   const options = mock.construct.mock.calls[mock.construct.mock.calls.length - 1]?.[0] as
-    | { env?: Record<string, string> }
-    | undefined;
+    { env?: Record<string, string> } | undefined;
   return options?.env?.CODEX_HOME;
 });
 beforeEach(harness.setUp);

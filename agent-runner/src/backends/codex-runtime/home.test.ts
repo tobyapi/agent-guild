@@ -42,12 +42,9 @@ describe('isolated Codex home', () => {
   it('API キー方式ではデスクトップのログインも持ち込まない', async () => {
     const ambient = await ambientHome();
     try {
-      await withIsolatedCodexHome(
-        { CODEX_HOME: ambient.home, OPENAI_API_KEY: 'api-key' },
-        async ({ CODEX_HOME }) => {
-          await expect(readFile(join(CODEX_HOME, 'auth.json'))).rejects.toMatchObject({ code: 'ENOENT' });
-        },
-      );
+      await withIsolatedCodexHome({ CODEX_HOME: ambient.home, OPENAI_API_KEY: 'api-key' }, async ({ CODEX_HOME }) => {
+        await expect(readFile(join(CODEX_HOME, 'auth.json'))).rejects.toMatchObject({ code: 'ENOENT' });
+      });
     } finally {
       await rm(ambient.root, { recursive: true, force: true });
     }

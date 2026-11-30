@@ -51,8 +51,7 @@ export async function generateCodexImage(request: ImageRequest, { signal, onActi
         reader.read(event);
       }
       if (await isPngFile(request.output)) return;
-      const image =
-        threadId === null ? null : await newestPng(generatedImagesDir(isolatedEnv.CODEX_HOME, threadId));
+      const image = threadId === null ? null : await newestPng(generatedImagesDir(isolatedEnv.CODEX_HOME, threadId));
       if (image === null) throw new BackendError('internal', missingImage(reader.finalText));
       await mkdir(dirname(request.output), { recursive: true });
       await copyFile(image, request.output);
