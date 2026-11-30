@@ -1,5 +1,5 @@
 use std::fs::{self, File};
-use std::io::{self, Read};
+use std::io::{self, Read, Seek, SeekFrom};
 use std::path::Path;
 
 use super::{MAX_MEMORY_BYTES, MEMORY_FILE};
@@ -14,14 +14,17 @@ pub(super) fn read_memory_file(agents_root: &Path, agent_component: &str, work_d
     let workspace_metadata = Snapshot::of(&workspace)?;
     let opened = Snapshot::of(&file)?;
     check_memory_path(agents_root, agent_component, work_dir, &path, &workspace_metadata, &opened)?;
-    if opened.metadata.len() > MAX_MEMORY_BYTES {
-        return Err(unsafe_memory("MEMORY.md exceeds 32 KiB"));
-    }
 
-    let mut bytes = Vec::with_capacity(opened.metadata.len() as usize);
-    file.by_ref().take(MAX_MEMORY_BYTES + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > MAX_MEMORY_BYTES {
-        return Err(unsafe_memory("MEMORY.md exceeds 32 KiB"));
+    // プロンプトに入るのは末尾だけなので、大きいメモは開いたハンドルのまま末尾の上限分だけを読む。
+    let len = opened.metadata.len();
+    let skipped = len.saturating_sub(MAX_MEMORY_BYTES);
+    if skipped > 0 {
+        file.seek(SeekFrom::Start(skipped))?;
+    }
+    let mut bytes = Vec::with_capacity(len.min(MAX_MEMORY_BYTES) as usize);
+    file.by_ref().take(MAX_MEMORY_BYTES).read_to_end(&mut bytes)?;
+    if skipped > 0 {
+        drop_partial_leading_char(&mut bytes);
     }
 
     // 読み取り中の差し替えやハードリンク追加も、プロンプトへ入れる前にもう一度拒否する。
@@ -66,6 +69,12 @@ fn check_memory_path(
         return Err(unsafe_memory("MEMORY.md is outside its workspace"));
     }
     Ok(())
+}
+
+/// 途中から読んだとき、先頭に残った UTF-8 の続きバイト（最大3つ）を捨てる。
+fn drop_partial_leading_char(bytes: &mut Vec<u8>) {
+    let partial = bytes.iter().take(3).take_while(|&&byte| byte & 0b1100_0000 == 0b1000_0000).count();
+    bytes.drain(..partial);
 }
 
 fn unsafe_memory(message: &'static str) -> io::Error {

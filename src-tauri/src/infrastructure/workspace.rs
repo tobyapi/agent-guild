@@ -20,7 +20,7 @@ mod memory;
 mod messages;
 
 const MEMORY_FILE: &str = "MEMORY.md";
-/// ランナーのファイル読み取りと同じ上限。プロンプトへ渡す前に、ファイルそのものの読み取りを制限する。
+/// ランナーのファイル読み取りと同じ上限。これより大きいメモは末尾のこの長さだけを読む（プロンプトに入るのは末尾だけ）。
 pub(super) const MAX_MEMORY_BYTES: u64 = 32 * 1024;
 /// エージェントに属さない実行の作業場所の置き場所（データフォルダの直下）
 const TOOLS_DIR: &str = "tools";
