@@ -74,6 +74,7 @@ fn model(spec: runner::ModelSpec) -> ModelSpec {
         efforts: spec.efforts,
         default_effort: spec.default_effort,
         tools: spec.tools,
+        access_programs: spec.access_programs,
     }
 }
 

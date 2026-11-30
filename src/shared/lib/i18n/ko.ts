@@ -20,6 +20,7 @@ export const ko: Messages<typeof ja> = {
   imageExportFailed: '이미지를 내보내지 못했습니다',
   effortUnsupported: "'{model}'에서는 추론 수준을 선택할 수 없습니다",
   effortInvalid: "'{model}'에서는 추론 수준 '{effort}'을(를) 선택할 수 없습니다",
+  accessProgramInvalid: "'{model}'에서는 이용 범위 '{program}'을(를) 선택할 수 없습니다",
   skillNameRule:
     '영문 소문자·숫자·하이픈으로 {max}자 이내여야 합니다(맨 앞과 맨 뒤에 하이픈을 쓸 수 없고, 하이픈을 연속해서 쓸 수도 없습니다)',
   skillNameProblem: '스킬 이름은 {rule}',

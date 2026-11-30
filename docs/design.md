@@ -77,7 +77,7 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 - エージェント名: 前後の空白を除いて1〜32文字、空白と `@`/`＠` を含まない。NFKC＋大文字小文字無視で正規化した名前が、削除されていない他のエージェント・人間のプロフィール名と重複しない（DB にも正規化名の部分一意索引）。プロフィール名の変更も同じ規則で検査する。
 - 会話の文体: `auto` / `off` だけを受け付ける（NFKC・前後空白除去・大文字小文字無視）。それ以外の新規入力は field `voice` の検証エラー。0.1.28 の DB を変換する際に旧モードを正規化する。省略時は自動・弱。
 - スキル: name は Agent Skills 標準（64文字以内の英小文字・数字・ハイフン、先頭末尾にハイフン不可、ハイフンの連続 `--` も不可）。勝手に変換せず、違反は `validation`。description は必須・1024文字以内。(agentId, name) は一意（重複は `conflict`）。
-- `autonomyIntervalMin` は 5 以上。`backendOptions` は選んだバックエンドの OptionSpec に合う型だけ（未知のキーは保存時に捨てる）。推論の深さ `effort` は、モデル（空なら `defaultModel`）が `BackendInfo.models` にあれば、その `efforts` のどれかだけ（違反は field `backendOptions`）。一覧に無いモデル・一覧が分からないときは文字列なら残す（使えない値はアダプタが無視する）。
+- `autonomyIntervalMin` は 5 以上。`backendOptions` は選んだバックエンドの OptionSpec に合う型だけ（未知のキーは保存時に捨てる）。推論の深さ `effort` は、モデル（空なら `defaultModel`）が `BackendInfo.models` にあれば、その `efforts` のどれかだけ（違反は field `backendOptions`）。一覧に無いモデル・一覧が分からないときは文字列なら残す（使えない値はアダプタが無視する）。利用枠 `accessProgram` も同じく、一覧にあるモデルならその `accessPrograms` のどれかだけ。
 - タグ: 0〜8個。各タグは前後の空白を除いて1〜16文字で、空白・`#`・`,`・`@` を含まない。NFKC＋大文字小文字無視で重複していたら1つにまとめる（エラーにはしない）。違反は field `tags`。
 - 権限は役割だけから算出して保存する（バックエンドでは変えない）。選んだバックエンドで使えない操作は、権限を変えずに実行時に取り除く（§5）。依存関係を利用者に解決させるエラーは出さない。
 - ギルドのプロフィール（`GuildProfile`。`Snapshot.guild`）: 名前は前後の空白を除いて32文字まで（空でよい。空なら画面は表示言語のアプリ名「AIギルド」を出す）。紋は形と色を決まった候補から選ぶ（既定は菱・`default` = 文字の色。色の値は React のトークン `--crest-<色>`）。
@@ -219,8 +219,9 @@ JS の引数は camelCase、Rust の引数は snake_case（Tauri 2 が自動変�
 - **モデルと推論の深さ**: アダプタは選べるモデルを `BackendInfo.models`（`{ id, label, description, efforts, defaultEffort }`。efforts は浅い順、空なら深さを選べない）で、モデルを選ばないときのモデルを `defaultModel` で申告する（ready / probe のたび。分からなければ空で、そのときモデルは自由入力）。推論の深さは `backendOptions` の `effort`（protocol.ts の `EFFORT_OPTION`）で run に渡り、空なら既定。
   - **Claude**: SDK の `supportedModels()`（`default` は除く）。取れなければ opus / sonnet / haiku の固定の一覧。既定のモデルは `sonnet`、既定の深さは決めない（Claude Code に任せる）。`effort` は SDK の `effort`（low / medium / high / xhigh / max）。
   - **Codex**: Codex CLI が保存する `$CODEX_HOME/models_cache.json`（既定 `~/.codex`）の `visibility` が `hide` でないモデルを `priority` の順に。既定のモデルは先頭のもの、既定の深さはそのモデルの `default_reasoning_level`。run ではモデル・深さが空でもこの既定を明示して渡す（利用者の config.toml の既定に頼らない）。キャッシュがなければ一覧は空。
+    - **利用枠（Daybreak Blue）**: `available_access_programs.cyber`（standard / daybreak_blue / daybreak_red のうち SDK が受け付けるもの）を `ModelSpec.accessPrograms` で申告する。選んだ枠は `backendOptions` の `accessProgram`（`ACCESS_PROGRAM_OPTION`）で run に渡り、アダプタはモデルが受け付けるときだけ SDK のターンのオプション `cyberAccessProgram`（CLI の `--cyber-access-program`）で渡す。空ならサーバーの既定。standard を受け付けず枠が1つだけのモデル（`gpt-daybreak-blue-latest`）は、空でもその枠を明示する。枠に対応しないモデルで枠を送るとサーバーが 403（Daybreak isn't available for this model）を返すので、Rust の保存時検証と React の選択欄もモデルの `accessPrograms` に合わせる。
   - **Ollama**。この PC の `127.0.0.1:11434` に直接接続し、`/api/tags` からインストール済みの会話モデルを取得する。能力が一覧にない場合は `/api/show` で調べる。ローカルの `completion` 対応モデルだけを名前順に並べ、先頭を既定とする。macOS で接続を拒否された場合は `stopped` とし、起動ボタンを出す。接続できても会話モデルがなければ `unavailable` とし、モデル追加を案内する。
-  - Rust は保存時に深さがモデルで選べるかを確かめ（§2）、React はモデルと深さを選択式にする（ui-design.md §5.10）。
+  - Rust は保存時に深さと利用枠がモデルで選べるかを確かめ（§2）、React はモデルと深さを選択式にし、標準以外の枠を申告するモデルでだけ利用枠を選ばせる（ui-design.md §5.10）。
 - **起動中の実行**: ランナーが starting の間に来た run は、最長で ready_timeout＋1秒だけ ready を待つ。unavailable なら即座に失敗する。
 
 ### バックエンドごとの権限の実装（ランナーのアダプタ）

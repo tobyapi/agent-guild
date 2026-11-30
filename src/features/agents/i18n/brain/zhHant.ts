@@ -14,6 +14,11 @@ export const zhHant: Messages<typeof ja> = {
   effortLabel: '推理深度',
   effortHint: '越深越會充分思考後再回答（耗時與用量會增加）。',
   effortUnavailable: '{effort}（此模型無法選擇）',
+  accessProgramLabel: '使用範圍',
+  accessProgramHint:
+    'Daybreak Blue 是 OpenAI 針對安全工作的使用範圍，可以委託在標準範圍下容易被攔下的安全工作（僅限帳號可用時）。',
+  accessProgramUnavailable: '{program}（此模型無法選擇）',
+  defaultAccessProgram: '預設（標準）',
   defaultModelAuto: '預設（交給後端）',
   defaultEffortAuto: '預設（交給模型）',
   defaultNamed: '預設（{value}）',

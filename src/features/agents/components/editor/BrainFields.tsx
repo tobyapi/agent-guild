@@ -16,7 +16,7 @@ export interface BrainFieldsProps {
   onModel: (model: string) => void;
 }
 
-/** 頭脳: バックエンド（状態と再確認）・モデルと推論の深さ・バックエンド固有の詳細設定 */
+/** 頭脳: バックエンド（状態と再確認）・モデルと推論の深さと利用枠・バックエンド固有の詳細設定 */
 export function BrainFields({ draft, errors, optionErrors, update, onBackend, onModel }: BrainFieldsProps) {
   const backends = useBackends();
   const backend = backends.find((candidate) => candidate.id === draft.backend);
@@ -44,8 +44,11 @@ export function BrainFields({ draft, errors, optionErrors, update, onBackend, on
         model={draft.model}
         effort={draft.effort}
         effortError={errors.effort}
+        accessProgram={draft.accessProgram}
+        accessProgramError={errors.accessProgram}
         onModel={onModel}
         onEffort={(effort) => update('effort', effort)}
+        onAccessProgram={(program) => update('accessProgram', program)}
       />
       {backend && backend.options.length > 0 && (
         <BackendOptionsFields

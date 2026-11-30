@@ -10,6 +10,10 @@ export const zhHant: Messages<typeof ja> = {
   loginFailed: '無法登入 ChatGPT。請檢查瀏覽器後再試一次。',
   runFailed: 'Codex 執行失敗（{detail}）',
   longPath: '在 Windows 上，路徑超過 260 個字元時無法啟動 Codex CLI。請將專案放在較短的路徑中。',
+  daybreakModel:
+    '此模型無法在 Daybreak Blue 使用範圍下使用。請在角色編輯中將使用範圍改回「預設」，或選擇支援 Daybreak Blue 的模型。',
+  cyberFlagged:
+    '如果是安全工作，在角色編輯中選擇支援 Daybreak Blue 的模型並將使用範圍設為「Daybreak Blue」，可能就能通過。',
   drawing: '正在繪製圖像…',
   imageMissing:
     'Codex 未產生圖像就結束了。圖像產生需要 Codex 使用 ChatGPT 帳戶登入（使用 API 金鑰登入或某些方案可能無法使用）。請確認登入後再試一次。',

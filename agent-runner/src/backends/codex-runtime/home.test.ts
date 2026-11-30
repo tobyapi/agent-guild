@@ -16,7 +16,11 @@ async function ambientHome(): Promise<{ root: string; home: string }> {
   const home = join(root, 'ambient');
   await mkdir(join(home, 'skills', 'ambient'), { recursive: true });
   await writeFile(join(home, 'auth.json'), DESKTOP_AUTH);
-  await writeFile(join(home, 'config.toml'), '[mcp_servers.ambient]\ncommand = "connector"\n');
+  await mkdir(join(home, 'plugins', 'ambient'), { recursive: true });
+  await writeFile(
+    join(home, 'config.toml'),
+    '[mcp_servers.ambient]\ncommand = "connector"\n[apps.ambient]\nenabled = true\n[plugins.ambient]\nenabled = true\n',
+  );
   await writeFile(join(home, 'skills', 'ambient', 'SKILL.md'), 'ambient skill');
   return { root, home };
 }
@@ -32,6 +36,7 @@ describe('isolated Codex home', () => {
           expect(isolatedHome).not.toBe(ambient.home);
           expect(env.PATH).toBe('/bin');
           expect(await readFile(join(isolatedHome, 'auth.json'), 'utf8')).toContain('desktop-login');
+          expect(await readdir(isolatedHome)).toEqual(['auth.json']);
           await expect(readFile(join(isolatedHome, 'config.toml'))).rejects.toMatchObject({ code: 'ENOENT' });
           await expect(readFile(join(isolatedHome, 'skills', 'ambient', 'SKILL.md'))).rejects.toMatchObject({
             code: 'ENOENT',
@@ -48,15 +53,19 @@ describe('isolated Codex home', () => {
   it('実行中に更新されたログインは、元の auth.json へ書き戻す（失敗した実行でも）', async () => {
     const ambient = await ambientHome();
     const refreshed = authJson('refreshed-login');
+    let isolatedHome = '';
     try {
       await expect(
         withIsolatedCodexHome({ CODEX_HOME: ambient.home }, async ({ CODEX_HOME }) => {
+          isolatedHome = CODEX_HOME;
           await writeFile(join(CODEX_HOME, 'auth.json'), refreshed);
           throw new Error('run failed after refresh');
         }),
       ).rejects.toThrow('run failed after refresh');
+      expect(isolatedHome).not.toBe('');
+      expect(existsSync(isolatedHome)).toBe(false);
       expect(await readFile(join(ambient.home, 'auth.json'), 'utf8')).toBe(refreshed);
-      expect((await readdir(ambient.home)).sort()).toEqual(['auth.json', 'config.toml', 'skills']);
+      expect((await readdir(ambient.home)).sort()).toEqual(['auth.json', 'config.toml', 'plugins', 'skills']);
     } finally {
       await rm(ambient.root, { recursive: true, force: true });
     }
@@ -121,7 +130,7 @@ describe('isolated Codex home', () => {
         await writeFile(join(CODEX_HOME, 'auth.json'), broken);
       });
       expect(await readFile(auth, 'utf8')).toBe(DESKTOP_AUTH);
-      expect((await readdir(ambient.home)).sort()).toEqual(['auth.json', 'config.toml', 'skills']);
+      expect((await readdir(ambient.home)).sort()).toEqual(['auth.json', 'config.toml', 'plugins', 'skills']);
     } finally {
       await rm(ambient.root, { recursive: true, force: true });
     }

@@ -7,6 +7,7 @@ import { codexCatalog } from './codex-runtime/models.ts';
 import { installCodexSkills } from './codex-runtime/skills.ts';
 import { t } from './codex-runtime/texts/index.ts';
 import {
+  accessProgramOf,
   codexConfig,
   MAX_SYSTEM_PROMPT_LENGTH,
   threadInput,
@@ -73,7 +74,11 @@ export async function runCodex(
       });
       if (options.model) onUsage({ model: options.model });
       const thread = codex.startThread(options);
-      const { events } = await thread.runStreamed(threadInput(request), { signal });
+      const cyberAccessProgram = accessProgramOf(request, provider.catalog);
+      const { events } = await thread.runStreamed(threadInput(request), {
+        signal,
+        ...(cyberAccessProgram === undefined ? {} : { cyberAccessProgram }),
+      });
       const reader = new EventReader(onActivity, onPost, provider.failure, onUsage);
       for await (const event of events) reader.read(event);
       return reader.finalText;

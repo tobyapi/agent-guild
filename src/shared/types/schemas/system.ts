@@ -66,6 +66,7 @@ export const modelSpecSchema = {
   efforts: arrayOf(string),
   defaultEffort: nullable(string),
   tools: (value, path) => (value === undefined ? [] : boolean(value, path)),
+  accessPrograms: (value, path) => (value === undefined ? [] : arrayOf(string)(value, path)),
 } satisfies Schema<ModelSpec>;
 
 export const backendInfoSchema = {

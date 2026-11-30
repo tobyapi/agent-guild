@@ -14,6 +14,9 @@ pub use setup::{ApiKeySpec, BackendSetup, InstallGuide, LoginSpec, StartSpec};
 /// backendOptions の推論の深さのキー（値は、選んだモデルの ModelSpec.efforts のどれか）
 pub const EFFORT_OPTION: &str = "effort";
 
+/// backendOptions の利用枠のキー（値は、選んだモデルの ModelSpec.access_programs のどれか。なければ既定の枠）
+pub const ACCESS_PROGRAM_OPTION: &str = "accessProgram";
+
 /// バックエンドの状態（認証の有無など）
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -91,6 +94,9 @@ pub struct ModelSpec {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     /// アプリ側の道具対応（OllamaのnativeまたはJSON操作）。
     pub tools: Option<bool>,
+    /// 選べる利用枠（Codex の Cyber のアクセスプログラム。例: standard・daybreak_blue）。None なら枠を選べない
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub access_programs: Option<Vec<String>>,
 }
 
 /// TS の BackendInfo

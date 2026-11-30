@@ -11,6 +11,7 @@ mod notification_settings;
 mod path_components;
 mod settings_workspace;
 mod skill_library;
+mod workspace_memory;
 mod worktree_home;
 
 use std::fs;

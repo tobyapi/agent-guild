@@ -1,6 +1,7 @@
 import type { ThreadEvent } from '@openai/codex-sdk';
 import { describe, expect, it, vi } from 'vitest';
 import { codexError, EventReader } from './events.ts';
+import { t } from './texts/index.ts';
 
 const message = (text: string): ThreadEvent => ({
   type: 'item.completed',
@@ -107,5 +108,19 @@ describe('EventReader', () => {
     } as ThreadEvent;
     expect(() => reader.read(event)).toThrow(/Unexpected MCP tool call/);
     expect(onActivity).not.toHaveBeenCalled();
+  });
+});
+
+describe('codexError の Daybreak の案内', () => {
+  it('枠に対応しないモデルの 403 と、標準の枠でのサイバーの拒否に、それぞれ案内を添える（ほかの失敗には添えない）', () => {
+    const forbidden =
+      'unexpected status 403 Forbidden: {"detail":"Daybreak isn\'t available for this model. Turn off Daybreak or choose another model."}';
+    const flagged =
+      'This content was flagged for possible cybersecurity risk. If this seems wrong, try rephrasing your request.';
+    expect(codexError(forbidden).message).toContain(t('daybreakModel'));
+    expect(codexError(flagged).message).toContain(t('cyberFlagged'));
+    expect(codexError(flagged).message).not.toContain(t('daybreakModel'));
+    const other = codexError('stream disconnected').message;
+    expect([other.includes(t('daybreakModel')), other.includes(t('cyberFlagged'))]).toEqual([false, false]);
   });
 });

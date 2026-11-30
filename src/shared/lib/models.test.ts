@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { BackendInfo, ModelSpec } from '@/shared/types/domain';
-import { checkEffort, effortFrom, modelSpecOf, withEffort } from './models';
+import {
+  accessProgramChoices,
+  accessProgramFrom,
+  checkAccessProgram,
+  checkEffort,
+  effortFrom,
+  fixedAccessProgram,
+  modelSpecOf,
+  withAccessProgram,
+  withEffort,
+} from './models';
 
 const model = (id: string, efforts: string[]): ModelSpec => ({
   id,
@@ -70,5 +80,40 @@ describe('effortFrom / withEffort', () => {
     expect(effortFrom({ effort: 3 })).toBe('');
     expect(withEffort({ maxTurns: 3 }, 'high')).toEqual({ maxTurns: 3, effort: 'high' });
     expect(withEffort({ maxTurns: 3, effort: 'high' }, '')).toEqual({ maxTurns: 3 });
+  });
+});
+
+describe('利用枠（accessPrograms と backendOptions の accessProgram）', () => {
+  const spec = (id: string, accessPrograms?: string[]): ModelSpec => ({
+    ...model(id, []),
+    ...(accessPrograms ? { accessPrograms } : {}),
+  });
+  const both = spec('gpt-6-sol', ['standard', 'daybreak_blue']);
+  const only = spec('gpt-daybreak-blue-latest', ['daybreak_blue']);
+  const standard = spec('gpt-6.2-sol', ['standard']);
+
+  it('選ばなくても使う枠は、standard を受け付けない枠が1つだけのモデルのときだけ', () => {
+    expect([both, only, standard, spec('old')].map(fixedAccessProgram)).toEqual([null, 'daybreak_blue', null, null]);
+    expect([both, only, standard].map(accessProgramChoices)).toEqual([['daybreak_blue'], [], []]);
+  });
+
+  it('モデルが受け付けない枠を指摘する（一覧に無いモデルは確かめない）', () => {
+    const codex = { ...backend, models: [both, standard], defaultModel: 'gpt-6-sol' };
+    expect(checkAccessProgram(codex, '', 'daybreak_blue')).toBeNull();
+    expect(checkAccessProgram(codex, 'gpt-6.2-sol', '')).toBeNull();
+    expect(checkAccessProgram(codex, 'gpt-6.2-sol', 'daybreak_blue')).toBe(
+      '「gpt-6.2-solの名前」では利用枠「daybreak_blue」を選べません',
+    );
+    expect(checkAccessProgram(codex, '一覧に無い', 'daybreak_blue')).toBeNull();
+  });
+
+  it('backendOptions の accessProgram を読み書きする（空なら取り除く）', () => {
+    expect(accessProgramFrom({ accessProgram: 'daybreak_blue', effort: 'low' })).toBe('daybreak_blue');
+    expect(accessProgramFrom({ accessProgram: 1 })).toBe('');
+    expect(withAccessProgram({ effort: 'low' }, 'daybreak_blue')).toEqual({
+      effort: 'low',
+      accessProgram: 'daybreak_blue',
+    });
+    expect(withAccessProgram({ effort: 'low', accessProgram: 'daybreak_blue' }, '')).toEqual({ effort: 'low' });
   });
 });
