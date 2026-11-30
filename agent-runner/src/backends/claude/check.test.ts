@@ -24,6 +24,7 @@ const request = (permissions: Permissions = ALL, options: Record<string, unknown
   type: 'run',
   id: 'j1',
   backend: 'claude',
+  dataRoot: ROOT,
   workspace: WORK,
   stateDir: join(ROOT, 'a1', 'state'),
   readableDirs: [],
@@ -42,17 +43,14 @@ const call = (policy: CanUseTool, tool: string, input: Record<string, unknown>) 
 const allowing = () => vi.fn<Judge>().mockResolvedValue({ allow: true, reason: '' });
 
 describe('operationOf', () => {
-  it('コマンド・Web ページ・作業フォルダの外への書き込みだけを確かめる', () => {
-    expect(operationOf('Bash', { command: 'npm test', description: 'テスト' }, WORK)).toEqual({
-      label: 'コマンドの実行',
-      detail: 'コマンド: npm test\n説明: テスト',
-    });
+  it('Web ページ・作業フォルダの外への書き込みだけを確かめる', () => {
     const page = operationOf('WebFetch', { url: 'https://example.com', prompt: '要約' }, WORK);
     expect(page?.detail).toBe('URL: https://example.com\nページに聞くこと: 要約');
     expect(operationOf('Write', { file_path: OUTSIDE, content: 'x' }, WORK)).toEqual({
       label: '作業フォルダの外への書き込み',
       detail: `書き込み先: ${OUTSIDE}\n内容: {"content":"x"}`,
     });
+    expect(operationOf('Bash', { command: 'npm test' }, WORK)).toBeNull();
     expect(operationOf('Write', { file_path: join(WORK, 'a.md'), content: 'x' }, WORK)).toBeNull();
     expect(operationOf('Read', { file_path: OUTSIDE }, WORK)).toBeNull();
   });
@@ -62,8 +60,9 @@ describe('checkedPolicy', () => {
   it('確かめて通すなら、そのまま許す', async () => {
     const judge = allowing();
     const onBlocked = vi.fn();
-    const result = await call(checkedPolicy(request(), judge, onBlocked), 'Bash', { command: 'npm test' });
-    expect(result).toEqual({ behavior: 'allow', updatedInput: { command: 'npm test' } });
+    const input = { url: 'https://example.com', prompt: '要約' };
+    const result = await call(checkedPolicy(request(), judge, onBlocked), 'WebFetch', input);
+    expect(result).toEqual({ behavior: 'allow', updatedInput: input });
     expect(judge).toHaveBeenCalledOnce();
     expect(onBlocked).not.toHaveBeenCalled();
   });
@@ -84,8 +83,9 @@ describe('checkedPolicy', () => {
     const policy = checkedPolicy(request({ ...ALL, writeAnywhere: false }), judge, vi.fn());
     expect(await call(policy, 'Write', { file_path: OUTSIDE, content: 'x' })).toMatchObject({ behavior: 'deny' });
     expect(await call(policy, 'Read', { file_path: join(WORK, 'a.md') })).toMatchObject({ behavior: 'allow' });
-    const noCommands = checkedPolicy(request({ ...ALL, runCommands: false }), judge, vi.fn());
-    expect(await call(noCommands, 'Bash', { command: 'ls' })).toMatchObject({ behavior: 'deny' });
+    expect(await call(checkedPolicy(request(), judge, vi.fn()), 'Bash', { command: 'ls' })).toMatchObject({
+      behavior: 'deny',
+    });
     expect(judge).not.toHaveBeenCalled();
   });
 });

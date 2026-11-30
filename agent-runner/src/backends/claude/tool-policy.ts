@@ -19,7 +19,6 @@ const REGISTERED_TOOLS = new Set([
   'LS',
   'MultiEdit',
   'NotebookEdit',
-  'Bash',
   POST_TOOL,
   COMMAND_TOOL,
 ]);
@@ -28,12 +27,10 @@ const REGISTERED_TOOLS = new Set([
 const GUILD_TOOLS = new Set([POST_TOOL, COMMAND_TOOL]);
 
 /**
- * 渡す組み込みツール。Bash は、隔離なしで渡してよい役割（rules.ts の commandMode が bash）だけ。
- * 隔離の中で動くコマンドの道具は組み込みではないので、ここには入らない（options.ts が guild サーバーに足す）
+ * 渡す組み込みツール。コマンドは認証環境を継承する組み込み Bash にはせず、options.ts が guild サーバーに足す。
  */
 export function toolsFor(permissions: Permissions): string[] {
-  const files = PERMISSION_TOOLS.flatMap(([permission, tools]) => (permissions[permission] ? [...tools] : []));
-  const granted = commandMode(permissions) === 'bash' ? [...files, 'Bash'] : files;
+  const granted = PERMISSION_TOOLS.flatMap(([permission, tools]) => (permissions[permission] ? [...tools] : []));
   return [...granted, ...MEMORY_TOOLS.filter((tool) => !granted.includes(tool))];
 }
 

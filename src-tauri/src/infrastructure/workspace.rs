@@ -13,12 +13,15 @@ use guild_application::ports::{Workspace, WorkspacePaths};
 use guild_application::{AppError, AppResult};
 use guild_domain::ids::AgentId;
 
-use super::data_dir::{safe_component, AGENTS_DIR};
+use super::data_dir::{check_managed_layout, managed_layout_message, safe_component, AGENTS_DIR};
 use super::file_manager;
 
+mod memory;
 mod messages;
 
 const MEMORY_FILE: &str = "MEMORY.md";
+/// ランナーのファイル読み取りと同じ上限。これより大きいメモは末尾のこの長さだけを読む（プロンプトに入るのは末尾だけ）。
+pub(super) const MAX_MEMORY_BYTES: u64 = 32 * 1024;
 /// エージェントに属さない実行の作業場所の置き場所（データフォルダの直下）
 const TOOLS_DIR: &str = "tools";
 /// Windows で使用中のファイルが消せないときの再試行
@@ -26,13 +29,18 @@ const REMOVE_ATTEMPTS: u32 = 5;
 const REMOVE_INTERVAL: Duration = Duration::from_millis(200);
 
 pub struct FsWorkspace {
+    data_root: PathBuf,
     agents_root: PathBuf,
     tools_root: PathBuf,
 }
 
 impl FsWorkspace {
     pub fn new(data_dir: &Path) -> Self {
-        Self { agents_root: data_dir.join(AGENTS_DIR), tools_root: data_dir.join(TOOLS_DIR) }
+        Self {
+            data_root: data_dir.to_path_buf(),
+            agents_root: data_dir.join(AGENTS_DIR),
+            tools_root: data_dir.join(TOOLS_DIR),
+        }
     }
 
     /// エージェント ID は自分で発行した UUID だが、画面から届いた文字列でもあるので、フォルダ名に使える形にしてから使う
@@ -50,12 +58,13 @@ pub fn agent_work_dir(data_dir: &Path, agent: &AgentId) -> PathBuf {
 impl Workspace for FsWorkspace {
     fn run_paths(&self, agent: &AgentId, backend: &str) -> WorkspacePaths {
         let state = self.root(agent).join("state").join(safe_component(backend));
-        WorkspacePaths { work: self.work_dir(agent), state }
+        WorkspacePaths { data_root: self.data_root.clone(), work: self.work_dir(agent), state }
     }
 
     fn prepare_scratch(&self, purpose: &str, backend: &str) -> AppResult<WorkspacePaths> {
+        check_managed_layout(&self.data_root).map_err(|error| AppError::Storage(managed_layout_message(&error)))?;
         let root = self.tools_root.join(safe_component(purpose));
-        prepare_dirs(root.join("work"), root.join("state").join(safe_component(backend)))
+        prepare_dirs(self.data_root.clone(), root.join("work"), root.join("state").join(safe_component(backend)))
     }
 
     fn work_dir(&self, agent: &AgentId) -> PathBuf {
@@ -63,7 +72,8 @@ impl Workspace for FsWorkspace {
     }
 
     fn read_memory(&self, agent: &AgentId) -> AppResult<String> {
-        match fs::read_to_string(self.work_dir(agent).join(MEMORY_FILE)) {
+        let component = safe_component(agent.as_str());
+        match memory::read_memory_file(&self.agents_root, &component, &self.work_dir(agent)) {
             Ok(text) => Ok(text),
             Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(String::new()),
             Err(error) => Err(storage(error)),
@@ -91,13 +101,13 @@ impl Workspace for FsWorkspace {
 }
 
 /// work/ を作り、state/ を作り直す
-fn prepare_dirs(work: PathBuf, state: PathBuf) -> AppResult<WorkspacePaths> {
+fn prepare_dirs(data_root: PathBuf, work: PathBuf, state: PathBuf) -> AppResult<WorkspacePaths> {
     fs::create_dir_all(&work).map_err(storage)?;
     if state.exists() {
         fs::remove_dir_all(&state).map_err(storage)?;
     }
     fs::create_dir_all(&state).map_err(storage)?;
-    Ok(WorkspacePaths { work, state })
+    Ok(WorkspacePaths { data_root, work, state })
 }
 
 fn storage(error: io::Error) -> AppError {

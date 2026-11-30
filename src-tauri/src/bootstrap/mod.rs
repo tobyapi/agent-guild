@@ -32,13 +32,16 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn Error>> {
     if let Some(file) = &log_file {
         log::info!("ログ: {}", file.display());
     }
-    let paths = paths::resolve(&handle)?;
+    let mut paths = paths::resolve(&handle)?;
     log::info!("データフォルダ: {}（{:?}）", paths.data_dir.display(), paths.source);
     // 利用者に見える文字列（復旧モードの理由を含む）を作る前に、いまの言語を決める
     let language = saved_language(&paths.config_dir);
     locale::set_current(language.unwrap_or_default());
     let state = match boot::open(&paths) {
-        Ok(opened) => assemble::ready(&handle, &paths, opened, language)?,
+        Ok(opened) => {
+            paths.data_dir.clone_from(&opened.data_dir);
+            assemble::ready(&handle, &paths, opened, language)?
+        }
         Err(mut boot) => {
             if let Some(recovery) = &mut boot.conversion {
                 recovery.log_path = log_file.map(|path| path.display().to_string());

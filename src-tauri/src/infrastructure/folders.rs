@@ -8,7 +8,9 @@ use guild_application::{AppError, AppResult};
 
 use guild_domain::locale;
 
-use super::data_dir::{is_empty_folder, read_marker, MarkerState, DB_FILE};
+use super::data_dir::{
+    check_managed_layout, is_empty_folder, managed_layout_message, read_marker, MarkerState, DB_FILE,
+};
 use super::file_manager;
 use super::sqlite::{inspect_database, OpenError};
 
@@ -73,6 +75,9 @@ impl Folders for FsFolders {
 }
 
 fn folder_state(dir: &Path, current: bool) -> AppResult<FolderState> {
+    if let Err(error) = check_managed_layout(dir) {
+        return Ok(FolderState::IncompatibleGuild(managed_layout_message(&error)));
+    }
     let empty = is_empty_folder(dir).map_err(|e| AppError::Storage(e.to_string()))?;
     if empty {
         return Ok(FolderState::Empty);

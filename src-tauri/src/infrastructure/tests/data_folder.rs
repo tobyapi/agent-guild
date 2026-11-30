@@ -74,3 +74,34 @@ fn inspect_flags_the_current_nested_and_default_folders() {
     assert!(folders.inspect(&current.0.join("inner")).unwrap().is_nested);
     assert!(folders.inspect(&default.0).unwrap().is_default);
 }
+
+#[cfg(unix)]
+#[test]
+fn inspect_rejects_links_in_managed_layout_entries() {
+    use std::os::unix::fs::symlink;
+
+    for relative in [
+        "guild.db-wal",
+        "agents",
+        "agents/a1/work",
+        "agents/a1/state/codex",
+        "agents/a1/state/codex/cache",
+        "tools",
+        "tools/frames/work",
+        "attachments/c1/image.png",
+        "frames/frame.png",
+        "backgrounds/theme.png",
+    ] {
+        let current = TempDir::new("link-current");
+        let target = TempDir::new("link-target");
+        let outside = TempDir::new("link-outside");
+        write_marker(&target.0).unwrap();
+        drop(Database::open(&target.0.join("guild.db")).unwrap());
+        let linked = target.0.join(relative);
+        fs::create_dir_all(linked.parent().unwrap()).unwrap();
+        symlink(&outside.0, &linked).unwrap();
+
+        let state = FsFolders::new(current.0.clone(), current.0.clone()).inspect(&target.0).unwrap().state;
+        assert!(matches!(state, FolderState::IncompatibleGuild(_)), "accepted linked {relative}");
+    }
+}

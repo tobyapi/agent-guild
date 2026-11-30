@@ -15,6 +15,7 @@ const RUN = {
   type: 'run',
   id: 'job-1',
   backend: 'claude',
+  dataRoot: '/data',
   workspace: '/data/agents/a1/work',
   stateDir: '/data/agents/a1/state/claude',
   readableDirs: ['/data/agents/a0/work'],
@@ -78,6 +79,7 @@ describe('decodeRequest', () => {
 
   it.each([
     ['permissions に runCommands がない', { permissions: { ...PERMISSIONS, runCommands: undefined } }],
+    ['dataRoot がない', { dataRoot: undefined }],
     ['skills の要素が欠けている', { skills: [{ name: 'x' }] }],
     ['skills が配列でない', { skills: {} }],
     ['skills の dir がない', { skills: [{ name: 'x', description: 'd', body: 'b' }] }],
@@ -109,11 +111,12 @@ describe('decodeRequest', () => {
     expect(decodeRequest({ type: 'login', id: 'login-1' })).toMatchObject({ ok: false, id: 'login-1' });
   });
 
-  it('image は文字列の6項目・skills と id を持つ（output が空・欠けた項目・不正な skills は不正。未知のフィールドは捨てる）', () => {
+  it('image は文字列の7項目・skills と id を持つ（output が空・欠けた項目・不正な skills は不正。未知のフィールドは捨てる）', () => {
     const image = {
       type: 'image',
       id: 'frame-1',
       backend: 'codex',
+      dataRoot: '/data',
       workspace: '/w',
       stateDir: '/s',
       systemPrompt: 'sys',

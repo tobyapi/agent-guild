@@ -16,7 +16,7 @@ export const zhHant: Messages<typeof ja> = {
   maxTurnsReached: '已達回合數上限（{maxTurns}），本次回覆已停止。',
   operationCheckLabel: '操作確認',
   operationCheckDescription:
-    '在執行命令、開啟網頁或寫入工作資料夾之外之前，用小模型（Haiku）確認是否符合請求，可疑時停止（不詢問人類）',
+    '在開啟網頁或寫入工作資料夾之外之前，用小模型（Haiku）確認是否符合請求，可疑時停止（不詢問人類）',
   runFailed: '無法執行 Claude（{detail}）',
   hintAuth: 'Claude 驗證失敗。請在終端機中執行 `claude` 登入，或設定環境變數 ANTHROPIC_API_KEY。',
   hintRateLimit: '由於 Claude 的使用上限、速率限制或壅塞，無法執行。請稍候再傳送訊息。',
@@ -27,5 +27,5 @@ export const zhHant: Messages<typeof ja> = {
   imageType: '不支援的圖片格式: {type}',
   imageRead: '無法讀取附件圖片（{path}）',
   ruleWrite: '如果允許寫入工作區之外，也請允許寫入檔案',
-  ruleBash: '允許執行命令後，將無法阻止檔案讀寫（包括工作區之外）與網路存取',
+  ruleCommandSandbox: '應用程式無法建立作業系統隔離，因此命令不可用',
 };

@@ -140,6 +140,7 @@ pub(super) fn request(request: RuntimeRequest) -> runner::RunRequest {
     runner::RunRequest {
         timeout_minutes: request.timeout_minutes,
         backend: request.backend,
+        data_root: request.data_root,
         workspace: request.workspace,
         state_dir: request.state_dir,
         prepare_workspace: true,
@@ -159,6 +160,7 @@ pub(super) fn request(request: RuntimeRequest) -> runner::RunRequest {
 pub(super) fn image_request(request: ImageRuntimeRequest) -> runner::ImageRequest {
     runner::ImageRequest {
         backend: request.backend,
+        data_root: request.data_root,
         workspace: request.workspace,
         state_dir: request.state_dir,
         system_prompt: request.system_prompt,

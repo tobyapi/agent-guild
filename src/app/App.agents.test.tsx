@@ -156,7 +156,8 @@ it('役割で権限が固定され、バックエンドを変えても個別ス�
   expect(within(openDialog()).getByRole('heading', { name: 'コハク を編集' })).toBeTruthy();
   expect(enabledPermissions()).toEqual(['ファイルを読む', '作業フォルダの外も読む', 'ファイルを書く', 'スキルを使う']);
   fireEvent.click(within(openDialog()).getByRole('radio', { name: /^作業者/ }));
-  expect(enabledPermissions()).toEqual(permissions);
+  expect(grantedPermissions()).toEqual(permissions);
+  expect(enabledPermissions()).toEqual(permissions.filter((name) => name !== 'コマンドを実行'));
   fireEvent.click(within(openDialog()).getByRole('button', { name: '保存' }));
   await advance(1000);
   expect(screen.queryByRole('dialog')).toBeNull();

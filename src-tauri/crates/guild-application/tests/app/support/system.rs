@@ -20,11 +20,19 @@ pub struct FakeWorkspace {
 impl Workspace for FakeWorkspace {
     fn run_paths(&self, agent: &AgentId, backend: &str) -> WorkspacePaths {
         let root = PathBuf::from("/ws").join(agent.as_str());
-        WorkspacePaths { work: root.join("work"), state: root.join("state").join(backend) }
+        WorkspacePaths {
+            data_root: PathBuf::from("/"),
+            work: root.join("work"),
+            state: root.join("state").join(backend),
+        }
     }
     fn prepare_scratch(&self, purpose: &str, backend: &str) -> AppResult<WorkspacePaths> {
         let root = PathBuf::from("/ws").join(purpose);
-        Ok(WorkspacePaths { work: root.join("work"), state: root.join("state").join(backend) })
+        Ok(WorkspacePaths {
+            data_root: PathBuf::from("/"),
+            work: root.join("work"),
+            state: root.join("state").join(backend),
+        })
     }
     fn work_dir(&self, agent: &AgentId) -> PathBuf {
         PathBuf::from("/ws").join(agent.as_str()).join("work")

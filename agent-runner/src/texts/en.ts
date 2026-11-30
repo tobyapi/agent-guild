@@ -30,6 +30,7 @@ export const en: Messages<typeof ja> = {
   keyFormat: 'Enter the API key as a single line of up to 2560 bytes.',
   skillName: 'Invalid skill name: {name}',
   skillDuplicate: 'Duplicate skill name: {name}',
+  skillDestination: 'The skill destination cannot contain links',
   skillAssetsLimit: 'Skill {name} exceeds the limit for attached files ({megabytes}MB / {files} files in total)',
   skillDir: 'Cannot read the folder of skill {name} (an absolute folder path is required): {dir}',
   skillAssetOutside: 'Attached file points outside the destination: {path}',

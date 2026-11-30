@@ -16,7 +16,7 @@ export function setBackendAuthMode(backend: string, mode: BackendAuthMode): void
 
 export async function claudeAuthEnvironment(env: NodeJS.ProcessEnv): Promise<Record<string, string>> {
   if (backendAuthMode('claude') === 'desktop') return withoutSecrets(env, (name) => name !== 'ANTHROPIC_API_KEY');
-  const credentials = await apiKeyEnvironment('claude', 'ANTHROPIC_API_KEY');
+  const credentials = await apiKeyEnvironment('claude', 'ANTHROPIC_API_KEY', env);
   if (!credentials.ANTHROPIC_API_KEY?.trim()) throw new Error('Claude API key is required in API mode');
   return {
     ...withoutSecrets(env, (name) => name !== 'ANTHROPIC_API_KEY'),

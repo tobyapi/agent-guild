@@ -34,6 +34,7 @@ pub fn request(prompt: &str) -> RunRequest {
     RunRequest {
         timeout_minutes: None,
         backend: "fake".to_owned(),
+        data_root: r"C:\data".into(),
         workspace: r"C:\data\agents\a1\work".into(),
         state_dir: r"C:\data\agents\a1\state\fake".into(),
         prepare_workspace: true,
