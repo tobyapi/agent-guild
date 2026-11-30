@@ -20,6 +20,7 @@ export const zhHant: Messages<typeof ja> = {
   imageExportFailed: '無法匯出圖片',
   effortUnsupported: '「{model}」不支援選擇推理強度',
   effortInvalid: '「{model}」不支援推理強度「{effort}」',
+  accessProgramInvalid: '「{model}」不支援使用範圍「{program}」',
   skillNameRule:
     '只能使用小寫英文字母、數字和連字號，最多 {max} 個字元（開頭和結尾不能是連字號，也不能連續使用連字號）',
   skillNameProblem: '技能名稱{rule}',

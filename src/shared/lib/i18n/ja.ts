@@ -18,6 +18,7 @@ export const ja = {
   imageExportFailed: '画像を書き出せませんでした',
   effortUnsupported: '「{model}」では推論の深さを選べません',
   effortInvalid: '「{model}」では推論の深さ「{effort}」を選べません',
+  accessProgramInvalid: '「{model}」では利用枠「{program}」を選べません',
   skillNameRule:
     '英小文字・数字・ハイフンで {max} 文字以内（先頭と末尾にハイフンは使えず、ハイフンを続けることもできません）',
   skillNameProblem: 'スキル名は{rule}',

@@ -24,6 +24,7 @@ fn model(id: &str, efforts: &[&str]) -> ModelSpec {
         efforts: efforts.iter().map(|effort| (*effort).to_owned()).collect(),
         default_effort: None,
         tools: None,
+        access_programs: None,
     }
 }
 
@@ -76,4 +77,28 @@ fn effort_for_an_unlisted_model_is_kept() {
     );
     let unknown_catalog = saved(&backend("codex"), "", json!({ "effort": "high" }));
     assert_eq!(unknown_catalog, Ok(json!({ "effort": "high" })), "モデルの一覧が分からない");
+}
+
+#[test]
+fn access_program_must_be_one_the_model_offers() {
+    let mut info = backend("codex");
+    let with_programs = |id: &str, programs: &[&str]| ModelSpec {
+        access_programs: Some(programs.iter().map(|program| (*program).to_owned()).collect()),
+        ..model(id, &["low"])
+    };
+    info.models = vec![
+        with_programs("gpt-6-sol", &["standard", "daybreak_blue"]),
+        with_programs("gpt-daybreak-blue-latest", &["daybreak_blue"]),
+        model("gpt-6.2-sol", &["low"]),
+    ];
+    info.default_model = "gpt-6-sol".to_owned();
+    let daybreak = json!({ "accessProgram": "daybreak_blue" });
+    assert_eq!(saved(&info, "gpt-6-sol", daybreak.clone()), Ok(daybreak.clone()));
+    assert_eq!(saved(&info, "", daybreak.clone()), Ok(daybreak.clone()), "空なら既定のモデルで確かめる");
+    assert_eq!(saved(&info, "gpt-daybreak-blue-latest", daybreak.clone()), Ok(daybreak.clone()));
+    assert!(saved(&info, "gpt-6.2-sol", daybreak.clone()).is_err(), "枠を申告しないモデルでは選べない");
+    assert!(saved(&info, "gpt-daybreak-blue-latest", json!({ "accessProgram": "standard" })).is_err());
+    assert!(saved(&info, "gpt-6-sol", json!({ "accessProgram": true })).is_err());
+    assert_eq!(saved(&info, "自由入力のモデル", daybreak.clone()), Ok(daybreak), "一覧に無いモデルは文字列なら残す");
+    assert_eq!(saved(&info, "gpt-6-sol", json!({ "accessProgram": null })), Ok(json!({})));
 }

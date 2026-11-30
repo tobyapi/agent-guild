@@ -40,10 +40,18 @@ export interface ModelSpec {
   defaultEffort: string | null;
   /** アプリがこのモデルへ道具を提供できるか（BackendInfo.toolsOption のあるバックエンドで使う）。省略時は非対応 */
   tools?: boolean;
+  /**
+   * 選べる利用枠（Codex の Cyber のアクセスプログラム。例: standard・daybreak_blue）。省略時は枠を選べない。
+   * standard を含まず枠が1つだけのモデル（daybreak_blue 専用など）は、枠を選ばなくてもその枠で動く
+   */
+  accessPrograms?: string[];
 }
 
 /** Agent.backendOptions の推論の深さのキー（値は、選んだモデルの ModelSpec.efforts のどれか） */
 export const EFFORT_OPTION = 'effort';
+
+/** Agent.backendOptions の利用枠のキー（値は、選んだモデルの ModelSpec.accessPrograms のどれか。なければ既定の枠） */
+export const ACCESS_PROGRAM_OPTION = 'accessProgram';
 
 export interface BackendInfo {
   id: BackendId;

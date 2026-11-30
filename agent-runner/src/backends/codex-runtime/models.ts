@@ -41,13 +41,30 @@ export function parseModels(raw: unknown): ModelSpec[] {
     .filter(isObject)
     .filter((model) => text(model.slug) !== '' && text(model.visibility) !== 'hide')
     .sort((a, b) => priority(a) - priority(b))
-    .map((model) => ({
-      id: text(model.slug),
-      label: text(model.display_name) || text(model.slug),
-      description: text(model.description),
-      efforts: efforts(model.supported_reasoning_levels),
-      defaultEffort: text(model.default_reasoning_level) || null,
-    }));
+    .map((model) => {
+      const programs = accessPrograms(model.available_access_programs);
+      return {
+        id: text(model.slug),
+        label: text(model.display_name) || text(model.slug),
+        description: text(model.description),
+        efforts: efforts(model.supported_reasoning_levels),
+        defaultEffort: text(model.default_reasoning_level) || null,
+        ...(programs.length > 0 ? { accessPrograms: programs } : {}),
+      };
+    });
+}
+
+/** Codex SDK が受け付ける利用枠（Cyber のアクセスプログラム。ターンごとに --cyber-access-program で渡す） */
+export const CODEX_ACCESS_PROGRAMS = ['standard', 'daybreak_blue', 'daybreak_red'] as const;
+
+/** available_access_programs.cyber のうち、SDK が受け付けるもの */
+function accessPrograms(raw: unknown): string[] {
+  const cyber = isObject(raw) ? raw.cyber : undefined;
+  if (!Array.isArray(cyber)) return [];
+  return cyber.filter(
+    (program): program is string =>
+      typeof program === 'string' && (CODEX_ACCESS_PROGRAMS as readonly string[]).includes(program),
+  );
 }
 
 function priority(model: Json): number {

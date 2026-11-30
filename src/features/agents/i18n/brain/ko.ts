@@ -14,6 +14,11 @@ export const ko: Messages<typeof ja> = {
   effortLabel: '추론 깊이',
   effortHint: '깊을수록 충분히 생각한 뒤 답합니다(시간과 사용량이 늘어납니다).',
   effortUnavailable: '{effort} (이 모델에서는 선택할 수 없습니다)',
+  accessProgramLabel: '이용 범위',
+  accessProgramHint:
+    'Daybreak Blue는 OpenAI의 보안 작업용 이용 범위입니다. 표준 범위에서 막히기 쉬운 보안 작업을 맡길 수 있습니다(계정에서 사용할 수 있는 경우에만).',
+  accessProgramUnavailable: '{program}(이 모델에서는 선택할 수 없음)',
+  defaultAccessProgram: '기본값(표준)',
   defaultModelAuto: '기본값 (백엔드에 맡김)',
   defaultEffortAuto: '기본값 (모델에 맡김)',
   defaultNamed: '기본값 ({value})',

@@ -20,6 +20,7 @@ export const en: Messages<typeof ja> = {
   imageExportFailed: "Couldn't export the image",
   effortUnsupported: '"{model}" does not support choosing a reasoning effort',
   effortInvalid: '"{model}" does not support the reasoning effort "{effort}"',
+  accessProgramInvalid: '"{model}" does not support the access program "{program}"',
   skillNameRule:
     'must be up to {max} lowercase letters, digits, and hyphens (no hyphens at the start or end, and no consecutive hyphens)',
   skillNameProblem: 'The skill name {rule}',

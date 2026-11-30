@@ -9,6 +9,10 @@ export const ja = {
   runFailed: 'Codex の実行に失敗しました（{detail}）',
   longPath:
     'Windows ではパスが 260 文字を超えると Codex CLI を起動できません。プロジェクトを短いパスに置いてください。',
+  daybreakModel:
+    'このモデルは Daybreak Blue 枠では使えません。役割の編集で利用枠を「既定」に戻すか、Daybreak Blue 枠に対応したモデルを選んでください。',
+  cyberFlagged:
+    'セキュリティの作業なら、役割の編集で Daybreak Blue 枠に対応したモデルを選び、利用枠を「Daybreak Blue」にすると通ることがあります。',
   drawing: '画像を描いています…',
   imageMissing:
     'Codex は画像を作らずに終わりました。画像の生成は、Codex に ChatGPT アカウントでログインしているときに使えます（API キーでのログインやプランによっては使えません）。ログインを確かめて、もう一度お試しください。',

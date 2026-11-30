@@ -16,6 +16,7 @@ fn catalog() -> BackendInfo {
                 efforts: vec!["low".to_owned(), "high".to_owned()],
                 default_effort: Some("low".to_owned()),
                 tools: None,
+                access_programs: None,
             },
             ModelSpec {
                 id: "fixed-model".to_owned(),
@@ -24,6 +25,7 @@ fn catalog() -> BackendInfo {
                 efforts: Vec::new(),
                 default_effort: None,
                 tools: None,
+                access_programs: None,
             },
         ],
         ..backend("claude")

@@ -13,6 +13,11 @@ export const ja = {
   effortLabel: '推論の深さ',
   effortHint: '深いほど、よく考えてから答えます（時間と使用量が増えます）。',
   effortUnavailable: '{effort}（このモデルでは選べません）',
+  accessProgramLabel: '利用枠',
+  accessProgramHint:
+    'Daybreak Blue は OpenAI のセキュリティ作業向けの枠です。標準の枠では止められやすいセキュリティの作業を頼めます（アカウントで使える場合だけ）。',
+  accessProgramUnavailable: '{program}（このモデルでは選べません）',
+  defaultAccessProgram: '既定（標準）',
   defaultModelAuto: '既定（バックエンドに任せる）',
   defaultEffortAuto: '既定（モデルに任せる）',
   defaultNamed: '既定（{value}）',

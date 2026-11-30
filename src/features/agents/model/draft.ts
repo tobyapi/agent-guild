@@ -2,7 +2,7 @@
 import { DEFAULT_VOICE, migrateStoredVoiceMode } from '@/shared/lib/voice';
 import type { VoiceSettings } from '@/shared/types/domain';
 import { presetColor } from '@/shared/lib/colors';
-import { checkEffort, effortFrom } from '@/shared/lib/models';
+import { accessProgramFrom, checkAccessProgram, checkEffort, effortFrom } from '@/shared/lib/models';
 import { PERMISSION_ORDER, permissionRuleProblem } from '@/shared/lib/permissions';
 import type {
   Agent,
@@ -35,6 +35,8 @@ export interface AgentDraft {
   model: string;
   /** 推論の深さ（空なら既定。backendOptions の effort に保存する） */
   effort: string;
+  /** 利用枠（空なら既定。backendOptions の accessProgram に保存する） */
+  accessProgram: string;
   /** バックエンド固有設定の入力値（OptionSpec.key → 値） */
   optionValues: OptionValues;
   /** 保存されていた backendOptions（バックエンドの一覧が届いていないときにそのまま保つ） */
@@ -140,6 +142,7 @@ export function newDraft(
     backend: '',
     model: '',
     effort: '',
+    accessProgram: '',
     optionValues: {},
     storedOptions: {},
     autonomyIntervalMin: String(DEFAULT_INTERVAL_MIN),
@@ -165,6 +168,7 @@ export function draftFromAgent(agent: Agent, backends: readonly BackendInfo[]): 
     backend: agent.backend,
     model: agent.model,
     effort: effortFrom(agent.backendOptions),
+    accessProgram: accessProgramFrom(agent.backendOptions),
     optionValues: optionValuesFrom(specs, agent.backendOptions),
     storedOptions: agent.backendOptions,
     permissions: agent.permissions,
@@ -188,14 +192,15 @@ export function putHeadTag(draft: AgentDraft, tag: string): AgentDraft {
   return { ...draft, tags: [tag, ...draft.tags.filter((other) => tagKey(other) !== tagKey(tag))] };
 }
 
-/** バックエンドを変える。モデル・推論の深さ・固有設定はバックエンドごとに違うので既定に戻す */
+/** バックエンドを変える。モデル・推論の深さ・利用枠・固有設定はバックエンドごとに違うので既定に戻す */
 export function changeBackend(draft: AgentDraft, backend: string): AgentDraft {
   if (draft.backend === backend) return draft;
-  return { ...draft, backend, model: '', effort: '', optionValues: {}, storedOptions: {} };
+  return { ...draft, backend, model: '', effort: '', accessProgram: '', optionValues: {}, storedOptions: {} };
 }
 
-/** モデルを変える。いまの推論の深さが新しいモデルで選べなければ既定に戻す */
+/** モデルを変える。いまの推論の深さ・利用枠が新しいモデルで選べなければ既定に戻す */
 export function changeModel(draft: AgentDraft, model: string, backend: BackendInfo | undefined): AgentDraft {
   const effort = checkEffort(backend, model, draft.effort) === null ? draft.effort : '';
-  return { ...draft, model, effort };
+  const accessProgram = checkAccessProgram(backend, model, draft.accessProgram) === null ? draft.accessProgram : '';
+  return { ...draft, model, effort, accessProgram };
 }

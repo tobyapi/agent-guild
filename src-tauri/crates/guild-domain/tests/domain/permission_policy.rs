@@ -117,6 +117,7 @@ fn a_tools_option_requires_explicit_opt_in_and_a_tool_capable_model() {
         efforts: vec![],
         default_effort: None,
         tools: Some(true),
+        access_programs: None,
     }];
     info.options = vec![OptionSpec {
         key: "enableTools".to_owned(),
