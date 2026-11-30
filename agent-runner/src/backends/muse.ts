@@ -68,6 +68,7 @@ export function museProvider(stateDir: string, env: NodeJS.ProcessEnv = process.
   if (!env.MODEL_API_KEY?.trim()) throw new BackendError('auth', t('providerKeyRequired', { envVar: API_KEY.envVar }));
   return {
     label: 'Muse Spark',
+    home: 'provider',
     catalog: catalog(),
     failure,
     env: { ...withoutSecrets(env, (name) => name === 'MODEL_API_KEY'), CODEX_HOME: join(stateDir, 'muse-codex') },

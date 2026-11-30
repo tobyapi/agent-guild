@@ -15,12 +15,13 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
 /** PNG の先頭の8バイトに text を続けたもの（中身の検査はアプリが行うので、ランナーは先頭だけ見る） */
 export const png = (text: string): Buffer => Buffer.concat([PNG_SIGNATURE, Buffer.from(text)]);
 
-/** stream は Codex SDK のモックの runStreamed */
-export function codexImageHarness(stream: Mock) {
+/** stream は Codex SDK のモックの runStreamed。runtimeHome は SDK に渡した実行ごとの CODEX_HOME。 */
+export function codexImageHarness(stream: Mock, runtimeHome: () => string | undefined = () => undefined) {
   let home = '';
   let root = '';
+  const activeHome = (): string => runtimeHome() || home;
   return {
-    home: (): string => home,
+    home: activeHome,
     /** workspaceName は一時フォルダの中の作業場所の名前 */
     request: (workspaceName = 'work'): ImageRequest => ({
       type: 'image',
@@ -51,7 +52,7 @@ export function codexImageHarness(stream: Mock) {
     },
     /** Codex の画像の生成が $CODEX_HOME/generated_images/<スレッド>/ に保存した画像（time は更新時刻） */
     async savePng(thread: string, name: string, bytes: string | Buffer, time: number): Promise<void> {
-      const dir = join(home, 'generated_images', thread);
+      const dir = join(activeHome(), 'generated_images', thread);
       await mkdir(dir, { recursive: true });
       await writeFile(join(dir, name), bytes);
       await utimes(join(dir, name), time, time);

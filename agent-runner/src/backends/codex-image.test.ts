@@ -26,7 +26,12 @@ vi.mock('./codex-runtime/executable.ts', () => ({
 }));
 import { codexAdapter } from './codex.ts';
 
-const harness = codexImageHarness(mock.stream);
+const harness = codexImageHarness(mock.stream, () => {
+  const options = mock.construct.mock.calls[mock.construct.mock.calls.length - 1]?.[0] as
+    | { env?: Record<string, string> }
+    | undefined;
+  return options?.env?.CODEX_HOME;
+});
 beforeEach(harness.setUp);
 afterEach(harness.tearDown);
 
@@ -44,11 +49,13 @@ describe('Codex の image が出来上がった PNG を受け取る', () => {
     });
     expect(await draw()).toBeNull();
     expect(await readFile(harness.request().output)).toEqual(png('delivered 64px'));
+    expect(harness.home()).not.toBe(process.env.CODEX_HOME);
+    expect(existsSync(harness.home())).toBe(false);
   });
 
   it('保存されなければ、このスレッドのフォルダで最後に保存された PNG を写す（ほかのスレッドの画像は使わない）', async () => {
-    await harness.savePng('another-thread', 'exec-z.png', 'other', 3000);
     harness.stream('done', async () => {
+      await harness.savePng('another-thread', 'exec-z.png', 'other', 3000);
       await harness.savePng(THREAD, 'exec-a.png', 'first', 1000);
       await harness.savePng(THREAD, 'exec-b.png', 'second', 2000);
       await writeFile(join(harness.home(), 'generated_images', THREAD, 'notes.txt'), 'x');

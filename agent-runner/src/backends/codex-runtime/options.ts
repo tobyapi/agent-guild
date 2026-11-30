@@ -22,6 +22,17 @@ import { t } from './texts/index.ts';
 /** developer_instructions はコマンドライン引数で渡るので、Windows のコマンドラインの上限（32767 文字）に収める */
 export const MAX_SYSTEM_PROMPT_LENGTH = 24_000;
 
+/** 通常の会話で利用者の設定から有効にしてはならない、外部権限を持ちうる機能。 */
+export const DISABLED_USER_FEATURES = {
+  apps: false,
+  plugins: false,
+  multi_agent: false,
+  multi_agent_v2: false,
+  browser_use: false,
+  computer_use: false,
+  in_app_browser: false,
+} as const;
+
 export function codexConfig(
   request: RunRequest,
   platform: NodeJS.Platform = process.platform,
@@ -33,6 +44,8 @@ export function codexConfig(
     developer_instructions: request.systemPrompt,
     // 作業場所の AGENTS.md は読まない（エージェントが書き換えて次の実行に影響させないため）
     project_doc_max_bytes: 0,
+    // CODEX_HOME の隔離に加えて、利用者の Apps・plugins と外部操作の入口を明示的に切る
+    features: { ...DISABLED_USER_FEATURES },
     // 書き込みは作業場所だけ（既定では TMPDIR と /tmp にも書ける）
     sandbox_workspace_write: { exclude_tmpdir_env_var: true, exclude_slash_tmp: true },
     // コマンドには秘密らしい環境変数を渡さない（Codex 自身は認証に使うので、Codex のプロセスには渡す）

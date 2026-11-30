@@ -32,6 +32,7 @@ import { runCodex, type CodexProvider } from '../codex-runtime.ts';
 
 const provider: CodexProvider = {
   label: 'fixture',
+  home: 'provider',
   config: { windows: { sandbox: 'unelevated' } },
   env: {},
   catalog: { models: [], defaultModel: '' },

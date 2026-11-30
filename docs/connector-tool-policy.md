@@ -24,4 +24,13 @@ SDK 0.3.319 の sdk.d.ts:2407-2415 に strictMcpConfig、:2854-2869 に実行前
 CLI は利用者のものを探して使う（executable.ts）。SDK 同梱の CLI と実際に選ばれる CLI の版は一致するとは限らない。
 テストは架空の名前をローカルの判定へ渡す。実際の Gmail 等は呼ばない。実 CLI でのフック実行と、起動後の一覧の確認は別途必要。
 
-この変更の判定入口は Claude 用。Codex は別の config と SDK を使い、このフックを通らない。Codex の Apps/MCP、Web 閲覧、Bash の通信やプロンプトによる持ち出し全体を、この変更で防げるとは扱わない。
+## Codex の通常実行
+
+通常の Codex 会話・画像・背景生成は実行ごとの新しい `CODEX_HOME` を使い、デスクトップ方式の `auth.json` だけを写す。利用者の
+`config.toml`・Apps・plugins・MCP サーバー・全体スキルは持ち込まず、Apps・plugins と外部操作の機能も config で
+明示的に無効にする。API キー方式では認証ファイルも写さない。予期しない `mcp_tool_call` イベントは途中経過として
+扱わず、その実行を失敗させる。
+
+Muse はアプリが作る専用 `CODEX_HOME` と provider config を使うため、この実行ごとの置き換えは行わない。Codex の
+Web 閲覧と Bash の通信は引き続き役割の権限と sandbox の設定で制御し、プロンプトによる持ち出し全体をこの変更だけで
+防げるとは扱わない。

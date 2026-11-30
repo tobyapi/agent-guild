@@ -9,11 +9,16 @@ const fake = vi.hoisted(() => ({
   prompt: '',
   options: {},
   config: {},
+  home: '',
 }));
 vi.mock('@openai/codex-sdk', () => ({
   Codex: class {
-    constructor(options: { config: Record<string, unknown> }) {
+    constructor(options: {
+      config: Record<string, unknown>;
+      env: Record<string, string> & { CODEX_HOME: string };
+    }) {
       fake.config = options.config;
+      fake.home = options.env.CODEX_HOME;
     }
     startThread(options: Record<string, unknown>) {
       fake.options = options;
@@ -37,7 +42,7 @@ vi.mock('../backends/codex-runtime/executable.ts', () => ({ findCodex: () => ({ 
 vi.mock('../backends/command-sandbox.ts', () => ({ prepareCommandSandbox: () => Promise.resolve(true) }));
 vi.mock('../backends/auth-mode.ts', () => ({
   backendAuthMode: () => 'desktop',
-  codexAuthEnvironment: () => Promise.resolve({}),
+  codexAuthEnvironment: () => Promise.resolve({ OPENAI_API_KEY: 'test-key' }),
 }));
 import { codexBackground } from './codex.ts';
 
@@ -53,8 +58,12 @@ it('uses a new background workspace and removes it after reading only its fixed 
     approvalPolicy: 'never',
     networkAccessEnabled: false,
   });
-  expect(fake.config).toMatchObject({ features: { image_generation: true }, project_doc_max_bytes: 0 });
+  expect(fake.config).toMatchObject({
+    features: { image_generation: true, apps: false, plugins: false, multi_agent: false, multi_agent_v2: false },
+    project_doc_max_bytes: 0,
+  });
   expect(existsSync(fake.workspace)).toBe(false);
+  expect(existsSync(fake.home)).toBe(false);
 });
 it('removes its workspace when the SDK fails', async () => {
   fake.fail = true;
