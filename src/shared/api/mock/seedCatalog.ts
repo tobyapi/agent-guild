@@ -35,7 +35,7 @@ export const MOCK_BACKENDS: BackendInfo[] = [
       readAnywhere: true,
       writeFiles: true,
       writeAnywhere: true,
-      runCommands: true,
+      runCommands: false,
       skills: true,
     },
     status: 'ready',
@@ -58,10 +58,7 @@ export const MOCK_BACKENDS: BackendInfo[] = [
         default: false,
       },
     ],
-    permissionRules: [
-      { when: 'writeAnywhere', requires: ['writeFiles'] },
-      { when: 'runCommands', requires: ['readFiles', 'writeFiles', 'writeAnywhere', 'webFetch', 'webSearch'] },
-    ],
+    permissionRules: [{ when: 'writeAnywhere', requires: ['writeFiles'] }],
     leakRisks: [
       ['readFiles', 'writeAnywhere', 'webFetch'],
       ['readFiles', 'readAnywhere', 'webFetch'],

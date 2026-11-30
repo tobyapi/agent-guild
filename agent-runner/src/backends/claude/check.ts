@@ -1,5 +1,5 @@
-// 操作の確認を canUseTool に組み込む。パスの判定（permissions.ts）を通ったもののうち、外に影響する操作（コマンドの実行・
-// Web ページを開く・作業フォルダの外への書き込み）をモデルに確かめる（judge.ts）。止めたら理由をエージェントに返し、
+// 操作の確認を canUseTool に組み込む。パスの判定（permissions.ts）を通ったもののうち、外に影響する操作（Web ページを開く・
+// 作業フォルダの外への書き込み）をモデルに確かめる（judge.ts）。止めたら理由をエージェントに返し、
 // チャットにも知らせる（人間には聞かない）。backendOptions の operationCheck で切れる（既定は確かめる）。
 
 import type { CanUseTool, PermissionResult } from '@anthropic-ai/claude-agent-sdk';
@@ -13,7 +13,7 @@ import { unregisteredToolDenial } from './tool-policy.ts';
 export const OPERATION_CHECK_OPTION = 'operationCheck';
 
 /** 確かめるので、確認なしでは許さないツールと、その権限（パスがないので permissions.ts は扱わない） */
-export const CHECKED_TOOLS: Readonly<Record<string, keyof Permissions>> = { Bash: 'runCommands', WebFetch: 'webFetch' };
+export const CHECKED_TOOLS: Readonly<Record<string, keyof Permissions>> = { WebFetch: 'webFetch' };
 
 /** 判定に見せる中身の長さの上限（1項目あたり） */
 const DETAIL_LIMIT = 2000;
@@ -24,14 +24,6 @@ export function checksOperations(request: RunRequest): boolean {
 
 /** 確かめる操作。確かめないもの（読み取り・作業フォルダの中への書き込みなど）は null */
 export function operationOf(toolName: string, input: Record<string, unknown>, workspace: string): Operation | null {
-  if (toolName === 'Bash')
-    return {
-      label: 'コマンドの実行',
-      detail: lines([
-        ['コマンド', input.command],
-        ['説明', input.description],
-      ]),
-    };
   if (toolName === 'WebFetch')
     return {
       label: 'Web ページを開く',

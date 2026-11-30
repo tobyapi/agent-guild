@@ -79,13 +79,17 @@ describe('enumerablePaths', () => {
 });
 
 describe('sandboxEnv', () => {
-  it('秘密らしい変数を除き、ホームと設定・一時ファイルの場所を専用のホームに向ける', () => {
+  it('必要な変数だけを許し、名前に秘密らしい語がない資格情報も除いて専用ホームを使う', () => {
     const env = sandboxEnv(
       {
         PATH: 'tools',
         SystemRoot: windows,
+        LANG: 'ja',
         OPENAI_API_KEY: 'secret',
         GITHUB_TOKEN: 'secret',
+        DATABASE_URL: 'postgres://user:password@example.test/database',
+        AWS_REGION: 'us-east-1',
+        CLAUDE_CODE_USE_BEDROCK: '1',
         UserProfile: 'C:\\Users\\me',
         AppData: 'C:\\Users\\me\\AppData\\Roaming',
         LOCALAPPDATA: 'C:\\Users\\me\\AppData\\Local',
@@ -93,8 +97,9 @@ describe('sandboxEnv', () => {
       },
       home,
     );
-    expect(env).toMatchObject({ PATH: 'tools', SystemRoot: windows, USERPROFILE: home, HOME: home });
-    expect(Object.keys(env).filter((name) => /KEY|TOKEN/.test(name))).toEqual([]);
+    expect(env).toMatchObject({ PATH: 'tools', SystemRoot: windows, LANG: 'ja', USERPROFILE: home, HOME: home });
+    for (const name of ['OPENAI_API_KEY', 'GITHUB_TOKEN', 'DATABASE_URL', 'AWS_REGION', 'CLAUDE_CODE_USE_BEDROCK'])
+      expect(env).not.toHaveProperty(name);
     expect(Object.keys(env).filter((name) => name.toUpperCase() === 'USERPROFILE')).toEqual(['USERPROFILE']);
     for (const name of ['APPDATA', 'LOCALAPPDATA', 'TEMP', 'TMP']) expect(isInside(env[name]!, home)).toBe(true);
     expect(Object.values(env).some((value) => value.includes('C:\\Users\\me'))).toBe(false);
@@ -137,7 +142,7 @@ describe('containerConfig', () => {
     expect(process).toMatchObject({ cwd: work, timeout: 30_000 });
   });
 
-  it('利用者の環境変数を既定では引き継がせず、秘密らしいものを除いて明示して渡す', () => {
+  it('利用者の環境変数を既定では引き継がせず、許可したものだけを明示して渡す', () => {
     expect(process.inheritDefaultEnv).toBe(false);
     expect(process.env).toContain('LANG=ja');
     expect(process.env).toContain(`USERPROFILE=${home}`);

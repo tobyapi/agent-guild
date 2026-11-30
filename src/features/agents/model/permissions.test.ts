@@ -31,17 +31,14 @@ describe('permissionRuleProblem', () => {
     expect(permissionRuleProblem(codex, allCapabilities)).toBeNull();
   });
 
-  it('作業フォルダの外への書き込み: 書き込みが前提。Claude のコマンドの実行に要り、Codex では Web ページを読む権限が要る', () => {
+  it('作業フォルダの外への書き込み: 書き込みが前提。Claude の隔離コマンドは外への書き込みを必要とせず、Codex では Web ページを読む権限が要る', () => {
     expect(permissionRuleProblem(claude, { ...writerOnly, writeFiles: false, writeAnywhere: true })).toEqual({
       field: 'permissions',
       message:
         'Claudeで「作業フォルダの外にも書く」を使うには「ファイルを書く」も必要です。「ファイルを書く」を許可してください',
     });
-    expect(permissionRuleProblem(claude, { ...writerOnly, runCommands: true })).toEqual({
-      field: 'permissions',
-      message:
-        'Claudeで「コマンドを実行」を使うには「作業フォルダの外にも書く」も必要です。「作業フォルダの外にも書く」を許可してください',
-    });
+    const sandboxed = { ...claude, capabilities: { ...claude.capabilities, runCommands: true } };
+    expect(permissionRuleProblem(sandboxed, { ...writerOnly, runCommands: true })).toBeNull();
     expect(permissionRuleProblem(codex, { ...allCapabilities, webFetch: false })).toEqual({
       field: 'permissions',
       message:
@@ -62,11 +59,11 @@ describe('permissionRuleProblem', () => {
   });
 
   it('足りない権限をバックエンドが持たなければ、バックエンドの選び方の問題にする', () => {
-    const lacking = { ...claude, capabilities: { ...allCapabilities, webFetch: false } };
+    const lacking = { ...claude, capabilities: { ...allCapabilities, writeFiles: false } };
     expect(permissionRuleProblem(lacking, allCapabilities)).toEqual({
       field: 'backend',
       message:
-        'Claudeで「コマンドを実行」を使うには「Web ページを読む」も必要です。Claudeでは使えないので、別のバックエンドを選んでください',
+        'Claudeで「作業フォルダの外にも書く」を使うには「ファイルを書く」も必要です。Claudeでは使えないので、別のバックエンドを選んでください',
     });
   });
 });

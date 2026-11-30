@@ -17,7 +17,7 @@ export const en: Messages<typeof ja> = {
   maxTurnsReached: 'Stopped after reaching the limit of {maxTurns} turns.',
   operationCheckLabel: 'Operation check',
   operationCheckDescription:
-    'Before running commands, opening web pages, or writing outside the workspace, a small model (Haiku) checks that the action matches the request and stops it if suspicious (without asking a human)',
+    'Before opening web pages or writing outside the workspace, a small model (Haiku) checks that the action matches the request and stops it if suspicious (without asking a human)',
   runFailed: 'Could not run Claude ({detail})',
   hintAuth:
     'Claude authentication failed. Run `claude` in a terminal to sign in, or set the ANTHROPIC_API_KEY environment variable.',
@@ -30,6 +30,5 @@ export const en: Messages<typeof ja> = {
   imageType: 'Unsupported image format: {type}',
   imageRead: 'Could not read the attached image ({path})',
   ruleWrite: 'To allow writing outside the workspace, also allow writing files',
-  ruleBash:
-    'Allowing commands makes it impossible to stop file access (including outside the workspace) and network access',
+  ruleCommandSandbox: 'Commands are unavailable because the application could not establish OS isolation',
 };

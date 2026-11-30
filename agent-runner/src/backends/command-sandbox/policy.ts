@@ -6,7 +6,6 @@
 import { existsSync, statSync } from 'node:fs';
 import { delimiter, dirname, join, parse, resolve } from 'node:path';
 import type { JsonObject } from '../../line-parser.ts';
-import { withoutSecrets } from '../agent-env.ts';
 import { BackendError, isInside } from '../types.ts';
 import { childDirectories, hiddenSiblings } from './siblings.ts';
 
@@ -77,17 +76,34 @@ export function enumerablePaths(granted: readonly string[]): string[] {
   return [...found].filter((dir) => !granted.some((root) => isInside(dir, root)));
 }
 
-/**
- * 隔離の中に渡す環境変数。秘密らしい名前は除き（agent-env.ts）、ホームと設定・一時ファイルの場所は専用のホームへ向ける。
- * Windows に登録された利用者の環境変数を既定で引き継がせない（API キーが入っていることがある）ので、全部を明示して渡す
- */
+/** コマンドと開発道具の起動に必要で、資格情報を運ばない環境変数だけを隔離へ渡す。 */
+const SANDBOX_ENV_NAMES = new Set([
+  'COMSPEC',
+  'OS',
+  'PATH',
+  'PATHEXT',
+  'SYSTEMDRIVE',
+  'SYSTEMROOT',
+  'WINDIR',
+  'PROGRAMFILES',
+  'PROGRAMFILES(X86)',
+  'PROGRAMW6432',
+  'NUMBER_OF_PROCESSORS',
+  'PROCESSOR_ARCHITECTURE',
+  'PROCESSOR_IDENTIFIER',
+  'LANG',
+  'LANGUAGE',
+  'LC_ALL',
+  'LC_CTYPE',
+  'TZ',
+]);
+
+/** 隔離の中へ明示して渡す最小の環境。ホームと設定・一時ファイルは隔離専用の場所へ向ける。 */
 export function sandboxEnv(env: NodeJS.ProcessEnv, home: string): Record<string, string> {
   const local = join(home, 'AppData', 'Local');
-  const base = withoutSecrets(env, () => false);
-  for (const name of Object.keys(base)) {
-    if (['USERPROFILE', 'HOME', 'HOMEPATH', 'APPDATA', 'LOCALAPPDATA', 'TEMP', 'TMP'].includes(name.toUpperCase())) {
-      delete base[name];
-    }
+  const base: Record<string, string> = {};
+  for (const [name, value] of Object.entries(env)) {
+    if (value !== undefined && SANDBOX_ENV_NAMES.has(name.toUpperCase())) base[name] = value;
   }
   return {
     ...base,

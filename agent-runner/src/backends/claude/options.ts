@@ -19,7 +19,7 @@ export const DEFAULT_MODEL = 'sonnet';
 export const CLAUDE_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
 
 /** パスを扱わないので、確認なしで許すツール（Skill は skills オプションが許す） */
-const PATHLESS_TOOLS = new Set(['WebSearch', 'WebFetch', 'Bash']);
+const PATHLESS_TOOLS = new Set(['WebSearch', 'WebFetch']);
 
 /** 1回の実行に固有のもの */
 export interface ClaudeRun {
@@ -40,10 +40,10 @@ export function claudeOptions(
   const { permissions } = request;
   const maxTurns = optionPositiveInt(request.options, 'maxTurns');
   const tools = toolsFor(permissions);
-  // 操作の確認をするなら、コマンドと Web ページを開くことも canUseTool を通す（judge.ts のモデルに確かめる）
+  // 操作の確認をするなら、Web ページを開くことも canUseTool を通す（judge.ts のモデルに確かめる）
   const checking = checksOperations(request);
   const preApproved = (tool: string) => PATHLESS_TOOLS.has(tool) && !(checking && tool in CHECKED_TOOLS);
-  // 作業者以外の役割のコマンドは、内蔵の Bash ではなく、隔離の中で動くアプリ側の道具として渡す（使える PC でだけ）。
+  // コマンドは、内蔵の Bash ではなく、隔離の中で動くアプリ側の道具として渡す（使える PC でだけ）。
   // 隔離の外には影響できないので、作業フォルダの中への書き込みと同じく、操作の確認にはかけない
   const sandboxed = commandMode(permissions) === 'sandbox';
   const guildTools = sandboxed ? [POST_TOOL, COMMAND_TOOL] : [POST_TOOL];
@@ -76,7 +76,7 @@ export function claudeOptions(
     persistSession: false,
     ...(maxTurns === undefined ? {} : { maxTurns }),
     abortController,
-    // 秘密らしい環境変数は渡さない（Bash から読まれないように。Claude Code 自身の認証に要るものは残す）
+    // Claude Code 自身の認証に要るものだけは残す。この環境を継ぐコマンド道具は渡さない。
     env: { ...claudeEnv(process.env), CLAUDE_AGENT_SDK_CLIENT_APP: 'agent-guild' },
     stderr: (data) => logInfo(`[claude] ${data.trimEnd()}`),
   };

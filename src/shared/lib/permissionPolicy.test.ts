@@ -26,13 +26,13 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
       for (const other of same) expect(other.permissions).toEqual(example.permissions);
     }
   });
-  it('発案者の Web は Claude と Codex で使えるが、コマンドと漏えい注意は既存の規則に従う', () => {
+  it('発案者の Web は Claude と Codex で使えるが、Claude のコマンドは隔離のない申告では使わない', () => {
     const permissions = rolePermissions(templates, ['発案者']);
     const claude = snapshot.backends.find((item) => item.id === 'claude') as BackendInfo;
     const codex = snapshot.backends.find((item) => item.id === 'codex') as BackendInfo;
     const usableClaude = supportedPermissions(permissions, claude);
     expect(usableClaude).toMatchObject({ webSearch: true, webFetch: true, runCommands: false });
-    expect(permissionRuleProblem(claude, permissions)?.field).toBe('permissions');
+    expect(permissionRuleProblem(claude, permissions)).toBeNull();
     expect(permissionRuleProblem(claude, usableClaude)).toBeNull();
     expect(leakRisk(claude, usableClaude)).toBeNull();
     const usableCodex = supportedPermissions(permissions, codex);
@@ -45,9 +45,10 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
     const expert = rolePermissions(templates, ['専門家']);
     const unusable = unusablePermissions(expert, claude, '', {});
     expect(unusable.map((item) => item.key)).toEqual(['runCommands']);
-    expect(unusable[0]?.reason).toContain('Claudeでは単独で安全に守れないため');
-    expect(unusable[0]?.reason).toContain('「作業フォルダの外にも書く」');
-    expect(unusablePermissions(rolePermissions(templates, ['作業者']), claude, '', {})).toEqual([]);
+    expect(unusable[0]?.reason).toContain('Claudeには、この操作の道具がありません');
+    expect(unusablePermissions(rolePermissions(templates, ['作業者']), claude, '', {}).map((item) => item.key)).toEqual(
+      ['runCommands'],
+    );
     expect(unusablePermissions(expert, undefined, '', {})).toEqual([]);
     const ollama = snapshot.backends.find((item) => item.id === 'ollama') as BackendInfo;
     const model = ollama.models.find((item) => item.tools)?.id ?? ollama.defaultModel;

@@ -47,7 +47,7 @@ function formDenial(
  * readAnywhere の拡張範囲は secret-read.ts で秘密の場所と検索配下を点検する。
  * 作業場所の MEMORY.md（次回以降の自分へのメモ）だけは、読み書きの権限がなくても読み書きできる（外へのリンクなら不可）。
  * それ以外（許していないツール・範囲外のパス）は拒否する。WebSearch などパスのないツールは allowedTools で先に許している
- * （操作の確認をするときの Bash・WebFetch は check.ts が扱う）。
+ * （操作の確認をするときの WebFetch は check.ts が扱う）。
  */
 export function fileAccessPolicy(request: RunRequest): CanUseTool {
   return fileDecision(request);
