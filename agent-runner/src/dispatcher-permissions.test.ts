@@ -71,6 +71,7 @@ function setup() {
           type: 'run',
           id: `job-${backend}`,
           backend,
+          dataRoot: '/',
           workspace: '/ws',
           stateDir: '/state',
           readableDirs: [],

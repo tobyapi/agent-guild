@@ -67,6 +67,7 @@ pub(super) fn build(ports: &Ports, job: &JobSpec, timeout_minutes: Option<u16>) 
     Ok(Some(RuntimeRequest {
         timeout_minutes,
         backend: agent.backend.clone(),
+        data_root: paths.data_root,
         workspace: paths.work,
         state_dir: paths.state,
         readable_dirs,

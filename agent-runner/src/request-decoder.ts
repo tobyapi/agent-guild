@@ -13,7 +13,16 @@ import { decodeSkills } from './skill-payload-decoder.ts';
 
 export type DecodeResult = { ok: true; request: RunnerRequest } | { ok: false; id: string | null; message: string };
 
-const RUN_STRING_FIELDS = ['backend', 'workspace', 'stateDir', 'systemPrompt', 'prompt', 'intent', 'model'] as const;
+const RUN_STRING_FIELDS = [
+  'backend',
+  'dataRoot',
+  'workspace',
+  'stateDir',
+  'systemPrompt',
+  'prompt',
+  'intent',
+  'model',
+] as const;
 const PERMISSION_KEYS = [
   'webSearch',
   'webFetch',
@@ -132,6 +141,7 @@ function decodeRun(value: JsonObject, id: string | null): DecodeResult {
     type: 'run',
     id,
     backend: value.backend,
+    dataRoot: value.dataRoot,
     workspace: value.workspace,
     stateDir: value.stateDir,
     ...(value.prepareWorkspace === true && { prepareWorkspace: true }),

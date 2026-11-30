@@ -59,6 +59,7 @@ const runLine = (id: string, prompt: string, backend = 'fake'): string =>
     type: 'run',
     id,
     backend,
+    dataRoot: '/',
     workspace: '/ws',
     stateDir: '/state',
     readableDirs: [],

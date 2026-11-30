@@ -24,6 +24,7 @@ const request = (permissions: Permissions = ALL, options: Record<string, unknown
   type: 'run',
   id: 'j1',
   backend: 'claude',
+  dataRoot: ROOT,
   workspace: WORK,
   stateDir: join(ROOT, 'a1', 'state'),
   readableDirs: [],

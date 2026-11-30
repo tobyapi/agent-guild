@@ -30,6 +30,7 @@ function request(role: string, backend = 'claude'): RunRequest {
     type: 'run',
     id: 'read-test',
     backend,
+    dataRoot: root,
     permissions,
     workspace,
     stateDir: join(root, 'state'),

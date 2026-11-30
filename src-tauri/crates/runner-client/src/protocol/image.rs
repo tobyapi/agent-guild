@@ -13,6 +13,8 @@ use super::SkillPayload;
 #[serde(rename_all = "camelCase")]
 pub struct ImageRequest {
     pub backend: String,
+    /// canonicalize 済みのデータフォルダ。workspace と state_dir の実体はこの中になければならない。
+    pub data_root: PathBuf,
     /// cwd（書き込みはここだけ）
     pub workspace: PathBuf,
     /// アダプタの管理領域

@@ -14,8 +14,10 @@ use guild_domain::storage::StorageSource;
 
 use super::paths::AppPaths;
 use crate::infrastructure::data_dir::{
-    acquire_lock, is_empty_folder, read_marker, write_marker, DataDirLock, LockError, MarkerState, DB_FILE,
+    acquire_lock, check_managed_layout, is_empty_folder, managed_layout_message, read_marker, write_marker,
+    DataDirLock, LockError, MarkerState, DB_FILE,
 };
+use crate::infrastructure::plain_path::plain_path;
 use crate::infrastructure::sqlite::{Database, OpenError};
 
 /// 再起動の重なりに備えてロックを待つ上限
@@ -23,20 +25,28 @@ const LOCK_WAIT: Duration = Duration::from_secs(5);
 
 pub struct OpenedData {
     pub database: Database,
+    /// canonicalize 済み。以後のすべての管理パスはこのルートから組み立てる。
+    pub data_dir: std::path::PathBuf,
     /// アプリが動いている間持ち続ける
     pub lock: DataDirLock,
 }
 
 pub fn open(paths: &AppPaths) -> Result<OpenedData, BootStatus> {
-    let dir = &paths.data_dir;
-    prepare_folder(dir, paths.source)?;
-    let lock = acquire_lock(dir, LOCK_WAIT).map_err(|error| match error {
-        LockError::Busy => recovery(BootReason::Locked, dir, in_use()),
-        LockError::Io(error) => recovery(BootReason::NotWritable, dir, error.to_string()),
+    prepare_folder(&paths.data_dir, paths.source)?;
+    let canonical = fs::canonicalize(&paths.data_dir)
+        .map_err(|error| recovery(BootReason::NotWritable, &paths.data_dir, error.to_string()))?;
+    let data_dir = plain_path(&canonical);
+    check_managed_layout(&data_dir)
+        .map_err(|error| recovery(BootReason::Corrupt, &data_dir, managed_layout_message(&error)))?;
+    let lock = acquire_lock(&data_dir, LOCK_WAIT).map_err(|error| match error {
+        LockError::Busy => recovery(BootReason::Locked, &data_dir, in_use()),
+        LockError::Io(error) => recovery(BootReason::NotWritable, &data_dir, error.to_string()),
     })?;
-    check_marker(dir)?;
-    let database = Database::open(&dir.join(DB_FILE)).map_err(|error| database_failure(dir, error))?;
-    Ok(OpenedData { database, lock })
+    check_managed_layout(&data_dir)
+        .map_err(|error| recovery(BootReason::Corrupt, &data_dir, managed_layout_message(&error)))?;
+    check_marker(&data_dir)?;
+    let database = Database::open(&data_dir.join(DB_FILE)).map_err(|error| database_failure(&data_dir, error))?;
+    Ok(OpenedData { database, data_dir, lock })
 }
 
 fn database_failure(dir: &Path, error: OpenError) -> BootStatus {
