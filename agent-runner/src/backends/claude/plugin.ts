@@ -15,6 +15,6 @@ export async function writeSkillPlugin(stateDir: string, skills: readonly SkillP
   await mkdir(join(dir, '.claude-plugin'), { recursive: true });
   const manifest = { name: PLUGIN_NAME, version: '1.0.0', description: 'AIギルドでこのエージェントに登録されたスキル' };
   await writeFile(join(dir, '.claude-plugin', 'plugin.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
-  await writeSkills(join(dir, 'skills'), skills);
+  await writeSkills(join(dir, 'skills'), skills, stateDir);
   return dir;
 }
