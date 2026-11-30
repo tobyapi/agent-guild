@@ -29,6 +29,7 @@ export const runRequest = (backend: string): RunRequest => ({
   type: 'run',
   id: 'j',
   backend,
+  dataRoot: '/',
   workspace: '/work',
   stateDir: '/state',
   readableDirs: [],

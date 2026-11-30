@@ -12,7 +12,7 @@ export async function prepareSkills(
   const dir = join(root, 'skills');
   const cleanup = () => rm(root, { recursive: true, force: true });
   try {
-    await writeSkills(dir, request.skills);
+    await writeSkills(dir, request.skills, root);
   } catch (error) {
     await cleanup();
     throw error;

@@ -5,8 +5,8 @@
 # Windows のインストーラーは、SignPath の設定（Secrets の SIGNPATH_API_TOKEN と Variables の SIGNPATH_ORGANIZATION_ID）が
 # あればコード署名する（SignPath Foundation の無料の証明書。設定は docs/code-signing.md）。中のアプリ本体の exe は署名しない。
 # macOS はアドホック署名のみなので、初回の起動で OS の警告が出る。
-# 自動アップデート（docs/design.md「アプリの更新」）: Secrets に TAURI_SIGNING_PRIVATE_KEY（と、鍵にパスワードがあれば
-# TAURI_SIGNING_PRIVATE_KEY_PASSWORD）があれば、更新用の配布物に署名する。タグのときは、その署名から latest.json を作って
+# 自動アップデート（docs/design.md「アプリの更新」）: ビルドは秘密鍵なしで配布物を作り、別の sign ジョブが
+# ハッシュとビルド元を確かめてから固定した Tauri signer だけに秘密鍵を渡す。タグのときは、その署名から latest.json を作って
 # リリースに添付する（タグは v<アプリの版>。鍵がない・版が合わないタグのビルドは、latest.json を作るところで失敗する）。
 # 下書きのリリースを公開すると、配布済みのアプリが新しい版を見つける。
 
@@ -35,14 +35,11 @@ jobs:
             os: windows-latest
             bundles: nsis
             installers: src-tauri/target/release/bundle/nsis/*.exe
-            # 更新用の配布物はインストーラーそのもの。足すのは署名だけ
-            updates: src-tauri/target/release/bundle/nsis/*.exe.sig
           - name: macos-arm64
             # macos-latest は Apple Silicon（arm64）
             os: macos-latest
             bundles: app,dmg
             installers: src-tauri/target/release/bundle/dmg/*.dmg
-            updates: src-tauri/target/release/bundle/macos/*.app.tar.gz src-tauri/target/release/bundle/macos/*.app.tar.gz.sig
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -61,24 +58,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # 鍵があるときだけ、更新用の配布物と署名を作る設定（tauri.updater.conf.json）を足す
-      - name: Decide whether to sign the update
-        shell: bash
-        env:
-          SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-        run: |
-          if [ -n "$SIGNING_KEY" ]; then
-            echo "UPDATER_CONFIG=--config src-tauri/tauri.updater.conf.json" >> "$GITHUB_ENV"
-          else
-            echo "::warning::TAURI_SIGNING_PRIVATE_KEY がないので、自動アップデート用の署名を作りません"
-          fi
-
       # 画面のビルド → agent-runner をまとめる（scripts/stage-runner.mjs）→ アプリとインストーラー
       - name: Build the app and the installer
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: npm run bundle -- --bundles ${{ matrix.bundles }} ${{ env.UPDATER_CONFIG }}
+        run: npm run bundle -- --bundles ${{ matrix.bundles }}
 
       # Windows のインストーラーに SignPath でコード署名する（SignPath Foundation の無料の証明書）。
       # Secrets の SIGNPATH_API_TOKEN と Variables の SIGNPATH_ORGANIZATION_ID がそろっているときだけ。
@@ -131,20 +113,13 @@ jobs:
           parameters: |
             version: "${{ steps.signpath.outputs.version }}"
 
-      # 署名済みのインストーラーに置き換える。自動アップデートの署名（.sig）は中身が変わったので作り直す
+      # 署名済みのインストーラーに置き換える。更新署名は、秘密鍵を持たないこのジョブが終わってから作る
       - name: Replace the installer with the signed one
         if: steps.signpath.outputs.enabled == 'true'
         shell: bash
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           installer=$(ls ${{ matrix.installers }})
           cp "signpath-signed/$(basename "$installer")" "$installer"
-          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
-            rm -f "$installer.sig"
-            npx tauri signer sign --password "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" "$installer"
-          fi
 
       - name: Check the Authenticode signature
         if: steps.signpath.outputs.enabled == 'true'
@@ -158,21 +133,159 @@ jobs:
         if: runner.os == 'macOS'
         run: node scripts/check-macos-bundle.mjs src-tauri/target/release/bundle/macos/agent-guild.app
 
-      # 製品名（AIギルド）がファイル名に入るので、配りやすい英数字の名前にそろえる
-      - name: Collect the installers
+      # 製品名（AIギルド）がファイル名に入るので、配りやすい英数字の名前にそろえる。
+      # macOS の更新用 tar.gz もここで作るが、秘密鍵と署名処理は別ジョブにだけ置く。
+      - name: Prepare the unsigned release input
         shell: bash
         run: |
-          mkdir -p out
-          for file in ${{ matrix.installers }} ${{ matrix.updates }}; do
-            [ -e "$file" ] || continue
-            cp "$file" "out/agent-guild_${{ matrix.name }}_$(basename "$file" | sed 's/^[^_]*_//')"
+          shopt -s nullglob
+          installers=( ${{ matrix.installers }} )
+          if (( ${#installers[@]} != 1 )); then
+            echo "::error::インストーラーが1件ではありません（${#installers[@]}件）"
+            exit 1
+          fi
+
+          mkdir -p signing-input
+          for file in "${installers[@]}"; do
+            cp "$file" "signing-input/agent-guild_${{ matrix.name }}_$(basename "$file" | sed 's/^[^_]*_//')"
           done
-          ls -l out
+
+          if [[ "${{ runner.os }}" == macOS ]]; then
+            app=src-tauri/target/release/bundle/macos/agent-guild.app
+            if [[ ! -d "$app" ]]; then
+              echo "::error::macOS のアプリがありません: $app"
+              exit 1
+            fi
+            /usr/bin/tar -czf "signing-input/agent-guild_${{ matrix.name }}_$(basename "$app").tar.gz" \
+              -C "$(dirname "$app")" "$(basename "$app")"
+          fi
+
+          printf '%s\n' "$GITHUB_SHA" > signing-input/REVISION
+          if command -v sha256sum > /dev/null; then
+            (cd signing-input && sha256sum agent-guild_* REVISION > SHA256SUMS)
+          else
+            (cd signing-input && shasum -a 256 agent-guild_* REVISION > SHA256SUMS)
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
-          name: agent-guild-${{ matrix.name }}
-          path: out/*
+          name: unsigned-release-${{ matrix.name }}
+          path: signing-input/*
+          if-no-files-found: error
+
+  # ビルドの依存コードから隔離したジョブで、固定した signer にだけ更新署名鍵を渡す。
+  sign:
+    name: sign update artifacts
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the Windows signing input
+        uses: actions/download-artifact@v4
+        with:
+          name: unsigned-release-windows-x64
+          path: signing-input/windows-x64
+
+      - name: Download the macOS signing input
+        uses: actions/download-artifact@v4
+        with:
+          name: unsigned-release-macos-arm64
+          path: signing-input/macos-arm64
+
+      - name: Verify the signing input
+        shell: bash
+        run: |
+          for platform in windows-x64 macos-arm64; do
+            revision=$(<"signing-input/$platform/REVISION")
+            if [[ "$revision" != "$GITHUB_SHA" ]]; then
+              echo "::error::$platform のビルド元が $GITHUB_SHA ではありません"
+              exit 1
+            fi
+            (cd "signing-input/$platform" && sha256sum --check SHA256SUMS)
+          done
+          if find signing-input -type f -name '*.sig' -print -quit | grep -q .; then
+            echo "::error::未署名の入力に署名ファイルが混ざっています"
+            exit 1
+          fi
+
+      # package-lock.json と同じ Tauri CLI 2.12.4 の2パッケージを、ここにも固定する。
+      # パッケージ導入は行わず、取得したアーカイブ自体を既知の SHA-512 と照合して展開する。
+      - name: Prepare the fixed Tauri signer
+        shell: bash
+        env:
+          TAURI_CLI_URL: https://registry.npmjs.org/@tauri-apps/cli/-/cli-2.12.4.tgz
+          TAURI_CLI_SHA512: 248f5b1dfb9d4912629063ab8db5c49ba463cf3be62ae2dcf898b1075344f21373424365082202de94c44b7bb2a6447d9711ebb1bc737274b0848d88c4142987
+          TAURI_LINUX_URL: https://registry.npmjs.org/@tauri-apps/cli-linux-x64-gnu/-/cli-linux-x64-gnu-2.12.4.tgz
+          TAURI_LINUX_SHA512: b4dcd949aefd6759d1a47c44a50dfc96c005a4a945958be85f38d357e951467ff349fdf0add502df09cb72ad9711a75c84fbb8b6d2b4ce2be1633afe5c60f5f5
+        run: |
+          signer="$RUNNER_TEMP/tauri-signer/node_modules/@tauri-apps"
+          mkdir -p "$signer/cli" "$signer/cli-linux-x64-gnu"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 3 "$TAURI_CLI_URL" -o "$RUNNER_TEMP/tauri-cli.tgz"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 3 "$TAURI_LINUX_URL" -o "$RUNNER_TEMP/tauri-linux.tgz"
+          printf '%s  %s\n' "$TAURI_CLI_SHA512" "$RUNNER_TEMP/tauri-cli.tgz" | sha512sum --check -
+          printf '%s  %s\n' "$TAURI_LINUX_SHA512" "$RUNNER_TEMP/tauri-linux.tgz" | sha512sum --check -
+          tar -xzf "$RUNNER_TEMP/tauri-cli.tgz" --strip-components=1 -C "$signer/cli"
+          tar -xzf "$RUNNER_TEMP/tauri-linux.tgz" --strip-components=1 -C "$signer/cli-linux-x64-gnu"
+
+      # このステップには checkout・パッケージ導入・ビルドを置かず、上で固定した signer だけを起動する。
+      - name: Sign the prebuilt update artifacts
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$TAURI_SIGNING_PRIVATE_KEY" ]]; then
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY がないので、自動アップデート用の署名を作りません"
+            exit 0
+          fi
+
+          shopt -s nullglob
+          updates=( signing-input/windows-x64/*.exe signing-input/macos-arm64/*.app.tar.gz )
+          if (( ${#updates[@]} != 2 )); then
+            echo "::error::更新用の配布物が2件ではありません（${#updates[@]}件）"
+            exit 1
+          fi
+          for artifact in "${updates[@]}"; do
+            node "$RUNNER_TEMP/tauri-signer/node_modules/@tauri-apps/cli/tauri.js" \
+              signer sign --password "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD" "$artifact"
+          done
+
+      - name: Collect the release artifacts
+        shell: bash
+        run: |
+          shopt -s nullglob
+          windows_installers=( signing-input/windows-x64/*.exe )
+          macos_installers=( signing-input/macos-arm64/*.dmg )
+          windows_signatures=( signing-input/windows-x64/*.exe.sig )
+          macos_signatures=( signing-input/macos-arm64/*.app.tar.gz.sig )
+          if (( ${#windows_installers[@]} != 1 || ${#macos_installers[@]} != 1 )); then
+            echo "::error::最終インストーラーが OS ごとに1件ではありません"
+            exit 1
+          fi
+          if (( ${#windows_signatures[@]} != ${#macos_signatures[@]} || ${#windows_signatures[@]} > 1 )); then
+            echo "::error::更新署名は OS ごとに0件または1件でそろえる必要があります"
+            exit 1
+          fi
+
+          mkdir -p out/windows-x64 out/macos-arm64
+          cp "${windows_installers[0]}" out/windows-x64/
+          cp "${macos_installers[0]}" out/macos-arm64/
+          if (( ${#windows_signatures[@]} == 1 )); then
+            cp "${windows_signatures[0]}" out/windows-x64/
+          fi
+          if (( ${#macos_signatures[@]} == 1 )); then
+            cp "${macos_signatures[0]%.sig}" "${macos_signatures[0]}" out/macos-arm64/
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-guild-windows-x64
+          path: out/windows-x64/*
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-guild-macos-arm64
+          path: out/macos-arm64/*
           if-no-files-found: error
 
       - name: Attach to the draft release
@@ -180,12 +293,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           draft: true
-          files: out/*
+          files: out/**/*
 
   # 自動アップデートの配布元（リリースの latest.json）。両方の OS の署名がそろってから作る
   manifest:
     name: update manifest
-    needs: build
+    needs: sign
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
@@ -197,6 +310,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
+          pattern: agent-guild-*
           path: out
           merge-multiple: true
 

@@ -20,6 +20,7 @@ const request = (permissions: Permissions, options: Record<string, unknown> = {}
   type: 'run',
   id: 'j1',
   backend: 'claude',
+  dataRoot: '/data',
   workspace: '/data/a1/work',
   stateDir: '/data/a1/state/claude',
   readableDirs: ['/data/a0/work'],

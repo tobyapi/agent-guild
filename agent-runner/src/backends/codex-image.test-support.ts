@@ -26,6 +26,7 @@ export function codexImageHarness(stream: Mock) {
       type: 'image',
       id: 'frame-1',
       backend: 'codex',
+      dataRoot: root,
       workspace: join(root, workspaceName),
       stateDir: join(root, 'state'),
       systemPrompt: '',

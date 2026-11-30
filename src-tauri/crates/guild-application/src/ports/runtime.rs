@@ -43,6 +43,8 @@ pub struct ImagePayload {
 pub struct RuntimeRequest {
     pub timeout_minutes: Option<u16>,
     pub backend: String,
+    /// canonicalize 済みのデータフォルダ。workspace と state_dir の権限境界。
+    pub data_root: PathBuf,
     /// 作業場所（cwd）。書き込みはここだけ
     pub workspace: PathBuf,
     /// ランナーのアダプタの管理領域
@@ -68,6 +70,8 @@ pub struct RuntimeRequest {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImageRuntimeRequest {
     pub backend: String,
+    /// canonicalize 済みのデータフォルダ。workspace と state_dir の権限境界。
+    pub data_root: PathBuf,
     /// cwd（書き込みはここだけ）
     pub workspace: PathBuf,
     /// ランナーのアダプタの管理領域

@@ -30,6 +30,7 @@ export const zhHans: Messages<typeof ja> = {
   keyFormat: '请输入单行且不超过 2560 字节的 API 密钥。',
   skillName: '技能名称无效: {name}',
   skillDuplicate: '技能名称重复: {name}',
+  skillDestination: '技能展开路径不能包含链接',
   skillAssetsLimit: '技能 {name} 的附属文件超出上限（合计 {megabytes}MB・{files} 个文件）',
   skillDir: '无法读取技能 {name} 的文件夹（需要绝对路径的文件夹）: {dir}',
   skillAssetOutside: '附属文件指向展开位置之外: {path}',

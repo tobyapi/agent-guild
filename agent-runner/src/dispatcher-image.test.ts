@@ -5,6 +5,11 @@ import { Dispatcher } from './dispatcher.ts';
 import { parseLine } from './line-parser.ts';
 import type { RunnerEvent } from './protocol.ts';
 
+vi.mock('./dispatcher-workspace.ts', () => ({
+  prepareRunWorkspace: vi.fn(() => Promise.resolve()),
+  validateImageWorkspace: vi.fn(() => Promise.resolve()),
+}));
+
 const NOTHING = {
   webSearch: false,
   webFetch: false,
@@ -34,6 +39,7 @@ const IMAGE = {
   type: 'image',
   id: 'frame-1',
   backend: 'painter',
+  dataRoot: '/',
   workspace: '/w',
   stateDir: '/s',
   systemPrompt: 'sys',
