@@ -122,9 +122,9 @@ while true; do
 done
 
 api_get "$repo/actions/runs/$run_id/jobs" | jq -e '
-  if (.jobs | map(.name) | sort) == ["build (macos-arm64)", "build (windows-x64)", "update manifest"]
+  if (.jobs | map(.name) | sort) == ["build (macos-arm64)", "build (windows-x64)", "sign update artifacts", "update manifest"]
     and all(.jobs[]; .conclusion == "success")
-  then true else error("Windows、macOS、更新情報の3ジョブが成功していません") end
+  then true else error("Windows、macOS、更新署名、更新情報の4ジョブが成功していません") end
 ' > /dev/null
 
 releases | lookup_release > "$work/release.json"

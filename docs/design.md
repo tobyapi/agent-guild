@@ -466,12 +466,12 @@ AI が人間に2〜5択を尋ねる返答に、A2UI v1.0 の `createSurface` を
 - **署名**: 更新用の配布物は、更新用の鍵（minisign）で署名する。公開鍵は `plugins.updater.pubkey` に入れてアプリに埋め込み、署名の合わない配布物はプラグインが入れずに失敗にする。OS のコード署名とは別物で、どちらかがもう一方の代わりにはならない。
   - 秘密鍵はリポジトリに置かない。GitHub の Secrets（`TAURI_SIGNING_PRIVATE_KEY`。パスワードつきの鍵なら `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` も）に登録し、控えを別の場所に持つ（Secrets は登録後に読み出せない）。
   - 秘密鍵をなくすと、配布済みのアプリは更新できなくなる（新しい鍵の版を手で入れ直してもらう）。鍵を替えるときは、古い鍵で署名した版に新しい公開鍵を入れて配り、その版に上がった人から切り替える。
-- **配布物**: Windows は NSIS のインストーラーそのもの（`*-setup.exe`）、macOS はアプリを固めたもの（`*.app.tar.gz`）。それぞれの署名（`*.sig`）は、`bundle.createUpdaterArtifacts`（`src-tauri/tauri.updater.conf.json`。鍵があるときだけ CI が `--config` で足す）でビルド時に作る。鍵のない手元の `npm run bundle` はこれまでどおり動く。
+- **配布物**: Windows は NSIS のインストーラーそのもの（`*-setup.exe`）、macOS はアプリを固めたもの（`*.app.tar.gz`）。CI の build ジョブは秘密鍵なしで両方を作り、commit と SHA-256 を記録した変更不能な Artifact にする。別の sign ジョブは checkout やパッケージ導入をせず、その Artifact と固定済み Tauri signer の SHA-512 を検査してから signer にだけ秘密鍵を渡し、それぞれの署名（`*.sig`）を作る。鍵のない手元の `npm run bundle` はこれまでどおり動く。
 - **latest.json**: CI（`build.yml` の manifest ジョブ）が `scripts/update-manifest.mjs` で Windows x64 の `.exe.sig` と macOS ARM64 の `.app.tar.gz.sig` を1件ずつ検査する。両方に署名が入っていれば manifest を作成してリリースに添付する。形は `{ version, notes, pub_date, platforms: { "windows-x86_64": { signature, url }, "darwin-aarch64": { signature, url } } }`。`url` はそのリリースの添付ファイル。
 - **版の決まり**: タグは `v<アプリの版>`（`tauri.conf.json` の `version`）。合わないタグでは latest.json を作らずに失敗させる（合わないまま配ると、更新した後も「新しい版があります」が出続ける）。版を上げるときは `tauri.conf.json`・`src-tauri/Cargo.toml`・`package.json` をそろえる。
 - **リリースの手順**: 版を上げてコミット → `v<版>` のタグを push → CI が下書きのリリースにインストーラー・更新用の配布物・`latest.json` を添付 → 内容を確かめて**公開する**。公開した時点で、配布済みのアプリが見つける。
 - **Codex SDK の自動リリース**: `codex-update.yml` が12時間ごと（日本時間 09:23・21:23）と Actions 画面からの手動実行時に npm の `@openai/codex-sdk` を確認する。ロック済みの版より新しく、npm の `latest` 以下で、公開から72時間以上経った安定版のうち最も新しい版を選ぶ。条件を満たす版があれば SDK とその依存を更新してアプリのパッチ版を上げる。待ち時間は Actions のリポジトリ変数 `MIN_AGE_HOURS` で指定でき、`0` なら安定版の `latest` を公開直後から対象にする。取り下げ済み・非推奨の SDK は候補から外し、選んだ版と同じ版の CLI が取り下げ済みか非推奨なら更新を停止する。npm の署名検査とテストに通ったら `main` とタグを一括で push する。利用者が導入した Codex CLI は、各自の環境で更新する。
-  - GitHub 標準の `GITHUB_TOKEN` でタグを指定して `build.yml` を起動する。3ジョブの成功、添付6件、`latest.json` の版・署名・URL を確認して Latest にする。Tauri の更新署名鍵と、Windows で SignPath を使う場合の本番署名承認は通常のリリースと共通。
+  - GitHub 標準の `GITHUB_TOKEN` でタグを指定して `build.yml` を起動する。4ジョブ（Windows・macOS・更新署名・更新情報）の成功、添付6件、`latest.json` の版・署名・URL を確認して Latest にする。Tauri の更新署名鍵と、Windows で SignPath を使う場合の本番署名承認は通常のリリースと共通。
   - ブランチやタグのルールが push を拒むと、両方とも反映されずに失敗する。`main` のアプリが公開済みの Latest より新しい間は、次回以降の自動更新も失敗として通知する。
   - push 後の公開処理で失敗した場合は、原因を解消し、元の実行で **Re-run failed jobs** を選んで `publish` をやり直す。全体をやり直すと `main` が進んでいるため push が止まる。同じタグとコミットのビルドが成功済みか進行中なら、その実行を使う。新たにビルドし、SignPath の本番署名が必要な場合は承認を待つ。
   - 避けたい版がある場合は、Actions 画面の **Update Codex SDK** で **Disable workflow** を選ぶ。

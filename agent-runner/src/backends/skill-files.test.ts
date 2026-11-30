@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -42,7 +42,7 @@ describe('writeSkills', () => {
   it('<dir>/<name>/SKILL.md を書き、前回の内容（エージェントが足したものを含む）は消す', async () => {
     const dir = join(tempDir(), 'skills');
     writeTree(dir, { 'planted/SKILL.md': '勝手に足したスキル' });
-    await writeSkills(dir, [REVIEW]);
+    await writeSkills(dir, [REVIEW], dirname(dir));
     expect(readFileSync(join(dir, 'review-checklist', 'SKILL.md'), 'utf8')).toBe(skillMarkdown(REVIEW));
     expect(existsSync(join(dir, 'planted'))).toBe(false);
   });
@@ -62,7 +62,7 @@ describe('writeSkills', () => {
       files: [],
     };
     const dir = join(tempDir(), 'skills');
-    await writeSkills(dir, [REVIEW, linked]);
+    await writeSkills(dir, [REVIEW, linked], dirname(dir));
     const skillDir = join(dir, 'unity-performance');
     expect(readFileSync(join(skillDir, 'SKILL.md'), 'utf8')).toBe(skillMarkdown(linked));
     expect(readFileSync(join(skillDir, 'scripts', 'profile.py'), 'utf8')).toBe('print("profile")');
@@ -76,7 +76,7 @@ describe('writeSkills', () => {
       { path: 'notes.md', content: 'メモ' },
     ];
     const dir = join(tempDir(), 'skills');
-    await writeSkills(dir, [{ ...REVIEW, files }]);
+    await writeSkills(dir, [{ ...REVIEW, files }], dirname(dir));
     const skillDir = join(dir, 'review-checklist');
     expect(readFileSync(join(skillDir, 'references', 'patterns.md'), 'utf8')).toBe('# パターン');
     expect(readFileSync(join(skillDir, 'notes.md'), 'utf8')).toBe('メモ');
@@ -87,7 +87,7 @@ describe('writeSkills', () => {
     '付属ファイルのパスが不正（%s）なら bad_request で何も書かない',
     async (path) => {
       const dir = join(tempDir(), 'skills');
-      const failure = writeSkills(dir, [{ ...REVIEW, files: [{ path, content: 'x' }] }]);
+      const failure = writeSkills(dir, [{ ...REVIEW, files: [{ path, content: 'x' }] }], dirname(dir));
       await expect(failure).rejects.toMatchObject({ code: 'bad_request' });
       expect(existsSync(dir)).toBe(false);
     },
@@ -98,7 +98,10 @@ describe('writeSkills', () => {
     writeTree(library, { 'a.txt': '1234', 'b.txt': '5678' });
     const dir = join(tempDir(), 'skills');
     writeTree(dir, { 'previous/SKILL.md': '前回' });
-    const failure = writeSkills(dir, [{ ...REVIEW, name: 'big', dir: library }], { maxFiles: 1, maxBytes: 1024 });
+    const failure = writeSkills(dir, [{ ...REVIEW, name: 'big', dir: library }], dirname(dir), {
+      maxFiles: 1,
+      maxBytes: 1024,
+    });
     await expect(failure).rejects.toMatchObject({ code: 'bad_request' });
     expect(readFileSync(join(dir, 'previous', 'SKILL.md'), 'utf8')).toBe('前回');
     expect(existsSync(join(dir, 'big'))).toBe(false);
@@ -108,15 +111,33 @@ describe('writeSkills', () => {
     '標準に合わない name（%s）は bad_request で何も書かない',
     async (name) => {
       const dir = join(tempDir(), 'skills');
-      const failure = writeSkills(dir, [{ ...REVIEW, name }]);
+      const failure = writeSkills(dir, [{ ...REVIEW, name }], dirname(dir));
       await expect(failure).rejects.toBeInstanceOf(BackendError);
       await expect(failure).rejects.toMatchObject({ code: 'bad_request' });
       expect(existsSync(dir)).toBe(false);
     },
   );
 
+  it.each([
+    ['.agents', join('skills', 'keep.txt')],
+    [join('.agents', 'skills'), 'keep.txt'],
+  ])('展開先の途中または展開先（%s）がリンクなら、空のスキル一覧でもリンク先に触れない', async (link, kept) => {
+    const root = tempDir();
+    const workspace = join(root, 'work');
+    const outside = join(root, 'outside');
+    mkdirSync(link === '.agents' ? workspace : join(workspace, '.agents'), { recursive: true });
+    writeTree(outside, { [kept]: '残す' });
+    symlinkSync(outside, join(workspace, link), 'junction');
+
+    await expect(writeSkills(join(workspace, '.agents', 'skills'), [], workspace)).rejects.toMatchObject({
+      code: 'bad_request',
+    });
+    expect(readFileSync(join(outside, kept), 'utf8')).toBe('残す');
+  });
+
   it('同じ name のスキルが2つあれば bad_request', async () => {
-    await expect(writeSkills(join(tempDir(), 'skills'), [REVIEW, REVIEW])).rejects.toMatchObject({
+    const root = tempDir();
+    await expect(writeSkills(join(root, 'skills'), [REVIEW, REVIEW], root)).rejects.toMatchObject({
       code: 'bad_request',
     });
   });
