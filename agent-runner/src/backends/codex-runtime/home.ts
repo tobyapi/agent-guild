@@ -58,6 +58,34 @@ async function acquireLock(sourceHome: string): Promise<(() => Promise<void>) | 
   return null;
 }
 
+/** auth.json の tokens.account_id と、tokens.refresh_token があるか。JSON として読めなければ null。 */
+function readAuthShape(content: Buffer): { accountId: unknown; hasRefreshToken: boolean } | null {
+  try {
+    const parsed: unknown = JSON.parse(content.toString('utf8'));
+    const tokens = (parsed as { tokens?: unknown } | null)?.tokens;
+    if (typeof tokens !== 'object' || tokens === null) return { accountId: undefined, hasRefreshToken: false };
+    const { account_id: accountId, refresh_token: refreshToken } = tokens as Record<string, unknown>;
+    return { accountId, hasRefreshToken: typeof refreshToken === 'string' && refreshToken !== '' };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 書き戻してよい中身か。JSON として読めて、refresh_token があり、account_id が写したときと同じときだけ認める。
+ * Codex を止めた瞬間の書きかけや、別アカウントの中身を本物へ写さないため。中身そのものはログに出さない。
+ */
+function refusalReason(refreshed: Buffer, copied: Buffer): string | null {
+  const after = readAuthShape(refreshed);
+  if (after === null) return 'JSON として読めない';
+  if (!after.hasRefreshToken) return 'refresh_token がない';
+  const before = readAuthShape(copied);
+  if (typeof after.accountId !== 'string' || after.accountId === '' || before?.accountId !== after.accountId) {
+    return 'account_id が写したときと違う';
+  }
+  return null;
+}
+
 /**
  * 一時ホームの auth.json が写したときから変わっていれば、元へ書き戻す。
  * 元の auth.json が写したときのままのときだけ置き換える（別の実行や Codex 本体の更新を上書きしない）。
@@ -66,6 +94,11 @@ async function acquireLock(sourceHome: string): Promise<(() => Promise<void>) | 
 async function writeBackRefreshedAuth(sourceHome: string, isolatedHome: string, copied: Buffer): Promise<void> {
   const refreshed = await readIfExists(join(isolatedHome, AUTH_FILE));
   if (refreshed === null || refreshed.equals(copied)) return;
+  const refusal = refusalReason(refreshed, copied);
+  if (refusal !== null) {
+    logError(`Codex のログイン情報を書き戻しませんでした（${refusal}）`);
+    return;
+  }
   const release = await acquireLock(sourceHome);
   if (release === null) {
     logError('Codex のログイン情報を書き戻せませんでした（ロックを取れない）');

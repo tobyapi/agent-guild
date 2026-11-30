@@ -29,7 +29,9 @@ CLI は利用者のものを探して使う（executable.ts）。SDK 同梱の C
 通常の Codex 会話・画像・背景生成は実行ごとの新しい `CODEX_HOME` を使い、デスクトップ方式の `auth.json` だけを写す。利用者の
 `config.toml`・Apps・plugins・MCP サーバー・全体スキルは持ち込まず、Apps・plugins と外部操作の機能も config で
 明示的に無効にする。API キー方式では認証ファイルも写さない。予期しない `mcp_tool_call` イベントは途中経過として
-扱わず、その実行を失敗させる。
+扱わず、その実行を失敗させる。実行中に Codex がトークンを更新したときは、終了時（失敗した実行も含む）に一時の
+`auth.json` が JSON として読めて `tokens.refresh_token` があり `tokens.account_id` が写したときと同じ場合だけ、
+ロックを取り、元の `auth.json` が写したときのままなら同じフォルダの一時ファイルからの置き換えで書き戻す。
 
 Muse はアプリが作る専用 `CODEX_HOME` と provider config を使うため、この実行ごとの置き換えは行わない。Codex の
 Web 閲覧と Bash の通信は引き続き役割の権限と sandbox の設定で制御し、プロンプトによる持ち出し全体をこの変更だけで
