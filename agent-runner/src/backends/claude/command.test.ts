@@ -1,4 +1,4 @@
-// 作業者以外の役割のコマンド: 隔離が使える PC でだけ、内蔵の Bash の代わりに、隔離の中で動く道具を渡す。
+// すべての役割のコマンド: 隔離が使える PC でだけ、認証環境を継がない隔離された道具を渡す。
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,31 +16,35 @@ import { commandMode, permissionRules, unenforceableReason } from './rules.ts';
 import { registeredToolResult, registeredToolsHook, toolsFor } from './tool-policy.ts';
 
 const role = (name: string): Permissions => cases.find((row) => row.name === `${name} / claude`)!.permissions;
-const WORKER = role('作業者');
 const ROLES = ['発案者', '専門家', 'マネージャー'];
+const ALL_ROLES = ['作業者', ...ROLES];
 const available = await prepareCommandSandbox();
 
+const infoFor = (sandboxed: boolean) => {
+  const info = claudeAdapter.info();
+  return {
+    ...info,
+    capabilities: { ...info.capabilities, runCommands: sandboxed },
+    permissionRules: permissionRules(),
+  };
+};
+
 describe('コマンドの渡し方（隔離の有無を引数で指定）', () => {
-  it('作業者は内蔵の Bash、ほかの役割は隔離があるときだけ隔離の中の道具、なければ渡さない', () => {
-    expect(commandMode(WORKER, false)).toBe('bash');
-    expect(commandMode(WORKER, true)).toBe('bash');
-    for (const name of ROLES) {
+  it('すべての役割で隔離があるときだけアプリ側の道具を使い、内蔵 Bash には戻さない', () => {
+    for (const name of ALL_ROLES) {
       expect(commandMode(role(name), true), name).toBe('sandbox');
       expect(commandMode(role(name), false), name).toBe('none');
     }
     expect(commandMode({ ...role('専門家'), runCommands: false }, true)).toBe('none');
   });
 
-  it('隔離があれば、コマンドの規則は申告しない（隔離がなければ、全部を許す役割でだけ使える）', () => {
-    expect(permissionRules(false).map((rule) => rule.when)).toEqual(['writeAnywhere', 'runCommands']);
-    expect(permissionRules(true).map((rule) => rule.when)).toEqual(['writeAnywhere']);
-    for (const name of ROLES) {
-      const info = { ...claudeAdapter.info(), permissionRules: permissionRules(true) };
-      const usable = usablePermissions(role(name), info);
+  it('隔離があるときだけコマンド能力を申告し、なければすべての役割からコマンドだけを外す', () => {
+    expect(permissionRules().map((rule) => rule.when)).toEqual(['writeAnywhere']);
+    for (const name of ALL_ROLES) {
+      const usable = usablePermissions(role(name), infoFor(true));
       expect(usable, name).toEqual(role(name));
       expect(unenforceableReason(usable, true)).toBeNull();
-      // 隔離がなければ、これまでどおりコマンドだけを外す
-      const without = usablePermissions(role(name), { ...info, permissionRules: permissionRules(false) });
+      const without = usablePermissions(role(name), infoFor(false));
       expect(without, name).toEqual({ ...role(name), runCommands: false });
       expect(unenforceableReason(role(name), false)).toContain('コマンド');
     }
@@ -48,7 +52,7 @@ describe('コマンドの渡し方（隔離の有無を引数で指定）', () =
 
   it('隔離があっても、役割にない操作（外への書き込み・Web）は増えない', () => {
     for (const name of ROLES) {
-      const usable = usablePermissions(role(name), { ...claudeAdapter.info(), permissionRules: permissionRules(true) });
+      const usable = usablePermissions(role(name), infoFor(true));
       expect(usable).toMatchObject({
         writeAnywhere: false,
         webFetch: role(name).webFetch,
@@ -86,7 +90,7 @@ describe.skipIf(!available)('隔離が使える PC での Claude の道具（本
     await rm(root, { recursive: true, force: true });
   });
 
-  it.each(ROLES)('%s: Bash は渡さず、隔離の中のコマンドの道具を確認なしで使えるようにする', (name) => {
+  it.each(ALL_ROLES)('%s: Bash は渡さず、隔離の中のコマンドの道具を確認なしで使えるようにする', (name) => {
     const req = request(name);
     expect(claudeAdapter.info().permissionRules.map((rule) => rule.when)).toEqual(['writeAnywhere']);
     expect(usablePermissions(req.permissions, claudeAdapter.info())).toEqual(req.permissions);
@@ -95,14 +99,7 @@ describe.skipIf(!available)('隔離が使える PC での Claude の道具（本
     expect(options.tools).not.toContain('Bash');
     expect(options.allowedTools).toEqual(expect.arrayContaining([POST_TOOL, COMMAND_TOOL]));
     expect(registeredToolResult(COMMAND_TOOL, req.permissions, {})).toMatchObject({ behavior: 'allow' });
-    expect(registeredToolResult('Bash', req.permissions, {})).toBeNull();
-  });
-
-  it('作業者には、これまでどおり内蔵の Bash を渡す（隔離の中の道具は渡さない）', () => {
-    const options = claudeOptions({ ...request('作業者'), permissions: WORKER }, run());
-    expect(options.tools).toContain('Bash');
-    expect(options.allowedTools).not.toContain(COMMAND_TOOL);
-    expect(registeredToolResult(COMMAND_TOOL, WORKER, {})).toBeNull();
+    expect(registeredToolResult('Bash', req.permissions, {})).toMatchObject({ behavior: 'deny' });
   });
 
   it('コマンドの道具は、アプリが作った guild サーバーのものだけを通す', async () => {

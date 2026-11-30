@@ -18,7 +18,7 @@ export const ko: Messages<typeof ja> = {
   maxTurnsReached: '최대 턴 수({maxTurns})에 도달하여 중지했습니다.',
   operationCheckLabel: '작업 확인',
   operationCheckDescription:
-    '명령 실행, 웹 페이지 열기, 작업 폴더 밖에 쓰기 전에 작은 모델(Haiku)로 요청에 맞는지 확인하고, 의심스러우면 중지합니다(사람에게 묻지 않습니다)',
+    '웹 페이지 열기와 작업 폴더 밖에 쓰기 전에 작은 모델(Haiku)로 요청에 맞는지 확인하고, 의심스러우면 중지합니다(사람에게 묻지 않습니다)',
   runFailed: 'Claude를 실행할 수 없습니다({detail})',
   hintAuth:
     'Claude 인증에 실패했습니다. 터미널에서 `claude`를 실행해 로그인하거나 환경 변수 ANTHROPIC_API_KEY를 설정하십시오.',
@@ -31,5 +31,5 @@ export const ko: Messages<typeof ja> = {
   imageType: '지원하지 않는 이미지 형식입니다: {type}',
   imageRead: '첨부 이미지를 읽을 수 없습니다({path})',
   ruleWrite: '작업 공간 밖에 쓰기를 허용하려면 파일 쓰기도 허용하십시오',
-  ruleBash: '명령 실행을 허용하면 작업 공간 밖을 포함한 파일 읽기/쓰기와 네트워크 접근을 막을 수 없습니다',
+  ruleCommandSandbox: '애플리케이션에서 OS 격리를 준비할 수 없어 명령을 사용할 수 없습니다',
 };

@@ -15,7 +15,7 @@ export const ja = {
   maxTurnsReached: '最大ターン数（{maxTurns}）に届いたので止まりました。',
   operationCheckLabel: '操作の確認',
   operationCheckDescription:
-    'コマンドの実行・Web ページを開く・作業フォルダの外への書き込みの前に、小さいモデル（Haiku）で依頼に沿っているかを確かめ、怪しければ止めます（人間には聞きません）',
+    'Web ページを開く・作業フォルダの外への書き込みの前に、小さいモデル（Haiku）で依頼に沿っているかを確かめ、怪しければ止めます（人間には聞きません）',
   runFailed: 'Claude を実行できませんでした（{detail}）',
   hintAuth:
     'Claude の認証に失敗しました。ターミナルで `claude` を実行してログインするか、環境変数 ANTHROPIC_API_KEY を設定してください。',
@@ -28,5 +28,5 @@ export const ja = {
   imageType: '対応していない画像の形式です: {type}',
   imageRead: '添付画像を読めませんでした（{path}）',
   ruleWrite: '作業場所の外への書き込みを許すなら、ファイルの書き込みも許してください',
-  ruleBash: 'コマンドの実行を許すと、作業場所の外も含めたファイルの読み書きやネットワークアクセスを止められません',
+  ruleCommandSandbox: 'OS の隔離を用意できないため、コマンドは使えません',
 };
