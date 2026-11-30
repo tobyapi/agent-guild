@@ -12,7 +12,7 @@ const skillsDir = (workspace: string): string => join(workspace, '.agents', 'ski
 
 /** 作業場所の .agents/skills/ を作り直してスキルを書く（不正な name・付属ファイルは bad_request） */
 export async function installCodexSkills(workspace: string, skills: readonly SkillPayload[]): Promise<void> {
-  await writeSkills(skillsDir(workspace), skills);
+  await writeSkills(skillsDir(workspace), skills, workspace);
 }
 
 /** Markdown のリンクの行き先にそのまま書けるパス（空白・括弧を含まない） */
