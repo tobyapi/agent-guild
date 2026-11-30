@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -34,6 +34,67 @@ describe('isolated Codex home', () => {
       ).resolves.toBeUndefined();
       expect(existsSync(isolatedHome)).toBe(false);
       expect(await readFile(join(ambient.home, 'config.toml'), 'utf8')).toContain('mcp_servers.ambient');
+    } finally {
+      await rm(ambient.root, { recursive: true, force: true });
+    }
+  });
+
+  it('実行中に更新されたログインは、元の auth.json へ書き戻す（失敗した実行でも）', async () => {
+    const ambient = await ambientHome();
+    const refreshed = '{"tokens":"refreshed-login"}';
+    try {
+      await expect(
+        withIsolatedCodexHome({ CODEX_HOME: ambient.home }, async ({ CODEX_HOME }) => {
+          await writeFile(join(CODEX_HOME, 'auth.json'), refreshed);
+          throw new Error('run failed after refresh');
+        }),
+      ).rejects.toThrow('run failed after refresh');
+      expect(await readFile(join(ambient.home, 'auth.json'), 'utf8')).toBe(refreshed);
+      expect((await readdir(ambient.home)).sort()).toEqual(['auth.json', 'config.toml', 'skills']);
+    } finally {
+      await rm(ambient.root, { recursive: true, force: true });
+    }
+  });
+
+  it('ログインが変わっていなければ、元の auth.json に書かない', async () => {
+    const ambient = await ambientHome();
+    const auth = join(ambient.home, 'auth.json');
+    try {
+      const old = new Date('2020-01-01T00:00:00Z');
+      await utimes(auth, old, old);
+      await withIsolatedCodexHome({ CODEX_HOME: ambient.home }, () => Promise.resolve('ok'));
+      expect((await stat(auth)).mtimeMs).toBe(old.getTime());
+      expect(await readFile(auth, 'utf8')).toBe('{"tokens":"desktop-login"}');
+    } finally {
+      await rm(ambient.root, { recursive: true, force: true });
+    }
+  });
+
+  it('実行中に元の auth.json がほかで更新されていたら、そちらを上書きしない', async () => {
+    const ambient = await ambientHome();
+    const auth = join(ambient.home, 'auth.json');
+    try {
+      await withIsolatedCodexHome({ CODEX_HOME: ambient.home }, async ({ CODEX_HOME }) => {
+        await writeFile(join(CODEX_HOME, 'auth.json'), '{"tokens":"refreshed-here"}');
+        await writeFile(auth, '{"tokens":"refreshed-elsewhere"}');
+      });
+      expect(await readFile(auth, 'utf8')).toBe('{"tokens":"refreshed-elsewhere"}');
+    } finally {
+      await rm(ambient.root, { recursive: true, force: true });
+    }
+  });
+
+  it('ほかの実行が書き戻し中（ロックあり）なら待ち、取れなければ書かない', async () => {
+    const ambient = await ambientHome();
+    const auth = join(ambient.home, 'auth.json');
+    const lock = join(ambient.home, 'auth.json.agent-guild.lock');
+    try {
+      await writeFile(lock, '');
+      await withIsolatedCodexHome({ CODEX_HOME: ambient.home }, async ({ CODEX_HOME }) => {
+        await writeFile(join(CODEX_HOME, 'auth.json'), '{"tokens":"refreshed-here"}');
+      });
+      expect(await readFile(auth, 'utf8')).toBe('{"tokens":"desktop-login"}');
+      expect(existsSync(lock)).toBe(true);
     } finally {
       await rm(ambient.root, { recursive: true, force: true });
     }

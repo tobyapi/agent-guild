@@ -1,11 +1,20 @@
 // 通常の Codex 実行に、利用者の config.toml・Apps・plugins・MCP サーバーを持ち込まないための専用 CODEX_HOME。
 // デスクトップ認証ではログインだけを保つため auth.json だけを写し、API キー認証ではファイルを何も写さない。
+// 実行中に Codex がトークンを更新したら、終わったときに元の auth.json へ書き戻す（ほかの更新があれば上書きしない）。
 
-import { copyFile, mkdtemp, rm } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { mkdtemp, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { logError } from '../../log.ts';
 
 const AUTH_FILE = 'auth.json';
+/** 書き戻しの間だけ元のホームに置くロックファイル（同じアプリのほかの実行どうしの排他） */
+const LOCK_FILE = 'auth.json.agent-guild.lock';
+const LOCK_ATTEMPTS = 40;
+const LOCK_INTERVAL_MS = 50;
+/** これより古いロックは、落ちた実行の残りとみなして消す */
+const STALE_LOCK_MS = 30_000;
 
 export type IsolatedCodexEnvironment = Record<string, string> & { CODEX_HOME: string };
 
@@ -13,11 +22,68 @@ function configuredCodexHome(env: Readonly<Record<string, string>>): string {
   return env.CODEX_HOME || join(homedir(), '.codex');
 }
 
-async function copyDesktopAuth(sourceHome: string, isolatedHome: string): Promise<void> {
+async function readIfExists(path: string): Promise<Buffer | null> {
   try {
-    await copyFile(join(sourceHome, AUTH_FILE), join(isolatedHome, AUTH_FILE));
+    return await readFile(path);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+/** 写した内容を返す（元が無ければ null）。書き戻すときの比較の基準にする。 */
+async function copyDesktopAuth(sourceHome: string, isolatedHome: string): Promise<Buffer | null> {
+  const auth = await readIfExists(join(sourceHome, AUTH_FILE));
+  if (auth !== null) await writeFile(join(isolatedHome, AUTH_FILE), auth, { mode: 0o600 });
+  return auth;
+}
+
+async function acquireLock(sourceHome: string): Promise<(() => Promise<void>) | null> {
+  const lock = join(sourceHome, LOCK_FILE);
+  for (let attempt = 0; attempt < LOCK_ATTEMPTS; attempt += 1) {
+    try {
+      const handle = await open(lock, 'wx');
+      await handle.close();
+      return () => rm(lock, { force: true });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+      const age = await stat(lock).then(
+        (info) => Date.now() - info.mtimeMs,
+        () => 0,
+      );
+      if (age > STALE_LOCK_MS) await rm(lock, { force: true });
+      else await new Promise((resolve) => setTimeout(resolve, LOCK_INTERVAL_MS));
+    }
+  }
+  return null;
+}
+
+/**
+ * 一時ホームの auth.json が写したときから変わっていれば、元へ書き戻す。
+ * 元の auth.json が写したときのままのときだけ置き換える（別の実行や Codex 本体の更新を上書きしない）。
+ * 置き換えは同じフォルダの一時ファイルからの rename で、途中の状態を読ませない。
+ */
+async function writeBackRefreshedAuth(sourceHome: string, isolatedHome: string, copied: Buffer): Promise<void> {
+  const refreshed = await readIfExists(join(isolatedHome, AUTH_FILE));
+  if (refreshed === null || refreshed.equals(copied)) return;
+  const release = await acquireLock(sourceHome);
+  if (release === null) {
+    logError('Codex のログイン情報を書き戻せませんでした（ロックを取れない）');
+    return;
+  }
+  try {
+    const target = join(sourceHome, AUTH_FILE);
+    const current = await readIfExists(target);
+    if (current === null || !current.equals(copied)) return;
+    const temporary = join(sourceHome, `${AUTH_FILE}.${randomUUID()}.tmp`);
+    try {
+      await writeFile(temporary, refreshed, { mode: 0o600, flag: 'wx' });
+      await rename(temporary, target);
+    } finally {
+      await rm(temporary, { force: true });
+    }
+  } finally {
+    await release();
   }
 }
 
@@ -28,11 +94,18 @@ export async function withIsolatedCodexHome<T>(
 ): Promise<T> {
   const sourceHome = configuredCodexHome(env);
   const isolatedHome = await mkdtemp(join(tmpdir(), 'agent-guild-codex-'));
+  let copied: Buffer | null = null;
   try {
     // API キー方式はファイルの認証を使わない。デスクトップ方式だけ既存のログインを引き継ぐ。
-    if (!env.OPENAI_API_KEY?.trim()) await copyDesktopAuth(sourceHome, isolatedHome);
+    if (!env.OPENAI_API_KEY?.trim()) copied = await copyDesktopAuth(sourceHome, isolatedHome);
     return await action({ ...env, CODEX_HOME: isolatedHome });
   } finally {
+    // 失敗した実行でもトークンは更新されていることがあるので、結果にかかわらず書き戻しを試す。
+    if (copied !== null) {
+      await writeBackRefreshedAuth(sourceHome, isolatedHome, copied).catch((error: unknown) =>
+        logError('Codex のログイン情報を書き戻せませんでした', error),
+      );
+    }
     await rm(isolatedHome, { recursive: true, force: true });
   }
 }
