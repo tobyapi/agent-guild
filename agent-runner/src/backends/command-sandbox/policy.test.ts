@@ -98,13 +98,7 @@ describe('sandboxEnv', () => {
       home,
     );
     expect(env).toMatchObject({ PATH: 'tools', SystemRoot: windows, LANG: 'ja', USERPROFILE: home, HOME: home });
-    for (const name of [
-      'OPENAI_API_KEY',
-      'GITHUB_TOKEN',
-      'DATABASE_URL',
-      'AWS_REGION',
-      'CLAUDE_CODE_USE_BEDROCK',
-    ])
+    for (const name of ['OPENAI_API_KEY', 'GITHUB_TOKEN', 'DATABASE_URL', 'AWS_REGION', 'CLAUDE_CODE_USE_BEDROCK'])
       expect(env).not.toHaveProperty(name);
     expect(Object.keys(env).filter((name) => name.toUpperCase() === 'USERPROFILE')).toEqual(['USERPROFILE']);
     for (const name of ['APPDATA', 'LOCALAPPDATA', 'TEMP', 'TMP']) expect(isInside(env[name]!, home)).toBe(true);

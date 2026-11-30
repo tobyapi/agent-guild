@@ -46,9 +46,9 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
     const unusable = unusablePermissions(expert, claude, '', {});
     expect(unusable.map((item) => item.key)).toEqual(['runCommands']);
     expect(unusable[0]?.reason).toContain('Claudeには、この操作の道具がありません');
-    expect(unusablePermissions(rolePermissions(templates, ['作業者']), claude, '', {}).map((item) => item.key)).toEqual([
-      'runCommands',
-    ]);
+    expect(unusablePermissions(rolePermissions(templates, ['作業者']), claude, '', {}).map((item) => item.key)).toEqual(
+      ['runCommands'],
+    );
     expect(unusablePermissions(expert, undefined, '', {})).toEqual([]);
     const ollama = snapshot.backends.find((item) => item.id === 'ollama') as BackendInfo;
     const model = ollama.models.find((item) => item.tools)?.id ?? ollama.defaultModel;
