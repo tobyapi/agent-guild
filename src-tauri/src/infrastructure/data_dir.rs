@@ -11,6 +11,9 @@ use std::time::{Duration, Instant};
 use guild_domain::locale;
 use serde::{Deserialize, Serialize};
 
+mod layout;
+pub use layout::{check_managed_layout, managed_layout_message, ManagedLayoutError};
+
 pub const MARKER_FILE: &str = "guild-data.json";
 pub const DB_FILE: &str = "guild.db";
 pub const LOCK_FILE: &str = ".lock";

@@ -4,7 +4,15 @@ import type { DecodeResult } from './request-decoder.ts';
 import type { JsonObject } from './line-parser.ts';
 import { decodeSkills } from './skill-payload-decoder.ts';
 
-const IMAGE_STRING_FIELDS = ['backend', 'workspace', 'stateDir', 'systemPrompt', 'prompt', 'output'] as const;
+const IMAGE_STRING_FIELDS = [
+  'backend',
+  'dataRoot',
+  'workspace',
+  'stateDir',
+  'systemPrompt',
+  'prompt',
+  'output',
+] as const;
 type ImageField = (typeof IMAGE_STRING_FIELDS)[number];
 
 const hasStrings = (value: JsonObject): value is JsonObject & Record<ImageField, string> =>
@@ -16,7 +24,7 @@ export function decodeImage(value: JsonObject, id: string | null): DecodeResult 
     const invalid = IMAGE_STRING_FIELDS.filter((key) => typeof value[key] !== 'string');
     return { ok: false, id, message: `image の ${invalid.join('・')} は文字列である必要があります` };
   }
-  const { backend, workspace, stateDir, systemPrompt, prompt, output } = value;
+  const { backend, dataRoot, workspace, stateDir, systemPrompt, prompt, output } = value;
   if (output === '') return { ok: false, id, message: 'image の output は空にできません' };
   const skills = decodeSkills(value.skills);
   if (skills === null) {
@@ -26,6 +34,6 @@ export function decodeImage(value: JsonObject, id: string | null): DecodeResult 
   }
   return {
     ok: true,
-    request: { type: 'image', id, backend, workspace, stateDir, systemPrompt, prompt, skills, output },
+    request: { type: 'image', id, backend, dataRoot, workspace, stateDir, systemPrompt, prompt, skills, output },
   };
 }

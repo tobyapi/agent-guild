@@ -50,6 +50,7 @@ impl FrameService {
         let output = paths.work.join(OUTPUT_FILE);
         let request = ImageRuntimeRequest {
             backend: backend.id.clone(),
+            data_root: paths.data_root,
             workspace: paths.work,
             state_dir: paths.state,
             // 画像生成には人格・共通指示・アプリの会話ルールを足さない。

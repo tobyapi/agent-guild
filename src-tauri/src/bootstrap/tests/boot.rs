@@ -10,6 +10,8 @@ use super::TempDir;
 use crate::bootstrap::boot::open;
 use crate::bootstrap::paths::AppPaths;
 use crate::infrastructure::data_dir::{read_marker, MarkerState};
+#[cfg(unix)]
+use crate::infrastructure::plain_path::plain_path;
 
 fn paths(data_dir: PathBuf, source: StorageSource) -> AppPaths {
     AppPaths { config_dir: data_dir.clone(), default_data_dir: data_dir.clone(), data_dir, source, resource_dir: None }
@@ -80,5 +82,26 @@ fn newer_or_broken_data_is_not_touched() {
     fs::write(data.join("guild.db"), "壊れたデータ".repeat(200)).unwrap();
     let _ = fs::remove_file(data.join("guild.db-wal"));
     let _ = fs::remove_file(data.join("guild.db-shm"));
+    assert_eq!(reason(&paths(data, StorageSource::Settings)), Some(BootReason::Corrupt));
+}
+
+#[cfg(unix)]
+#[test]
+fn startup_pins_the_data_root_and_rejects_linked_workspaces() {
+    use std::os::unix::fs::symlink;
+
+    let root = TempDir::new("canonical-data");
+    let data = root.0.join("real");
+    fs::create_dir(&data).unwrap();
+    let alias = root.0.join("alias");
+    symlink(&data, &alias).unwrap();
+    let opened = open(&paths(alias, StorageSource::Settings)).unwrap();
+    assert_eq!(opened.data_dir, plain_path(&fs::canonicalize(&data).unwrap()));
+    drop(opened);
+
+    let outside = root.0.join("outside");
+    fs::create_dir(&outside).unwrap();
+    fs::create_dir_all(data.join("agents/a1")).unwrap();
+    symlink(&outside, data.join("agents/a1/work")).unwrap();
     assert_eq!(reason(&paths(data, StorageSource::Settings)), Some(BootReason::Corrupt));
 }

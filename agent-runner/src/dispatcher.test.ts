@@ -59,6 +59,7 @@ const runLine = (id: string, prompt: string, backend = 'fake'): string =>
     type: 'run',
     id,
     backend,
+    dataRoot: '/',
     workspace: '/ws',
     stateDir: '/state',
     readableDirs: [],
@@ -93,9 +94,7 @@ describe('Dispatcher', () => {
   beforeEach(() => {
     stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
   });
-  afterEach(() => {
-    stderr.mockRestore();
-  });
+  afterEach(() => stderr.mockRestore());
 
   it('announce は版と状態つきのバックエンド一覧を ready で送る', async () => {
     const { events, dispatcher } = setup();

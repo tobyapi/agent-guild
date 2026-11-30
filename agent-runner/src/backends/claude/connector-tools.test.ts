@@ -24,6 +24,7 @@ const request = (permissions: Permissions, options: Record<string, unknown> = {}
   type: 'run',
   id: 'synthetic',
   backend: 'claude',
+  dataRoot: '/',
   workspace: '/synthetic/work',
   stateDir: '/synthetic/state',
   readableDirs: [],

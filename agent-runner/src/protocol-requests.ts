@@ -14,6 +14,8 @@ export type RunnerRequest =
       type: 'run';
       id: string;
       backend: string;
+      /** canonicalize 済みのデータフォルダ。workspace と stateDir の実体はこの中に限る */
+      dataRoot: string;
       /** エージェントの作業場所（cwd。絶対パス）。書き込みはここだけ */
       workspace: string;
       /** アダプタの管理領域（スキルの展開・人格ファイル・SDK 設定など）。エージェントからは書けない */
@@ -48,6 +50,8 @@ export type RunnerRequest =
       type: 'image';
       id: string;
       backend: string;
+      /** canonicalize 済みのデータフォルダ。workspace と stateDir の実体はこの中に限る */
+      dataRoot: string;
       /** cwd（絶対パス。書き込みはここだけ） */
       workspace: string;
       /** アダプタの管理領域 */

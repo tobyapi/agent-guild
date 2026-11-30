@@ -14,6 +14,8 @@ pub struct RunRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timeout_minutes: Option<u16>,
     pub backend: String,
+    /// canonicalize 済みのデータフォルダ。workspace と state_dir の実体はこの中になければならない。
+    pub data_root: PathBuf,
     /// エージェントの作業場所（cwd）。書き込みはここだけ
     pub workspace: PathBuf,
     /// アダプタの管理領域（スキルの展開・人格ファイルなど）。エージェントからは書けない
