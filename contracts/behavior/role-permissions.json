@@ -22,7 +22,7 @@
       "readAnywhere": false,
       "writeFiles": true,
       "writeAnywhere": true,
-      "runCommands": true,
+      "runCommands": false,
       "skills": true
     }
   },
@@ -49,7 +49,7 @@
       "readAnywhere": false,
       "writeFiles": true,
       "writeAnywhere": true,
-      "runCommands": true,
+      "runCommands": false,
       "skills": true
     }
   },

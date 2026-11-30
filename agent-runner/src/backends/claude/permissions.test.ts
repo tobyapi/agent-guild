@@ -106,12 +106,13 @@ describe('fileAccessPolicy', () => {
 });
 
 describe('unenforceableReason', () => {
-  it('コマンドの実行は、ファイル（作業場所の外も）とネットワークをすべて許すときだけ守れる', () => {
+  it('コマンドの実行は、役割の広さにかかわらず隔離があるときだけ守れる', () => {
     const all = { ...WORKER, writeAnywhere: true, runCommands: true };
     expect(unenforceableReason(WORKER)).toBeNull();
-    expect(unenforceableReason(all)).toBeNull();
-    expect(unenforceableReason({ ...WORKER, runCommands: true })).toContain('コマンド');
-    expect(unenforceableReason({ ...all, webFetch: false })).toContain('コマンド');
+    expect(unenforceableReason(all, true)).toBeNull();
+    expect(unenforceableReason(all, false)).toContain('コマンド');
+    expect(unenforceableReason({ ...WORKER, runCommands: true }, false)).toContain('コマンド');
+    expect(unenforceableReason({ ...all, webFetch: false }, true)).toBeNull();
     expect(unenforceableReason(EXPERT)).toBeNull();
   });
 

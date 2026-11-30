@@ -1,5 +1,5 @@
-// 隔離の中で動くコマンドの道具（mcp__guild__run_command）。Claude 内蔵の Bash は OS の隔離に入れられないので、
-// 作業者以外の役割には、Bash の代わりにこの道具を渡す（rules.ts の commandMode が sandbox のとき）。
+// 隔離の中で動くコマンドの道具（mcp__guild__run_command）。Claude 内蔵の Bash は認証環境を継ぐので渡さず、
+// コマンドを許す役割にはこの道具を渡す（rules.ts の commandMode が sandbox のとき）。
 // 実行は共通の隔離（../command-sandbox/role-command.ts）: 書けるのは作業フォルダだけで、通信はできない。
 
 import { tool } from '@anthropic-ai/claude-agent-sdk';
