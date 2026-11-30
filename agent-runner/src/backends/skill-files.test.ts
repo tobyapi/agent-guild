@@ -98,12 +98,10 @@ describe('writeSkills', () => {
     writeTree(library, { 'a.txt': '1234', 'b.txt': '5678' });
     const dir = join(tempDir(), 'skills');
     writeTree(dir, { 'previous/SKILL.md': '前回' });
-    const failure = writeSkills(
-      dir,
-      [{ ...REVIEW, name: 'big', dir: library }],
-      dirname(dir),
-      { maxFiles: 1, maxBytes: 1024 },
-    );
+    const failure = writeSkills(dir, [{ ...REVIEW, name: 'big', dir: library }], dirname(dir), {
+      maxFiles: 1,
+      maxBytes: 1024,
+    });
     await expect(failure).rejects.toMatchObject({ code: 'bad_request' });
     expect(readFileSync(join(dir, 'previous', 'SKILL.md'), 'utf8')).toBe('前回');
     expect(existsSync(join(dir, 'big'))).toBe(false);
