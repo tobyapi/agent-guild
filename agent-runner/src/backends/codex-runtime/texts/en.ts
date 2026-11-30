@@ -11,6 +11,10 @@ export const en: Messages<typeof ja> = {
   runFailed: 'Codex failed to run ({detail})',
   longPath:
     'On Windows, Codex CLI cannot start when the path is longer than 260 characters. Move the project to a shorter path.',
+  daybreakModel:
+    'This model cannot be used with the Daybreak Blue access program. In the role editor, set the access program back to “Default” or choose a model that supports Daybreak Blue.',
+  cyberFlagged:
+    'For security work, choosing a model that supports Daybreak Blue in the role editor and setting the access program to “Daybreak Blue” may let the request through.',
   drawing: 'Drawing an image…',
   imageMissing:
     'Codex finished without creating an image. Image generation works when Codex is signed in with a ChatGPT account (it may be unavailable with an API key or on some plans). Check the sign-in and try again.',

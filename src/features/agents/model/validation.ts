@@ -3,7 +3,7 @@ import { resolveVoiceMode } from '@/shared/lib/voice';
 import { tVoice } from '../i18n/voice';
 import { checkAvatar } from '@/shared/lib/avatar';
 import { isHexColor } from '@/shared/lib/colors';
-import { checkEffort, withEffort } from '@/shared/lib/models';
+import { checkAccessProgram, checkEffort, withAccessProgram, withEffort } from '@/shared/lib/models';
 import { checkMemberName } from '@/shared/lib/names';
 import { checkTags, cleanTags } from '@/shared/lib/tags';
 import type { AgentInput, BackendInfo, ErrorCode } from '@/shared/types/domain';
@@ -15,7 +15,16 @@ import { rolePermissions, toolsEnabled, toolsRequested } from '@/shared/lib/perm
 import type { AgentTemplate } from '@/shared/types/domain';
 
 export type AgentField =
-  'voice' | 'name' | 'avatar' | 'color' | 'tags' | 'backend' | 'effort' | 'permissions' | 'autonomyIntervalMin';
+  | 'voice'
+  | 'name'
+  | 'avatar'
+  | 'color'
+  | 'tags'
+  | 'backend'
+  | 'effort'
+  | 'accessProgram'
+  | 'permissions'
+  | 'autonomyIntervalMin';
 
 const AGENT_FIELDS: readonly AgentField[] = [
   'voice',
@@ -49,6 +58,7 @@ function fieldErrors(draft: AgentDraft, ctx: ValidationContext): AgentErrors {
     ['tags', checkTags(draft.tags)],
     ['backend', draft.backend === '' ? tBrain('chooseBackend') : null],
     ['effort', checkEffort(backend, draft.model.trim(), draft.effort)],
+    ['accessProgram', checkAccessProgram(backend, draft.model.trim(), draft.accessProgram)],
     ['autonomyIntervalMin', checkIntervalMin(draft.autonomyIntervalMin)],
   ];
   return Object.fromEntries(entries.filter((entry): entry is [AgentField, string] => entry[1] !== null));
@@ -69,7 +79,7 @@ function toInput(draft: AgentDraft, backendOptions: Record<string, unknown>): Ag
     expertise: draft.expertise.trim(),
     backend: draft.backend,
     model: draft.model.trim(),
-    backendOptions: withEffort(backendOptions, draft.effort),
+    backendOptions: withAccessProgram(withEffort(backendOptions, draft.effort), draft.accessProgram),
     unmentioned: draft.unmentioned,
     consultable: draft.consultable,
     canDelegate: draft.canDelegate,

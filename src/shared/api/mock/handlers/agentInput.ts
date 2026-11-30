@@ -1,7 +1,14 @@
 // エージェントの入力の検証と正規化（docs/design.md §2 入力規則をモック用に）。
 import { DEFAULT_VOICE, resolveVoiceMode } from '@/shared/lib/voice';
 import { AUTONOMY_INTERVAL_MIN } from '@/shared/lib/limits';
-import { checkEffort, effortFrom, withEffort } from '@/shared/lib/models';
+import {
+  accessProgramFrom,
+  checkAccessProgram,
+  checkEffort,
+  effortFrom,
+  withAccessProgram,
+  withEffort,
+} from '@/shared/lib/models';
 import { checkMemberName } from '@/shared/lib/names';
 import { rolePermissions } from '@/shared/lib/permissionPolicy';
 import { checkTags, cleanTags } from '@/shared/lib/tags';
@@ -17,18 +24,21 @@ function matchesType(spec: OptionSpec, value: unknown): boolean {
 
 /**
  * backendOptions は選んだバックエンドの OptionSpec に合う値だけを残す（未知のキーは捨てる）。
- * 推論の深さはモデルで選べるものだけ（選べなければ validation）
+ * 推論の深さと利用枠はモデルで選べるものだけ（選べなければ validation）
  */
 function pickOptions(backend: BackendInfo, input: AgentInput): Record<string, unknown> {
   const effort = effortFrom(input.backendOptions);
   const effortProblem = checkEffort(backend, input.model.trim(), effort);
   if (effortProblem !== null) fail('validation', effortProblem, 'backendOptions');
+  const program = accessProgramFrom(input.backendOptions);
+  const programProblem = checkAccessProgram(backend, input.model.trim(), program);
+  if (programProblem !== null) fail('validation', programProblem, 'backendOptions');
   const picked = Object.fromEntries(
     Object.entries(input.backendOptions).filter(([key, value]) =>
       backend.options.some((spec) => spec.key === key && matchesType(spec, value)),
     ),
   );
-  return withEffort(picked, effort);
+  return withAccessProgram(withEffort(picked, effort), program);
 }
 
 /** 問題があれば validation で失敗させ、保存してよい形にそろえた入力を返す */

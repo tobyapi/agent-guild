@@ -51,4 +51,17 @@ describe('Codex のモデルの一覧（models_cache.json）', () => {
     expect(codexCatalog(home)).toEqual({ models: [], defaultModel: '' });
     expect(parseModels([{ display_name: 'slug がない' }, 'モデルではない'])).toEqual([]);
   });
+
+  it('Cyber の利用枠（available_access_programs.cyber）を、SDK が受け付けるものだけ accessPrograms にする', () => {
+    const programs = (cyber: unknown) => ({ cyber });
+    expect(
+      parseModels([
+        { slug: 'gpt-6-sol', available_access_programs: programs(['standard', 'daybreak_blue']) },
+        { slug: 'gpt-daybreak-blue-latest', available_access_programs: programs(['daybreak_blue', 'future']) },
+        { slug: 'gpt-6.2-sol', available_access_programs: programs(['standard']) },
+        { slug: 'gpt-old' },
+        { slug: 'gpt-broken', available_access_programs: programs('daybreak_blue') },
+      ]).map((model) => model.accessPrograms),
+    ).toEqual([['standard', 'daybreak_blue'], ['daybreak_blue'], ['standard'], undefined, undefined]);
+  });
 });

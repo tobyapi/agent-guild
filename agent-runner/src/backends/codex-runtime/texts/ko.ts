@@ -10,6 +10,10 @@ export const ko: Messages<typeof ja> = {
   loginFailed: 'ChatGPT에 로그인할 수 없습니다. 브라우저를 확인하고 다시 시도하십시오.',
   runFailed: 'Codex 실행에 실패했습니다({detail})',
   longPath: 'Windows에서는 경로가 260자를 넘으면 Codex CLI를 시작할 수 없습니다. 프로젝트를 짧은 경로에 두십시오.',
+  daybreakModel:
+    '이 모델은 Daybreak Blue 이용 범위에서 사용할 수 없습니다. 역할 편집에서 이용 범위를 "기본값"으로 되돌리거나 Daybreak Blue를 지원하는 모델을 선택하십시오.',
+  cyberFlagged:
+    '보안 작업이라면 역할 편집에서 Daybreak Blue를 지원하는 모델을 고르고 이용 범위를 "Daybreak Blue"로 하면 통과될 수 있습니다.',
   drawing: '이미지를 그리고 있습니다…',
   imageMissing:
     'Codex가 이미지를 만들지 않고 끝났습니다. 이미지 생성은 Codex에 ChatGPT 계정으로 로그인했을 때 사용할 수 있습니다(API 키 로그인이나 일부 요금제에서는 사용할 수 없습니다). 로그인을 확인하고 다시 시도하십시오.',

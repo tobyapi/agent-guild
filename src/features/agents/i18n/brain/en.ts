@@ -14,6 +14,11 @@ export const en: Messages<typeof ja> = {
   effortLabel: 'Reasoning effort',
   effortHint: 'Higher effort means more thinking before answering (takes longer and uses more).',
   effortUnavailable: '{effort} (not available for this model)',
+  accessProgramLabel: 'Access program',
+  accessProgramHint:
+    'Daybreak Blue is OpenAI’s access program for security work. It lets you ask for security tasks that the standard program tends to block (only if your account has access).',
+  accessProgramUnavailable: '{program} (not available for this model)',
+  defaultAccessProgram: 'Default (standard)',
   defaultModelAuto: 'Default (backend decides)',
   defaultEffortAuto: 'Default (model decides)',
   defaultNamed: 'Default ({value})',

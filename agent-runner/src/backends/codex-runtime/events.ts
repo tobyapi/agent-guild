@@ -14,7 +14,18 @@ export function codexError(detail: string): BackendError {
   const text = detail.trim();
   // Windows で CLI のパスが MAX_PATH（260 文字）を超えると、存在していても spawn が ENOENT になる
   const hint = process.platform === 'win32' && /spawn .*ENOENT/.test(text) ? ` ${t('longPath')}` : '';
-  return new BackendError(classifyErrorText(text), `${t('runFailed', { detail: text })}${hint}`);
+  return new BackendError(classifyErrorText(text), `${t('runFailed', { detail: text })}${hint}${daybreakHint(text)}`);
+}
+
+/**
+ * Daybreak（Codex の Cyber の利用枠）に関わる失敗の案内。枠に対応しないモデルで枠を選ぶとサーバーが 403 で
+ * 「Daybreak isn't available for this model」を返し、標準の枠でセキュリティらしい内容を送ると「flagged for possible
+ * cybersecurity risk」で止められる（どちらも Codex CLI 0.169.1 で実際に見た文言）
+ */
+function daybreakHint(text: string): string {
+  if (/Daybreak isn.t available for this model/i.test(text)) return ` ${t('daybreakModel')}`;
+  if (/flagged for possible cybersecurity risk/i.test(text)) return ` ${t('cyberFlagged')}`;
+  return '';
 }
 
 function describeItem(item: ThreadItem): string | undefined {

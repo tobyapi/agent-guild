@@ -6,7 +6,13 @@
 
 import type { CodexOptions, Input, ThreadOptions } from '@openai/codex-sdk';
 import { SECRET_ENV_GLOBS } from '../agent-env.ts';
-import { EFFORT_OPTION, type PermissionKey, type PermissionRule, type Permissions } from '../../protocol.ts';
+import {
+  ACCESS_PROGRAM_OPTION,
+  EFFORT_OPTION,
+  type PermissionKey,
+  type PermissionRule,
+  type Permissions,
+} from '../../protocol.ts';
 import {
   brokenRule,
   declaredRules,
@@ -16,8 +22,10 @@ import {
   type ModelCatalog,
   type RunRequest,
 } from '../types.ts';
-import { CODEX_EFFORTS, defaultEffortOf } from './models.ts';
+import { CODEX_ACCESS_PROGRAMS, CODEX_EFFORTS, defaultEffortOf } from './models.ts';
 import { t } from './texts/index.ts';
+
+type CodexAccessProgram = (typeof CODEX_ACCESS_PROGRAMS)[number];
 
 /** developer_instructions はコマンドライン引数で渡るので、Windows のコマンドラインの上限（32767 文字）に収める */
 export const MAX_SYSTEM_PROMPT_LENGTH = 24_000;
@@ -62,6 +70,24 @@ export function threadOptions(request: RunRequest, catalog: ModelCatalog = EMPTY
       optionChoice(request.options, EFFORT_OPTION, CODEX_EFFORTS) ??
       optionChoice(fallbackEffort, EFFORT_OPTION, CODEX_EFFORTS),
   };
+}
+
+/**
+ * このターンの利用枠（Codex の Cyber のアクセスプログラム。SDK の TurnOptions.cyberAccessProgram）。
+ * 枠はモデルの一覧（catalog）で選んだモデルが受け付けるものだけ渡す（受け付けない枠はサーバーが 403 で拒否する）。
+ * 選んでいなければ渡さない（サーバーの既定）。ただし standard を受け付けないモデル（daybreak_blue 専用など）で
+ * 枠が1つだけなら、その枠を明示する。一覧に無いモデル・枠を申告しないモデル（Muse など）には渡さない
+ */
+export function accessProgramOf(
+  request: RunRequest,
+  catalog: ModelCatalog = EMPTY_CATALOG,
+): CodexAccessProgram | undefined {
+  const model = request.model || catalog.defaultModel;
+  const allowed = catalog.models.find((spec) => spec.id === model)?.accessPrograms ?? [];
+  const usable = CODEX_ACCESS_PROGRAMS.filter((program) => allowed.includes(program));
+  const chosen = optionChoice(request.options, ACCESS_PROGRAM_OPTION, usable);
+  if (chosen !== undefined) return chosen;
+  return !usable.includes('standard') && usable.length === 1 ? usable[0] : undefined;
 }
 
 /** 本文と添付画像（発言の順）。Codex は画像をファイルのまま読む（sandbox の読み取りの制限とは関係ない） */

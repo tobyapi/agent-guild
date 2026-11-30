@@ -119,6 +119,9 @@ pub struct ModelSpec {
     pub default_effort: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tools: Option<bool>,
+    /// 選べる利用枠（Codex の Cyber のアクセスプログラム）。None なら枠を選べない
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub access_programs: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
