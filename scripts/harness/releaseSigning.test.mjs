@@ -8,8 +8,8 @@ const packageLock = JSON.parse(readFileSync(new URL('../../package-lock.json', i
 const bundleConfig = JSON.parse(
   readFileSync(new URL('../../src-tauri/tauri.bundle.conf.json', import.meta.url), 'utf8'),
 );
-const buildJob = workflow.match(/\n  build:\n[\s\S]*?(?=\n  sign:\n)/)?.[0] ?? '';
-const signJob = workflow.match(/\n  sign:\n[\s\S]*?(?=\n  manifest:\n)/)?.[0] ?? '';
+const buildJob = workflow.match(/\n {2}build:\n[\s\S]*?(?=\n {2}sign:\n)/)?.[0] ?? '';
+const signJob = workflow.match(/\n {2}sign:\n[\s\S]*?(?=\n {2}manifest:\n)/)?.[0] ?? '';
 
 const integrityHex = (name) => {
   const integrity = packageLock.packages[`node_modules/${name}`].integrity;
