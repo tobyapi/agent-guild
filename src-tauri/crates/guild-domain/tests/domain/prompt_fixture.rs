@@ -17,7 +17,7 @@ fn agents(voice: &str) -> Vec<Agent> {
     let mut haru = agent("haru", "worker", "ハル");
     haru.personality = "落ち着いた職人肌".to_owned();
     haru.tone = "一人称は私。丁寧語".to_owned();
-    haru.voice = VoiceSettings { mode: voice.to_owned(), intensity: VoiceIntensity::Weak };
+    haru.voice = VoiceSettings { mode: voice.to_owned(), intensity: VoiceIntensity::Weak, styles: vec![] };
     let mut kaname = agent("kaname", "manager", "カナメ");
     kaname.voice = haru.voice.clone();
     vec![kaname, haru, agent("sora", "worker", "ソラ"), agent("logica", "expert", "ロジカ")]

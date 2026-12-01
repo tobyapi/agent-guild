@@ -7,6 +7,7 @@ mod source;
 mod svg;
 #[cfg(test)]
 mod tests;
+mod upgrade9;
 mod validate;
 
 use super::{schema, OpenError};
@@ -48,8 +49,13 @@ fn checked_snapshot(path: &Path) -> std::result::Result<(source::Snapshot, Gener
 
 pub(super) fn prepare(path: &Path) -> std::result::Result<(), OpenError> {
     let (snapshot, generation) = checked_snapshot(path)?;
-    if matches!(generation, Generation::Current) {
-        return Ok(());
+    match generation {
+        Generation::Current => return Ok(()),
+        Generation::Previous => {
+            drop(snapshot);
+            return upgrade9::run(path).map_err(|error| conversion(error, None));
+        }
+        Generation::Legacy => (),
     }
     let root = path.parent().ok_or_else(|| corrupt("Missing data directory"))?;
     let backup = backup::create(&snapshot.db, path).map_err(|error| conversion(error, None))?;

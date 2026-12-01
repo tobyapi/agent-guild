@@ -672,6 +672,16 @@
       "expression": ":global(:root[data-background='active']) .box {"
     },
     {
+      "file": "src/features/agents/components/editor/VoiceFields.module.css",
+      "line": 13,
+      "expression": "color: var(--text-primary);"
+    },
+    {
+      "file": "src/features/agents/components/editor/VoiceFields.module.css",
+      "line": 20,
+      "expression": "color: var(--text-muted);"
+    },
+    {
       "file": "src/features/agents/model/draft.ts",
       "line": 137,
       "expression": "color: presetColor(colorIndex),"
@@ -773,7 +783,7 @@
     },
     {
       "file": "src/features/agents/model/validation.ts",
-      "line": 72,
+      "line": 77,
       "expression": "color: draft.color,"
     },
     {
@@ -17093,6 +17103,40 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:13",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 13,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:20",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 20,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
           "name": "src/features/agents/model/draft.ts:137",
           "state": "source-cascade",
           "accent": "all",
@@ -17433,7 +17477,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:72",
+          "name": "src/features/agents/model/validation.ts:77",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -17443,7 +17487,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 72,
+              "line": 77,
               "expression": "color: draft.color,"
             }
           ],
@@ -33184,6 +33228,40 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:13",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 13,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:20",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 20,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
           "name": "src/features/agents/model/draft.ts:137",
           "state": "source-cascade",
           "accent": "all",
@@ -33524,7 +33602,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:72",
+          "name": "src/features/agents/model/validation.ts:77",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -33534,7 +33612,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 72,
+              "line": 77,
               "expression": "color: draft.color,"
             }
           ],
@@ -47875,6 +47953,40 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:13",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 13,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:20",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 20,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
           "name": "src/features/agents/model/draft.ts:137",
           "state": "source-cascade",
           "accent": "all",
@@ -48215,7 +48327,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:72",
+          "name": "src/features/agents/model/validation.ts:77",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -48225,7 +48337,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 72,
+              "line": 77,
               "expression": "color: draft.color,"
             }
           ],
@@ -62566,6 +62678,40 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:13",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 13,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:20",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 20,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
           "name": "src/features/agents/model/draft.ts:137",
           "state": "source-cascade",
           "accent": "all",
@@ -62906,7 +63052,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:72",
+          "name": "src/features/agents/model/validation.ts:77",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -62916,7 +63062,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 72,
+              "line": 77,
               "expression": "color: draft.color,"
             }
           ],
@@ -78657,6 +78803,40 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:13",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 13,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:20",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 20,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
           "name": "src/features/agents/model/draft.ts:137",
           "state": "source-cascade",
           "accent": "all",
@@ -78997,7 +79177,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:72",
+          "name": "src/features/agents/model/validation.ts:77",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -79007,7 +79187,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 72,
+              "line": 77,
               "expression": "color: draft.color,"
             }
           ],
@@ -93348,6 +93528,40 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:13",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 13,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:20",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 20,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
           "name": "src/features/agents/model/draft.ts:137",
           "state": "source-cascade",
           "accent": "all",
@@ -93688,7 +93902,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:72",
+          "name": "src/features/agents/model/validation.ts:77",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -93698,7 +93912,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 72,
+              "line": 77,
               "expression": "color: draft.color,"
             }
           ],

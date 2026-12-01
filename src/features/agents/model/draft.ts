@@ -1,5 +1,5 @@
 // エージェント編集画面の入力中の値（AgentDraft）と、その作り方・変え方。
-import { DEFAULT_VOICE, migrateStoredVoiceMode } from '@/shared/lib/voice';
+import { DEFAULT_VOICE, migrateStoredVoice } from '@/shared/lib/voice';
 import type { VoiceSettings } from '@/shared/types/domain';
 import { presetColor } from '@/shared/lib/colors';
 import { accessProgramFrom, checkAccessProgram, checkEffort, effortFrom } from '@/shared/lib/models';
@@ -163,7 +163,7 @@ export function draftFromAgent(agent: Agent, backends: readonly BackendInfo[]): 
     role: agent.role,
     personality: agent.personality,
     tone: agent.tone,
-    voice: { ...(agent.voice ?? DEFAULT_VOICE), mode: migrateStoredVoiceMode(agent.voice?.mode ?? 'auto') },
+    voice: migrateStoredVoice(agent.voice),
     expertise: agent.expertise,
     backend: agent.backend,
     model: agent.model,

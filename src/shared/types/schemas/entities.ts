@@ -12,8 +12,21 @@ import type {
   Permissions,
   Profile,
   UnmentionedPolicy,
+  VoiceSettings,
 } from '../domain';
-import { anything, arrayOf, boolean, nullable, number, objectOf, omitKeys, oneOf, recordOf, string } from '../schema';
+import {
+  anything,
+  arrayOf,
+  boolean,
+  nullable,
+  number,
+  objectOf,
+  omitKeys,
+  oneOf,
+  optional,
+  recordOf,
+  string,
+} from '../schema';
 import type { Schema } from '../schema';
 
 export const permissionKey = oneOf<PermissionKey>({
@@ -50,7 +63,11 @@ export const agentSchema = {
   role: string,
   personality: string,
   tone: string,
-  voice: objectOf({ mode: string, intensity: oneOf({ weak: true, medium: true, strong: true }) }),
+  voice: objectOf<VoiceSettings>({
+    mode: string,
+    intensity: oneOf({ weak: true, medium: true, strong: true }),
+    styles: optional(arrayOf(string)),
+  }),
   expertise: string,
   backend: string,
   model: string,
