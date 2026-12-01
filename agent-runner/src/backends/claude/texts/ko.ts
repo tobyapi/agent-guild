@@ -19,6 +19,9 @@ export const ko: Messages<typeof ja> = {
   operationCheckLabel: '작업 확인',
   operationCheckDescription:
     '웹 페이지 열기와 작업 폴더 밖에 쓰기 전에 작은 모델(Haiku)로 요청에 맞는지 확인하고, 의심스러우면 중지합니다(사람에게 묻지 않습니다)',
+  commandNetworkLabel: '명령의 통신',
+  commandNetworkDescription:
+    'off: 끄기(기본값) / dev: 개발용 사이트만(GitHub의 git, Rust 크레이트와 배포 서버). gh 명령이나 cargo publish는 통과하지 않습니다. 작업자 역할에서만 적용됩니다. 켜면 명령에서 파일 내용을 외부로 보낼 수 있게 됩니다("개발용 사이트만"이어도 이름 조회나 GitHub로의 push로 보낼 수 있습니다).',
   runFailed: 'Claude를 실행할 수 없습니다({detail})',
   hintAuth:
     'Claude 인증에 실패했습니다. 터미널에서 `claude`를 실행해 로그인하거나 환경 변수 ANTHROPIC_API_KEY를 설정하십시오.',

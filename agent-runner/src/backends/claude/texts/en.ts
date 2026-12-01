@@ -18,6 +18,9 @@ export const en: Messages<typeof ja> = {
   operationCheckLabel: 'Operation check',
   operationCheckDescription:
     'Before opening web pages or writing outside the workspace, a small model (Haiku) checks that the action matches the request and stops it if suspicious (without asking a human)',
+  commandNetworkLabel: 'Command network access',
+  commandNetworkDescription:
+    'off: Off (default) / dev: Development sites only (git on GitHub, Rust crates and distribution servers). gh commands and cargo publish do not get through. Takes effect only for the Worker role. When on, commands can send file contents outside (even with “development sites only”, data can be sent through name lookups or a push to GitHub).',
   runFailed: 'Could not run Claude ({detail})',
   hintAuth:
     'Claude authentication failed. Run `claude` in a terminal to sign in, or set the ANTHROPIC_API_KEY environment variable.',

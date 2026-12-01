@@ -48,6 +48,29 @@ fn options_follow_the_option_specs() {
 }
 
 #[test]
+fn command_network_is_kept_only_for_workers() {
+    let spec = OptionSpec {
+        key: "commandNetwork".to_owned(),
+        label: "commandNetwork".to_owned(),
+        description: String::new(),
+        value_type: OptionType::Select,
+        choices: vec!["off".to_owned(), "dev".to_owned()],
+        default: json!("off"),
+    };
+    let mut info = backend("claude");
+    info.options = vec![spec];
+    for template in ["worker", "expert", "ideator", "manager"] {
+        let mut raw = input(template, "ソラ");
+        raw.backend_options = json!({ "commandNetwork": "dev" }).as_object().cloned().unwrap_or_default();
+        let kept = normalize_agent_input(raw.clone(), Some(&info)).map(|input| Value::Object(input.backend_options));
+        let offline = normalize_agent_input(raw, None).map(|input| Value::Object(input.backend_options));
+        let expected = if template == "worker" { json!({ "commandNetwork": "dev" }) } else { json!({}) };
+        assert_eq!(kept.ok(), Some(expected.clone()), "{template}");
+        assert_eq!(offline.ok(), Some(expected), "{template}: ランナーが未起動でも作業者以外は消す");
+    }
+}
+
+#[test]
 fn effort_must_be_one_the_model_offers() {
     let mut info = backend("claude");
     info.models = vec![model("opus", &["low", "max"]), model("haiku", &[])];

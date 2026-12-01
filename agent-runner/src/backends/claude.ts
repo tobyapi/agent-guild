@@ -5,6 +5,7 @@
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import { errorMessage } from '../log.ts';
 import { commandSandboxReady, prepareCommandSandbox } from './command-sandbox.ts';
+import { COMMAND_NETWORK_CHOICES, COMMAND_NETWORK_OPTION } from './command-sandbox/role-command.ts';
 import { OPERATION_CHECK_OPTION } from './claude/check.ts';
 import { claudeNotFound, findClaude } from './claude/executable.ts';
 import { claudePrompt } from './claude/input.ts';
@@ -59,6 +60,15 @@ const info = (): Omit<BackendDescriptor, 'permissionRules'> => ({
       type: 'boolean',
       choices: [],
       default: true,
+    },
+    {
+      // 信頼モード（作業者の役割でだけ効く。判定は command-sandbox/role-command.ts）
+      key: COMMAND_NETWORK_OPTION,
+      label: t('commandNetworkLabel'),
+      description: t('commandNetworkDescription'),
+      type: 'select',
+      choices: [...COMMAND_NETWORK_CHOICES],
+      default: 'off',
     },
   ],
   leakRisks: LEAK_RISKS.map((risk) => [...risk]),

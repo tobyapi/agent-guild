@@ -1,6 +1,7 @@
 import { BackendStatus, useBackends } from '@/features/runtime';
 import { SelectField } from '@/shared/ui';
 import { tBrain } from '../../i18n/brain';
+import { shownOptionSpecs } from '../../model/backendOptions';
 import type { AgentDraft, DraftUpdate } from '../../model/draft';
 import type { AgentErrors } from '../../model/validation';
 import { BackendOptionsFields } from './BackendOptionsFields';
@@ -21,6 +22,8 @@ export function BrainFields({ draft, errors, optionErrors, update, onBackend, on
   const backends = useBackends();
   const backend = backends.find((candidate) => candidate.id === draft.backend);
   const unknownBackend = backend === undefined && draft.backend !== '';
+  // 役割の権限では効かない項目（作業者以外の信頼モード）は出さない
+  const shown = backend && { ...backend, options: shownOptionSpecs(backend.options, draft.permissions) };
   return (
     <EditorSection title={tBrain('brainSection')}>
       <SelectField
@@ -50,9 +53,9 @@ export function BrainFields({ draft, errors, optionErrors, update, onBackend, on
         onEffort={(effort) => update('effort', effort)}
         onAccessProgram={(program) => update('accessProgram', program)}
       />
-      {backend && backend.options.length > 0 && (
+      {shown && shown.options.length > 0 && (
         <BackendOptionsFields
-          backend={backend}
+          backend={shown}
           values={draft.optionValues}
           errors={optionErrors}
           onChange={(values) => update('optionValues', values)}

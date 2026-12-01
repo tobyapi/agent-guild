@@ -214,6 +214,17 @@
           "type": "number",
           "choices": [],
           "default": null
+        },
+        {
+          "key": "commandNetwork",
+          "label": "コマンドの通信",
+          "description": "off: オフ（既定） / dev: 開発用のサイトだけ（GitHub の git、Rust のクレートと配布元）。gh コマンドや cargo publish は通りません。作業者の役割でだけ効きます。オンにすると、コマンドからファイルの中身を外へ送れるようになります（「開発用のサイトだけ」でも、名前解決や GitHub への push で送れます）。",
+          "type": "select",
+          "choices": [
+            "off",
+            "dev"
+          ],
+          "default": "off"
         }
       ],
       "permissionRules": [
