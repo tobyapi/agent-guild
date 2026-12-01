@@ -7,6 +7,7 @@ import { existsSync, statSync } from 'node:fs';
 import { delimiter, dirname, join, parse, resolve } from 'node:path';
 import type { JsonObject } from '../../line-parser.ts';
 import { BackendError, isInside } from '../types.ts';
+import { networkConfig, proxyEnv, type CommandNetwork } from './network.ts';
 import { childDirectories, hiddenSiblings } from './siblings.ts';
 
 /** コマンドに許す範囲（どれもリンクを解決済みの絶対パス） */
@@ -26,6 +27,10 @@ export interface CommandScope {
    * 決まったプログラムだけを動かすときは false にして、許可した場所のほかは名前も見せない
    */
   tools?: boolean;
+  /** コマンドの通信（既定は off = すべて拒否。proxy = 信頼モード。./network.ts） */
+  network?: CommandNetwork;
+  /** アプリが値を決めて渡す環境変数（RUSTUP_HOME・CARGO_HOME など）。利用者の環境から写したものより優先する */
+  env?: Readonly<Record<string, string>>;
 }
 
 /** モデルが書いたコマンドの長さの上限（Windows のコマンドラインは 32767 文字まで。符号化で約 2.7 倍になる） */
@@ -98,12 +103,18 @@ const SANDBOX_ENV_NAMES = new Set([
   'TZ',
 ]);
 
-/** 隔離の中へ明示して渡す最小の環境。ホームと設定・一時ファイルは隔離専用の場所へ向ける。 */
-export function sandboxEnv(env: NodeJS.ProcessEnv, home: string): Record<string, string> {
+/** 隔離の中へ明示して渡す最小の環境。ホームと設定・一時ファイルは隔離専用の場所へ。extra（アプリが決めた値）が優先 */
+export function sandboxEnv(
+  env: NodeJS.ProcessEnv,
+  home: string,
+  extra: Readonly<Record<string, string>> = {},
+): Record<string, string> {
   const local = join(home, 'AppData', 'Local');
+  const overridden = new Set(Object.keys(extra).map((name) => name.toUpperCase()));
   const base: Record<string, string> = {};
   for (const [name, value] of Object.entries(env)) {
-    if (value !== undefined && SANDBOX_ENV_NAMES.has(name.toUpperCase())) base[name] = value;
+    const upper = name.toUpperCase();
+    if (value !== undefined && SANDBOX_ENV_NAMES.has(upper) && !overridden.has(upper)) base[name] = value;
   }
   return {
     ...base,
@@ -113,6 +124,7 @@ export function sandboxEnv(env: NodeJS.ProcessEnv, home: string): Record<string,
     LOCALAPPDATA: local,
     TEMP: join(local, 'Temp'),
     TMP: join(local, 'Temp'),
+    ...extra,
   };
 }
 
@@ -143,8 +155,8 @@ export function powershellCommandLine(command: string, env: NodeJS.ProcessEnv): 
 }
 
 /**
- * 隔離の実行ファイル（wxc-exec.exe）に渡す設定（MXC の契約 1.0.0）。通信はすべて拒否し、画面は出せるが貼り付けと操作の
- * 注入は禁じる。list は、親フォルダの直下のフォルダを挙げる関数（テストで差し替える）
+ * 隔離の実行ファイル（wxc-exec.exe）に渡す設定（MXC の契約 1.0.0）。通信は既定ですべて拒否（信頼モードではプロキシにだけ
+ * 通す。networkConfig）し、画面は出せるが貼り付けと操作の注入は禁じる。list は、親フォルダの直下のフォルダを挙げる関数（テストで差し替える）
  */
 export function containerConfig(
   scope: CommandScope,
@@ -160,7 +172,9 @@ export function containerConfig(
   const granted = [...writable, ...readonly];
   const parents = tools ? enumerablePaths(granted) : [];
   const denied = [...(scope.denied ?? []), ...hiddenSiblings(parents, granted, env, list)];
-  const variables = sandboxEnv(env, scope.home);
+  const net = networkConfig(scope.network);
+  const proxyVariables = scope.network?.mode === 'proxy' ? proxyEnv(scope.network.proxyUrl) : {};
+  const variables = sandboxEnv(env, scope.home, { ...scope.env, ...proxyVariables });
   return {
     version: '1.0.0',
     containment: 'processcontainer',
@@ -173,7 +187,8 @@ export function containerConfig(
       inheritDefaultEnv: false,
     },
     filesystem: { readwritePaths: writable, readonlyPaths: readonly, deniedPaths: denied },
-    network: { egress: { default: 'deny' } },
+    network: net.network,
+    ...(net.runtimeConfig ? { runtimeConfig: net.runtimeConfig } : {}),
     ui: { disable: false, clipboard: 'none', injection: false },
     processContainer: {
       leastPrivilege: false,
