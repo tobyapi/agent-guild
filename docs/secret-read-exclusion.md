@@ -11,6 +11,7 @@
 | ~/.ssh、~/.gnupg、~/.aws、~/.azure、~/.kube、~/.docker、~/.config/gcloud、~/.config/gh | 秘密鍵、クラウド・CLI の認証情報 |
 | ~/.netrc、~/.npmrc、~/.pypirc、~/.git-credentials | 認証情報を含みうる設定 |
 | ~/.codex/auth.json、config.toml。CODEX_HOME の同名ファイル | 認証情報と、トークンを含みうる設定。通常位置と環境変数による移動先の両方を対象にする |
+| 一時 CODEX_HOME（agent-guild-codex-*） | デスクトップ認証を Codex の実行中だけ複製する場所。直接指定・リンク・検索のいずれでもディレクトリ全体を除外する |
 | ~/.claude/.credentials.json、settings.json、settings.local.json。CLAUDE_CONFIG_DIR の同名ファイル。~/.claude.json | Claude 認証と、環境変数などの秘密を含みうる設定。スキル等を使えるように .codex/.claude 全体は除外しない |
 | ~/Library/Keychains、Cookies、Mail、Messages、Safari、Accounts | 認証情報、ブラウザのデータ、メール、メッセージ。Accounts はアカウント情報の保存先として追加 |
 | ~/Library/Containers/com.apple.Safari、com.apple.mail、com.apple.MobileSMS | サンドボックス版アプリの関連データ |
