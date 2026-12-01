@@ -16,6 +16,10 @@ use guild_domain::locale;
 use super::data_dir::{write_marker, AGENTS_DIR, ATTACHMENTS_DIR, BACKGROUNDS_DIR, DB_FILE, FRAMES_DIR, MARKER_FILE};
 use super::sqlite::Database;
 
+mod safe_copy;
+
+use safe_copy::SourceRoot;
+
 const DB_TEMP: &str = "guild.db.tmp";
 /// フォルダごと写すもの（作業フォルダと、発言に貼った画像と、生成した枠の絵）
 const COPIED_DIRS: [&str; 4] = [AGENTS_DIR, ATTACHMENTS_DIR, FRAMES_DIR, BACKGROUNDS_DIR];
@@ -31,14 +35,13 @@ impl DataExport {
     }
 
     fn export(&self, dir: &Path) -> Result<(), String> {
+        let source = SourceRoot::open(&self.data_dir).map_err(|e| e.to_string())?;
         fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         let db_temp = dir.join(DB_TEMP);
         self.db.export_to(&db_temp).map_err(|e| e.to_string())?;
         for name in COPIED_DIRS {
-            let from = self.data_dir.join(name);
-            if from.exists() {
-                let temp = dir.join(temp_name(name));
-                copy_dir(&from, &temp).map_err(|e| cannot_copy_folder(name, &e))?;
+            let temp = dir.join(temp_name(name));
+            if source.copy_dir(name, &temp).map_err(|e| cannot_copy_folder(name, &e))? {
                 fs::rename(&temp, dir.join(name)).map_err(|e| e.to_string())?;
             }
         }
@@ -74,20 +77,6 @@ fn cannot_copy_folder(name: &str, error: &io::Error) -> String {
 
 fn temp_name(name: &str) -> String {
     format!("{name}.tmp")
-}
-
-fn copy_dir(from: &Path, to: &Path) -> io::Result<()> {
-    fs::create_dir_all(to)?;
-    for entry in fs::read_dir(from)? {
-        let entry = entry?;
-        let target = to.join(entry.file_name());
-        if entry.file_type()?.is_dir() {
-            copy_dir(&entry.path(), &target)?;
-        } else {
-            fs::copy(entry.path(), target)?;
-        }
-    }
-    Ok(())
 }
 
 /// 書き出しの途中で作ったものを消す（失敗しても続ける）
