@@ -4,6 +4,16 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
+export const ISOLATED_CODEX_HOME_PREFIX = 'agent-guild-codex-';
+
+/** Agent Guild が作る一時 CODEX_HOME の名前。大文字小文字を区別しないファイルシステムの別表記も含む。 */
+export function isIsolatedCodexHomeName(name: string): boolean {
+  return (
+    name.length > ISOLATED_CODEX_HOME_PREFIX.length &&
+    name.slice(0, ISOLATED_CODEX_HOME_PREFIX.length).toLowerCase() === ISOLATED_CODEX_HOME_PREFIX
+  );
+}
+
 /** アプリの識別子（tauri.conf.json の identifier。設定・WebView のデータ・ログのフォルダ名になる） */
 const APP_ID = 'com.agentguild.app';
 

@@ -7,6 +7,7 @@ import { mkdtemp, open, readFile, rename, rm, stat, writeFile } from 'node:fs/pr
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { logError } from '../../log.ts';
+import { ISOLATED_CODEX_HOME_PREFIX } from '../secret-roots.ts';
 
 const AUTH_FILE = 'auth.json';
 /** 書き戻しの間だけ元のホームに置くロックファイル（同じアプリのほかの実行どうしの排他） */
@@ -126,7 +127,7 @@ export async function withIsolatedCodexHome<T>(
   action: (isolatedEnv: IsolatedCodexEnvironment) => Promise<T>,
 ): Promise<T> {
   const sourceHome = configuredCodexHome(env);
-  const isolatedHome = await mkdtemp(join(tmpdir(), 'agent-guild-codex-'));
+  const isolatedHome = await mkdtemp(join(tmpdir(), ISOLATED_CODEX_HOME_PREFIX));
   let copied: Buffer | null = null;
   try {
     // API キー方式はファイルの認証を使わない。デスクトップ方式だけ既存のログインを引き継ぐ。

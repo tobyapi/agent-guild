@@ -1,8 +1,8 @@
 // readAnywhere の拡張範囲を点検する（秘密の場所の一覧は secret-roots.ts）。writeAnywhere は対象外。
 import { lstat, opendir, realpath } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path';
+import { isIsolatedCodexHomeName, secretRoots } from '../secret-roots.ts';
 import { isInside } from '../types.ts';
-import { secretRoots } from './secret-roots.ts';
 
 /** 再帰検索の事前点検はメタデータのみ。点検しきれなければ許可しない。 */
 const SEARCH_ENTRY_LIMIT = 10_000;
@@ -46,6 +46,7 @@ function secretName(raw: string): boolean {
   // Windows は名前の末尾の「.」と空白を捨てて開くので、捨てた形で比べる（`key.pem.` は `key.pem` を開く）
   const name = process.platform === 'win32' ? raw.replace(/[. ]+$/, '') : raw;
   return (
+    isIsolatedCodexHomeName(name) ||
     /^(?:\.env(?:\..*)?|id_(?:rsa|dsa|ecdsa|ed25519).*|guild\.db(?:[-.].*)?)$/i.test(name) ||
     /\.(?:pem|key|p12|pfx)$/i.test(name)
   );

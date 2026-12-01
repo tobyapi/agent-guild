@@ -1,6 +1,7 @@
 import { mkdir, readFile, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import { withIsolatedCodexHome } from '../codex-runtime/home.ts';
 import { fileAccessPolicy } from './permissions.ts';
 import { checkedPolicy } from './check.ts';
 import { claudeOptions } from './options.ts';
@@ -75,6 +76,22 @@ describe('readAnywhere の秘密の場所の除外', () => {
   it('認証ディレクトリの環境変数による移動も除外する', async () => {
     expect(await read(join(root, 'custom-codex/auth.json'))).toMatchObject({ behavior: 'deny' });
     expect(await read(join(root, 'custom-claude/.credentials.json'))).toMatchObject({ behavior: 'deny' });
+  });
+  it('実行中の一時 CODEX_HOME は直接・リンク・検索で読めず、ほかの auth.json は読める', async () => {
+    const sourceHome = join(root, 'codex-source');
+    const alias = join(root, 'isolated-codex-alias');
+    await fixture(
+      join(sourceHome, 'auth.json'),
+      JSON.stringify({ tokens: { account_id: 'account-test', refresh_token: 'refresh-test' } }),
+    );
+    await withIsolatedCodexHome({ CODEX_HOME: sourceHome }, async ({ CODEX_HOME }) => {
+      await symlink(CODEX_HOME, alias, 'dir');
+      expect(await read(join(CODEX_HOME, 'auth.json'))).toMatchObject({ behavior: 'deny' });
+      expect(await read(join(alias, 'auth.json'))).toMatchObject({ behavior: 'deny' });
+      expect(await call(fileAccessPolicy(request()), 'LS', { path: CODEX_HOME })).toMatchObject({ behavior: 'deny' });
+    });
+    await fixture(join(outside, 'auth.json'), 'public auth description');
+    expect(await read(join(outside, 'auth.json'))).toMatchObject({ behavior: 'allow' });
   });
   it.each(['Grep', 'Glob', 'LS'])('%s は除外先の中と、それを含むホームを拒否する', async (tool) => {
     const policy = fileAccessPolicy(request());
