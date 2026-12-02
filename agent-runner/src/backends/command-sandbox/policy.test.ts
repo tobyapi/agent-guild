@@ -160,4 +160,10 @@ describe('containerConfig', () => {
     expect(container.filesystem.enumeratePaths).toContain(dirname(work));
     expect(container.filesystem.enumeratePaths.some((path) => granted.includes(path))).toBe(false);
   });
+
+  it('既定（通信 off）ではプロキシの設定も変数もない', () => {
+    expect(config).not.toHaveProperty('runtimeConfig');
+    expect(process.env.some((entry) => /^(https?_proxy|no_proxy)=/i.test(entry))).toBe(false);
+    expect(config.processContainer).toMatchObject({ leastPrivilege: false, capabilities: [] });
+  });
 });

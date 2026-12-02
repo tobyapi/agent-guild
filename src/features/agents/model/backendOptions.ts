@@ -1,10 +1,27 @@
 // バックエンド固有設定（BackendInfo.options の OptionSpec）を汎用フォームで扱う（docs/ui-design.md §5.10）。
 // 入力中の値は、boolean はそのまま、それ以外は文字列で持つ。値がない・空欄 = 既定値（キーを保存しない）。
-import type { OptionSpec } from '@/shared/types/domain';
+import type { OptionSpec, Permissions } from '@/shared/types/domain';
 import { tBrain } from '../i18n/brain';
 
 export type OptionValue = string | boolean;
 export type OptionValues = Readonly<Record<string, OptionValue>>;
+
+/** 信頼モード（コマンドの通信）の項目。作業者の権限の組でだけ出す（ランナー・Rust と同じ組。docs/command-sandbox.md） */
+export const COMMAND_NETWORK_OPTION = 'commandNetwork';
+const WORKER_PERMISSIONS = [
+  'readFiles',
+  'writeFiles',
+  'writeAnywhere',
+  'webFetch',
+  'webSearch',
+  'runCommands',
+] as const;
+
+/** 画面に出す項目（役割の権限では効かないものを除く。保存された値は Rust が役割に合わせて消す） */
+export function shownOptionSpecs(specs: readonly OptionSpec[], permissions: Permissions): OptionSpec[] {
+  const worker = WORKER_PERMISSIONS.every((key) => permissions[key]);
+  return specs.filter((spec) => spec.key !== COMMAND_NETWORK_OPTION || worker);
+}
 
 /** 保存されている backendOptions を入力値にする（スキーマにないキー・型の合わない値は捨てる） */
 export function optionValuesFrom(

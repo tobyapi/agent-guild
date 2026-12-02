@@ -9,7 +9,7 @@ import { prepareCommandSandbox } from '../command-sandbox.ts';
 import { runRequest } from '../run.test-support.ts';
 import { usablePermissions, type RunRequest } from '../types.ts';
 import { claudeAdapter } from '../claude.ts';
-import { COMMAND_TOOL, handleCommand } from './command.ts';
+import { COMMAND_TOOL, commandDescription, handleCommand } from './command.ts';
 import { claudeOptions } from './options.ts';
 import { POST_TOOL } from './post.ts';
 import { commandMode, permissionRules, unenforceableReason } from './rules.ts';
@@ -59,6 +59,14 @@ describe('コマンドの渡し方（隔離の有無を引数で指定）', () =
         webSearch: role(name).webSearch,
       });
     }
+  });
+
+  it('道具の説明は、作業者が信頼モード（dev）のときだけ通信できる先を書き、ほかは「ネットワークは使えません」', () => {
+    const dev = { commandNetwork: 'dev' };
+    expect(commandDescription({ permissions: role('作業者'), options: dev })).toContain('開発用のサイト');
+    expect(commandDescription({ permissions: role('作業者'), options: {} })).toContain('ネットワークは使えません');
+    for (const name of ROLES)
+      expect(commandDescription({ permissions: role(name), options: dev }), name).toContain('ネットワークは使えません');
   });
 });
 

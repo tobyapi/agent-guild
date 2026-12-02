@@ -2,7 +2,7 @@
 
 use super::name::normalize_name;
 use super::tags::normalize_tags;
-use super::AgentInput;
+use super::{role_permissions, AgentInput, Permissions};
 use crate::backend::{sanitize_backend_options, BackendInfo};
 use crate::error::ValidationError;
 use crate::frame::normalize_frame_id;
@@ -76,5 +76,22 @@ pub fn normalize_agent_input(
             ));
         }
     }
+    // 信頼モード（コマンドの通信）は作業者の権限の組でだけ保存する。ほかの役割では既定（off）に戻す
+    if !command_network_allowed(&role_permissions(&input.tags)) {
+        input.backend_options.remove(COMMAND_NETWORK_OPTION);
+    }
     Ok(input)
+}
+
+/// backendOptions の信頼モードのキー（ランナーの command-sandbox/role-command.ts と同じ）
+const COMMAND_NETWORK_OPTION: &str = "commandNetwork";
+
+/// 信頼モードを付けられる権限の組（作業者。PC 全体の書き込みを含む。ランナーも同じ組で判定する）
+fn command_network_allowed(permissions: &Permissions) -> bool {
+    permissions.read_files
+        && permissions.write_files
+        && permissions.write_anywhere
+        && permissions.web_fetch
+        && permissions.web_search
+        && permissions.run_commands
 }

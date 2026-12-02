@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { OptionSpec } from '@/shared/types/domain';
-import { isCustomized, optionValuesFrom, parseOptionValues } from './backendOptions';
+import type { OptionSpec, Permissions } from '@/shared/types/domain';
+import { isCustomized, optionValuesFrom, parseOptionValues, shownOptionSpecs } from './backendOptions';
 
 const spec = (overrides: Partial<OptionSpec> & Pick<OptionSpec, 'key' | 'type'>): OptionSpec => ({
   label: overrides.key,
@@ -16,6 +16,26 @@ const specs: OptionSpec[] = [
   spec({ key: 'effort', type: 'select', choices: ['low', 'medium', 'high'], default: 'medium' }),
   spec({ key: 'profile', type: 'string' }),
 ];
+
+describe('shownOptionSpecs', () => {
+  const all: Permissions = {
+    webSearch: true,
+    webFetch: true,
+    readFiles: true,
+    readAnywhere: true,
+    writeFiles: true,
+    writeAnywhere: true,
+    runCommands: true,
+    skills: true,
+  };
+  const network = spec({ key: 'commandNetwork', type: 'select', choices: ['off', 'dev'], default: 'off' });
+
+  it('信頼モードの項目は作業者の権限の組でだけ出し、ほかの項目はいつも出す', () => {
+    expect(shownOptionSpecs([...specs, network], all)).toContain(network);
+    for (const key of ['readFiles', 'writeFiles', 'writeAnywhere', 'webFetch', 'webSearch', 'runCommands'] as const)
+      expect(shownOptionSpecs([...specs, network], { ...all, [key]: false })).toEqual(specs);
+  });
+});
 
 describe('optionValuesFrom', () => {
   it('スキーマにあるキーだけを入力値にする（数値は文字列に）', () => {

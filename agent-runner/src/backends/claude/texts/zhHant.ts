@@ -17,6 +17,9 @@ export const zhHant: Messages<typeof ja> = {
   operationCheckLabel: '操作確認',
   operationCheckDescription:
     '在開啟網頁或寫入工作資料夾之外之前，用小模型（Haiku）確認是否符合請求，可疑時停止（不詢問人類）',
+  commandNetworkLabel: '命令的網路存取',
+  commandNetworkDescription:
+    'off：關閉（預設） / dev：僅限開發用網站（GitHub 的 git、Rust 的 crate 與發佈伺服器）。gh 命令和 cargo publish 無法通過。僅對執行者角色生效。開啟後，命令可以把檔案內容傳送到外部（即使是「僅限開發用網站」，也能透過名稱解析或向 GitHub push 傳送）。',
   runFailed: '無法執行 Claude（{detail}）',
   hintAuth: 'Claude 驗證失敗。請在終端機中執行 `claude` 登入，或設定環境變數 ANTHROPIC_API_KEY。',
   hintRateLimit: '由於 Claude 的使用上限、速率限制或壅塞，無法執行。請稍候再傳送訊息。',
