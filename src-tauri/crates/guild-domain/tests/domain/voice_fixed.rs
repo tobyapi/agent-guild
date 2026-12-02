@@ -58,7 +58,8 @@ fn voice_fixed_requires_every_chosen_style_in_every_reply() {
     ] {
         assert!(text.contains(kept), "{kept}");
     }
-    for auto_only in ["一つを選んで", "普段の口調のまま答えてよい", "### 文体の候補", "手順やコードの部分"] {
+    for auto_only in ["一つを選んで", "普段の口調のまま答えてよい", "### 文体の候補", "手順やコードの部分"]
+    {
         assert!(!text.contains(auto_only), "{auto_only}");
     }
     let full = voice_section(&person("fixed"), VoiceGuide::Full);
