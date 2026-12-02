@@ -15,15 +15,21 @@ struct Case {
     expected: Option<String>,
 }
 
+pub fn styles(ids: &[&str]) -> Vec<String> {
+    ids.iter().map(|id| (*id).to_owned()).collect()
+}
+
 #[test]
-fn voice_accepts_only_auto_or_off_and_migrates_old_values() {
+fn voice_accepts_only_auto_off_or_fixed_and_migrates_old_values() {
     let cases: Vec<Case> = serde_json::from_str(include_str!("../../../../../contracts/behavior/voice.json")).unwrap();
+    let first = voice_modes()[0].id.clone();
     for case in cases {
-        let input = VoiceSettings { mode: case.input.clone(), ..Default::default() };
+        let input = VoiceSettings { mode: case.input.clone(), styles: vec![first.clone()], ..Default::default() };
         assert_eq!(normalize_voice(input).ok().map(|voice| voice.mode), case.expected, "{}", case.input);
         if case.expected.is_none() {
-            let stored = VoiceSettings { mode: case.input, intensity: VoiceIntensity::Medium };
-            assert_eq!(migrate_stored_voice(stored).mode, "auto");
+            let stored = VoiceSettings { mode: case.input, intensity: VoiceIntensity::Medium, styles: vec![] };
+            let migrated = migrate_stored_voice(stored);
+            assert_eq!((migrated.mode.as_str(), migrated.intensity), ("auto", VoiceIntensity::Medium));
         }
     }
 }
@@ -43,11 +49,14 @@ fn voice_catalog_has_exactly_the_selected_cards_and_their_operations() {
     }
 }
 
-fn prompt(mode: &str) -> String {
+pub fn prompt(mode: &str) -> String {
     let mut person = agent("a1", "worker", "ミナ");
     person.personality = "控えめな司書".to_owned();
     person.tone = "一人称は私。丁寧語".to_owned();
-    person.voice = VoiceSettings { mode: mode.to_owned(), intensity: VoiceIntensity::Weak };
+    person.voice = VoiceSettings { mode: mode.to_owned(), intensity: VoiceIntensity::Weak, styles: vec![] };
+    if mode == "fixed" {
+        person.voice.styles = styles(&["mivg", "hs0y", "o24l"]);
+    }
     let channel = channel("c1", &["me", "a1"]);
     let profile = Profile::default();
     build_system_prompt(&PromptContext {
@@ -94,7 +103,10 @@ fn voice_off_uses_persona_without_style_cards() {
 
 pub fn person(mode: &str) -> guild_domain::agent::Agent {
     let mut person = agent("a1", "worker", "ミナ");
-    person.voice = VoiceSettings { mode: mode.to_owned(), intensity: VoiceIntensity::Medium };
+    person.voice = VoiceSettings { mode: mode.to_owned(), intensity: VoiceIntensity::Medium, styles: vec![] };
+    if mode == "fixed" {
+        person.voice.styles = styles(&["mivg", "hs0y", "o24l"]);
+    }
     person
 }
 

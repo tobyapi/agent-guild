@@ -1,5 +1,6 @@
 // エージェントの入力の検証と正規化（docs/design.md §2 入力規則をモック用に）。
-import { DEFAULT_VOICE, resolveVoiceMode } from '@/shared/lib/voice';
+import { DEFAULT_VOICE, normalizeVoice, voiceProblem } from '@/shared/lib/voice';
+import type { VoiceProblem } from '@/shared/lib/voice';
 import { AUTONOMY_INTERVAL_MIN } from '@/shared/lib/limits';
 import {
   accessProgramFrom,
@@ -16,6 +17,13 @@ import type { AgentInput, BackendInfo, OptionSpec } from '@/shared/types/domain'
 import { activeAgents, fail } from '../runtime';
 import type { MockCore } from '../runtime';
 import { checkFrameId } from './frames';
+
+/** Rust の normalize_voice の文面（日本語） */
+const VOICE_PROBLEMS: Record<VoiceProblem, string> = {
+  invalid: '文体は自動・いつもの口調・指定のどれかを選んでください',
+  noStyles: '指定する文体を1つ以上選んでください',
+  unknownStyle: '一覧にない文体が指定されています',
+};
 
 function matchesType(spec: OptionSpec, value: unknown): boolean {
   if (spec.type === 'select') return typeof value === 'string' && spec.choices.includes(value);
@@ -51,7 +59,8 @@ export function validateAgentInput(
     .filter((agent) => agent.id !== selfId)
     .map((agent) => agent.name);
   const voice = input.voice ?? DEFAULT_VOICE;
-  const mode = resolveVoiceMode(voice.mode) ?? fail('validation', '文体は自動かいつもの口調を選んでください', 'voice');
+  const voiceIssue = voiceProblem(voice);
+  if (voiceIssue !== null) fail('validation', VOICE_PROBLEMS[voiceIssue], 'voice');
   const nameProblem = checkMemberName(input.name, [...taken, core.state.me.name]);
   if (nameProblem !== null) fail('validation', nameProblem, 'name');
   const tagProblem = checkTags(input.tags);
@@ -70,7 +79,7 @@ export function validateAgentInput(
     fail('validation', '道具に対応したモデルを選んでください', 'permissions');
   return {
     ...input,
-    voice: { ...voice, mode },
+    voice: normalizeVoice(voice),
     name: input.name.trim(),
     frame: checkFrameId(input.frame),
     tags: cleanTags(input.tags),

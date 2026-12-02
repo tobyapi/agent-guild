@@ -92,7 +92,7 @@ fn conversion_restarts_at_every_durability_boundary() {
         assert_eq!(exit.code(), Some(87), "{point}");
         let image = source::Snapshot::open(&f.db()).unwrap();
         let version: i64 = image.db.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
-        assert_eq!(version, if point == "after-commit" { 8 } else { 7 });
+        assert_eq!(version, if point == "after-commit" { schema::VERSION } else { 7 });
         drop(image);
         let folders =
             || fs::read_dir(f.0.join("backups/pre-1.0.0")).unwrap().map(|e| e.unwrap().path()).collect::<Vec<_>>();
@@ -126,7 +126,7 @@ fn verify(db: &Connection) {
         "SELECT seq=101 FROM sqlite_sequence WHERE name='messages'",
         "SELECT group_concat(actor_id)= 'me,a' FROM (SELECT actor_id FROM channel_members ORDER BY position)",
         "SELECT group_concat(label)='作業者,z' FROM (SELECT label FROM agent_tags ORDER BY position)",
-        "SELECT voice_mode='off' AND voice_intensity='strong' FROM agents",
+        "SELECT voice_mode='off' AND voice_intensity='strong' AND voice_styles_json='[]' FROM agents",
         "SELECT skill_usage_json IS NULL AND content='one' FROM messages WHERE seq=14",
         "SELECT json_type(skill_usage_json,'$.declared')='array' AND reply_to_id='m' FROM messages WHERE seq=15",
         "SELECT source_message_id='r' AND status='done' FROM delegations",

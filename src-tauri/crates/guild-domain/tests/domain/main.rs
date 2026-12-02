@@ -38,3 +38,4 @@ mod values;
 
 mod voice;
 mod voice_compact;
+mod voice_fixed;

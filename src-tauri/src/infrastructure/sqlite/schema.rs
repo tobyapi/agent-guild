@@ -1,11 +1,17 @@
 use rusqlite::Connection;
 
 pub(super) const APPLICATION_ID: i32 = 0x4755_494c;
-pub(super) const VERSION: i64 = 8;
+pub(super) const VERSION: i64 = 9;
+/// 版 8 の形（凍結）。新規作成でも、この上に UPGRADE_V9 を重ねる
 pub(super) const DDL: &str = include_str!("schema-v1.sql");
-pub(super) const STRUCTURE: u64 = 0xf959f1a4b64c56dd;
+/// 版 8 → 9: 会話の文体に「指定」と文体の並びを足す（agents を作り直す）
+pub(super) const UPGRADE_V9: &str = include_str!("schema-v9.sql");
+pub(super) const STRUCTURE: u64 = 0x350347a18c17f266;
+/// 版 8 の形の指紋。この形の版 8 だけを版 9 へ上げる
+pub(super) const STRUCTURE_V8: u64 = 0xf959f1a4b64c56dd;
 pub(super) fn create(conn: &Connection) -> rusqlite::Result<()> {
     conn.execute_batch(DDL)?;
+    conn.execute_batch(UPGRADE_V9)?;
     conn.pragma_update(None, "application_id", APPLICATION_ID)?;
     conn.pragma_update(None, "user_version", VERSION)
 }
@@ -38,6 +44,12 @@ mod tests {
         let mut digest = 0xcbf2_9ce4_8422_2325;
         hash_text(&mut digest, DDL);
         assert_eq!(digest, 0x301aeaffe671f77a);
+        let mut digest = 0xcbf2_9ce4_8422_2325;
+        hash_text(&mut digest, UPGRADE_V9);
+        assert_eq!(digest, 0x23f13912e3a8edcb);
+        let v8 = Connection::open_in_memory().unwrap();
+        v8.execute_batch(DDL).unwrap();
+        assert_eq!(structure(&v8).unwrap(), STRUCTURE_V8);
         let c = Connection::open_in_memory().unwrap();
         create(&c).unwrap();
         assert_eq!(structure(&c).unwrap(), STRUCTURE);

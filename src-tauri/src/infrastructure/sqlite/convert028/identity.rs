@@ -12,8 +12,20 @@ const FROZEN: [&str; 7] = [
 const OLD_STRUCTURE: u64 = 0x1098ca4437397d6b;
 pub(super) enum Generation {
     Current,
+    /// 1.0.0〜1.0.15 の版 8。開くときに版 9 へ上げる
+    Previous,
     Legacy,
 }
+/// 1.0.0 以降の版: いまの版 9 か、開くときに上げる版 8。定義が合わなければ None
+fn since_1_0(conn: &Connection, version: i64) -> Result<Option<Generation>, OpenError> {
+    let shape = schema::structure(conn).map_err(super::corrupt)?;
+    Ok(match (version, shape) {
+        (schema::VERSION, schema::STRUCTURE) => Some(Generation::Current),
+        (8, schema::STRUCTURE_V8) => Some(Generation::Previous),
+        _ => None,
+    })
+}
+
 pub(super) fn classify(conn: &Connection) -> Result<Generation, OpenError> {
     let header = |name: &str| conn.pragma_query_value(None, name, |r| r.get::<_, i64>(0)).map_err(super::corrupt);
     if header("application_id")? != i64::from(schema::APPLICATION_ID) {
@@ -23,9 +35,9 @@ pub(super) fn classify(conn: &Connection) -> Result<Generation, OpenError> {
     if v > schema::VERSION {
         return Err(OpenError::Newer(v as usize));
     }
-    if v == schema::VERSION {
-        if schema::structure(conn).map_err(super::corrupt)? == schema::STRUCTURE {
-            return Ok(Generation::Current);
+    if v == schema::VERSION || v == 8 {
+        if let Some(generation) = since_1_0(conn, v)? {
+            return Ok(generation);
         }
     } else if (1..=7).contains(&v) {
         let value: String = conn

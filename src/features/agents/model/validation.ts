@@ -1,5 +1,6 @@
 // エージェントの入力の検証と AgentInput への変換（docs/design.md §2 入力規則。正はサーバの validation）。
-import { resolveVoiceMode } from '@/shared/lib/voice';
+import { normalizeVoice, voiceProblem } from '@/shared/lib/voice';
+import type { VoiceProblem } from '@/shared/lib/voice';
 import { tVoice } from '../i18n/voice';
 import { checkAvatar } from '@/shared/lib/avatar';
 import { isHexColor } from '@/shared/lib/colors';
@@ -48,10 +49,14 @@ export interface ValidationContext {
 export type DraftResult =
   { ok: true; input: AgentInput } | { ok: false; errors: AgentErrors; optionErrors: Record<string, string> };
 
+function voiceError(problem: VoiceProblem | null): string | null {
+  return problem === null ? null : tVoice(problem);
+}
+
 function fieldErrors(draft: AgentDraft, ctx: ValidationContext): AgentErrors {
   const backend = ctx.backends.find((candidate) => candidate.id === draft.backend);
   const entries: Array<[AgentField, string | null]> = [
-    ['voice', resolveVoiceMode(draft.voice.mode) ? null : tVoice('invalid')],
+    ['voice', voiceError(voiceProblem(draft.voice))],
     ['name', checkMemberName(draft.name, ctx.takenNames)],
     ['avatar', checkAvatar(draft.avatar)],
     ['color', isHexColor(draft.color) ? null : tBrain('chooseColor')],
@@ -75,7 +80,7 @@ function toInput(draft: AgentDraft, backendOptions: Record<string, unknown>): Ag
     role: draft.role.trim(),
     personality: draft.personality.trim(),
     tone: draft.tone.trim(),
-    voice: { ...draft.voice, mode: resolveVoiceMode(draft.voice.mode) ?? draft.voice.mode },
+    voice: normalizeVoice(draft.voice),
     expertise: draft.expertise.trim(),
     backend: draft.backend,
     model: draft.model.trim(),

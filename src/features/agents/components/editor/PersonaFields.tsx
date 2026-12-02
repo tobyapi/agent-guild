@@ -10,10 +10,12 @@ import { PersonaPresetField } from './PersonaPresetField';
 export interface PersonaFieldsProps {
   draft: AgentDraft;
   update: DraftUpdate;
+  /** 会話の文体の検証エラー */
+  voiceError?: string | null;
 }
 
 /** 人格: 担当・得意分野・性格・口調（docs/ui-design.md §5.11 の順）。性格と口調はプリセットから選べる */
-export function PersonaFields({ draft, update }: PersonaFieldsProps) {
+export function PersonaFields({ draft, update, voiceError }: PersonaFieldsProps) {
   return (
     <EditorSection title={tEditor('personaSection')}>
       <TextField
@@ -47,7 +49,7 @@ export function PersonaFields({ draft, update }: PersonaFieldsProps) {
         presets={tones()}
         placeholder={tEditor('tonePlaceholder')}
       />
-      <VoiceFields value={draft.voice} onChange={(voice) => update('voice', voice)} />
+      <VoiceFields value={draft.voice} onChange={(voice) => update('voice', voice)} error={voiceError} />
     </EditorSection>
   );
 }

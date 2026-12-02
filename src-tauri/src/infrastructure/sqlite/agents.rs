@@ -16,7 +16,7 @@ const COLUMNS: &str = "id, name, avatar, color, \
     (SELECT json_group_array(label) FROM (SELECT label FROM agent_tags WHERE agent_id=agents.id ORDER BY position)), \
     role_description, personality, tone, expertise, backend, model, backend_options_json, unmentioned, consultable, \
     can_delegate, autonomy_enabled, autonomy_interval_min, autonomy_channel_id, last_autonomous_at, created_at, \
-    deleted_at, coalesce(frame_id,''), voice_mode, voice_intensity";
+    deleted_at, coalesce(frame_id,''), voice_mode, voice_intensity, voice_styles_json";
 
 pub struct SqliteAgentRepository {
     db: Arc<Database>,
@@ -89,12 +89,12 @@ pub(super) fn insert_agent(conn: &Connection, agent: &Agent) -> rusqlite::Result
 
 const INSERT: &str = "INSERT INTO agents (id,name,name_key,avatar,color,role_description,personality,tone,expertise,
     backend,model,backend_options_json,unmentioned,consultable,can_delegate,autonomy_enabled,autonomy_interval_min,
-    autonomy_channel_id,last_autonomous_at,frame_id,voice_mode,voice_intensity,created_at,deleted_at)
-    VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,nullif(?20,''),?21,?22,?23,?24)";
+    autonomy_channel_id,last_autonomous_at,frame_id,voice_mode,voice_intensity,voice_styles_json,created_at,deleted_at)
+    VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,nullif(?20,''),?21,?22,?23,?24,?25)";
 const UPDATE: &str = "UPDATE agents SET name=?2,name_key=?3,avatar=?4,color=?5,role_description=?6,personality=?7,
     tone=?8,expertise=?9,backend=?10,model=?11,backend_options_json=?12,unmentioned=?13,consultable=?14,
     can_delegate=?15,autonomy_enabled=?16,autonomy_interval_min=?17,autonomy_channel_id=?18,last_autonomous_at=?19,
-    frame_id=nullif(?20,''),voice_mode=?21,voice_intensity=?22 WHERE id=?1";
+    frame_id=nullif(?20,''),voice_mode=?21,voice_intensity=?22,voice_styles_json=?23 WHERE id=?1";
 
 fn write_agent(conn: &Connection, agent: &Agent, sql: &str) -> rusqlite::Result<usize> {
     let intensity = match agent.voice.intensity {
@@ -125,6 +125,7 @@ fn write_agent(conn: &Connection, agent: &Agent, sql: &str) -> rusqlite::Result<
         agent.frame,
         agent.voice.mode,
         intensity,
+        to_json(&agent.voice.styles)?,
         agent.created_at,
         agent.deleted_at
     ];
@@ -173,6 +174,6 @@ fn read_agent(row: &Row<'_>) -> rusqlite::Result<Agent> {
         created_at: row.get(19)?,
         deleted_at: row.get(20)?,
         frame: row.get(21)?,
-        voice: VoiceSettings { mode: row.get(22)?, intensity },
+        voice: VoiceSettings { mode: row.get(22)?, intensity, styles: json_column(row, 24)? },
     })
 }

@@ -29,6 +29,11 @@ export function nullable(inner: Validator): Validator {
   return (value, path) => (value === null ? [] : inner(value, path));
 }
 
+/** 省略してよいキー（あれば inner で検証する） */
+export function optional(inner: Validator): Validator {
+  return (value, path) => (value === undefined ? [] : inner(value, path));
+}
+
 /** どれかに合えばよい */
 export function anyOf(...validators: Validator[]): Validator {
   return (value, path) =>
