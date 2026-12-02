@@ -3,7 +3,7 @@
 // 実行中に Codex がトークンを更新したら、終わったときに元の auth.json へ書き戻す（ほかの更新があれば上書きしない）。
 
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { logError } from '../../log.ts';
@@ -15,6 +15,13 @@ const LOCK_ATTEMPTS = 40;
 const LOCK_INTERVAL_MS = 50;
 /** これより古いロックは、落ちた実行の残りとみなして消す */
 const STALE_LOCK_MS = 30_000;
+/** 実行ごとの一時ホームの名前の頭（tmpdir の下に mkdtemp で作る） */
+const ISOLATED_HOME_PREFIX = 'agent-guild-codex-';
+/** 一時ホームを消すときの再試行（Node の rm は EBUSY・EPERM などで retryDelay × 回数ずつ待つ。合計およそ 1.5 秒） */
+const CLEANUP_RETRIES = 5;
+const CLEANUP_RETRY_DELAY_MS = 100;
+/** これより古い一時ホームは、消せずに残った前の実行の残りとみなして消す */
+const STALE_HOME_MS = 24 * 60 * 60 * 1000;
 
 export type IsolatedCodexEnvironment = Record<string, string> & { CODEX_HOME: string };
 
@@ -126,7 +133,8 @@ export async function withIsolatedCodexHome<T>(
   action: (isolatedEnv: IsolatedCodexEnvironment) => Promise<T>,
 ): Promise<T> {
   const sourceHome = configuredCodexHome(env);
-  const isolatedHome = await mkdtemp(join(tmpdir(), 'agent-guild-codex-'));
+  sweepOnce();
+  const isolatedHome = await mkdtemp(join(tmpdir(), ISOLATED_HOME_PREFIX));
   let copied: Buffer | null = null;
   try {
     // API キー方式はファイルの認証を使わない。デスクトップ方式だけ既存のログインを引き継ぐ。
@@ -139,6 +147,47 @@ export async function withIsolatedCodexHome<T>(
         logError('Codex のログイン情報を書き戻せませんでした', error),
       );
     }
-    await rm(isolatedHome, { recursive: true, force: true });
+    await removeIsolatedHome(isolatedHome);
   }
+}
+
+/**
+ * 一時ホームを消す。Windows では Codex が閉じきる前の sqlite（goals_1.sqlite など）が EBUSY / EPERM で消せないことがある。
+ * 少し待って数回試し、それでも消せなければ警告だけ出して続ける（片付けの失敗で実行の結果を失敗にしない）。
+ * 残った一時ホームは、次に起動したときの sweepStaleIsolatedHomes で消す。
+ */
+async function removeIsolatedHome(isolatedHome: string): Promise<void> {
+  try {
+    await rm(isolatedHome, {
+      recursive: true,
+      force: true,
+      maxRetries: CLEANUP_RETRIES,
+      retryDelay: CLEANUP_RETRY_DELAY_MS,
+    });
+  } catch (error) {
+    logError(`警告: Codex の一時ホームを消せませんでした（次の起動のときに消します）: ${isolatedHome}`, error);
+  }
+}
+
+let sweptStaleHomes = false;
+
+/**
+ * 前の実行で消せずに残った一時ホームのうち、十分に古いものを消す。プロセスごとに1回だけ。
+ * ほかの実行がまだ使っているものに触れないよう、更新から STALE_HOME_MS たったものだけにする。失敗は無視する。
+ */
+export async function sweepStaleIsolatedHomes(root: string = tmpdir(), now: number = Date.now()): Promise<void> {
+  const names = await readdir(root).catch(() => [] as string[]);
+  for (const name of names) {
+    if (!name.startsWith(ISOLATED_HOME_PREFIX)) continue;
+    const path = join(root, name);
+    const info = await stat(path).catch(() => null);
+    if (info === null || !info.isDirectory() || now - info.mtimeMs < STALE_HOME_MS) continue;
+    await rm(path, { recursive: true, force: true }).catch(() => undefined);
+  }
+}
+
+function sweepOnce(): void {
+  if (sweptStaleHomes) return;
+  sweptStaleHomes = true;
+  void sweepStaleIsolatedHomes().catch(() => undefined);
 }
