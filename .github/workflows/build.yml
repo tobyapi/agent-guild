@@ -176,6 +176,8 @@ jobs:
   # ビルドの依存コードから隔離したジョブで、固定した signer にだけ更新署名鍵を渡す。
   sign:
     name: sign update artifacts
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    environment: release-signing
     needs: build
     runs-on: ubuntu-latest
     steps:
