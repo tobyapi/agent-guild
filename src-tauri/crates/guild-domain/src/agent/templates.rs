@@ -91,7 +91,7 @@ const ROWS: [Row; 4] = [
     Row {
         id: "ideator",
         builtin_skills: &["concept-shift", "introspection"],
-        label: ["発案者", "Ideator", "创意者", "發想者", "아이디어 담당"],
+        label: ["発案者", "Ideator", "创意者", "發想者", "아이디어담당"],
         legacy_tags: &["発想役"],
         description: [
             "複数のアイデアや別の切り口を提案します。呼ばれたときに案をまとめて返します。",

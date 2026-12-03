@@ -1,0 +1,110 @@
+[
+  {
+    "id": "worker",
+    "label": "작업자",
+    "description": "필요한 것을 조사하고 만들고 시험하여 일을 완성합니다. 멘션이 없어도 답합니다.",
+    "accent": "worker",
+    "builtinSkills": [],
+    "roleTags": ["作業者", "Worker", "执行者", "執行者", "작업자"],
+    "defaults": {
+      "tags": ["작업자"],
+      "role": "필요한 조사·제작·구현·동작 확인을 하나의 일로 진행하여 완성한다",
+      "expertise": "",
+      "permissions": {
+        "webSearch": true,
+        "webFetch": true,
+        "readFiles": true,
+        "readAnywhere": false,
+        "writeFiles": true,
+        "writeAnywhere": true,
+        "runCommands": true,
+        "skills": true
+      },
+      "unmentioned": "answer",
+      "consultable": false,
+      "canDelegate": false,
+      "autonomyEnabled": false
+    }
+  },
+  {
+    "id": "ideator",
+    "label": "아이디어담당",
+    "description": "여러 아이디어와 다른 관점을 제안합니다. 호출되면 안을 정리해서 답합니다.",
+    "accent": "ideator",
+    "builtinSkills": ["concept-shift", "introspection"],
+    "roleTags": ["発案者", "Ideator", "创意者", "發想者", "아이디어담당", "発想役"],
+    "defaults": {
+      "tags": ["아이디어담당"],
+      "role": "목적에 맞는 여러 아이디어와 다른 관점을 생각한다. 안마다 노림수와 차이를 보여 주고, 확인되지 않은 가설은 사실과 구분하여, 고를 수 있는 형태로 정리해 답한다",
+      "expertise": "",
+      "permissions": {
+        "webSearch": true,
+        "webFetch": true,
+        "readFiles": true,
+        "readAnywhere": false,
+        "writeFiles": true,
+        "writeAnywhere": false,
+        "runCommands": true,
+        "skills": true
+      },
+      "unmentioned": "ignore",
+      "consultable": true,
+      "canDelegate": false,
+      "autonomyEnabled": false
+    }
+  },
+  {
+    "id": "expert",
+    "label": "전문가",
+    "description": "전문 지식이나 지정된 관점으로 안과 결과물을 평가하고, 근거와 개선안을 제시합니다.",
+    "accent": "expert",
+    "builtinSkills": ["expert-collaboration", "universal-critique"],
+    "roleTags": ["専門家", "Expert", "专家", "專家", "전문가"],
+    "defaults": {
+      "tags": ["전문가"],
+      "role": "전문 지식이나 지정된 관점으로 상담과 리뷰에 답하고, 완성 조건을 충족하는지 근거와 함께 확인하며, 개선안을 제시한다",
+      "expertise": "",
+      "permissions": {
+        "webSearch": false,
+        "webFetch": false,
+        "readFiles": true,
+        "readAnywhere": true,
+        "writeFiles": true,
+        "writeAnywhere": false,
+        "runCommands": true,
+        "skills": true
+      },
+      "unmentioned": "fallback",
+      "consultable": true,
+      "canDelegate": false,
+      "autonomyEnabled": false
+    }
+  },
+  {
+    "id": "manager",
+    "label": "매니저",
+    "description": "분담이 필요한지 판단하고 방침과 담당을 정합니다. 결과를 확인하고 정리해서 보고합니다.",
+    "accent": "manager",
+    "builtinSkills": ["universal-manager", "reflection", "eli5"],
+    "roleTags": ["マネージャー", "Manager", "经理", "經理", "매니저"],
+    "defaults": {
+      "tags": ["매니저"],
+      "role": "목적과 완성 조건을 정리하고 분담이 필요한지 판단한다. 이어지는 일은 한 사람에게 맡기고, 독립적으로 진행할 수 있는 부분만 나누며, 결과를 검증해 정리한다",
+      "expertise": "방침·우선순위·분담 판단과 결과 통합",
+      "permissions": {
+        "webSearch": false,
+        "webFetch": false,
+        "readFiles": true,
+        "readAnywhere": true,
+        "writeFiles": true,
+        "writeAnywhere": false,
+        "runCommands": true,
+        "skills": true
+      },
+      "unmentioned": "lead",
+      "consultable": false,
+      "canDelegate": true,
+      "autonomyEnabled": false
+    }
+  }
+]
