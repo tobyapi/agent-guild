@@ -7,6 +7,7 @@ use crate::backend::{sanitize_backend_options, BackendInfo};
 use crate::error::ValidationError;
 use crate::frame::normalize_frame_id;
 use crate::locale;
+use serde_json::{Map, Value};
 
 /// 自発活動の間隔（分）の下限
 pub const AUTONOMY_INTERVAL_MIN: u32 = 5;
@@ -62,25 +63,34 @@ pub fn normalize_agent_input(
         ));
     }
     if let Some(info) = backend {
-        input.backend_options = sanitize_backend_options(input.backend_options, info, &input.model)?;
-        if info.tools_requested(&input.backend_options) && !info.tools_enabled(&input.backend_options, &input.model) {
-            return Err(ValidationError::on(
-                "permissions",
-                locale::pick([
-                    "道具に対応したモデルを選んでください",
-                    "Choose a model that supports tools",
-                    "请选择支持工具的模型",
-                    "請選擇支援工具的模型",
-                    "도구를 지원하는 모델을 선택하십시오",
-                ]),
-            ));
-        }
+        input.backend_options = validated_backend_options(input.backend_options, info, &input.model)?;
     }
     // 信頼モード（コマンドの通信）は作業者の権限の組でだけ保存する。ほかの役割では既定（off）に戻す
     if !command_network_allowed(&role_permissions(&input.tags)) {
         input.backend_options.remove(COMMAND_NETWORK_OPTION);
     }
     Ok(input)
+}
+
+fn validated_backend_options(
+    options: Map<String, Value>,
+    info: &BackendInfo,
+    model: &str,
+) -> Result<Map<String, Value>, ValidationError> {
+    let options = sanitize_backend_options(options, info, model)?;
+    if info.tools_requested(&options) && !info.tools_enabled(&options, model) {
+        return Err(ValidationError::on(
+            "permissions",
+            locale::pick([
+                "道具に対応したモデルを選んでください",
+                "Choose a model that supports tools",
+                "请选择支持工具的模型",
+                "請選擇支援工具的模型",
+                "도구를 지원하는 모델을 선택하십시오",
+            ]),
+        ));
+    }
+    Ok(options)
 }
 
 /// backendOptions の信頼モードのキー（ランナーの command-sandbox/role-command.ts と同じ）
