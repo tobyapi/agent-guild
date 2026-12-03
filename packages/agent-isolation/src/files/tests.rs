@@ -1,8 +1,10 @@
 use super::*;
+#[path = "../../tests/support/mod.rs"]
+mod support;
 use serde_json::json;
 use std::{
     fs,
-    os::windows::fs::{symlink_dir, symlink_file},
+    os::windows::fs::{symlink_dir, symlink_file, OpenOptionsExt},
     path::PathBuf,
 };
 use tempfile::TempDir;
@@ -16,8 +18,9 @@ struct Fixture {
 impl Fixture {
     fn new() -> Self {
         let temp = tempfile::tempdir().unwrap();
-        let work = temp.path().join("work");
-        let outside = temp.path().join("other");
+        let root = support::policy_path(temp.path());
+        let work = root.join("work");
+        let outside = root.join("other");
         fs::create_dir(&work).unwrap();
         fs::create_dir(&outside).unwrap();
         fs::write(outside.join("item"), "outside").unwrap();
@@ -72,7 +75,19 @@ fn create_and_read_then_refuse_existing_name() {
         Outcome::Created {}
     ));
     assert!(matches!(read(&s,"src/note.txt").unwrap(),Outcome::Text{text} if text=="雪"));
-    denied(create(&s, "src/note.txt", "replace"));
+    assert_eq!(
+        create(&s, "src/note.txt", "replace").unwrap_err(),
+        Code::Exists
+    );
+    assert_eq!(read(&s, "missing").unwrap_err(), Code::NotFound);
+    assert_eq!(create(&s, "missing/note", "").unwrap_err(), Code::NotFound);
+    let locked = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(f.work.join("src/note.txt"))
+        .unwrap();
+    assert_eq!(read(&s, "src/note.txt").unwrap_err(), Code::Busy);
+    drop(locked);
     assert_eq!(
         fs::read_to_string(f.work.join("src/note.txt")).unwrap(),
         "雪"
@@ -108,7 +123,7 @@ fn file_and_directory_symlinks() {
     symlink_dir(&f.outside, f.work.join("dir")).unwrap();
     let s = f.session();
     denied(read(&s, "link"));
-    denied(create(&s, "link", "data"));
+    assert_eq!(create(&s, "link", "data").unwrap_err(), Code::Exists);
     denied(read(&s, "dir/item"));
     denied(create(&s, "dir/new", "data"));
     f.intact();
@@ -136,7 +151,7 @@ fn multiple_hard_links() {
     fs::hard_link(f.outside.join("item"), f.work.join("ordinary")).unwrap();
     let s = f.session();
     denied(read(&s, "ordinary"));
-    denied(create(&s, "ordinary", "data"));
+    assert_eq!(create(&s, "ordinary", "data").unwrap_err(), Code::Exists);
     f.intact();
 }
 
@@ -186,7 +201,7 @@ fn grants_are_independent_and_external_roots_fail_closed() {
     p.read.roots = vec![f.outside.display().to_string()];
     assert!(matches!(Session::open(p), Err(Code::InvalidPolicy)));
     let mut p = f.policy();
-    p.read.deny = vec![f.temp.path().display().to_string()];
+    p.read.deny = vec![f.work.parent().unwrap().display().to_string()];
     assert!(matches!(Session::open(p), Err(Code::Denied)));
 }
 
@@ -213,5 +228,30 @@ fn open_session_pins_workspace_name() {
     let moved = f.temp.path().join("renamed");
     assert!(fs::rename(&f.work, &moved).is_err());
     drop(session);
+    fs::rename(&f.work, &moved).unwrap();
+}
+
+#[test]
+fn open_session_allows_atomic_save_inside_workspace() {
+    let f = Fixture::new();
+    let session = f.session();
+    fs::write(f.work.join("saved"), "old").unwrap();
+    fs::write(f.work.join("pending"), "new").unwrap();
+    fs::rename(f.work.join("pending"), f.work.join("saved")).unwrap();
+    assert!(matches!(read(&session, "saved").unwrap(), Outcome::Text { text } if text == "new"));
+}
+
+#[test]
+fn workspace_rename_waits_for_last_open_session() {
+    use windows_sys::Win32::Foundation::ERROR_SHARING_VIOLATION;
+
+    let f = Fixture::new();
+    let first = f.session();
+    let second = f.session();
+    drop(first);
+    let moved = f.outside.join("moved");
+    let error = fs::rename(&f.work, &moved).unwrap_err();
+    assert_eq!(error.raw_os_error(), Some(ERROR_SHARING_VIOLATION as i32));
+    drop(second);
     fs::rename(&f.work, &moved).unwrap();
 }

@@ -17,7 +17,8 @@
     "harness": "node --test \"scripts/harness/**/*.test.mjs\" && node scripts/harness/check-ts.mjs",
     "rust:clippy": "cargo clippy --manifest-path src-tauri/Cargo.toml --workspace --all-targets -- -D warnings",
     "rust:test": "cargo test --manifest-path src-tauri/Cargo.toml --workspace",
-    "check": "npm run format:check && npm run typecheck && npm run lint && npm run harness && npm run test && npm run rust:clippy && npm run rust:test"
+    "rust:isolation": "cargo --locked fmt --manifest-path packages/agent-isolation/Cargo.toml --check && cargo clippy --manifest-path packages/agent-isolation/Cargo.toml --locked --all-targets -- -D warnings && cargo clippy --manifest-path packages/agent-isolation/Cargo.toml --locked --all-targets --features file-api -- -D warnings && cargo test --manifest-path packages/agent-isolation/Cargo.toml --locked && cargo test --manifest-path packages/agent-isolation/Cargo.toml --locked --features file-api",
+    "check": "npm run format:check && npm run typecheck && npm run lint && npm run harness && npm run test && npm run rust:clippy && npm run rust:test && npm run rust:isolation"
   },
   "type": "module",
   "dependencies": {

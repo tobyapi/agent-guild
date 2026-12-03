@@ -1,3 +1,5 @@
+mod support;
+
 use agent_isolation::contract::{PolicyV1, Request, Response, FRAME_BYTES};
 use schemars::schema_for;
 use serde_json::{json, Value};
@@ -134,7 +136,7 @@ fn bad_json_duplicate_fields_unknown_version_and_method() {
 #[test]
 fn session_binding_and_typed_io_through_pipes() {
     let temp = tempfile::tempdir().unwrap();
-    let path = temp.path();
+    let path = support::policy_path(temp.path());
     let open = json!({"method":"openSession","runId":"run","policy":{
         "workspace":path,"read":{"roots":[path],"deny":[path.join("private")]},
         "write":{"roots":[path]},"network":{"mode":"off","destinations":[]},"env":{"fixed":{},"inheritAllow":[]}
