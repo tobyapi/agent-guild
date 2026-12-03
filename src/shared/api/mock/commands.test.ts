@@ -32,6 +32,7 @@ describe('モックのコマンド', () => {
       '発案者',
       '専門家',
       'マネージャー',
+      '箱庭作業者',
     ]);
     expect(snapshot.channels).toMatchObject([{ name: 'ロビー', memberIds: [HUMAN_ID, SEED_IDS.starter] }]);
     expect(snapshot.backends.find((backend) => backend.id === 'codex')?.status).toBe('needs_auth');

@@ -63,7 +63,7 @@ fn restricted_roles_never_gain_outside_access_to_enable_commands() {
     let mut claude = backend("claude");
     claude.permission_rules =
         vec![PermissionRule { when: PermissionKey::RunCommands, requires: vec![PermissionKey::WriteAnywhere] }];
-    for role in ["ideator", "expert", "manager"] {
+    for role in ["ideator", "expert", "manager", "sandboxed"] {
         let raw = input(role, "ハル");
         let permissions =
             guild_domain::agent::role_permissions(&normalize_agent_input(raw, Some(&claude)).unwrap().tags);
@@ -114,7 +114,7 @@ fn apply_keeps_identity_history_and_deletion() {
 #[test]
 fn templates_match_the_design_table() {
     let ids: Vec<String> = templates().into_iter().map(|t| t.id).collect();
-    assert_eq!(ids, ["worker", "ideator", "expert", "manager"]);
+    assert_eq!(ids, ["worker", "ideator", "expert", "manager", "sandboxed"]);
     for template in templates() {
         assert_eq!(template.accent.as_deref(), Some(template.id.as_str()), "accent はテンプレート ID と同じ名前");
         assert_eq!(template.defaults.tags, vec![template.label.clone()]);
@@ -136,6 +136,7 @@ fn roles_start_with_their_fixed_permissions_and_response_policy() {
     assert_eq!(worker.permissions, ALL);
     let workspace_only =
         guild_domain::agent::Permissions { web_search: false, web_fetch: false, write_anywhere: false, ..ALL };
+    assert_eq!(defaults("sandboxed").permissions, workspace_only);
     assert_eq!(expert.permissions, guild_domain::agent::Permissions { read_anywhere: true, ..workspace_only });
     assert_eq!(manager.permissions, guild_domain::agent::Permissions { read_anywhere: true, ..workspace_only });
     assert_eq!((worker.unmentioned, worker.consultable), (UnmentionedPolicy::Answer, false));
@@ -153,6 +154,16 @@ fn roles_start_with_their_fixed_permissions_and_response_policy() {
     assert_eq!((ideator.unmentioned, ideator.consultable), (UnmentionedPolicy::Ignore, true));
     assert!(!ideator.can_delegate && !ideator.autonomy_enabled);
     assert!(templates().iter().all(|t| !t.defaults.autonomy_enabled), "勝手に会話を増やさない");
+}
+
+#[test]
+fn sandboxed_worker_starts_with_the_worker_role_and_quiet_response_settings() {
+    let sandboxed = find_template("sandboxed").unwrap().defaults;
+    assert_eq!(sandboxed.role, find_template("worker").unwrap().defaults.role);
+    assert_eq!(sandboxed.unmentioned, UnmentionedPolicy::Answer);
+    assert!(!sandboxed.consultable);
+    assert!(!sandboxed.can_delegate);
+    assert!(!sandboxed.autonomy_enabled);
 }
 
 #[test]

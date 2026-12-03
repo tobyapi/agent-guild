@@ -1,6 +1,6 @@
 # AIギルド 設計書（仕様と契約）— 改訂2
 
-人間と AI エージェント（作業者・発案者・専門家・マネージャー）がチャンネルで会話する Tauri デスクトップアプリ。
+人間と AI エージェント（作業者・発案者・専門家・マネージャー・箱庭作業者）がチャンネルで会話する Tauri デスクトップアプリ。
 エージェントごとにバックエンド（Claude / Codex / Ollama など）を選べ、異なるバックエンドのエージェント同士も同じチャンネルで会話する。
 コード構造は `docs/architecture.md`。型の正は `src/shared/types/domain/` と `agent-runner/src/protocol.ts`。実例は `contracts/`。
 
@@ -42,6 +42,7 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 | `ideator` 発案者 | 発案者 | webSearch, webFetch, readFiles, writeFiles, runCommands, skills | ignore | true | false | false | ideator |
 | `expert` 専門家 | 専門家 | readFiles, readAnywhere, writeFiles, runCommands, skills | fallback | true | false | false | expert |
 | `manager` マネージャー | マネージャー | readFiles, readAnywhere, writeFiles, runCommands, skills | lead | false | true | false | manager |
+| `sandboxed` 箱庭作業者 | 箱庭作業者 | readFiles, writeFiles, runCommands, skills | answer | false | false | false | sandboxed |
 
 担当（role）と得意分野（expertise）の書き出し（defaults.role / defaults.expertise）:
 
@@ -51,6 +52,7 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 | ideator | 目的に合う複数のアイデアや別の切り口を考える。案ごとの狙いと違いを示し、未確認の仮説は事実と区別して、選べる形でまとめて返す | （空） |
 | expert | 専門知識や指定された目線で相談とレビューに答え、完成条件を満たすかを根拠とともに確認し、改善案を示す | （空） |
 | manager | 目的と完成条件を整理し、分担が必要かを判断する。一連の仕事は1人に任せ、独立して進められる部分だけを分担し、結果を検証してまとめる | 方針・優先順位・分担の判断と結果の統合 |
+| sandboxed | 必要な調査・制作・実装・動作確認を一連の仕事として進め、完成させる | （空） |
 
 - `AgentTemplate.builtinSkills` は作成・役割変更時に参照として追加する内蔵スキルの name 一覧。初期エージェントも同じ作成処理を通す。同名スキルは上書きせず、以前の役割のスキルも保持する。通常の保存では追加し直さないので、不要な既定スキルを外せる。既存エージェントへの一括遡及追加はしない。
 
@@ -60,16 +62,17 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 | 発案者 | concept-shift, introspection |
 | 専門家 | expert-collaboration, universal-critique |
 | マネージャー | universal-manager, reflection, eli5 |
+| 箱庭作業者 | なし |
 
-- 標準の役割は「作業者・発案者・専門家・マネージャー」の4つ。調査・議事録は作業者の人格例、反対意見・利用者目線は専門家の人格例にまとめる。追加タグ・担当・得意分野で視点を表現できる。
+- 標準の役割は「作業者・発案者・専門家・マネージャー・箱庭作業者」の5つ。調査・議事録は作業者の人格例、反対意見・利用者目線は専門家の人格例にまとめる。追加タグ・担当・得意分野で視点を表現できる。
 - 発案者は指名・相談・割り振りがあったときにだけ答え、自発活動は既定で無効。案ごとの狙いと違いをまとめて返す。
 - 作業者は必要な調査・制作・動作確認を続けて行う。マネージャーは分担の必要性を判断し、独立した部分だけ分ける。全員を順番に呼び出す固定の手順は設けない。
 - システムプロンプトの「基本の役割」は現在の先頭タグに対応する表から毎回組み立てる。個別の担当・人格・得意分野を保ちながら、役割変更を次回の実行に反映する。
 - 専門家には、スキルの登録や実効権限にかかわらず、同梱の `expert-collaboration` の本文を基本指示に入れる。全バックエンドで同じ扱いとする。内蔵参照と同本文のコピー（改名したものを含む）は実行時のスキル一覧から外す。役割変更後も参照はエディターに残るが、専門家を外れれば協働指示は入らない。同名でも利用者が本文を変えたスキルは通常どおり使用できる。
 - マネージャーには、人間への返答を通常は短くやさしく、詳細を求められたときは詳しくする指示を毎回渡す。現在の先頭タグから役割を判定するため、委任設定、スキルの参照、バックエンドの道具の有無にかかわらず届く。
-- 表に存在しないタグは役割未設定として扱う。旧役割名を別の役割へ自動変換せず、編集画面で4種類から選べる。既存データや履歴は削除しない。
+- 表に存在しないタグは役割未設定として扱う。旧役割名を別の役割へ自動変換せず、編集画面で5種類から選べる。既存データや履歴は削除しない。
 
-- テンプレートを足すときは guild-domain の表に1行足すだけ（accent の色は `--kind-<accent>` トークンを足す）。Rust の他の部分・React・ランナーは変更不要。
+- テンプレートを足すときは guild-domain の表、契約の実例、ブラウザ用モックを更新する。専用色を使う場合だけ `--kind-<accent>` トークンを足す。箱庭作業者は中立色で表示する。
 - タグやテンプレート ID・accent をハードコードした条件分岐は禁止。権限の役割対応は表を引く共通ポリシーに集約する。
 - React はタグのチップに、そのタグを先頭に持つテンプレートの accent の色を付ける（CSS 変数 `--kind-<accent>` を組み立てるだけで、値による分岐はしない。トークンがない・一致しなければ中立）。
 

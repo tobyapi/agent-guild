@@ -106,5 +106,32 @@
       "canDelegate": true,
       "autonomyEnabled": false
     }
+  },
+  {
+    "id": "sandboxed",
+    "label": "샌드박스작업자",
+    "description": "작업 폴더 안에서만 조사·제작·시험하여 일을 완성합니다. 웹은 쓰지 않습니다. 멘션이 없어도 답합니다.",
+    "accent": "sandboxed",
+    "builtinSkills": [],
+    "roleTags": ["箱庭作業者", "SandboxedWorker", "沙箱执行者", "沙箱執行者", "샌드박스작업자"],
+    "defaults": {
+      "tags": ["샌드박스작업자"],
+      "role": "필요한 조사·제작·구현·동작 확인을 하나의 일로 진행하여 완성한다",
+      "expertise": "",
+      "permissions": {
+        "webSearch": false,
+        "webFetch": false,
+        "readFiles": true,
+        "readAnywhere": false,
+        "writeFiles": true,
+        "writeAnywhere": false,
+        "runCommands": true,
+        "skills": true
+      },
+      "unmentioned": "answer",
+      "consultable": false,
+      "canDelegate": false,
+      "autonomyEnabled": false
+    }
   }
 ]

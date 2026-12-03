@@ -106,7 +106,7 @@ describe('変更', () => {
     expect(presetsFor('unknown')).toEqual([]);
   });
 
-  it('人格の例は4役のいずれかに属し、調査・記録・利用者目線も選べる', () => {
+  it('人格の例はいずれかの役割に属し、調査・記録・利用者目線も選べる', () => {
     for (const preset of agentPresets())
       expect(TEMPLATES.some((template) => template.id === preset.templateId)).toBe(true);
     expect(presetsFor('worker').map((preset) => preset.id)).toEqual(
