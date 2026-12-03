@@ -5,7 +5,7 @@ import { arrayOf, boolean, nullValue, objectOf, string } from './schema';
 import type { Validator } from './schema';
 import { parseCandidate } from '@/shared/theme/candidate';
 import { delegationSchema } from './schemas/delegation';
-import { agentInputSchema, messageSchema } from './schemas/entities';
+import { agentInputSchema, agentTemplateSchema, messageSchema } from './schemas/entities';
 import {
   builtinSkillSchema,
   skillInputSchema,
@@ -56,6 +56,7 @@ const CASES: Record<string, Validator> = {
     result: nullValue,
   }),
   'snapshot.json': objectOf(snapshotSchema),
+  'templates-ko.json': arrayOf(objectOf(agentTemplateSchema)),
   'channel-statistics.json': objectOf(channelStatisticsSchema),
   'agent-input.json': objectOf(agentInputSchema),
   'messages.json': arrayOf(objectOf(messageSchema)),

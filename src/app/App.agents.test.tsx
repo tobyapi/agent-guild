@@ -163,7 +163,7 @@ it('役割で権限が固定され、バックエンドを変えても個別ス�
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-it('役割は4つで、発案者は呼ばれたときだけ答える設定で作成・保存できる', async () => {
+it('役割は5つで、発案者は呼ばれたときだけ答える設定で作成・保存できる', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'エージェントを追加' }));
   const roles = within(openDialog()).getByRole('radiogroup', { name: 'どんな役割を任せますか' });
   const cards = within(roles).getAllByRole('radio');
@@ -172,6 +172,7 @@ it('役割は4つで、発案者は呼ばれたときだけ答える設定で作
     '発案者',
     '専門家',
     'マネージャー',
+    '箱庭作業者',
   ]);
   fireEvent.click(within(roles).getByRole('radio', { name: /^発案者/ }));
   fireEvent.click(within(openDialog()).getByRole('tab', { name: '振る舞い' }));

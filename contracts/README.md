@@ -14,6 +14,7 @@
 | ファイル | 型 |
 |---|---|
 | ipc/snapshot.json | Snapshot（エージェントと me の frame、生成したアイコンの枠 frames を含む。frames の要素は generate_avatar_frame の戻り値 CustomFrame と同じ形。kind が svg なら svg を持ち、png なら絵は get_frame_image で取る） |
+| ipc/templates-ko.json | AgentTemplate[]（韓国語で取得した役割テンプレート） |
 | ipc/agent-input.json | AgentInput |
 | ipc/messages.json | Message[] |
 | ipc/skill.json / ipc/skill-linked.json / ipc/skill-builtin.json / ipc/skill-input.json | Skill（アプリ内）/ Skill（ライブラリにリンク）/ Skill（内蔵スキルを参照）/ SkillInput |
