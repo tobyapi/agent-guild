@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Response",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint32",
+      "minimum": 0
+    },
+    "result": {
+      "$ref": "#/$defs/Outcome"
+    },
+    "version": {
+      "type": "integer",
+      "format": "uint32",
+      "maximum": 1,
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "result"
+  ],
+  "$defs": {
+    "Code": {
+      "type": "string",
+      "enum": [
+        "invalidRequest",
+        "unsupportedVersion",
+        "frameLimit",
+        "truncatedFrame",
+        "unavailable",
+        "invalidPolicy",
+        "sessionState",
+        "denied",
+        "fileLimit",
+        "invalidText",
+        "io"
+      ]
+    },
+    "Outcome": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "cancel": {
+              "type": "boolean"
+            },
+            "exec": {
+              "type": "boolean"
+            },
+            "file": {
+              "type": "boolean"
+            },
+            "os": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "capabilities"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "os",
+            "file",
+            "exec",
+            "cancel"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "opened"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "closed"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "text"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "text"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "created"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "$ref": "#/$defs/Code"
+            },
+            "type": {
+              "type": "string",
+              "const": "error"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code"
+          ]
+        }
+      ]
+    }
+  }
+}

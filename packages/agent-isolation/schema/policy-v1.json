@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PolicyV1",
+  "type": "object",
+  "properties": {
+    "env": {
+      "$ref": "#/$defs/Environment"
+    },
+    "limits": {
+      "$ref": "#/$defs/Limits",
+      "default": {
+        "outputBytes": 65536,
+        "wallMs": 120000
+      }
+    },
+    "network": {
+      "$ref": "#/$defs/Network"
+    },
+    "read": {
+      "$ref": "#/$defs/ReadScope"
+    },
+    "workspace": {
+      "type": "string"
+    },
+    "write": {
+      "$ref": "#/$defs/WriteScope"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "workspace",
+    "read",
+    "write",
+    "network",
+    "env"
+  ],
+  "$defs": {
+    "Destination": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "port"
+      ]
+    },
+    "Environment": {
+      "type": "object",
+      "properties": {
+        "fixed": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "inheritAllow": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "fixed",
+        "inheritAllow"
+      ]
+    },
+    "Limits": {
+      "type": "object",
+      "properties": {
+        "outputBytes": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 65536,
+          "minimum": 0
+        },
+        "wallMs": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 120000,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Network": {
+      "type": "object",
+      "properties": {
+        "destinations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Destination"
+          }
+        },
+        "mode": {
+          "$ref": "#/$defs/NetworkMode"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "destinations"
+      ]
+    },
+    "NetworkMode": {
+      "type": "string",
+      "enum": [
+        "off",
+        "dev"
+      ]
+    },
+    "ReadScope": {
+      "type": "object",
+      "properties": {
+        "deny": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "roots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "roots",
+        "deny"
+      ]
+    },
+    "WriteScope": {
+      "type": "object",
+      "properties": {
+        "roots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "roots"
+      ]
+    }
+  }
+}

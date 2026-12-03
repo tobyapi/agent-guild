@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Request",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "request": {
+      "$ref": "#/$defs/Operation"
+    },
+    "version": {
+      "type": "integer",
+      "format": "uint32",
+      "maximum": 1,
+      "minimum": 1
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "request"
+  ],
+  "$defs": {
+    "Destination": {
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "port"
+      ]
+    },
+    "Environment": {
+      "type": "object",
+      "properties": {
+        "fixed": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "inheritAllow": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "fixed",
+        "inheritAllow"
+      ]
+    },
+    "FileOp": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "read"
+            },
+            "path": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "path"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "create"
+            },
+            "path": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "path",
+            "text"
+          ]
+        }
+      ]
+    },
+    "Limits": {
+      "type": "object",
+      "properties": {
+        "outputBytes": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 65536,
+          "minimum": 0
+        },
+        "wallMs": {
+          "type": "integer",
+          "format": "uint32",
+          "default": 120000,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Network": {
+      "type": "object",
+      "properties": {
+        "destinations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Destination"
+          }
+        },
+        "mode": {
+          "$ref": "#/$defs/NetworkMode"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "destinations"
+      ]
+    },
+    "NetworkMode": {
+      "type": "string",
+      "enum": [
+        "off",
+        "dev"
+      ]
+    },
+    "Operation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "probe"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "openSession"
+            },
+            "policy": {
+              "$ref": "#/$defs/PolicyV1"
+            },
+            "runId": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "runId",
+            "policy"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "file"
+            },
+            "operation": {
+              "$ref": "#/$defs/FileOp"
+            },
+            "runId": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "runId",
+            "operation"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "closeSession"
+            },
+            "runId": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "runId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "exec"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "method"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "cancel"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "method"
+          ]
+        }
+      ]
+    },
+    "PolicyV1": {
+      "type": "object",
+      "properties": {
+        "env": {
+          "$ref": "#/$defs/Environment"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits",
+          "default": {
+            "outputBytes": 65536,
+            "wallMs": 120000
+          }
+        },
+        "network": {
+          "$ref": "#/$defs/Network"
+        },
+        "read": {
+          "$ref": "#/$defs/ReadScope"
+        },
+        "workspace": {
+          "type": "string"
+        },
+        "write": {
+          "$ref": "#/$defs/WriteScope"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "workspace",
+        "read",
+        "write",
+        "network",
+        "env"
+      ]
+    },
+    "ReadScope": {
+      "type": "object",
+      "properties": {
+        "deny": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "roots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "roots",
+        "deny"
+      ]
+    },
+    "WriteScope": {
+      "type": "object",
+      "properties": {
+        "roots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "roots"
+      ]
+    }
+  }
+}
