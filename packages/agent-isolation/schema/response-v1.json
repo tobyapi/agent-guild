@@ -38,6 +38,9 @@
         "invalidPolicy",
         "sessionState",
         "denied",
+        "notFound",
+        "exists",
+        "busy",
         "fileLimit",
         "invalidText",
         "io"

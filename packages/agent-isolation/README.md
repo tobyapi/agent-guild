@@ -63,7 +63,9 @@ exclusions. This package does not discover host-specific secret stores.
 
 File requests name a relative path below the workspace. `read` returns UTF-8
 text. `create` writes UTF-8 text into a **new** regular file under an existing
-directory. An existing name produces a denial and preserves its contents.
+directory. Name collisions return `exists` and preserve the existing entry.
+Missing names return `notFound`, and sharing or lock conflicts return `busy`.
+Policy exclusions return `denied` before the broker looks up the name.
 Calls support printable ASCII and uncased alphabetic characters such as kana
 and kanji. Namespace prefixes, alternate streams, DOS devices, dot segments,
 ambiguous trailing dots/spaces and short-name spellings are refused.

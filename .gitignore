@@ -3,6 +3,7 @@ node_modules/
 dist/
 coverage/
 src-tauri/target/
+packages/*/target/
 # 配布用にまとめた agent-runner（scripts/stage-runner.mjs が作る）
 src-tauri/bundled-runner/
 src-tauri/bundled-node/

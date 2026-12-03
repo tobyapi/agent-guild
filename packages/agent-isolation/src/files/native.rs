@@ -8,7 +8,11 @@ use std::os::windows::{
 use std::ptr::{null, null_mut};
 use windows_sys::Wdk::{Foundation::OBJECT_ATTRIBUTES, Storage::FileSystem::*};
 use windows_sys::Win32::{
-    Foundation::{OBJ_DONT_REPARSE, UNICODE_STRING},
+    Foundation::{
+        OBJ_DONT_REPARSE, STATUS_DELETE_PENDING, STATUS_FILE_LOCK_CONFLICT,
+        STATUS_LOCK_NOT_GRANTED, STATUS_OBJECT_NAME_COLLISION, STATUS_OBJECT_NAME_NOT_FOUND,
+        STATUS_OBJECT_PATH_NOT_FOUND, STATUS_SHARING_VIOLATION, UNICODE_STRING,
+    },
     Storage::FileSystem::*,
     System::{WindowsProgramming::DRIVE_FIXED, IO::IO_STATUS_BLOCK},
 };
@@ -75,7 +79,7 @@ pub(super) fn child(parent: &File, segment: &str, access: Access) -> Result<File
             FILE_TRAVERSE,
             FILE_DIRECTORY_FILE,
             FILE_OPEN,
-            FILE_SHARE_READ,
+            FILE_SHARE_READ | FILE_SHARE_WRITE,
         ),
         Access::Read => (
             FILE_READ_DATA,
@@ -110,7 +114,15 @@ pub(super) fn child(parent: &File, segment: &str, access: Access) -> Result<File
         )
     };
     if result < 0 {
-        return Err(Code::Denied);
+        return Err(match result {
+            STATUS_OBJECT_NAME_NOT_FOUND | STATUS_OBJECT_PATH_NOT_FOUND => Code::NotFound,
+            STATUS_OBJECT_NAME_COLLISION => Code::Exists,
+            STATUS_SHARING_VIOLATION
+            | STATUS_DELETE_PENDING
+            | STATUS_FILE_LOCK_CONFLICT
+            | STATUS_LOCK_NOT_GRANTED => Code::Busy,
+            _ => Code::Denied,
+        });
     }
     Ok(unsafe { File::from_raw_handle(raw) })
 }
