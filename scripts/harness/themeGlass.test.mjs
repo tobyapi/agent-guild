@@ -15,7 +15,6 @@ const materials = [
   ['src/shared/ui/Dialog.module.css', '.dialog'],
   ['src/shared/ui/toast/ToastViewport.module.css', '.toast'],
   ['src/features/chat/components/MentionSuggestions.module.css', '.popover'],
-  ['src/features/agents/components/editor/PresetPicker.module.css', '.popover'],
 ];
 
 test('glass requires an active backdrop and filter support, with reduced/forced-color overrides', () => {

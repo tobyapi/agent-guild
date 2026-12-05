@@ -1,18 +1,28 @@
+import { useId, useState } from 'react';
 import { TextAreaField, TextField } from '@/shared/ui';
 import type { AgentDraft, DraftUpdate } from '../../model/draft';
 import { tEditor } from '../../i18n/editor';
+import { tVoice } from '../../i18n/voice';
 import { personalities } from '../../model/personas/personalities';
 import { tones } from '../../model/personas/tones';
 import { EditorSection } from './EditorSection';
-import { VoiceFields } from './VoiceFields';
-import { PersonaPresetField } from './PersonaPresetField';
+import { selectedVoiceTitles, VoiceFields } from './VoiceFields';
+import { PersonaPresetField, presetSummary } from './PersonaPresetField';
+import styles from './PersonaFields.module.css';
 
 export interface PersonaFieldsProps {
   draft: AgentDraft;
   update: DraftUpdate;
 }
 
-/** 人格: 担当・得意分野・性格・口調（docs/ui-design.md §5.11 の順）。性格と口調はプリセットから選べる */
+function tabAfterKey(key: string, index: number, count: number): number | undefined {
+  if (key === 'ArrowRight') return (index + 1) % count;
+  if (key === 'ArrowLeft') return (index + count - 1) % count;
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  return undefined;
+}
+
 export function PersonaFields({ draft, update }: PersonaFieldsProps) {
   return (
     <EditorSection title={tEditor('personaSection')}>
@@ -32,22 +42,88 @@ export function PersonaFields({ draft, update }: PersonaFieldsProps) {
         placeholder={tEditor('expertisePlaceholder')}
         rows={2}
       />
-      <PersonaPresetField
-        label={tEditor('personalityLabel')}
-        value={draft.personality}
-        onChange={(value) => update('personality', value)}
-        presets={personalities()}
-        placeholder={tEditor('personalityPlaceholder')}
-        multiline
-      />
-      <PersonaPresetField
-        label={tEditor('toneLabel')}
-        value={draft.tone}
-        onChange={(value) => update('tone', value)}
-        presets={tones()}
-        placeholder={tEditor('tonePlaceholder')}
-      />
-      <VoiceFields value={draft.voice} onChange={(voice) => update('voice', voice)} />
+      <PersonaPreferences draft={draft} update={update} />
     </EditorSection>
+  );
+}
+
+function PersonaPreferences({ draft, update }: PersonaFieldsProps) {
+  const id = useId();
+  const [active, setActive] = useState(0);
+  const personalityPresets = personalities();
+  const tonePresets = tones();
+  const [firstVoice, ...otherVoices] = selectedVoiceTitles(draft.voice);
+  const voiceSummary =
+    otherVoices.length && firstVoice
+      ? tVoice('selectedMore', { first: firstVoice, count: otherVoices.length })
+      : (firstVoice ?? tEditor('personaUnset'));
+  const tabs = [
+    [tEditor('personalityLabel'), presetSummary(personalityPresets, draft.personality)],
+    [tEditor('toneLabel'), presetSummary(tonePresets, draft.tone)],
+    [tVoice('label'), voiceSummary],
+  ];
+  const panels = [
+    <PersonaPresetField
+      label={tEditor('personalityLabel')}
+      value={draft.personality}
+      onChange={(value) => update('personality', value)}
+      presets={personalityPresets}
+      placeholder={tEditor('personalityPlaceholder')}
+    />,
+    <PersonaPresetField
+      label={tEditor('toneLabel')}
+      value={draft.tone}
+      onChange={(value) => update('tone', value)}
+      presets={tonePresets}
+      placeholder={tEditor('tonePlaceholder')}
+    />,
+    <VoiceFields value={draft.voice} onChange={(voice) => update('voice', voice)} />,
+  ];
+  return (
+    <div className={styles.workspace}>
+      <div role="tablist" aria-label={tEditor('personaPreferences')} className={styles.tabs}>
+        {tabs.map(([label, summary], index) => (
+          <button
+            key={index}
+            type="button"
+            role="tab"
+            id={`${id}-tab-${index}`}
+            aria-labelledby={`${id}-label-${index}`}
+            aria-describedby={`${id}-summary-${index}`}
+            aria-controls={`${id}-panel-${index}`}
+            aria-selected={active === index}
+            tabIndex={active === index ? 0 : -1}
+            className={styles.tab}
+            onClick={() => setActive(index)}
+            onKeyDown={(event) => {
+              const next = tabAfterKey(event.key, index, tabs.length);
+              if (next === undefined) return;
+              event.preventDefault();
+              setActive(next);
+              document.getElementById(`${id}-tab-${next}`)?.focus();
+            }}
+          >
+            <span id={`${id}-label-${index}`} className={styles.tabLabel}>
+              {label}
+            </span>
+            <span id={`${id}-summary-${index}`} className={styles.tabSummary}>
+              {summary}
+            </span>
+          </button>
+        ))}
+      </div>
+      {panels.map((panel, index) => (
+        <div
+          key={index}
+          id={`${id}-panel-${index}`}
+          role="tabpanel"
+          aria-labelledby={`${id}-tab-${index}`}
+          hidden={active !== index}
+          className={styles.panel}
+        >
+          {panel}
+        </div>
+      ))}
+    </div>
   );
 }

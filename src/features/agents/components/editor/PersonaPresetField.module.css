@@ -1,37 +1,65 @@
-/* 性格・口調のラベルの行の右端: いまの文面のプリセットの名前と［プリセット］ */
-.action {
-  display: inline-flex;
+.content,
+.catalog {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.heading {
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
 }
 
-.matched {
-  display: inline-flex;
-  align-items: center;
-  block-size: var(--badge-height);
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-sm);
-  --glass-ink-weight: 0%;
-  background: var(--bg-active);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-}
-
-.undo {
-  margin-inline-start: var(--space-2);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
-  text-underline-offset: 0.22em;
-  cursor: pointer;
-}
-
-.undo:hover {
+.heading h4 {
+  margin: 0;
+  flex: 1 0 auto;
+  max-inline-size: 100%;
   color: var(--text-primary);
-  text-decoration-color: currentColor;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.search {
+  box-sizing: border-box;
+  flex: 1 1 9rem;
+  min-inline-size: 0;
+  min-block-size: var(--control-md);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.search::placeholder {
+  color: var(--text-muted);
+}
+
+.search:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 1px;
+}
+
+.current,
+.feedback {
+  min-inline-size: 0;
+}
+
+.feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }

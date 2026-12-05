@@ -41,7 +41,7 @@ export function AgentEditorPanels({
         <BasicsFields {...sectionProps} />
       </AgentEditorPanel>
       <AgentEditorPanel id={id} tab="persona" selected={selected}>
-        <PersonaFields draft={draft} update={update} />
+        <PersonaFields key={state.personaRevision} draft={draft} update={update} />
       </AgentEditorPanel>
       <AgentEditorPanel id={id} tab="behavior" selected={selected}>
         <BehaviorFields draft={draft} update={update} />

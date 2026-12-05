@@ -37,6 +37,7 @@ export function useAgentDraft(target: EditorTarget) {
   const [edited, setEdited] = useState(false);
   const [replaced, setReplaced] = useState(false);
   const [backendEdited, setBackendEdited] = useState(false);
+  const [personaRevision, setPersonaRevision] = useState(0);
   const change = useCallback((next: (current: AgentDraft) => AgentDraft) => {
     setEdited(true);
     setDraft(next);
@@ -52,13 +53,17 @@ export function useAgentDraft(target: EditorTarget) {
   const chooseTemplate = (template: AgentTemplate) => {
     setReplaced(!agent && edited && template.id !== templateId);
     setEdited(false);
+    if (!agent) setPersonaRevision((revision) => revision + 1);
     setDraft((current) =>
       agent
         ? changeRole(current, template, templates)
         : applyTemplate(current, template, backendEdited ? [] : backends),
     );
   };
-  const choosePreset = (preset: AgentPreset) => change((current) => applyPreset(current, preset));
+  const choosePreset = (preset: AgentPreset) => {
+    setPersonaRevision((revision) => revision + 1);
+    change((current) => applyPreset(current, preset));
+  };
   const setBackend = (backend: string) => {
     setBackendEdited(true);
     change((current) => changeBackend(current, backend));
@@ -78,5 +83,16 @@ export function useAgentDraft(target: EditorTarget) {
     () => ({ ...values, permissions: rolePermissions(templates, values.tags) }),
     [values, templates],
   );
-  return { agent, draft, templateId, replaced, update, setBackend, setModel, chooseTemplate, choosePreset };
+  return {
+    agent,
+    draft,
+    templateId,
+    replaced,
+    personaRevision,
+    update,
+    setBackend,
+    setModel,
+    chooseTemplate,
+    choosePreset,
+  };
 }

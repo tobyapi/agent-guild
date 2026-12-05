@@ -412,194 +412,99 @@
       "expression": "background: var(--b-warning-soft);"
     },
     {
-      "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-      "line": 14,
-      "expression": "--glass-ink-weight: 0%;"
-    },
-    {
-      "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-      "line": 15,
-      "expression": "background: var(--bg-active);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+      "file": "src/features/agents/components/editor/PersonaFields.module.css",
       "line": 16,
-      "expression": "color: var(--text-secondary);"
+      "expression": "background: var(--bg-hover);"
     },
     {
-      "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-      "line": 25,
-      "expression": "background: none;"
+      "file": "src/features/agents/components/editor/PersonaFields.module.css",
+      "line": 27,
+      "expression": "background: transparent;"
     },
     {
-      "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-      "line": 26,
-      "expression": "color: var(--text-secondary);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-      "line": 35,
+      "file": "src/features/agents/components/editor/PersonaFields.module.css",
+      "line": 28,
       "expression": "color: var(--text-primary);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetOptions.module.css",
-      "line": 21,
-      "expression": "--glass-ink-weight: 0%;"
+      "file": "src/features/agents/components/editor/PersonaFields.module.css",
+      "line": 36,
+      "expression": "background: var(--bg-hover);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetOptions.module.css",
-      "line": 22,
-      "expression": "background: var(--bg-active);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetOptions.module.css",
-      "line": 33,
-      "expression": "color: var(--text-muted);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetOptions.module.css",
+      "file": "src/features/agents/components/editor/PersonaFields.module.css",
       "line": 41,
-      "expression": "color: var(--text-secondary);"
+      "expression": "background: var(--accent-soft);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetOptions.module.css",
-      "line": 49,
-      "expression": "background: none;"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetOptions.module.css",
-      "line": 50,
-      "expression": "color: var(--text-secondary);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetOptions.module.css",
+      "file": "src/features/agents/components/editor/PersonaFields.module.css",
       "line": 54,
-      "expression": "opacity: 0;"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetOptions.module.css",
-      "line": 59,
-      "expression": "opacity: 1;"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetOptions.module.css",
-      "line": 64,
-      "expression": "color: var(--text-primary);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetOptions.module.css",
-      "line": 72,
-      "expression": "color: var(--text-muted);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 10,
-      "expression": "background: none;"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 11,
       "expression": "color: var(--text-secondary);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 21,
+      "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+      "line": 19,
       "expression": "color: var(--text-primary);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 26,
-      "expression": "--surface: var(--bg-elevated);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 37,
-      "expression": "--glass-ink-weight: 0%;"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 38,
-      "expression": "background: var(--bg-elevated);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 48,
-      "expression": "--glass-ink-weight: 0%;"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 49,
+      "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+      "line": 33,
       "expression": "background: var(--bg-input);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 50,
+      "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+      "line": 34,
       "expression": "color: var(--text-primary);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 62,
-      "expression": "color: var(--text-secondary);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 72,
+      "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+      "line": 39,
       "expression": "color: var(--text-muted);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 76,
-      "expression": ":global(:root[data-background='active']) .search {"
+      "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+      "line": 57,
+      "expression": "color: var(--text-secondary);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 77,
-      "expression": "--surface: var(--bg-input);"
+      "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+      "line": 63,
+      "expression": "color: var(--text-secondary);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 80,
-      "expression": ":global(:root[data-background='active']) .popover {"
+      "file": "src/features/agents/components/editor/PresetOptions.module.css",
+      "line": 9,
+      "expression": "color: var(--text-secondary);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 81,
-      "expression": "opacity: 1;"
+      "file": "src/features/agents/components/editor/PresetOptions.module.css",
+      "line": 52,
+      "expression": "background: var(--bg-hover);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 87,
-      "expression": "opacity: 1;"
+      "file": "src/features/agents/components/editor/PresetOptions.module.css",
+      "line": 65,
+      "expression": "color: var(--text-primary);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 94,
-      "expression": ":global(:root[data-background='active'][data-glass='frosted']) .popover {"
+      "file": "src/features/agents/components/editor/PresetOptions.module.css",
+      "line": 71,
+      "expression": "color: var(--accent-text);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 95,
-      "expression": "--glass-ink-weight: 100%;"
+      "file": "src/features/agents/components/editor/PresetOptions.module.css",
+      "line": 78,
+      "expression": "color: var(--text-muted);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 96,
-      "expression": "background: var(--glass-veil);"
+      "file": "src/features/agents/components/editor/PresetOptions.module.css",
+      "line": 90,
+      "expression": "color: var(--text-secondary);"
     },
     {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 103,
-      "expression": ":global(:root[data-background='active'][data-glass='frosted']) .popover {"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 104,
-      "expression": "--glass-ink-weight: 0%;"
-    },
-    {
-      "file": "src/features/agents/components/editor/PresetPicker.module.css",
-      "line": 105,
-      "expression": "background: var(--bg-elevated);"
+      "file": "src/features/agents/components/editor/PresetOptions.module.css",
+      "line": 114,
+      "expression": "color: var(--text-primary);"
     },
     {
       "file": "src/features/agents/components/editor/TagField.module.css",
@@ -673,13 +578,33 @@
     },
     {
       "file": "src/features/agents/components/editor/VoiceFields.module.css",
-      "line": 13,
+      "line": 19,
       "expression": "color: var(--text-primary);"
     },
     {
       "file": "src/features/agents/components/editor/VoiceFields.module.css",
-      "line": 20,
-      "expression": "color: var(--text-muted);"
+      "line": 26,
+      "expression": "color: var(--text-secondary);"
+    },
+    {
+      "file": "src/features/agents/components/editor/VoiceFields.module.css",
+      "line": 45,
+      "expression": "color: var(--text-secondary);"
+    },
+    {
+      "file": "src/features/agents/components/editor/VoiceFields.module.css",
+      "line": 66,
+      "expression": "color: var(--text-primary);"
+    },
+    {
+      "file": "src/features/agents/components/editor/VoiceFields.module.css",
+      "line": 73,
+      "expression": "background: var(--bg-hover);"
+    },
+    {
+      "file": "src/features/agents/components/editor/VoiceFields.module.css",
+      "line": 78,
+      "expression": "background: var(--accent-soft);"
     },
     {
       "file": "src/features/agents/model/draft.ts",
@@ -16762,7 +16687,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:16",
+          "name": "src/features/agents/components/editor/PersonaFields.module.css:28",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -16771,49 +16696,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 16,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:26",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 26,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:35",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 35,
+              "file": "src/features/agents/components/editor/PersonaFields.module.css",
+              "line": 28,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:33",
+          "name": "src/features/agents/components/editor/PersonaFields.module.css:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -16822,134 +16713,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 33,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:41",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 41,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:50",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 50,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:54",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "file": "src/features/agents/components/editor/PersonaFields.module.css",
               "line": 54,
-              "expression": "opacity: 0;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:59",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 59,
-              "expression": "opacity: 1;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:64",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 64,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:72",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 72,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:11",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 11,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:21",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:19",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -16958,15 +16730,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 21,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 19,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:50",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:34",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -16975,15 +16747,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 50,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 34,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:62",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:39",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -16992,32 +16764,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 62,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:72",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 72,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 39,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:81",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:57",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -17026,15 +16781,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 81,
-              "expression": "opacity: 1;"
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 57,
+              "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:87",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:63",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -17043,9 +16798,111 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 87,
-              "expression": "opacity: 1;"
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 63,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:9",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 9,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:65",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 65,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:71",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 71,
+              "expression": "color: var(--accent-text);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:78",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 78,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:90",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 90,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:114",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 114,
+              "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -17153,7 +17010,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/VoiceFields.module.css:13",
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:19",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -17163,14 +17020,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/VoiceFields.module.css",
-              "line": 13,
+              "line": 19,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/VoiceFields.module.css:20",
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:26",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -17180,8 +17037,42 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/VoiceFields.module.css",
-              "line": 20,
-              "expression": "color: var(--text-muted);"
+              "line": 26,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:45",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 45,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 66,
+              "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -33006,7 +32897,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:16",
+          "name": "src/features/agents/components/editor/PersonaFields.module.css:28",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33015,49 +32906,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 16,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:26",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 26,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:35",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 35,
+              "file": "src/features/agents/components/editor/PersonaFields.module.css",
+              "line": 28,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:33",
+          "name": "src/features/agents/components/editor/PersonaFields.module.css:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33066,134 +32923,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 33,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:41",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 41,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:50",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 50,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:54",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "file": "src/features/agents/components/editor/PersonaFields.module.css",
               "line": 54,
-              "expression": "opacity: 0;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:59",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 59,
-              "expression": "opacity: 1;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:64",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 64,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:72",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 72,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:11",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 11,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:21",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:19",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33202,15 +32940,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 21,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 19,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:50",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:34",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33219,15 +32957,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 50,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 34,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:62",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:39",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33236,32 +32974,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 62,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:72",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 72,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 39,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:81",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:57",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33270,15 +32991,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 81,
-              "expression": "opacity: 1;"
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 57,
+              "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:87",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:63",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33287,9 +33008,111 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 87,
-              "expression": "opacity: 1;"
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 63,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:9",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 9,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:65",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 65,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:71",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 71,
+              "expression": "color: var(--accent-text);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:78",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 78,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:90",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 90,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:114",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 114,
+              "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -33397,7 +33220,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/VoiceFields.module.css:13",
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:19",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33407,14 +33230,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/VoiceFields.module.css",
-              "line": 13,
+              "line": 19,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/VoiceFields.module.css:20",
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:26",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33424,8 +33247,42 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/VoiceFields.module.css",
-              "line": 20,
-              "expression": "color: var(--text-muted);"
+              "line": 26,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:45",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 45,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 66,
+              "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -47850,7 +47707,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:16",
+          "name": "src/features/agents/components/editor/PersonaFields.module.css:28",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -47859,49 +47716,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 16,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:26",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 26,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:35",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 35,
+              "file": "src/features/agents/components/editor/PersonaFields.module.css",
+              "line": 28,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:33",
+          "name": "src/features/agents/components/editor/PersonaFields.module.css:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -47910,134 +47733,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 33,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:41",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 41,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:50",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 50,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:54",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "file": "src/features/agents/components/editor/PersonaFields.module.css",
               "line": 54,
-              "expression": "opacity: 0;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:59",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 59,
-              "expression": "opacity: 1;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:64",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 64,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:72",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 72,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:11",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 11,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:21",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:19",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48046,15 +47750,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 21,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 19,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:50",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:34",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48063,15 +47767,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 50,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 34,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:62",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:39",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48080,32 +47784,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 62,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:72",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 72,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 39,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:81",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:57",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48114,15 +47801,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 81,
-              "expression": "opacity: 1;"
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 57,
+              "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:87",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:63",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48131,9 +47818,111 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 87,
-              "expression": "opacity: 1;"
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 63,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:9",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 9,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:65",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 65,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:71",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 71,
+              "expression": "color: var(--accent-text);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:78",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 78,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:90",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 90,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:114",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 114,
+              "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -48241,7 +48030,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/VoiceFields.module.css:13",
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:19",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48251,14 +48040,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/VoiceFields.module.css",
-              "line": 13,
+              "line": 19,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/VoiceFields.module.css:20",
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:26",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48268,8 +48057,42 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/VoiceFields.module.css",
-              "line": 20,
-              "expression": "color: var(--text-muted);"
+              "line": 26,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:45",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 45,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 66,
+              "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -62694,7 +62517,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:16",
+          "name": "src/features/agents/components/editor/PersonaFields.module.css:28",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62703,49 +62526,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 16,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:26",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 26,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:35",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 35,
+              "file": "src/features/agents/components/editor/PersonaFields.module.css",
+              "line": 28,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:33",
+          "name": "src/features/agents/components/editor/PersonaFields.module.css:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62754,134 +62543,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 33,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:41",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 41,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:50",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 50,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:54",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "file": "src/features/agents/components/editor/PersonaFields.module.css",
               "line": 54,
-              "expression": "opacity: 0;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:59",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 59,
-              "expression": "opacity: 1;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:64",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 64,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:72",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 72,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:11",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 11,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:21",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:19",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62890,15 +62560,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 21,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 19,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:50",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:34",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62907,15 +62577,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 50,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 34,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:62",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:39",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62924,32 +62594,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 62,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:72",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 72,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 39,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:81",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:57",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62958,15 +62611,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 81,
-              "expression": "opacity: 1;"
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 57,
+              "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:87",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:63",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62975,9 +62628,111 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 87,
-              "expression": "opacity: 1;"
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 63,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:9",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 9,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:65",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 65,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:71",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 71,
+              "expression": "color: var(--accent-text);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:78",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 78,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:90",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 90,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:114",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 114,
+              "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -63085,7 +62840,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/VoiceFields.module.css:13",
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:19",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -63095,14 +62850,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/VoiceFields.module.css",
-              "line": 13,
+              "line": 19,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/VoiceFields.module.css:20",
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:26",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -63112,8 +62867,42 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/VoiceFields.module.css",
-              "line": 20,
-              "expression": "color: var(--text-muted);"
+              "line": 26,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:45",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 45,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 66,
+              "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -78938,7 +78727,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:16",
+          "name": "src/features/agents/components/editor/PersonaFields.module.css:28",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -78947,49 +78736,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 16,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:26",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 26,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:35",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 35,
+              "file": "src/features/agents/components/editor/PersonaFields.module.css",
+              "line": 28,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:33",
+          "name": "src/features/agents/components/editor/PersonaFields.module.css:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -78998,134 +78753,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 33,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:41",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 41,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:50",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 50,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:54",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "file": "src/features/agents/components/editor/PersonaFields.module.css",
               "line": 54,
-              "expression": "opacity: 0;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:59",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 59,
-              "expression": "opacity: 1;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:64",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 64,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:72",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 72,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:11",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 11,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:21",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:19",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79134,15 +78770,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 21,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 19,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:50",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:34",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79151,15 +78787,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 50,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 34,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:62",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:39",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79168,32 +78804,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 62,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:72",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 72,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 39,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:81",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:57",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79202,15 +78821,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 81,
-              "expression": "opacity: 1;"
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 57,
+              "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:87",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:63",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79219,9 +78838,111 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 87,
-              "expression": "opacity: 1;"
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 63,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:9",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 9,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:65",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 65,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:71",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 71,
+              "expression": "color: var(--accent-text);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:78",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 78,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:90",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 90,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:114",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 114,
+              "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -79329,7 +79050,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/VoiceFields.module.css:13",
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:19",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79339,14 +79060,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/VoiceFields.module.css",
-              "line": 13,
+              "line": 19,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/VoiceFields.module.css:20",
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:26",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79356,8 +79077,42 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/VoiceFields.module.css",
-              "line": 20,
-              "expression": "color: var(--text-muted);"
+              "line": 26,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:45",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 45,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 66,
+              "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -93782,7 +93537,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:16",
+          "name": "src/features/agents/components/editor/PersonaFields.module.css:28",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -93791,49 +93546,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 16,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:26",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 26,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:35",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
-              "line": 35,
+              "file": "src/features/agents/components/editor/PersonaFields.module.css",
+              "line": 28,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:33",
+          "name": "src/features/agents/components/editor/PersonaFields.module.css:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -93842,134 +93563,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 33,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:41",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 41,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:50",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 50,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:54",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "file": "src/features/agents/components/editor/PersonaFields.module.css",
               "line": 54,
-              "expression": "opacity: 0;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:59",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 59,
-              "expression": "opacity: 1;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:64",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 64,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetOptions.module.css:72",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetOptions.module.css",
-              "line": 72,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:11",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 11,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:21",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:19",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -93978,15 +93580,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 21,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 19,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:50",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:34",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -93995,15 +93597,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 50,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 34,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:62",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:39",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -94012,32 +93614,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 62,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:72",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 72,
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 39,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:81",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:57",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -94046,15 +93631,15 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 81,
-              "expression": "opacity: 1;"
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 57,
+              "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PresetPicker.module.css:87",
+          "name": "src/features/agents/components/editor/PersonaPresetField.module.css:63",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -94063,9 +93648,111 @@
           "background": null,
           "sources": [
             {
-              "file": "src/features/agents/components/editor/PresetPicker.module.css",
-              "line": 87,
-              "expression": "opacity: 1;"
+              "file": "src/features/agents/components/editor/PersonaPresetField.module.css",
+              "line": 63,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:9",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 9,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:65",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 65,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:71",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 71,
+              "expression": "color: var(--accent-text);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:78",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 78,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:90",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 90,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/PresetOptions.module.css:114",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/PresetOptions.module.css",
+              "line": 114,
+              "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -94173,7 +93860,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/VoiceFields.module.css:13",
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:19",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -94183,14 +93870,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/VoiceFields.module.css",
-              "line": 13,
+              "line": 19,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/VoiceFields.module.css:20",
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:26",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -94200,8 +93887,42 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/VoiceFields.module.css",
-              "line": 20,
-              "expression": "color: var(--text-muted);"
+              "line": 26,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:45",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 45,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/VoiceFields.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/VoiceFields.module.css",
+              "line": 66,
+              "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
