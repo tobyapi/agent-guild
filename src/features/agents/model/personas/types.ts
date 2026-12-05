@@ -1,6 +1,6 @@
 // 性格・話し方のプリセット（docs/persona-presets.md）。UI だけのデータで、選ぶと入力欄に text が入る。
 
-/** 一覧を見出しで分ける組。定番は組なし（undefined）で、一覧の先頭に見出しなしで並ぶ */
+/** 一覧の分類。定番は group を省略し、一覧の先頭に並ぶ */
 export type PresetGroup = 'character';
 
 export interface PersonaPreset {

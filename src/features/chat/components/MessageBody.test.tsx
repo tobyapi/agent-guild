@@ -75,7 +75,9 @@ describe('MessageBody', () => {
     const view = render(<MessageBody content={'```mermaid\ngraph TD\n  A-->B\n```'} render={renderBody} />);
     expect(await screen.findByTestId('diagram')).toBeTruthy();
     expect(renderDiagram).toHaveBeenCalledWith('graph TD\n  A-->B', 'dark');
-    expect(view.container.querySelector('[data-embed="mermaid"]')?.hasAttribute('data-rendered')).toBe(true);
+    await waitFor(() => {
+      expect(view.container.querySelector('[data-embed="mermaid"]')?.hasAttribute('data-rendered')).toBe(true);
+    });
     expect(screen.getByRole('button', { name: 'コピー' })).toBeTruthy();
   });
 

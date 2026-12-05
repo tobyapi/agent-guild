@@ -1,70 +1,102 @@
-import { useState } from 'react';
-import { TextAreaField, TextField } from '@/shared/ui';
+import { useId, useRef, useState } from 'react';
+import { Button, TextAreaField } from '@/shared/ui';
 import { tEditor } from '../../i18n/editor';
-import { appendPresetText, matchingPreset } from '../../model/personas/presetText';
+import { appendPresetText, matchingPreset, searchPresets } from '../../model/personas/presetText';
 import type { AnyPreset } from '../../model/personas/types';
-import { PresetPicker } from './PresetPicker';
+import { PresetOptions } from './PresetOptions';
 import styles from './PersonaPresetField.module.css';
 
-export interface PersonaPresetFieldProps<T extends AnyPreset> {
+export interface PersonaPresetFieldProps {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  presets: readonly T[];
+  presets: readonly AnyPreset[];
   placeholder: string;
-  /** 複数行の入力にする（性格） */
-  multiline?: boolean;
 }
 
-/**
- * 性格・口調の入力欄と［プリセット］（docs/persona-presets.md）。選ぶと文面を置き換え、別の文面があったときは
- * 「置き換えました」と［元に戻す］を出す。［追記］は句点でつないで足す。文面がプリセットと同じならその名前を小さく出す
- */
-export function PersonaPresetField<T extends AnyPreset>({
-  label,
-  value,
-  onChange,
-  presets,
-  placeholder,
-  multiline,
-}: PersonaPresetFieldProps<T>) {
-  /** 置き換える前の文面（［元に戻す］で戻す） */
-  const [previous, setPrevious] = useState<string | null>(null);
+type PresetAction = 'replace' | 'append';
+
+export function presetSummary(presets: readonly AnyPreset[], value: string): string {
+  if (!value.trim()) return tEditor('personaUnset');
+  return matchingPreset(presets, value)?.label ?? tEditor('personaCustom');
+}
+
+export function PersonaPresetField({ label, value, onChange, presets, placeholder }: PersonaPresetFieldProps) {
+  const titleId = useId();
+  const editorRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState('');
+  const [change, setChange] = useState<{ before: string; after: string; action: PresetAction } | null>(null);
+  const current = change?.after === value ? change : null;
   const matched = matchingPreset(presets, value);
-  const change = (next: string, undoTo: string | null = null) => {
-    setPrevious(undoTo);
-    onChange(next);
+  const title = tEditor('presetTitle', { label });
+  const searchLabel = tEditor('presetSearchLabel', { title });
+  const items = searchPresets(presets, query);
+
+  const focusEditor = () => editorRef.current?.querySelector('textarea')?.focus();
+  const apply = (preset: AnyPreset, action: PresetAction) => {
+    const after = action === 'append' ? appendPresetText(value, preset.text) : preset.text;
+    if (after === value) return;
+    setChange({ before: value, after, action });
+    onChange(after);
+    focusEditor();
   };
-  const replace = (preset: T) =>
-    change(preset.text, value.trim() !== '' && value.trim() !== preset.text ? value : null);
-  const action = (
-    <span className={styles.action}>
-      {matched && <span className={styles.matched}>{matched.label}</span>}
-      <PresetPicker
-        label={label}
-        presets={presets}
-        onReplace={replace}
-        onAppend={(preset) => change(appendPresetText(value, preset.text))}
-      />
-    </span>
+
+  return (
+    <div className={styles.content}>
+      <div ref={editorRef} className={styles.current}>
+        <TextAreaField
+          label={label}
+          optional
+          value={value}
+          onChange={(next) => {
+            setChange(null);
+            onChange(next);
+          }}
+          placeholder={placeholder}
+          rows={2}
+        />
+        <div className={styles.feedback}>
+          <span role="status">
+            {current && tEditor(current.action === 'append' ? 'presetAppended' : 'replacedNotice')}
+          </span>
+          {current && (
+            <Button
+              variant="link"
+              size="sm"
+              onClick={() => {
+                setChange(null);
+                onChange(current.before);
+                focusEditor();
+              }}
+            >
+              {tEditor('undo')}
+            </Button>
+          )}
+        </div>
+      </div>
+      <section aria-labelledby={titleId} className={styles.catalog}>
+        <div className={styles.heading}>
+          <h4 id={titleId}>{title}</h4>
+          <input
+            className={styles.search}
+            type="search"
+            aria-label={searchLabel}
+            placeholder={tEditor('presetSearch')}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault();
+            }}
+          />
+        </div>
+        {items.length > 0 ? (
+          <PresetOptions items={items} matchedId={matched?.id} onApply={apply} />
+        ) : (
+          <p className={styles.empty} role="status">
+            {tEditor('presetNoMatch', { query: query.trim() })}
+          </p>
+        )}
+      </section>
+    </div>
   );
-  const hint =
-    previous === null ? undefined : (
-      <>
-        {tEditor('replacedNotice')}
-        <button type="button" className={styles.undo} onClick={() => change(previous)}>
-          {tEditor('undo')}
-        </button>
-      </>
-    );
-  const shared = {
-    label,
-    optional: true,
-    value,
-    onChange: (next: string) => change(next),
-    labelAction: action,
-    hint,
-    placeholder,
-  };
-  return multiline ? <TextAreaField {...shared} rows={2} /> : <TextField {...shared} />;
 }

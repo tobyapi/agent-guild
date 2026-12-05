@@ -1,81 +1,124 @@
-/* プリセットの一覧（見た目はメンション補完 docs/ui-design.md §5.6 に合わせる） */
-.list {
-  max-block-size: calc(var(--control-lg) * 6);
-  overflow-y: auto;
+.group {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.groupLabel {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  align-items: start;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.option {
+.card {
+  min-inline-size: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.card[data-applied='true'] {
+  border-color: var(--accent);
+}
+
+.summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
+  align-items: start;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  list-style: none;
   cursor: pointer;
 }
 
-.option[aria-selected='true'] {
-  --glass-ink-weight: 0%;
-  background: var(--bg-active);
+.summary::-webkit-details-marker {
+  display: none;
 }
 
-.label {
+.summary:hover,
+.card[open] > .summary {
+  background: var(--bg-hover);
+}
+
+.summary:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 1px;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+}
+
+.applied {
+  color: var(--accent-text);
+  font-size: var(--text-sm);
   font-weight: var(--weight-medium);
 }
 
-.text,
-.sample {
+.chevron {
+  align-self: center;
+  color: var(--text-muted);
+}
+
+.card[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.sample,
+.excerpt {
+  display: -webkit-box;
   grid-column: 1 / -1;
   overflow: hidden;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: var(--text-sm);
   line-height: var(--leading-snug);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.sample {
-  color: var(--text-secondary);
+.card[open] .sample {
+  display: block;
 }
 
-/* 補助の［追記］: 選択中かホバー中の行だけで見せる（キーボードでは Shift+Enter） */
-.append {
-  padding: 0 var(--space-1);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  cursor: pointer;
-  opacity: 0;
+.card[open] .excerpt {
+  display: none;
 }
 
-.option[aria-selected='true'] .append,
-.option:hover .append {
-  opacity: 1;
-}
-
-.append:hover {
-  border-color: var(--border-hover);
-  color: var(--text-primary);
-}
-
-/* 組の見出し: メンション補完の「チャンネル外」の区切りと同じ形 */
-.separator {
-  margin: var(--space-1) var(--space-2) 0;
-  padding: var(--space-2) 0 var(--space-1);
+.details {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-block-start: 1px solid var(--border-subtle);
-  color: var(--text-muted);
-  font-size: var(--text-sm);
 }
 
-/* 検索で定番が消えて見出しが先頭に来たときは、線を引かない */
-.separator:first-child {
-  margin-block-start: 0;
-  padding-block-start: var(--space-1);
-  border-block-start: 0;
+.details p {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
 }
