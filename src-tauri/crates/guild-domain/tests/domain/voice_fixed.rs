@@ -1,7 +1,7 @@
 //! 選択された文体の順序と、共通ルール付きのシステムプロンプト。
 
 use guild_domain::prompt::voice_section;
-use guild_domain::voice::voice_modes;
+use guild_domain::voice::{mode_card, voice_modes};
 
 use super::voice::{person, prompt};
 
@@ -11,21 +11,7 @@ fn voice_uses_every_chosen_style_in_every_reply_in_order() {
     let text = prompt(&selected);
     assert!(text.contains("性格: 控えめな司書") && text.contains("口調: 一人称は私。丁寧語"));
     assert!(text.contains("毎回の返答で以下の文体をすべて使い、語彙や構文で特徴が分かるように"));
-    let list = text.split_once("- 走り書き").unwrap().1;
-    assert!(list.find("- 隠喩の語り").unwrap() < list.find("- 割り込む本音").unwrap());
-    assert!(text.contains("- 走り書き: 答えを先頭に"));
-    assert!(text.contains("- 割り込む本音: 自分の短い内心を括弧に入れ"));
-    for mode in voice_modes() {
-        assert!(!text.contains(&mode.id));
-        assert_eq!(
-            text.matches(&format!("- {}: ", mode.title)).count(),
-            usize::from(selected.contains(&mode.id.as_str()))
-        );
-    }
-    for obsolete in ["保存された強度", "一つを選んで", "報告では演技しない", "### 文体の候補"]
-    {
-        assert!(!text.contains(obsolete), "{obsolete}");
-    }
+    assert_chosen_cards(&text, &selected);
 }
 
 #[test]
@@ -35,6 +21,7 @@ fn voice_without_styles_keeps_usual_voice_and_shared_rules() {
     assert!(!text.contains("### 選んだ文体"));
     for selected in [&[][..], &["mivg", "hs0y", "o24l"][..]] {
         let text = prompt(selected);
+        assert_chosen_cards(&text, selected);
         for rule in [
             "内容は正確に伝え",
             "コード・コマンド・URL・引用・数値・固有名を保つ",
@@ -46,5 +33,31 @@ fn voice_without_styles_keeps_usual_voice_and_shared_rules() {
         ] {
             assert_eq!(text.matches(rule).count(), 1, "{rule}");
         }
+    }
+}
+
+fn assert_chosen_cards(prompt: &str, selected: &[&str]) {
+    let cards: Vec<_> = selected
+        .iter()
+        .map(|id| {
+            let mode = voice_modes()
+                .iter()
+                .find(|mode| mode.id == *id)
+                .unwrap_or_else(|| panic!("文体 {id} が見つかりません"));
+            mode_card(mode).trim_end()
+        })
+        .collect();
+    if !cards.is_empty() {
+        assert!(prompt.contains(&cards.join("\n\n")), "選んだ順にカード全文を連結する");
+    }
+    for mode in voice_modes() {
+        let heading = format!("# {}", mode.title);
+        assert_eq!(
+            prompt.lines().filter(|line| *line == heading).count(),
+            usize::from(selected.contains(&mode.id.as_str())),
+            "{}",
+            mode.title
+        );
+        assert!(!prompt.contains(&mode.id));
     }
 }

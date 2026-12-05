@@ -2,7 +2,16 @@ use std::sync::OnceLock;
 
 use serde::Deserialize;
 
-use crate::skill::bundled_skills;
+use crate::skill::{bundled_skills, Skill};
+
+const SKILL_NAME: &str = "character-voice";
+
+/// 選択済みの文体はプロンプトで渡すため、同梱版や旧版の案内をスキルとして重ねない。
+pub fn is_catalog_skill(skill: &Skill) -> bool {
+    skill.builtin_name() == Some(SKILL_NAME)
+        || (skill.body.trim_start().lines().next() == Some("# キャラクターの会話")
+            && skill.body.contains("](references/catalog.md)"))
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -30,7 +39,7 @@ struct Catalog {
 fn resource(path: &str) -> &'static str {
     bundled_skills()
         .iter()
-        .find(|skill| skill.folder == "character-voice")
+        .find(|skill| skill.folder == SKILL_NAME)
         .and_then(|skill| skill.files.iter().find(|(name, _)| *name == path))
         .map_or("", |(_, content)| *content)
 }
