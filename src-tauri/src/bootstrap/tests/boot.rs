@@ -136,10 +136,12 @@ fn an_existing_data_folder_refreshes_presets_only_on_first_startup() {
     let repo = SqliteAgentRepository::new(Arc::new(opened.database));
     let mut refreshed = repo.get(&agent.id).unwrap().unwrap();
     agent.tone = NEW_TONE.to_owned();
+    agent.voice.styles.push("iwkf".into());
     assert_eq!(refreshed, agent);
     assert_eq!(read_marker(&root.0), MarkerState::Valid { persona_presets_refreshed: true });
 
     refreshed.tone = OLD_TONE.to_owned();
+    refreshed.voice.styles.clear();
     repo.update(&refreshed).unwrap();
     drop((repo, opened.lock));
     let reopened = open(&app_paths).unwrap();

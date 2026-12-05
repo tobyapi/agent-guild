@@ -1,6 +1,9 @@
+mod styles;
+
 use std::sync::Arc;
 
 use guild_application::ports::AgentRepository;
+use guild_domain::ids::AgentId;
 use rusqlite::{params, Connection};
 use serde::Deserialize;
 
@@ -29,6 +32,8 @@ fn pair<'a>(options: &'a [Wording], id: &str, language: &str) -> &'a Wording {
     options.iter().find(|row| row.id == id && row.language == language).unwrap()
 }
 
+const LANGUAGES: [&str; 5] = ["ja", "en", "zh-Hans", "zh-Hant", "ko"];
+
 #[test]
 fn refresh_updates_both_columns_in_all_five_languages_and_can_be_retried() {
     let dir = temp_dir("persona-refresh");
@@ -38,7 +43,7 @@ fn refresh_updates_both_columns_in_all_five_languages_and_can_be_retried() {
     let texts = snapshot();
     let mut expected = Vec::new();
 
-    for language in ["ja", "en", "zh-Hans", "zh-Hant", "ko"] {
+    for language in LANGUAGES {
         let personality = pair(&texts.personalities, "efficient", language);
         let tone = pair(&texts.tones, "business", language);
         assert_ne!(personality.original, personality.replacement);
@@ -77,12 +82,27 @@ fn refresh_preserves_each_unmatched_or_blank_field_verbatim() {
     let edited = old_personality.original.replace('無', "余");
     assert_ne!(edited, old_personality.original);
     let cases = [
-        ("edited", edited.as_str(), old_tone.original.as_str(), edited.as_str(), old_tone.replacement.as_str()),
-        ("empty", old_personality.original.as_str(), "", old_personality.replacement.as_str(), ""),
-        ("blank", " \r\n　", "", " \r\n　", ""),
-        ("custom", "custom personality", "  custom tone\r\n", "custom personality", "  custom tone\r\n"),
+        (
+            "edited",
+            edited.as_str(),
+            old_tone.original.as_str(),
+            edited.as_str(),
+            old_tone.replacement.as_str(),
+            &["iwkf"][..],
+        ),
+        ("empty", old_personality.original.as_str(), "", old_personality.replacement.as_str(), "", &["mivg"][..]),
+        ("blank", " \r\n　", "", " \r\n　", "", &[][..]),
+        ("custom", "custom personality", "  custom tone\r\n", "custom personality", "  custom tone\r\n", &[][..]),
+        (
+            "updated",
+            old_personality.replacement.as_str(),
+            old_tone.replacement.as_str(),
+            old_personality.replacement.as_str(),
+            old_tone.replacement.as_str(),
+            &[][..],
+        ),
     ];
-    for (id, personality, tone, _, _) in cases {
+    for (id, personality, tone, _, _, _) in cases {
         let mut agent = saved_agent(&db, id, id, 1);
         agent.personality = personality.into();
         agent.tone = tone.into();
@@ -90,11 +110,11 @@ fn refresh_preserves_each_unmatched_or_blank_field_verbatim() {
     }
 
     db.refresh_persona_presets().unwrap();
-    for (id, _, _, personality, tone) in cases {
-        let agent = repo.get(&guild_domain::ids::AgentId::new(id)).unwrap().unwrap();
+    for (id, _, _, personality, tone, styles) in cases {
+        let agent = repo.get(&AgentId::new(id)).unwrap().unwrap();
         assert_eq!(agent.personality, personality, "{id}");
         assert_eq!(agent.tone, tone, "{id}");
-        assert!(agent.voice.styles.is_empty());
+        assert_eq!(agent.voice.styles, styles, "{id}");
     }
 }
 
@@ -120,8 +140,8 @@ fn a_failed_refresh_rolls_back_prior_row_updates() {
     .unwrap();
 
     assert!(db.refresh_persona_presets().is_err());
-    assert!(repo.list().unwrap().iter().all(|agent| agent.tone == tone.original));
+    assert!(repo.list().unwrap().iter().all(|agent| agent.tone == tone.original && agent.voice.styles.is_empty()));
     db.with(|conn| conn.execute_batch("DROP TRIGGER fail_refresh")).unwrap();
     db.refresh_persona_presets().unwrap();
-    assert!(repo.list().unwrap().iter().all(|agent| agent.tone == tone.replacement));
+    assert!(repo.list().unwrap().iter().all(|agent| agent.tone == tone.replacement && agent.voice.styles == ["oftg"]));
 }
