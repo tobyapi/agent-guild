@@ -16,10 +16,10 @@ describe('会話文体の読み込み', () => {
 
   it('カタログの文体をすべて送っても、組み立ては最初の1つだけ残す', () => {
     expect(VOICE_MODES).toHaveLength(18);
-    expect(VOICE_MODES.filter((mode) => mode.group === 'structure')).toHaveLength(5);
+    expect(VOICE_MODES.filter((mode) => mode.group === 'structure')).toHaveLength(7);
     expect(VOICE_MODES.filter((mode) => mode.group === 'rhetoric')).toHaveLength(6);
-    expect(VOICE_MODES.filter((mode) => mode.group === 'performance')).toHaveLength(7);
+    expect(VOICE_MODES.filter((mode) => mode.group === 'performance')).toHaveLength(5);
     const all = VOICE_MODES.map((mode) => mode.id);
-    expect(normalizeVoice({ styles: all }).styles).toHaveLength(14);
+    expect(normalizeVoice({ styles: all }).styles).toHaveLength(12);
   });
 });

@@ -6,7 +6,7 @@ use guild_application::ports::AgentRepository;
 use guild_application::{AppError, AppResult};
 use guild_domain::agent::{name_key, name_taken, role_permissions, Agent, UnmentionedPolicy};
 use guild_domain::ids::{AgentId, ChannelId};
-use guild_domain::voice::normalize_voice;
+use guild_domain::voice::VoiceSettings;
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
 use super::codec::{is_unique_violation, json_column, parsed_column, storage, to_json};
@@ -165,6 +165,6 @@ fn read_agent(row: &Row<'_>) -> rusqlite::Result<Agent> {
         created_at: row.get(19)?,
         deleted_at: row.get(20)?,
         frame: row.get(21)?,
-        voice: normalize_voice(Some(&mode), json_column(row, 23)?),
+        voice: VoiceSettings::from_stored(Some(&mode), json_column(row, 23)?),
     })
 }

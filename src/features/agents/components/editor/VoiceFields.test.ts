@@ -31,9 +31,9 @@ describe('会話文体の編集欄', () => {
   it('文体を分類ごとに表示し、初期状態はすべて未選択', () => {
     render(createElement(Editor));
     for (const [name, count] of [
-      ['組み立て', 5],
+      ['組み立て', 7],
       ['ことばの技', 6],
-      ['演出', 7],
+      ['演出', 5],
     ] as const) {
       const nodes = within(screen.getByRole('group', { name })).getAllByRole<HTMLInputElement>('checkbox');
       expect(nodes).toHaveLength(count);
@@ -44,13 +44,18 @@ describe('会話文体の編集欄', () => {
 
   it('組み立てだけを入れ替え、他の分類は複数を保存できる', () => {
     render(createElement(Editor));
-    for (const name of ['走り書き', '割り込む本音', '隠喩の語り', '舞台台詞', '草木にたとえる', '中立の報告']) {
+    const otherStyles = ['割り込む本音', '隠喩の語り', '草木にたとえる', '感嘆の連打'];
+    for (const name of ['走り書き', ...otherStyles]) {
       fireEvent.click(checkbox(name));
     }
+    fireEvent.click(checkbox('舞台台詞'));
     expect(checkbox('走り書き').checked).toBe(false);
-    expect(checkbox('中立の報告').checked).toBe(true);
-    expect(latest()).toEqual({ styles: ['o24l', 'hs0y', 'rwrm', 't9ju', 'iwkf'] });
-    for (const name of ['中立の報告', '割り込む本音', '隠喩の語り', '舞台台詞', '草木にたとえる']) {
+    expect(checkbox('舞台台詞').checked).toBe(true);
+    fireEvent.click(checkbox('断片的な会話'));
+    expect(checkbox('舞台台詞').checked).toBe(false);
+    expect(checkbox('断片的な会話').checked).toBe(true);
+    expect(latest()).toEqual({ styles: ['o24l', 'hs0y', 't9ju', 'y1xx', 'f368'] });
+    for (const name of ['断片的な会話', ...otherStyles]) {
       fireEvent.click(checkbox(name));
     }
     expect(latest()).toEqual({ styles: [] });

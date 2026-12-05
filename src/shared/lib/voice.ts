@@ -6,19 +6,25 @@ export const VOICE_GROUPS = ['structure', 'rhetoric', 'performance'] as const;
 export const DEFAULT_VOICE: Readonly<VoiceSettings> = { styles: [] };
 
 interface StoredVoice {
-  mode?: string;
+  mode?: unknown;
   intensity?: unknown;
-  styles?: readonly string[];
+  styles?: unknown;
 }
 
 /** 以前の指定を読み込み、使える文体を選んだ順に残す。組み立ては先頭の1つ。 */
 export function normalizeVoice(voice?: StoredVoice): VoiceSettings {
-  const legacyMode = voice?.mode?.normalize('NFKC').trim().toLowerCase();
-  if (legacyMode !== undefined && !['fixed', '指定'].includes(legacyMode)) return { styles: [] };
+  const { mode, styles: savedStyles } = voice ?? {};
+  if (
+    mode != null &&
+    (typeof mode !== 'string' || !['fixed', '指定'].includes(mode.normalize('NFKC').trim().toLowerCase()))
+  ) {
+    return { styles: [] };
+  }
+  if (!Array.isArray(savedStyles) || !savedStyles.every((id) => typeof id === 'string')) return { styles: [] };
 
   const styles: string[] = [];
   let hasStructure = false;
-  for (const saved of voice?.styles ?? []) {
+  for (const saved of savedStyles) {
     const id = saved.trim();
     const mode = VOICE_MODES.find((candidate) => candidate.id === id);
     if (!mode || styles.includes(id)) continue;

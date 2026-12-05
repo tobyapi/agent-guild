@@ -7,6 +7,14 @@
   { "input": { "mode": "045", "intensity": "strong" }, "expected": [] },
   { "input": { "mode": "割り込む本音" }, "expected": [] },
   { "input": { "mode": "fixed" }, "expected": [] },
+  { "input": { "mode": null, "styles": ["o24l"] }, "expected": ["o24l"] },
+  { "input": { "mode": 3, "styles": ["mivg"] }, "expected": [] },
+  { "input": { "styles": null }, "expected": [] },
+  { "input": { "styles": 3 }, "expected": [] },
+  { "input": { "styles": "mivg" }, "expected": [] },
+  { "input": { "styles": { "0": "mivg" } }, "expected": [] },
+  { "input": { "mode": "fixed", "styles": ["mivg", 3] }, "expected": [] },
+  { "input": { "styles": ["o24l", null] }, "expected": [] },
   {
     "input": { "mode": " ＦＩＸＥＤ ", "intensity": "strong", "styles": [" eoo8 ", "mivg", "o24l", "em6k", "mivg", "hs0y"] },
     "expected": ["mivg", "o24l", "hs0y"]
@@ -15,7 +23,9 @@
     "input": { "mode": "指定", "intensity": "medium", "styles": ["mkev", "mmdw", "suuh", "wc6x", "sx7n", "njmn", "hmw0", "jopp", "eoo8", "hs0y"] },
     "expected": ["hs0y"]
   },
-  { "input": { "styles": ["hs0y", "o24l", " iwkf ", "rwrm", "oftg", "hs0y", "mivg", "unknown"] }, "expected": ["hs0y", "o24l", "iwkf", "rwrm", "oftg"] },
+  { "input": { "styles": ["hs0y", "o24l", " iwkf ", "rwrm", "oftg", "hs0y", "mivg", "unknown"] }, "expected": ["hs0y", "o24l", "iwkf", "oftg"] },
   { "input": { "styles": ["onxy", "xrsz"] }, "expected": ["onxy"] },
-  { "input": { "styles": ["xrsz", "onxy"] }, "expected": ["xrsz"] }
+  { "input": { "styles": ["xrsz", "onxy"] }, "expected": ["xrsz"] },
+  { "input": { "mode": "fixed", "styles": ["rwrm", "mivg", "f368", "o24l"] }, "expected": ["rwrm", "o24l"] },
+  { "input": { "styles": ["hs0y", "f368", "rwrm", "onxy"] }, "expected": ["hs0y", "f368"] }
 ]
