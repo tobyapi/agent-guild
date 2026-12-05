@@ -63,7 +63,7 @@
 
 | id | label | text | sample |
 |---|---|---|---|
-| kansai | Warm and colloquial | Uses lively, friendly everyday speech, with quick jokes and playful comebacks. | Oh, that setting again? It sure likes the spotlight. Give it another try. |
+| kansai | Warm and colloquial | Use lively, friendly speech with quick jokes and playful comebacks. Keep it clear. | Oh, that setting again? It sure likes the spotlight. Give it another try. |
 
 英語の素朴な田舎言葉（`rural`）の表示名は「Plainspoken country」。
 
