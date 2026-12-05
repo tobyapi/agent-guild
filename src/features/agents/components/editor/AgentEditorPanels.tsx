@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Channel } from '@/shared/types/domain';
 import { useAgentDraft } from '../../hooks/useAgentDraft';
 import { useAgentSave } from '../../hooks/useAgentSave';
@@ -27,6 +28,8 @@ export function AgentEditorPanels({
   id: string;
 }) {
   const { agent, draft, templateId, replaced, update, setBackend, setModel, chooseTemplate, choosePreset } = state;
+  const [personaOpened, setPersonaOpened] = useState(selected === 'persona');
+  if (!personaOpened && selected === 'persona') setPersonaOpened(true);
   const sectionProps = { draft, update, errors: save.errors, touch: save.touch };
   return (
     <>
@@ -41,7 +44,7 @@ export function AgentEditorPanels({
         <BasicsFields {...sectionProps} />
       </AgentEditorPanel>
       <AgentEditorPanel id={id} tab="persona" selected={selected}>
-        <PersonaFields key={state.personaRevision} draft={draft} update={update} />
+        {personaOpened && <PersonaFields key={state.personaRevision} draft={draft} update={update} />}
       </AgentEditorPanel>
       <AgentEditorPanel id={id} tab="behavior" selected={selected}>
         <BehaviorFields draft={draft} update={update} />
