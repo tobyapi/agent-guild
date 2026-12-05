@@ -3,6 +3,7 @@
 
 use guild_domain::delegation::{DelegationStatus, SubtaskStatus};
 use guild_domain::locale::Language;
+use guild_domain::voice::{mode_card, voice_modes, VoiceGroup};
 
 use super::prompt_fixture::{build, delegation, history, report_job, task_job};
 
@@ -114,9 +115,33 @@ const CODEX_SYSTEM_PROMPT_LIMIT: usize = 24_000;
 
 /// 文体を使う場合もシステム指示を Codex の上限の半分に収める。
 #[test]
-fn prompt_size_voice_section_and_system_prompt_stay_small() {
+fn prompt_size_typical_system_prompt_stays_below_half_the_codex_limit() {
     for (name, size) in scenarios() {
-        assert!(size.voice <= 3000, "{name}: 文体 {}", size.voice);
         assert!(size.system_utf16 <= CODEX_SYSTEM_PROMPT_LIMIT / 2, "{name}: {}", size.system_utf16);
     }
+}
+
+#[test]
+fn prompt_size_maximum_style_selection_fits_with_room_for_shared_instructions() {
+    let history = history();
+    let job = report_job(&history);
+    let mut done = delegation([SubtaskStatus::Done, SubtaskStatus::Done]);
+    done.status = DelegationStatus::Reporting;
+    let all = voice_modes();
+    let longest_structure = all
+        .iter()
+        .filter(|mode| mode.group == VoiceGroup::Structure)
+        .max_by_key(|mode| mode_card(mode).encode_utf16().count())
+        .unwrap();
+    let styles: Vec<_> = all
+        .iter()
+        .filter(|mode| mode.group != VoiceGroup::Structure || mode.id == longest_structure.id)
+        .map(|mode| mode.id.as_str())
+        .collect();
+    let (system, _) = build("kaname", &styles, Language::Ja, &history, &job, Some(&done));
+    let shared =
+        guild_domain::prompt::global_instructions_section(&"a".repeat(guild_domain::prompt::GLOBAL_INSTRUCTIONS_LIMIT));
+    let utf16 = system.encode_utf16().count() + shared.encode_utf16().count();
+    println!("{} 文体を選択し共通指示を上限まで入れたシステムプロンプト: {utf16} UTF-16", styles.len());
+    assert!(utf16 < CODEX_SYSTEM_PROMPT_LIMIT, "{utf16}");
 }

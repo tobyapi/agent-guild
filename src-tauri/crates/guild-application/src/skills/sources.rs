@@ -5,6 +5,7 @@ use std::path::Path;
 
 use guild_domain::locale;
 use guild_domain::skill::{expert_collaboration, find_builtin_skill, parse_skill_file, Skill, SkillFile};
+use guild_domain::voice::is_catalog_skill;
 
 use crate::ports::SkillLibraryScanner;
 
@@ -43,7 +44,8 @@ fn read_builtin(name: &str) -> Result<SkillFile, String> {
 pub(crate) fn runnable(library: &dyn SkillLibraryScanner, agent_name: &str, skills: Vec<Skill>) -> Vec<Skill> {
     let mut picked: Vec<Skill> = Vec::with_capacity(skills.len());
     let refreshed = skills.into_iter().map(|skill| refresh(library, skill));
-    for skill in refreshed.filter(|skill| !expert_collaboration::is_role_instruction(skill)) {
+    for skill in refreshed.filter(|skill| !expert_collaboration::is_role_instruction(skill) && !is_catalog_skill(skill))
+    {
         if let Some(problem) = &skill.problem {
             log::warn!("{agent_name} のスキル「{}」を読めないため、外して実行します: {problem}", skill.name);
         } else if picked.iter().any(|other| other.name == skill.name) {
