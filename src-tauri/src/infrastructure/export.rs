@@ -13,7 +13,7 @@ use guild_application::{AppError, AppResult};
 
 use guild_domain::locale;
 
-use super::data_dir::{write_marker, AGENTS_DIR, ATTACHMENTS_DIR, BACKGROUNDS_DIR, DB_FILE, FRAMES_DIR, MARKER_FILE};
+use super::data_dir::{AGENTS_DIR, ATTACHMENTS_DIR, BACKGROUNDS_DIR, DB_FILE, FRAMES_DIR, MARKER_FILE};
 use super::sqlite::Database;
 
 const DB_TEMP: &str = "guild.db.tmp";
@@ -42,7 +42,7 @@ impl DataExport {
                 fs::rename(&temp, dir.join(name)).map_err(|e| e.to_string())?;
             }
         }
-        write_marker(dir).map_err(|e| e.to_string())?;
+        fs::copy(self.data_dir.join(MARKER_FILE), dir.join(MARKER_FILE)).map_err(|e| e.to_string())?;
         fs::rename(&db_temp, dir.join(DB_FILE)).map_err(|e| e.to_string())
     }
 }

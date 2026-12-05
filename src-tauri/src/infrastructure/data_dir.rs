@@ -3,7 +3,7 @@
 //!   <dataDir>/guild.db・.lock・agents/<agentId>/{work,state}/・attachments/<channelId>/（発言に貼った画像）
 
 use std::fs::{self, File, OpenOptions, TryLockError};
-use std::io;
+use std::io::{self, Write};
 use std::path::Path;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -42,13 +42,17 @@ pub fn safe_component(name: &str) -> String {
 struct Marker {
     app: String,
     layout_version: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    persona_presets_refreshed: Option<bool>,
+    #[serde(flatten)]
+    extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// 印の状態
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MarkerState {
     /// この版で使える
-    Valid,
+    Valid { persona_presets_refreshed: bool },
     /// 印がない
     Missing,
     /// 他のアプリの印
@@ -69,7 +73,9 @@ pub fn read_marker(dir: &Path) -> MarkerState {
     match serde_json::from_str::<Marker>(&text) {
         Ok(marker) if marker.app != APP => MarkerState::Foreign,
         Ok(marker) if marker.layout_version > LAYOUT_VERSION => MarkerState::Newer(marker.layout_version),
-        Ok(_) => MarkerState::Valid,
+        Ok(marker) => {
+            MarkerState::Valid { persona_presets_refreshed: marker.persona_presets_refreshed.unwrap_or(false) }
+        }
         Err(error) => MarkerState::Unreadable(locale::pick([
             format!("{MARKER_FILE} を読めません: {error}"),
             format!("Cannot read {MARKER_FILE}: {error}"),
@@ -81,9 +87,31 @@ pub fn read_marker(dir: &Path) -> MarkerState {
 }
 
 pub fn write_marker(dir: &Path) -> io::Result<()> {
-    let marker = Marker { app: APP.to_owned(), layout_version: LAYOUT_VERSION };
+    let marker = Marker {
+        app: APP.to_owned(),
+        layout_version: LAYOUT_VERSION,
+        persona_presets_refreshed: None,
+        extra: Default::default(),
+    };
     let text = serde_json::to_string_pretty(&marker).map_err(io::Error::other)?;
     fs::write(dir.join(MARKER_FILE), text)
+}
+
+/// Publish the completion flag after the database update is durable.
+pub fn mark_persona_presets_refreshed(dir: &Path) -> io::Result<()> {
+    let path = dir.join(MARKER_FILE);
+    let mut marker: Marker = serde_json::from_reader(File::open(&path)?).map_err(io::Error::other)?;
+    marker.persona_presets_refreshed = Some(true);
+    let updated = serde_json::to_vec_pretty(&marker).map_err(io::Error::other)?;
+    let staged = dir.join(format!(".{MARKER_FILE}-{}.tmp", uuid::Uuid::new_v4()));
+    let mut file = File::create_new(&staged)?;
+    let write = file.write_all(&updated).and_then(|()| file.sync_all());
+    drop(file);
+    let result = write.and_then(|()| fs::rename(&staged, path));
+    if result.is_err() {
+        let _ = fs::remove_file(staged);
+    }
+    result
 }
 
 /// .lock 以外に何もない（または存在しない）フォルダか

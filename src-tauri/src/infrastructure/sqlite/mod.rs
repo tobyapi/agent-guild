@@ -10,6 +10,7 @@ mod delegations;
 mod frames;
 mod guild_state;
 mod messages;
+mod persona_presets;
 mod schema;
 mod skill_records;
 mod skills;

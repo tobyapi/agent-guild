@@ -8,7 +8,7 @@ use guild_application::ports::{DataExporter, Folders};
 use guild_application::AppError;
 
 use super::TempDir;
-use crate::infrastructure::data_dir::{read_marker, MarkerState};
+use crate::infrastructure::data_dir::{mark_persona_presets_refreshed, read_marker, write_marker, MarkerState};
 use crate::infrastructure::export::DataExport;
 use crate::infrastructure::folders::FsFolders;
 use crate::infrastructure::sqlite::Database;
@@ -17,6 +17,8 @@ fn current_data(dir: &TempDir) -> Arc<Database> {
     let work = dir.0.join("agents").join("a1").join("work");
     fs::create_dir_all(&work).unwrap();
     fs::write(work.join("MEMORY.md"), "人間はコーヒー派").unwrap();
+    write_marker(&dir.0).unwrap();
+    mark_persona_presets_refreshed(&dir.0).unwrap();
     Arc::new(Database::open(&dir.0.join("guild.db")).unwrap())
 }
 
@@ -35,7 +37,7 @@ fn copies_the_database_workspaces_and_marker() {
     assert!(!target.0.join("guild.db.tmp").exists() && !target.0.join("agents.tmp").exists());
     let memory = fs::read_to_string(target.0.join("agents").join("a1").join("work").join("MEMORY.md")).unwrap();
     assert_eq!(memory, "人間はコーヒー派");
-    assert_eq!(read_marker(&target.0), MarkerState::Valid);
+    assert_eq!(read_marker(&target.0), MarkerState::Valid { persona_presets_refreshed: true });
     let folders = FsFolders::new(source.0.clone(), source.0.clone());
     assert_eq!(folders.inspect(&target.0).unwrap().state, FolderState::Guild, "そのまま開けるデータになる");
     assert!(source.0.join("agents").exists(), "元のデータは消さない");
@@ -64,5 +66,5 @@ fn exports_legacy_data_without_backgrounds() {
     let target = TempDir::new("legacy-target");
     exporter.export_to(&target.0).unwrap();
     assert!(!target.0.join("backgrounds").exists());
-    assert_eq!(read_marker(&target.0), MarkerState::Valid);
+    assert_eq!(read_marker(&target.0), MarkerState::Valid { persona_presets_refreshed: true });
 }

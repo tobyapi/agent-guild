@@ -14,8 +14,8 @@ use guild_domain::storage::StorageSource;
 
 use super::paths::AppPaths;
 use crate::infrastructure::data_dir::{
-    acquire_lock, check_managed_layout, is_empty_folder, managed_layout_message, read_marker, write_marker,
-    DataDirLock, LockError, MarkerState, DB_FILE,
+    acquire_lock, check_managed_layout, is_empty_folder, managed_layout_message, mark_persona_presets_refreshed,
+    read_marker, write_marker, DataDirLock, LockError, MarkerState, DB_FILE,
 };
 use crate::infrastructure::plain_path::plain_path;
 use crate::infrastructure::sqlite::{Database, OpenError};
@@ -44,8 +44,14 @@ pub fn open(paths: &AppPaths) -> Result<OpenedData, BootStatus> {
     })?;
     check_managed_layout(&data_dir)
         .map_err(|error| recovery(BootReason::Corrupt, &data_dir, managed_layout_message(&error)))?;
-    check_marker(&data_dir)?;
+    let persona_presets_refreshed = check_marker(&data_dir)?;
     let database = Database::open(&data_dir.join(DB_FILE)).map_err(|error| database_failure(&data_dir, error))?;
+    if !persona_presets_refreshed {
+        database.refresh_persona_presets().map_err(|error| {
+            database_failure(&data_dir, OpenError::Conversion { reason: error.to_string(), backup: None })
+        })?;
+        mark_persona_presets_refreshed(&data_dir).map_err(|error| io_failure(&data_dir, &error))?;
+    }
     Ok(OpenedData { database, data_dir, lock })
 }
 
@@ -78,16 +84,19 @@ fn prepare_folder(dir: &Path, source: StorageSource) -> Result<(), BootStatus> {
     fs::create_dir_all(dir).map_err(|error| recovery(BootReason::NotWritable, dir, error.to_string()))
 }
 
-fn check_marker(dir: &Path) -> Result<(), BootStatus> {
+fn check_marker(dir: &Path) -> Result<bool, BootStatus> {
     match read_marker(dir) {
-        MarkerState::Valid if dir.join(DB_FILE).is_file() => Ok(()),
-        MarkerState::Valid => Err(recovery(BootReason::Missing, dir, missing(&dir.join(DB_FILE)))),
+        MarkerState::Valid { persona_presets_refreshed } if dir.join(DB_FILE).is_file() => {
+            Ok(persona_presets_refreshed)
+        }
+        MarkerState::Valid { .. } => Err(recovery(BootReason::Missing, dir, missing(&dir.join(DB_FILE)))),
         MarkerState::Missing => {
             let empty = is_empty_folder(dir).map_err(|error| io_failure(dir, &error))?;
             if !empty {
                 return Err(recovery(BootReason::Foreign, dir, foreign_files()));
             }
-            write_marker(dir).map_err(|error| io_failure(dir, &error))
+            write_marker(dir).map_err(|error| io_failure(dir, &error))?;
+            Ok(false)
         }
         MarkerState::Foreign => Err(recovery(BootReason::Foreign, dir, other_app())),
         MarkerState::Newer(version) => Err(recovery(BootReason::NewerVersion, dir, newer_layout(version))),
