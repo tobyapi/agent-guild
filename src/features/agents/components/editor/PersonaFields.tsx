@@ -10,7 +10,6 @@ import { PersonaPresetField } from './PersonaPresetField';
 export interface PersonaFieldsProps {
   draft: AgentDraft;
   update: DraftUpdate;
-  /** 会話の文体の検証エラー */
 }
 
 /** 人格: 担当・得意分野・性格・口調（docs/ui-design.md §5.11 の順）。性格と口調はプリセットから選べる */

@@ -14,7 +14,7 @@ interface StoredVoice {
 /** 以前の指定を読み込み、使える文体を選んだ順に残す。組み立ては先頭の1つ。 */
 export function normalizeVoice(voice?: StoredVoice): VoiceSettings {
   const legacyMode = voice?.mode?.normalize('NFKC').trim().toLowerCase();
-  if (legacyMode !== undefined && legacyMode !== 'fixed' && legacyMode !== '指定') return { styles: [] };
+  if (legacyMode !== undefined && !['fixed', '指定'].includes(legacyMode)) return { styles: [] };
 
   const styles: string[] = [];
   let hasStructure = false;
