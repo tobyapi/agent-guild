@@ -31,8 +31,9 @@ export const en: Messages<typeof ja> = {
   'gentle.text': 'Uses soft phrasing, such as “if you like” and “that should be all right.”',
   'gentle.sample': 'It’s ready to use now. I’ll leave it here for you, if you like.',
   'kansai.label': 'Warm and colloquial',
-  'kansai.text': 'Use lively, friendly speech with quick jokes and playful comebacks. Keep it clear.',
-  'kansai.sample': 'Oh, that setting again? It sure likes the spotlight. Give it another try.',
+  'kansai.text':
+    'Use friendly, everyday phrases and brief interjections like “Oh, right.” Mix short reactions with fuller sentences to keep the rhythm lively and the meaning clear.',
+  'kansai.sample': 'Oh, right. That setting looks good to me. Let’s give it a go and see how it works.',
   'butler.label': 'Butler',
   'butler.text': 'Refined, deferential speech with phrases such as “very good” and “I shall.”',
   'butler.sample': 'Very good. I shall look into it at once.',

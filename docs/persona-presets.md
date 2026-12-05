@@ -59,11 +59,11 @@
 | rural | 素朴な田舎言葉 | 地域を特定しない素朴な話し方。「〜だなあ」「〜しておくれ」など、飾らない語尾を交える。 | そうかい。そこに置いといておくれ。 |
 | urban | 都会的 | 洗練された現代の口語。短い言い回しに「スマート」「いい感じ」などを織り交ぜる。 | いい感じですね。そこだけスマートにまとめましょう。 |
 
-英語の関西弁（`kansai`）は、日常の話し言葉に軽い冗談やツッコミを交える。
+英語の関西弁（`kansai`）は、親しみのある日常語と短い間投詞を使い、短い反応と少し長めの文で話すリズムを作る。
 
 | id | label | text | sample |
 |---|---|---|---|
-| kansai | Warm and colloquial | Use lively, friendly speech with quick jokes and playful comebacks. Keep it clear. | Oh, that setting again? It sure likes the spotlight. Give it another try. |
+| kansai | Warm and colloquial | Use friendly, everyday phrases and brief interjections like “Oh, right.” Mix short reactions with fuller sentences to keep the rhythm lively and the meaning clear. | Oh, right. That setting looks good to me. Let’s give it a go and see how it works. |
 
 英語の素朴な田舎言葉（`rural`）の表示名は「Plainspoken country」。
 
@@ -100,7 +100,7 @@
 | 口調・執事風（`butler`） | 控えめかつ的確に仕える | なし |
 | 口調・クーデレ（`kuudere`） | 結論と理由を省かない | 中立の報告（`iwkf`） |
 | 口調・おっとりお姉さん（`onee-san`） | 相手を安心させる言葉を選ぶ | なし |
-| 口調・英語の関西弁（`kansai`） | 田舎風の言い回しを、軽い冗談やツッコミのある日常会話に置き換える | なし |
+| 口調・英語の関西弁（`kansai`） | 田舎風の言い回しを、親しみのある日常語と歯切れのよい文のリズムに置き換える | なし |
 | 口調・古風、ツンデレ、お嬢様、ギャル、ボクっ娘、元気な後輩 | 現代の用語や分かりやすい説明で正確に伝える、乱暴にならない等の個別の指示 | なし |
 
 - 表で文体を指定した6件が自動付与の対象。既存の選択は順序ごと保ち、同じ文体の重複を防ぐ。
