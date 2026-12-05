@@ -118,6 +118,7 @@ export function findActiveProposal(messages: readonly Message[]): string | null 
 export function findAnswers(
   messages: readonly Message[],
   nameOf: (authorId: string) => string,
+  legacyBeforeMs = Number.POSITIVE_INFINITY,
 ): Map<string, number | null> {
   const answers = new Map<string, number | null>();
   let nextHuman: Message | null = null;
@@ -125,7 +126,7 @@ export function findAnswers(
     const message = messages[index];
     if (!message) continue;
     if (message.authorId === HUMAN_ID) {
-      nextHuman = message;
+      nextHuman = message.replyToId === null && message.createdAt < legacyBeforeMs ? message : null;
       continue;
     }
     if (!nextHuman) continue;
@@ -142,11 +143,17 @@ export function findAnswers(
 }
 
 /** 押せるかどうか。open だけが押せる */
-export type ChoiceGate = 'open' | 'closed' | 'deleted' | 'outside';
+export type ChoiceGate = 'open' | 'closed' | 'dismissed' | 'deleted' | 'outside' | 'archived';
 
 /** 選択肢を押せるか: 発言者が削除済み・不明 → チャンネル外 → 押せる提案（最新の1件）かの順に見る */
-export function choiceGate(message: Message, author: AuthorView, channel: Channel, active: string | null): ChoiceGate {
+export function choiceGate(
+  message: Pick<Message, 'id' | 'authorId' | 'seq'>,
+  author: AuthorView,
+  channel: Channel,
+  active: string | null,
+): ChoiceGate {
   if (author.deleted) return 'deleted';
   if (!channel.memberIds.includes(message.authorId)) return 'outside';
+  if (message.seq <= (channel.historyAfterSeq ?? 0)) return 'archived';
   return message.id === active ? 'open' : 'closed';
 }

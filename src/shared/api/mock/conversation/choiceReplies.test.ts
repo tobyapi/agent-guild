@@ -13,6 +13,7 @@ const message = (content: string, authorId: string = HUMAN_ID): Message =>
     kind: 'chat',
     mentions: [],
     delegationId: null,
+    replyToId: null,
   }) as unknown as Message;
 
 describe('choiceCountOf', () => {
@@ -24,6 +25,10 @@ describe('choiceCountOf', () => {
     expect(choiceCountOf(message('3つ調べて'))).toBeNull();
     expect(choiceCountOf(message('3択', 'agent'))).toBeNull();
     expect(choiceCountOf(undefined)).toBeNull();
+  });
+
+  it('選択肢での回答の中に「N択」があっても新しい質問を出さない', () => {
+    expect(choiceCountOf({ ...message('@ハル A. 3択で続ける'), replyToId: 'q' })).toBeNull();
   });
 });
 

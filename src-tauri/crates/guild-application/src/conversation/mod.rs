@@ -3,6 +3,7 @@
 
 mod activity;
 mod attachments;
+mod choices;
 mod dispatcher;
 mod executor;
 mod interrupted;

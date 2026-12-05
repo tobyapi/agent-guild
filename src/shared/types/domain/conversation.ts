@@ -1,4 +1,6 @@
 export interface Channel {
+  /** この seq までの履歴をランナーに渡さない（古いバックエンド・モックでは省略可）。 */
+  historyAfterSeq?: number;
   id: string;
   name: string;
   topic: string;

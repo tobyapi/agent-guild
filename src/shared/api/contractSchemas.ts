@@ -69,6 +69,8 @@ export const RESULT_VALIDATORS: { readonly [C in CommandName]: Validator } = {
   remove_channel_member: nullValue,
   get_skill_record_truncated: boolean,
   list_messages: arrayOf(message),
+  list_choice_activity: arrayOf(message),
+  send_choice_answer: message,
   send_message: message,
   get_attachment: string,
   reveal_attachment: nullValue,

@@ -9,7 +9,7 @@ const COUNT = /([2-5２-５])\s*択/;
 
 /** 人間の発言に「N択」（2〜5）があれば N、なければ null */
 export function choiceCountOf(trigger: Message | undefined): number | null {
-  if (!trigger || trigger.authorId !== HUMAN_ID) return null;
+  if (!trigger || trigger.authorId !== HUMAN_ID || trigger.replyToId !== null) return null;
   const digit = COUNT.exec(trigger.content.normalize('NFKC'))?.[1];
   return digit === undefined ? null : Number(digit);
 }

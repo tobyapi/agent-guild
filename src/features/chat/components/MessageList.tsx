@@ -8,8 +8,8 @@ import { useChannelLog } from '../hooks/useChannelLog';
 import { useMessageRenderer } from '../hooks/useMessageRenderer';
 import { useMessageScroll } from '../hooks/useMessageScroll';
 import { useToday } from '../hooks/useToday';
-import { useJumpStore } from '../jump';
-import { choiceGate, findActiveProposal, findAnswers } from '../model/choiceRead';
+import { useJumpStore, useQueuedJump } from '../jump';
+import { useChoiceViews } from '../hooks/useChoiceViews';
 import { mentionsHuman } from '../model/messages';
 import { buildTimeline } from '../model/timeline';
 import { MessageItem } from './MessageItem';
@@ -36,18 +36,14 @@ export function MessageList({ channel, backdrop }: { channel: Channel; backdrop?
     () => buildTimeline(log.messages, (message) => delegations.links.has(message.id)),
     [log.messages, delegations.links],
   );
-  const activeProposal = useMemo(() => findActiveProposal(log.messages), [log.messages]);
   const today = useToday();
   const renderBody = useMessageRenderer();
   const resolveAuthor = useAuthorResolver();
-  // 回答済みの印: 直後の人間の発言が「@今の名前 ラベル」と一致した選択肢（履歴だけで決まる）
-  const answers = useMemo(
-    () => findAnswers(log.messages, (authorId) => resolveAuthor(authorId).name),
-    [log.messages, resolveAuthor],
-  );
+  const choiceFor = useChoiceViews(log.messages, resolveAuthor, channel);
   const names = useKnownNames();
   const me = useProfile();
   const highlight = useJumpStore((state) => state.highlight);
+  useQueuedJump(channel.id);
 
   return (
     <div className={styles.frame}>
@@ -82,8 +78,7 @@ export function MessageList({ channel, backdrop }: { channel: Channel; backdrop?
                 delegation={message.delegationId === null ? undefined : delegations.byId[message.delegationId]}
                 taskLink={delegations.links.get(message.id)}
                 highlight={highlight?.messageId === message.id ? highlight.phase : undefined}
-                choiceGate={choiceGate(message, author, channel, activeProposal)}
-                choiceAnswer={answers.get(message.id)}
+                {...choiceFor(message, author)}
               />
             ));
           })}

@@ -169,3 +169,40 @@ async fn progress_posts_older_than_the_recent_messages_are_left_out() {
     assert!(history.contains("話題1番") && history.contains("いまの経過"), "最近の発言の範囲にある途中の投稿は入れる");
     assert!(!history.contains("昔の経過"), "それより古い流れの途中の投稿は入れない");
 }
+
+#[tokio::test]
+async fn a_late_choice_reply_carries_its_question_in_the_runtime_prompt() {
+    let app = TestApp::new();
+    let haru = app.agent("worker", "ハル");
+    let lobby = app.channel("ロビー", &[&haru]);
+    let other = app.channel("開発", &[&haru]);
+    let original = "どの試作を先に作りますか？\n```a2ui\n{}\n```";
+    let question = insert(
+        &app,
+        NewMessage {
+            author_id: Author::Agent(haru.id.clone()),
+            ..new_message(&lobby, "question", "question", original)
+        },
+    );
+    for n in 1..=RECENT_CHANNEL_LIMIT + 2 {
+        put(&app, &lobby, &format!("later{n}"), &format!("later{n}"), "別件です");
+    }
+    app.runtime.script(haru.id.as_str(), reply("試作します"));
+    let conversation = &app.services.conversation;
+    assert!(conversation.send_choice_answer(&other.id, &question.id, "B. 実験案").is_err());
+    let answer = conversation.send_choice_answer(&lobby.id, &question.id, "B. 実験案").unwrap();
+    assert_eq!(answer.reply_to_id.as_ref(), Some(&question.id));
+    assert_eq!(answer.author_id, Author::Human);
+    assert_eq!(answer.content, "@ハル B. 実験案");
+    assert_eq!(answer, conversation.send_choice_answer(&lobby.id, &question.id, "A. 別案").unwrap());
+    app.settle().await;
+    let requests = app.runtime.requests_for(haru.id.as_str());
+    assert_eq!(requests.len(), 1);
+    let request = &requests[0];
+    let pending = request.prompt.split("# あなた宛ての未対応の発言").nth(1).unwrap();
+    assert!(pending.contains(&answer.content));
+    assert!(pending.contains("返信先の質問（元の発言の引用）"));
+    assert!(pending.contains("> どの試作を先に作りますか？"));
+    assert_eq!(request.prompt.matches("どの試作を先に作りますか？").count(), 1);
+    assert!(!request.intent.contains("どの試作を先に作りますか？"));
+}

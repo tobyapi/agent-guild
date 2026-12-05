@@ -8,7 +8,7 @@ import {
   useChannels,
   useMemberPanelOpen,
 } from '@/features/channels';
-import { ChatView } from '@/features/chat';
+import { ChatView, ChoiceQueueButton } from '@/features/chat';
 import { RuntimeBanner } from '@/features/runtime';
 import { openSettings, SettingsDialog, SetupDialog } from '@/features/settings';
 import { Button, EmptyState, Icon } from '@/shared/ui';
@@ -33,7 +33,7 @@ export function AppShell() {
         <main className={styles.main}>
           {channel ? (
             <>
-              <ChannelHeader channel={channel} />
+              <ChannelHeader channel={channel} extraActions={<ChoiceQueueButton />} />
               <ChatView channel={channel} timelineBackdrop={<ChannelMascot channel={channel} />} />
             </>
           ) : (

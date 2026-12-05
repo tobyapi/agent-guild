@@ -49,6 +49,19 @@ impl MessageRepository for MemoryStore {
             .collect();
         Ok(matching[matching.len().saturating_sub(limit)..].to_vec())
     }
+    fn list_choice_activity(
+        &self,
+        before_seq: Option<i64>,
+        legacy_before_ms: i64,
+        limit: usize,
+    ) -> AppResult<Vec<Message>> {
+        super::choice_records::list(self, before_seq, legacy_before_ms, limit)
+    }
+
+    fn publish_choice_answer(&self, message: NewMessage, question: &MessageId) -> AppResult<Option<(Message, bool)>> {
+        super::choice_records::publish(self, message, question)
+    }
+
     fn list_in_conversations(
         &self,
         channel: &ChannelId,

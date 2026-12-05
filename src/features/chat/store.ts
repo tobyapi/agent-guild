@@ -5,6 +5,7 @@ import { MESSAGE_PAGE_SIZE } from '@/shared/lib/limits';
 import { notifyError, reportError } from '@/shared/ui';
 import type { Message } from '@/shared/types/domain';
 import { chatApi } from './api';
+import { indexChoiceMessage } from './choiceQueueStore';
 import { primeAttachment } from './attachmentStore';
 import { toAttachmentInput, type PendingAttachment } from './model/pendingAttachments';
 import { mergeMessages } from './model/messages';
@@ -74,8 +75,43 @@ export async function loadOlder(channelId: string): Promise<void> {
   }
 }
 
+function waitForLogLoad(channelId: string): Promise<void> {
+  return new Promise((resolve) => {
+    const unsubscribe = useChatStore.subscribe((state) => {
+      const current = state.logs[channelId];
+      if (current?.status === 'loading' || current?.loadingOlder) return;
+      unsubscribe();
+      resolve();
+    });
+  });
+}
+
+/** 一覧から開いた質問まで、チャンネルの履歴を通常のページングでつなぐ。 */
+export async function loadThroughMessage(
+  channelId: string,
+  messageId: string,
+  stillActive: () => boolean,
+): Promise<boolean> {
+  await loadLatest(channelId);
+  while (stillActive()) {
+    const log = useChatStore.getState().logs[channelId];
+    if (!log || log.status === 'error') return false;
+    if (log.messages.some((message) => message.id === messageId)) return true;
+    if (log.status === 'loading' || log.loadingOlder) {
+      await waitForLogLoad(channelId);
+      continue;
+    }
+    if (!log.hasMore) return false;
+    await loadOlder(channelId);
+    const after = useChatStore.getState().logs[channelId];
+    if (after?.messages[0] === log.messages[0]) return false;
+  }
+  return false;
+}
+
 /** message-created: 読み込み中か読み込み済みのチャンネルにだけ足す（ほかは開いたときに読む） */
 export function receiveMessage(message: Message): void {
+  indexChoiceMessage(message);
   if (!(message.channelId in useChatStore.getState().logs)) return;
   patch(message.channelId, (log) => ({ messages: mergeMessages(log.messages, [message]) }));
 }

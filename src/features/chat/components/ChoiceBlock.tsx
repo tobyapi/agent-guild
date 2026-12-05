@@ -5,7 +5,13 @@ import type { ChoiceGate, ChoiceRead } from '../model/choiceRead';
 import { t } from '../i18n';
 import styles from './ChoiceBlock.module.css';
 
-const GATE_NOTES = { closed: 'choiceClosed', deleted: 'choiceDeleted', outside: 'choiceOutside' } as const;
+const GATE_NOTES = {
+  closed: 'choiceClosed',
+  dismissed: 'choiceDismissed',
+  deleted: 'choiceDeleted',
+  outside: 'choiceOutside',
+  archived: 'choiceArchived',
+} as const;
 const FALLBACK_NOTES = {
   unsupported: 'choiceUnsupported',
   partial: 'choicePartial',
@@ -20,6 +26,7 @@ export interface ChoiceBlockProps {
   authorId: string;
   /** 回答済みなら選んだ番号（一致しなければ null）。未回答なら undefined */
   answer?: number | null;
+  queueOther?: () => void;
 }
 
 /** 本文の下の選択肢: 見本どおりならボタン、そうでなければ読める文章（docs/design.md §7.2） */
@@ -35,9 +42,10 @@ function ChoiceButtons({
   messageId,
   authorId,
   answer,
+  queueOther,
 }: Omit<ChoiceBlockProps, 'read'> & { labels: string[] }) {
   const sending = useChoiceSending(channelId);
-  const answered = answer !== undefined && gate === 'closed';
+  const answered = answer !== undefined && gate !== 'open';
   const note = answered
     ? t('choiceAnswered')
     : gate !== 'open'
@@ -55,7 +63,10 @@ function ChoiceButtons({
             className={styles.choice}
             disabled={gate !== 'open' || sending}
             aria-pressed={answered ? answer === index : undefined}
-            onClick={() => void sendChoice({ channelId, messageId, authorId, label, index })}
+            onClick={() => {
+              const request = { channelId, messageId, authorId, label, index };
+              void (queueOther ? sendChoice(request, true) : sendChoice(request));
+            }}
           >
             {answered && answer === index && (
               <span className={styles.picked} aria-hidden="true">
@@ -67,7 +78,7 @@ function ChoiceButtons({
         ))}
         <OtherButton
           disabled={gate !== 'open' || sending}
-          onClick={() => void startOtherReply({ channelId, messageId, authorId })}
+          onClick={queueOther ?? (() => void startOtherReply({ channelId, messageId, authorId }))}
         />
       </div>
       {note && <p className={styles.note}>{note}</p>}
