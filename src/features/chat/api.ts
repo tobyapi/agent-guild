@@ -11,6 +11,10 @@ export const chatApi = {
   /** beforeSeq より前の発言を新しいほうから limit 件（seq の昇順で返る） */
   list: (channelId: string, beforeSeq: number | null, limit: number) =>
     invoke('list_messages', { channelId, beforeSeq, limit }),
+  choiceActivity: (beforeSeq: number | null, legacyBeforeMs: number, limit: number) =>
+    invoke('list_choice_activity', { beforeSeq, legacyBeforeMs, limit }),
+  sendChoice: (channelId: string, questionId: string, label: string) =>
+    invoke('send_choice_answer', { channelId, questionId, label }),
   /** 画像・ファイルだけなら content は空でよい */
   send: (channelId: string, content: string, attachments: AttachmentInput[]) =>
     invoke('send_message', { channelId, content, attachments }),

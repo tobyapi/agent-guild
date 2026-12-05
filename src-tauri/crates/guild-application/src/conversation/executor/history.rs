@@ -24,7 +24,12 @@ pub(super) fn history(ports: &Ports, job: &JobSpec) -> AppResult<Vec<Message>> {
         }
     }
     let mut messages = if roots.is_empty() { recent(ports, job)? } else { conversations(ports, job, &roots)? };
-    for root in &roots {
+    let questions = job
+        .triggers
+        .iter()
+        .filter(|trigger| trigger.author_id == Author::Human)
+        .filter_map(|trigger| trigger.reply_to_id.as_ref());
+    for root in roots.iter().chain(questions) {
         if messages.iter().any(|message| &message.id == root) {
             continue;
         }

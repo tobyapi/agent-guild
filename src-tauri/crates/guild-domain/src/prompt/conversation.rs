@@ -56,7 +56,7 @@ pub fn build_conversation_prompt(
     if job.mode == JobMode::Report {
         prompt.push_str(&report::results(ctx, job));
     } else if !job.triggers.is_empty() {
-        let pending = entries(ctx, &job.triggers, TRIGGER_CHAR_LIMIT);
+        let pending = pending_entries(ctx, &job.triggers, history);
         prompt.push_str(&format!("# あなた宛ての未対応の発言\n{pending}\n\n"));
     }
     let images = image_messages(job, history);
@@ -88,7 +88,15 @@ fn shown_below<'a>(ctx: &PromptContext<'_>, job: &'a JobSpec) -> (Vec<&'a Messag
     if job.mode == JobMode::Report {
         return (report::shown_results(ctx, job), "（下の「割り振ったタスクの結果がそろいました」に全文）");
     }
-    (job.triggers.iter().map(|message| &message.id).collect(), "（下の「あなた宛ての未対応の発言」に全文）")
+    let ids = job
+        .triggers
+        .iter()
+        .flat_map(|message| {
+            let question = (message.author_id == Author::Human).then_some(message.reply_to_id.as_ref()).flatten();
+            std::iter::once(&message.id).chain(question)
+        })
+        .collect();
+    (ids, "（下の「あなた宛ての未対応の発言」に全文）")
 }
 
 fn history_entries(ctx: &PromptContext<'_>, messages: &[Message], shown: &[&MessageId], reference: &str) -> String {
@@ -106,10 +114,24 @@ fn history_entries(ctx: &PromptContext<'_>, messages: &[Message], shown: &[&Mess
         .join("\n\n")
 }
 
-fn entries(ctx: &PromptContext<'_>, messages: &[Message], limit: usize) -> String {
-    messages
+fn pending_entries(ctx: &PromptContext<'_>, triggers: &[Message], history: &[Message]) -> String {
+    triggers
         .iter()
-        .map(|message| entry(ctx, message, &truncate(&message.content, limit)))
+        .map(|message| {
+            let answer = entry(ctx, message, &truncate(&message.content, TRIGGER_CHAR_LIMIT));
+            let question = message.reply_to_id.as_ref().filter(|_| message.author_id == Author::Human).and_then(|id| {
+                history.iter().find(|post| {
+                    &post.id == id && post.channel_id == message.channel_id && post.author_id.agent_id().is_some()
+                })
+            });
+            match question {
+                Some(question) => {
+                    let original = entry(ctx, question, &truncate(&question.content, MESSAGE_CHAR_LIMIT));
+                    format!("{answer}\n\n返信先の質問（元の発言の引用）\n{}", quote(&original))
+                }
+                None => answer,
+            }
+        })
         .collect::<Vec<_>>()
         .join("\n\n")
 }

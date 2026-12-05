@@ -69,6 +69,15 @@ pub trait MessageRepository: Send + Sync {
     /// Store a reply and its optional delegation in the same transaction before publishing events.
     fn publish(&self, message: NewMessage, delegation: Option<&Delegation>) -> AppResult<Message>;
     fn get(&self, id: &MessageId) -> AppResult<Option<Message>>;
+    /// A2UI 候補と、選択への返信・旧版の回答判定用の人間の投稿。seq の昇順。
+    fn list_choice_activity(
+        &self,
+        before_seq: Option<i64>,
+        legacy_before_ms: i64,
+        limit: usize,
+    ) -> AppResult<Vec<Message>>;
+    /// 選択への返信を一度だけ保存する。既存の回答は false、質問者が参加していなければ None。
+    fn publish_choice_answer(&self, message: NewMessage, question: &MessageId) -> AppResult<Option<(Message, bool)>>;
     /// filter に合う発言のうち、seq が before_seq より小さい最新 limit 件を、seq の昇順で返す
     fn list(
         &self,

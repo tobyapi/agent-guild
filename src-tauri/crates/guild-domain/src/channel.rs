@@ -20,7 +20,7 @@ pub const CHANNEL_TOPIC_MAX_CHARS: usize = 200;
 #[serde(rename_all = "camelCase")]
 pub struct Channel {
     /// These bounds only affect runner history and admission of jobs for old roots.
-    #[serde(skip)]
+    #[serde(skip_deserializing, skip_serializing_if = "is_zero")]
     pub history_after_seq: i64,
     #[serde(skip)]
     pub guard_old_roots: bool,
@@ -34,6 +34,10 @@ pub struct Channel {
     /// 参加順。人間は常に入る
     pub member_ids: Vec<MemberId>,
     pub created_at: i64,
+}
+
+fn is_zero(value: &i64) -> bool {
+    *value == 0
 }
 
 impl Channel {

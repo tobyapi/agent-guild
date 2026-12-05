@@ -48,6 +48,8 @@ macro_rules! commands {
             channels::add_channel_member,
             channels::remove_channel_member,
             messages::list_messages,
+            messages::list_choice_activity,
+            messages::send_choice_answer,
             messages::get_skill_record_truncated,
             messages::send_message,
             messages::get_attachment,

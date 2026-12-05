@@ -1,3 +1,4 @@
+import type { MessageCommands } from './messageContract';
 import type { RunLimits } from '@/shared/types/domain';
 // React ⇄ Rust の IPC 契約の型表。docs/design.md §3（コマンド）・§4（イベント）の表と常に一致させる。
 // コマンドを足すときはここに1行足し、contractSchemas.ts に戻り値の検証を足し、使う feature の api.ts から呼ぶ。
@@ -7,7 +8,6 @@ import type {
   OperationApproval,
   Agent,
   AgentInput,
-  AttachmentInput,
   BootStatus,
   BuiltinSkill,
   Channel,
@@ -36,7 +36,7 @@ export type LocalImage =
   { status: 'ok'; mime: string; base64: string } | { status: 'notFound' } | { status: 'unsupported' };
 
 /** コマンド名 → 引数（JS 側は camelCase）と戻り値。失敗はすべて CommandError で reject される */
-export interface CommandMap {
+export interface CommandMap extends MessageCommands {
   get_run_limits: { args: NoArgs; result: RunLimits };
   set_run_limits: { args: { limits: RunLimits }; result: null };
   get_global_instructions: { args: NoArgs; result: string };
@@ -75,9 +75,6 @@ export interface CommandMap {
   remove_channel_member: { args: { channelId: string; memberId: string }; result: null };
   /** seq の昇順。limit の既定は 50、上限は 200 */
   get_skill_record_truncated: { args: { messageId: string }; result: boolean };
-  list_messages: { args: { channelId: string; beforeSeq: number | null; limit: number | null }; result: Message[] };
-  /** 画像・ファイルだけの発言は content が空でよい */
-  send_message: { args: { channelId: string; content: string; attachments: AttachmentInput[] }; result: Message };
   /** 発言に添えた画像を data URL で返す */
   get_attachment: { args: { messageId: string; attachmentId: string }; result: string };
   /** 発言に添えたファイルを OS のファイラで表示する（ファイルを選んだ状態で開く） */

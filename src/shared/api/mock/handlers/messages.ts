@@ -1,6 +1,6 @@
 // 発言の一覧（seq のカーソルでページング）・送信・停止と、割り振りの一覧。
 import { DELEGATION_LIST_MAX, MESSAGE_PAGE_MAX, MESSAGE_PAGE_SIZE } from '@/shared/lib/limits';
-import { HUMAN_ID } from '@/shared/types/domain';
+import { HUMAN_ID, SYSTEM_ID } from '@/shared/types/domain';
 import { attachmentData, storeAttachments } from '../attachments';
 import { fail, postMessage, requireChannel } from '../runtime';
 import type { HandlerGroup } from './types';
@@ -9,6 +9,8 @@ type MessageCommands =
   | 'get_skill_record_truncated'
   | 'list_messages'
   | 'send_message'
+  | 'list_choice_activity'
+  | 'send_choice_answer'
   | 'get_attachment'
   | 'reveal_attachment'
   | 'reveal_local_file'
@@ -30,6 +32,47 @@ export const messageHandlers: HandlerGroup<MessageCommands> = {
       (message) => message.channelId === channelId && (beforeSeq === null || message.seq < beforeSeq),
     );
     return older.slice(-size);
+  },
+
+  list_choice_activity({ beforeSeq, legacyBeforeMs, limit }, runtime) {
+    const size = Math.min(Math.max(limit, 1), MESSAGE_PAGE_MAX);
+    return runtime.state.messages
+      .filter((message) => beforeSeq === null || message.seq < beforeSeq)
+      .filter((message) =>
+        message.authorId === HUMAN_ID
+          ? message.replyToId !== null || message.createdAt < legacyBeforeMs
+          : message.authorId !== SYSTEM_ID && message.kind === 'chat' && message.content.toLowerCase().includes('a2ui'),
+      )
+      .slice(-size);
+  },
+
+  send_choice_answer({ channelId, questionId, label }, runtime) {
+    const channel = requireChannel(runtime, channelId);
+    const question = runtime.state.messages.find(
+      (message) =>
+        message.id === questionId &&
+        message.channelId === channelId &&
+        message.kind === 'chat' &&
+        message.seq > (channel.historyAfterSeq ?? 0) &&
+        message.content.toLowerCase().includes('a2ui'),
+    );
+    const author = runtime.state.agents.find(
+      (agent) => agent.id === question?.authorId && agent.deletedAt === null && channel.memberIds.includes(agent.id),
+    );
+    if (!author) return fail('validation', 'この質問には回答できません');
+    const existing = runtime.state.messages.find(
+      (message) => message.channelId === channelId && message.authorId === HUMAN_ID && message.replyToId === questionId,
+    );
+    if (existing) return existing;
+    const message = postMessage(runtime, {
+      channelId,
+      authorId: HUMAN_ID,
+      content: '@' + author.name + ' ' + label,
+      kind: 'chat',
+      replyToId: questionId,
+    });
+    runtime.conversation.onHumanMessage(message, channel);
+    return message;
   },
 
   /** 画像・ファイルだけの発言は本文が空でよい */

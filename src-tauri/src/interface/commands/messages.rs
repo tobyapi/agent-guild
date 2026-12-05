@@ -30,6 +30,26 @@ pub async fn list_messages(
     state.services()?.conversation.list_messages(&channel_id, before_seq, limit).map_err(reject)
 }
 
+#[tauri::command]
+pub async fn list_choice_activity(
+    state: State<'_, AppState>,
+    before_seq: Option<i64>,
+    legacy_before_ms: i64,
+    limit: Option<u32>,
+) -> CommandResult<Vec<Message>> {
+    state.services()?.conversation.list_choice_activity(before_seq, legacy_before_ms, limit).map_err(reject)
+}
+
+#[tauri::command]
+pub async fn send_choice_answer(
+    state: State<'_, AppState>,
+    channel_id: ChannelId,
+    question_id: MessageId,
+    label: String,
+) -> CommandResult<Message> {
+    state.services()?.conversation.send_choice_answer(&channel_id, &question_id, &label).map_err(reject)
+}
+
 /// 人間の発言（と貼った画像）を保存して振り分けを始める（message-created でも届く）
 #[tauri::command]
 pub async fn send_message(

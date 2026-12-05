@@ -1,5 +1,7 @@
 //! 発言のリポジトリ。並びとページングは seq（INTEGER PRIMARY KEY AUTOINCREMENT）。
 
+mod choices;
+
 use std::sync::Arc;
 
 use guild_application::ports::{MessageFilter, MessageRepository};
@@ -83,6 +85,19 @@ impl MessageRepository for SqliteMessageRepository {
             .map_err(storage)?;
         messages.reverse();
         Ok(messages)
+    }
+
+    fn list_choice_activity(
+        &self,
+        before_seq: Option<i64>,
+        legacy_before_ms: i64,
+        limit: usize,
+    ) -> AppResult<Vec<Message>> {
+        choices::list(&self.db, before_seq, legacy_before_ms, limit)
+    }
+
+    fn publish_choice_answer(&self, message: NewMessage, question: &MessageId) -> AppResult<Option<(Message, bool)>> {
+        choices::publish(&self.db, message, question)
     }
 
     fn list_in_conversations(

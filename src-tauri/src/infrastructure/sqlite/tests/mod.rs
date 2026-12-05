@@ -3,6 +3,7 @@
 mod api_backends;
 mod channel_icon;
 mod channels_messages;
+mod choice_answers;
 mod delegations;
 mod frame_kinds;
 mod frames;

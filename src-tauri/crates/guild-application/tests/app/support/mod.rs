@@ -3,6 +3,7 @@
 pub mod attachments;
 pub mod backends;
 pub mod backgrounds;
+mod choice_records;
 pub mod events;
 pub mod frames;
 pub mod library;

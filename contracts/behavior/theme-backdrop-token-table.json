@@ -813,97 +813,97 @@
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 20,
+      "line": 26,
       "expression": "color: var(--text-muted);"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 28,
+      "line": 34,
       "expression": "background: var(--border-strong);"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 35,
+      "line": 41,
       "expression": "color: var(--text-muted);"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 45,
+      "line": 51,
       "expression": "color: var(--text-secondary);"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 65,
+      "line": 71,
       "expression": "color: var(--text-primary);"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 76,
+      "line": 82,
       "expression": "background: var(--danger-soft);"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 77,
+      "line": 83,
       "expression": "color: var(--danger);"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 84,
+      "line": 90,
       "expression": "--glass-ink-weight: 0%;"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 85,
+      "line": 91,
       "expression": "background: var(--solid-danger);"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 94,
+      "line": 100,
       "expression": ":global(:root[data-background='active']) .stop:hover {"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 95,
+      "line": 101,
       "expression": "--glass-ink-weight: 0%;"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 96,
+      "line": 102,
       "expression": "background: var(--b-danger-soft);"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 99,
+      "line": 105,
       "expression": ":global(:root[data-background='active']) .stop {"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 104,
+      "line": 110,
       "expression": ":global(:root[data-background='active'][data-glass='frosted']) .header {"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 105,
+      "line": 111,
       "expression": "--glass-ink-weight: 100%;"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 106,
+      "line": 112,
       "expression": "background: var(--surface-chat);"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 112,
+      "line": 118,
       "expression": ":global(:root[data-background='active'][data-glass='frosted']) .header {"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 113,
+      "line": 119,
       "expression": "--glass-ink-weight: 0%;"
     },
     {
       "file": "src/features/channels/components/ChannelHeader.module.css",
-      "line": 114,
+      "line": 120,
       "expression": "background: transparent;"
     },
     {
@@ -1370,6 +1370,56 @@
       "file": "src/features/chat/components/ChoiceBlock.module.css",
       "line": 74,
       "expression": "color: var(--text-muted);"
+    },
+    {
+      "file": "src/features/chat/components/ChoiceQueue.module.css",
+      "line": 11,
+      "expression": "background: var(--accent-soft);"
+    },
+    {
+      "file": "src/features/chat/components/ChoiceQueue.module.css",
+      "line": 12,
+      "expression": "color: var(--text-primary);"
+    },
+    {
+      "file": "src/features/chat/components/ChoiceQueue.module.css",
+      "line": 27,
+      "expression": "background: var(--accent-soft);"
+    },
+    {
+      "file": "src/features/chat/components/ChoiceQueue.module.css",
+      "line": 28,
+      "expression": "color: var(--text-primary);"
+    },
+    {
+      "file": "src/features/chat/components/ChoiceQueue.module.css",
+      "line": 51,
+      "expression": "background: var(--bg-app);"
+    },
+    {
+      "file": "src/features/chat/components/ChoiceQueue.module.css",
+      "line": 60,
+      "expression": "color: var(--text-muted);"
+    },
+    {
+      "file": "src/features/chat/components/ChoiceQueue.module.css",
+      "line": 70,
+      "expression": "color: var(--text-primary);"
+    },
+    {
+      "file": "src/features/chat/components/ChoiceQueue.module.css",
+      "line": 93,
+      "expression": "color: var(--text-primary);"
+    },
+    {
+      "file": "src/features/chat/components/ChoiceQueue.module.css",
+      "line": 99,
+      "expression": "color: var(--accent);"
+    },
+    {
+      "file": "src/features/chat/components/ChoiceQueue.module.css",
+      "line": 107,
+      "expression": "color: var(--text-secondary);"
     },
     {
       "file": "src/features/chat/components/Composer.module.css",
@@ -17545,7 +17595,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:20",
+          "name": "src/features/channels/components/ChannelHeader.module.css:26",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -17555,14 +17605,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 20,
+              "line": 26,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:35",
+          "name": "src/features/channels/components/ChannelHeader.module.css:41",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -17572,14 +17622,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 35,
+              "line": 41,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:45",
+          "name": "src/features/channels/components/ChannelHeader.module.css:51",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -17589,14 +17639,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 45,
+              "line": 51,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:65",
+          "name": "src/features/channels/components/ChannelHeader.module.css:71",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -17606,14 +17656,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 65,
+              "line": 71,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:77",
+          "name": "src/features/channels/components/ChannelHeader.module.css:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -17623,7 +17673,7 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 77,
+              "line": 83,
               "expression": "color: var(--danger);"
             }
           ],
@@ -18203,6 +18253,125 @@
               "file": "src/features/chat/components/ChoiceBlock.module.css",
               "line": 74,
               "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:12",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 12,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:28",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 28,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:60",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 60,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:70",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 70,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:93",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 93,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:99",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 99,
+              "expression": "color: var(--accent);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:107",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 107,
+              "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -33670,7 +33839,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:20",
+          "name": "src/features/channels/components/ChannelHeader.module.css:26",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33680,14 +33849,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 20,
+              "line": 26,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:35",
+          "name": "src/features/channels/components/ChannelHeader.module.css:41",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33697,14 +33866,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 35,
+              "line": 41,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:45",
+          "name": "src/features/channels/components/ChannelHeader.module.css:51",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33714,14 +33883,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 45,
+              "line": 51,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:65",
+          "name": "src/features/channels/components/ChannelHeader.module.css:71",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33731,14 +33900,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 65,
+              "line": 71,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:77",
+          "name": "src/features/channels/components/ChannelHeader.module.css:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33748,7 +33917,7 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 77,
+              "line": 83,
               "expression": "color: var(--danger);"
             }
           ],
@@ -34328,6 +34497,125 @@
               "file": "src/features/chat/components/ChoiceBlock.module.css",
               "line": 74,
               "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:12",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 12,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:28",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 28,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:60",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 60,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:70",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 70,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:93",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 93,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:99",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 99,
+              "expression": "color: var(--accent);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:107",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 107,
+              "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -48395,7 +48683,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:20",
+          "name": "src/features/channels/components/ChannelHeader.module.css:26",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48405,14 +48693,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 20,
+              "line": 26,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:35",
+          "name": "src/features/channels/components/ChannelHeader.module.css:41",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48422,14 +48710,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 35,
+              "line": 41,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:45",
+          "name": "src/features/channels/components/ChannelHeader.module.css:51",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48439,14 +48727,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 45,
+              "line": 51,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:65",
+          "name": "src/features/channels/components/ChannelHeader.module.css:71",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48456,14 +48744,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 65,
+              "line": 71,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:77",
+          "name": "src/features/channels/components/ChannelHeader.module.css:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48473,7 +48761,7 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 77,
+              "line": 83,
               "expression": "color: var(--danger);"
             }
           ],
@@ -49053,6 +49341,125 @@
               "file": "src/features/chat/components/ChoiceBlock.module.css",
               "line": 74,
               "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:12",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 12,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:28",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 28,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:60",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 60,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:70",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 70,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:93",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 93,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:99",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 99,
+              "expression": "color: var(--accent);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:107",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 107,
+              "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -63120,7 +63527,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:20",
+          "name": "src/features/channels/components/ChannelHeader.module.css:26",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -63130,14 +63537,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 20,
+              "line": 26,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:35",
+          "name": "src/features/channels/components/ChannelHeader.module.css:41",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -63147,14 +63554,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 35,
+              "line": 41,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:45",
+          "name": "src/features/channels/components/ChannelHeader.module.css:51",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -63164,14 +63571,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 45,
+              "line": 51,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:65",
+          "name": "src/features/channels/components/ChannelHeader.module.css:71",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -63181,14 +63588,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 65,
+              "line": 71,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:77",
+          "name": "src/features/channels/components/ChannelHeader.module.css:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -63198,7 +63605,7 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 77,
+              "line": 83,
               "expression": "color: var(--danger);"
             }
           ],
@@ -63778,6 +64185,125 @@
               "file": "src/features/chat/components/ChoiceBlock.module.css",
               "line": 74,
               "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:12",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 12,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:28",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 28,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:60",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 60,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:70",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 70,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:93",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 93,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:99",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 99,
+              "expression": "color: var(--accent);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:107",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 107,
+              "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -79245,7 +79771,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:20",
+          "name": "src/features/channels/components/ChannelHeader.module.css:26",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79255,14 +79781,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 20,
+              "line": 26,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:35",
+          "name": "src/features/channels/components/ChannelHeader.module.css:41",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79272,14 +79798,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 35,
+              "line": 41,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:45",
+          "name": "src/features/channels/components/ChannelHeader.module.css:51",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79289,14 +79815,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 45,
+              "line": 51,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:65",
+          "name": "src/features/channels/components/ChannelHeader.module.css:71",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79306,14 +79832,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 65,
+              "line": 71,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:77",
+          "name": "src/features/channels/components/ChannelHeader.module.css:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79323,7 +79849,7 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 77,
+              "line": 83,
               "expression": "color: var(--danger);"
             }
           ],
@@ -79903,6 +80429,125 @@
               "file": "src/features/chat/components/ChoiceBlock.module.css",
               "line": 74,
               "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:12",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 12,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:28",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 28,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:60",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 60,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:70",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 70,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:93",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 93,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:99",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 99,
+              "expression": "color: var(--accent);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:107",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 107,
+              "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -93970,7 +94615,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:20",
+          "name": "src/features/channels/components/ChannelHeader.module.css:26",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -93980,14 +94625,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 20,
+              "line": 26,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:35",
+          "name": "src/features/channels/components/ChannelHeader.module.css:41",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -93997,14 +94642,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 35,
+              "line": 41,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:45",
+          "name": "src/features/channels/components/ChannelHeader.module.css:51",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -94014,14 +94659,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 45,
+              "line": 51,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:65",
+          "name": "src/features/channels/components/ChannelHeader.module.css:71",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -94031,14 +94676,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 65,
+              "line": 71,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/ChannelHeader.module.css:77",
+          "name": "src/features/channels/components/ChannelHeader.module.css:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -94048,7 +94693,7 @@
           "sources": [
             {
               "file": "src/features/channels/components/ChannelHeader.module.css",
-              "line": 77,
+              "line": 83,
               "expression": "color: var(--danger);"
             }
           ],
@@ -94628,6 +95273,125 @@
               "file": "src/features/chat/components/ChoiceBlock.module.css",
               "line": 74,
               "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:12",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 12,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:28",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 28,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:60",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 60,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:70",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 70,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:93",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 93,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:99",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 99,
+              "expression": "color: var(--accent);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/chat/components/ChoiceQueue.module.css:107",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/chat/components/ChoiceQueue.module.css",
+              "line": 107,
+              "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."

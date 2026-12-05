@@ -121,7 +121,10 @@ export function planReply(ctx: ReplyContext): ReplyPlan {
   const trigger = ctx.job.triggers.at(-1);
   const topic = topicOf(trigger);
   const choices = ctx.job.mode === 'reply' ? choiceCountOf(trigger) : null;
-  if (choices !== null) return { steps: steps(ctx, topic), content: choiceReply(choices, topic), kind: 'chat' };
+  if (choices !== null) {
+    const detailed = trigger?.content.includes('詳細な比較');
+    return { steps: steps(ctx, topic), content: choiceReply(choices, topic, detailed), kind: 'chat' };
+  }
   if (ctx.job.mode === 'reply' && ctx.agent.canDelegate) return managerPlan(ctx, topic);
   return { steps: steps(ctx, topic), content: content(ctx, trigger, topic), kind: 'chat' };
 }

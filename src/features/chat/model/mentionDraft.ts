@@ -12,8 +12,14 @@ export function draftWithMention(
   current: string,
   author: MentionTarget,
   everyone: readonly MentionTarget[],
+  quote?: string,
 ): string | null {
   const mention = `@${author.name} `;
+  if (quote && !current.split('\n').includes(quote)) {
+    if (current.trim() === '') return `@${author.name}\n\n${quote}\n\n`;
+    const prefix = parseMentions(current, everyone).includes(author.id) ? '' : `@${author.name}\n\n`;
+    return `${prefix}${quote}\n\n${current}`;
+  }
   if (current.trim() === '') return mention;
   if (parseMentions(current, everyone).includes(author.id)) return null;
   return `${mention}${current}`;

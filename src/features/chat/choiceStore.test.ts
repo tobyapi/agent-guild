@@ -3,6 +3,7 @@ import { applyLanguage } from '@/shared/i18n';
 import { HUMAN_ID } from '@/shared/types/domain';
 import type { Agent, Channel, Message } from '@/shared/types/domain';
 import { chatApi } from './api';
+import { indexChoiceMessage, useChoiceQueueStore } from './choiceQueueStore';
 import { sendChoice, startOtherReply, useChoiceStore, type ChoiceRequest } from './choiceStore';
 import { onMentionRequest, type MentionRequest } from './composerRequests';
 import { humanMessage, message, proposal, SAMPLE_LABELS, sampleSurface } from './model/choiceFixtures.test-support';
@@ -34,7 +35,7 @@ function setLog(messages: Message[]) {
 
 function deferredSend() {
   let resolve: (value: Message) => void = () => {};
-  const send = vi.spyOn(chatApi, 'send').mockImplementation(
+  const send = vi.spyOn(chatApi, 'sendChoice').mockImplementation(
     () =>
       new Promise<Message>((done) => {
         resolve = done;
@@ -54,6 +55,12 @@ afterEach(() => {
   vi.restoreAllMocks();
   toast.notifyError.mockReset();
   useChoiceStore.setState({ sending: {} });
+  useChoiceQueueStore.setState({
+    questions: new Map(),
+    replies: new Map(),
+    legacyAnswers: new Map(),
+    closed: new Set(),
+  });
   useChatStore.setState({ logs: {} });
 });
 
@@ -64,8 +71,8 @@ it('sends "@current name label" once even when pressed repeatedly or another cho
   expect(await sendChoice(request(1))).toBe(false);
   expect(await sendChoice(request(0))).toBe(false);
   expect(send).toHaveBeenCalledTimes(1);
-  expect(send).toHaveBeenCalledWith('c', '@白竜2 B. 設計案まで作る', []);
-  const sent = humanMessage('@白竜2 B. 設計案まで作る');
+  expect(send).toHaveBeenCalledWith('c', 'p', 'B. 設計案まで作る');
+  const sent = { ...humanMessage('@白竜2 B. 設計案まで作る'), replyToId: 'p' };
   resolve(sent);
   expect(await first).toBe(true);
   expect(useChoiceStore.getState().sending.c).toBeUndefined();
@@ -74,11 +81,11 @@ it('sends "@current name label" once even when pressed repeatedly or another cho
   expect(send).toHaveBeenCalledTimes(1);
 });
 
-it('uses the renamed name at the time of the click', async () => {
+it('sends the question ID so the backend can resolve the current name', async () => {
   agents.list = [{ ...agent, name: '白竜3' }];
-  const send = vi.spyOn(chatApi, 'send').mockResolvedValue(humanMessage('@白竜3 A. 調査だけ進める'));
+  const send = vi.spyOn(chatApi, 'sendChoice').mockResolvedValue(humanMessage('@白竜3 A. 調査だけ進める'));
   await sendChoice(request(0));
-  expect(send).toHaveBeenCalledWith('c', '@白竜3 A. 調査だけ進める', []);
+  expect(send).toHaveBeenCalledWith('c', 'p', 'A. 調査だけ進める');
 });
 
 it('keeps other channels independent while one is sending', () => {
@@ -94,7 +101,7 @@ it('keeps other channels independent while one is sending', () => {
 });
 
 it('shows an error without a resend action and allows pressing again after a failure', async () => {
-  vi.spyOn(chatApi, 'send').mockRejectedValue({ code: 'validation', message: '長すぎます' });
+  vi.spyOn(chatApi, 'sendChoice').mockRejectedValue({ code: 'validation', message: '長すぎます' });
   expect(await sendChoice(request(1))).toBe(false);
   expect(toast.notifyError).toHaveBeenCalledWith('選択を送れませんでした（長すぎます）。もう一度押してください。');
   expect(toast.notifyError.mock.calls[0]).toHaveLength(1);
@@ -109,7 +116,7 @@ it.each([
   ['superseded', () => setLog([proposalMessage, message({ id: 'newer' })]), '新しい発言があるため'],
 ])('does not send when the proposer is %s', async (_name, arrange, reason) => {
   arrange();
-  const send = vi.spyOn(chatApi, 'send');
+  const send = vi.spyOn(chatApi, 'sendChoice');
   expect(await sendChoice(request(1))).toBe(false);
   expect(send).not.toHaveBeenCalled();
   expect(String(toast.notifyError.mock.calls[0]?.[0])).toContain(reason);
@@ -117,14 +124,14 @@ it.each([
 });
 
 it('rejects a label with a mention even if it reaches the sender', async () => {
-  const send = vi.spyOn(chatApi, 'send');
+  const send = vi.spyOn(chatApi, 'sendChoice');
   expect(await sendChoice({ ...request(1), label: 'B. ＠Claude に頼む' })).toBe(false);
   expect(send).not.toHaveBeenCalled();
 });
 
 it('does not send when a newer broken proposal arrived before the click', async () => {
   setLog([proposalMessage, message({ id: 'broken', content: proposal('{oops') })]);
-  const send = vi.spyOn(chatApi, 'send');
+  const send = vi.spyOn(chatApi, 'sendChoice');
   expect(await sendChoice(request(0))).toBe(false);
   expect(send).not.toHaveBeenCalled();
   expect(toast.notifyError).toHaveBeenCalledTimes(1);
@@ -137,9 +144,9 @@ it('sends D. and E. of a five-choice proposal', async () => {
     t,
   }));
   setLog([message({ id: 'p', content: proposal(JSON.stringify(surface)) })]);
-  const send = vi.spyOn(chatApi, 'send').mockResolvedValue(humanMessage('@白竜2 E. 止める'));
+  const send = vi.spyOn(chatApi, 'sendChoice').mockResolvedValue(humanMessage('@白竜2 E. 止める'));
   expect(await sendChoice({ ...request(0), label: 'E. 止める', index: 4 })).toBe(true);
-  expect(send).toHaveBeenCalledWith('c', '@白竜2 E. 止める', []);
+  expect(send).toHaveBeenCalledWith('c', 'p', 'E. 止める');
 });
 
 describe('the other button', () => {
@@ -154,7 +161,7 @@ describe('the other button', () => {
 
   it('asks the composer for "@current name " without sending anything', () => {
     agents.list = [{ ...agent, name: '白竜3' }, { id: 'gone', name: '白竜', deletedAt: 1 } as Agent];
-    const send = vi.spyOn(chatApi, 'send');
+    const send = vi.spyOn(chatApi, 'sendChoice');
     expect(startOtherReply(target)).toBe(true);
     expect(send).not.toHaveBeenCalled();
     expect(received).toHaveLength(1);
@@ -185,4 +192,21 @@ describe('the other button', () => {
     dispose();
     expect(startOtherReply(target)).toBe(false);
   });
+});
+
+it.each([
+  ['deleted', () => void (agents.list = [{ ...agent, deletedAt: 1 }]), '削除されたため'],
+  ['outside', () => void (channels.list = [{ ...channel, memberIds: [HUMAN_ID] }]), 'いないため'],
+  [
+    'behind the channel history boundary',
+    () => void (channels.list = [{ ...channel, historyAfterSeq: proposalMessage.seq }]),
+    '作業範囲の変更前',
+  ],
+])('does not send from the queue when the question is %s', async (_name, arrange, reason) => {
+  indexChoiceMessage(proposalMessage);
+  arrange();
+  const send = vi.spyOn(chatApi, 'sendChoice');
+  expect(await sendChoice(request(), true)).toBe(false);
+  expect(send).not.toHaveBeenCalled();
+  expect(String(toast.notifyError.mock.calls[0]?.[0])).toContain(reason);
 });

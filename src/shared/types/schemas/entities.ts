@@ -114,6 +114,7 @@ export const agentTemplateSchema = {
 } satisfies Schema<AgentTemplate>;
 
 export const channelSchema = {
+  historyAfterSeq: optional(number),
   isLobby: boolean,
   id: string,
   name: string,

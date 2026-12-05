@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useAllAgents } from '@/features/agents';
 import { useChannelActivities, useChannelQueue } from '@/features/runtime';
 import { channelMark } from '@/shared/lib/channelIcon';
@@ -12,7 +13,7 @@ import { t } from '../i18n';
 import styles from './ChannelHeader.module.css';
 
 /** チャンネルヘッダー: #名前（アイコンがあれば # の代わりに出す）・話題・作業中の表示と停止・編集・メンバーパネルの開閉 */
-export function ChannelHeader({ channel }: { channel: Channel }) {
+export function ChannelHeader({ channel, extraActions }: { channel: Channel; extraActions?: ReactNode }) {
   const membersOpen = useMemberPanelOpen();
   return (
     <header className={styles.header}>
@@ -20,7 +21,9 @@ export function ChannelHeader({ channel }: { channel: Channel }) {
         <span className={styles.hash} aria-hidden="true">
           {channelMark(channel)}
         </span>
-        {channel.name}
+        <span className={styles.titleName} title={channel.name}>
+          {channel.name}
+        </span>
       </h1>
       {channel.topic && <span className={styles.separator} aria-hidden="true" />}
       <p className={styles.topic} title={channel.topic || undefined}>
@@ -28,6 +31,7 @@ export function ChannelHeader({ channel }: { channel: Channel }) {
       </p>
       <WorkingStatus channelId={channel.id} />
       <div className={styles.actions}>
+        {extraActions}
         <ChannelStatisticsButton key={channel.id} channel={channel} />
         <IconButton label={t('editChannel')} onClick={() => openChannelEditor(channel.id)}>
           <Icon name="edit" />

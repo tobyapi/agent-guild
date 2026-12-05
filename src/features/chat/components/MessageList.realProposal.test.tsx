@@ -124,8 +124,8 @@ it('sends "@Claude B. ..." once from a real unanswered v1.0.14 proposal and then
   expect(labels).toEqual(['A. AIで自動確認できる所まで', 'B. コードチェックだけで区切る', 'C. いったん止める']);
   expect(choicesOf(proposal).every((button) => !button.disabled)).toBe(true);
 
-  const sent = humanMessage('@Claude B. コードチェックだけで区切る');
-  const send = vi.spyOn(chatApi, 'send').mockResolvedValue(sent);
+  const sent = { ...humanMessage('@Claude B. コードチェックだけで区切る'), replyToId: proposal.id };
+  const send = vi.spyOn(chatApi, 'sendChoice').mockResolvedValue(sent);
   // 連打・A のあとの別の選択肢でも送るのは1回だけ
   // 送信が1回で済むのは、押したあとボタンが無効になるから。送信中の重ね押しを止める仕組みは choiceStore.test.ts で確かめている
   fireEvent.click(screen.getByRole('button', { name: 'B. コードチェックだけで区切る' }));
@@ -134,7 +134,7 @@ it('sends "@Claude B. ..." once from a real unanswered v1.0.14 proposal and then
   await act(() => Promise.resolve());
   await waitFor(() => expect(useChoiceStore.getState().sending.c).toBeUndefined());
   expect(send).toHaveBeenCalledTimes(1);
-  expect(send).toHaveBeenCalledWith('c', '@Claude B. コードチェックだけで区切る', []);
+  expect(send).toHaveBeenCalledWith('c', proposal.id, 'B. コードチェックだけで区切る');
 
   setLog([proposal, sent]);
   view.rerender(<MessageList channel={channel} />);
