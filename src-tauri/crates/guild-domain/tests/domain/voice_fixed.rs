@@ -33,7 +33,6 @@ fn voice_without_styles_keeps_usual_voice_and_shared_rules() {
     let text = voice_section(&person(&[]));
     assert!(text.contains("基本の性格・口調で応答してください"));
     assert!(!text.contains("### 選んだ文体"));
-    assert!(!text.contains("### 見た目"));
     for selected in [&[][..], &["mivg", "hs0y", "o24l"][..]] {
         let text = prompt(selected);
         for rule in [
@@ -41,6 +40,9 @@ fn voice_without_styles_keeps_usual_voice_and_shared_rules() {
             "コード・コマンド・URL・引用・数値・固有名を保つ",
             "tasks・notify・a2ui・skill-usage",
             "ユーザーの台詞・行動・内心を代筆しない",
+            "文体をいくつ使っても、返答を不要に長くしない",
+            "### 見た目（専用構文）",
+            "表示のためのスキル登録やツール実行は不要",
         ] {
             assert_eq!(text.matches(rule).count(), 1, "{rule}");
         }

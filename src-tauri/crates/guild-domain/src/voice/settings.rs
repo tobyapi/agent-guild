@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use unicode_normalization::UnicodeNormalization;
 
 use super::catalog::{voice_modes, VoiceGroup};
@@ -13,13 +14,24 @@ pub struct VoiceSettings {
 #[derive(Deserialize, Default)]
 #[serde(default)]
 struct StoredVoice {
-    mode: Option<String>,
-    styles: Vec<String>,
+    mode: Value,
+    styles: Value,
 }
 
 impl From<StoredVoice> for VoiceSettings {
     fn from(stored: StoredVoice) -> Self {
-        normalize_voice(stored.mode.as_deref(), stored.styles)
+        match &stored.mode {
+            Value::Null => Self::from_stored(None, stored.styles),
+            Value::String(mode) => Self::from_stored(Some(mode), stored.styles),
+            _ => Self::default(),
+        }
+    }
+}
+
+impl VoiceSettings {
+    /// 保存済みの文体は文字列の配列として読み、型が壊れていれば未選択にする。
+    pub fn from_stored(mode: Option<&str>, styles: Value) -> Self {
+        normalize_voice(mode, serde_json::from_value(styles).unwrap_or_default())
     }
 }
 

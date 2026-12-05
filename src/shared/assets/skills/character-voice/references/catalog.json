@@ -55,6 +55,27 @@
       "group": "structure"
     },
     {
+      "id": "rwrm",
+      "title": "舞台台詞",
+      "aliases": [
+        "戯曲化"
+      ],
+      "usage": "自分の動作を添える台詞",
+      "card": "modes/rwrm.md",
+      "group": "structure"
+    },
+    {
+      "id": "f368",
+      "title": "断片的な会話",
+      "aliases": [
+        "切り返しの会話",
+        "断片場面"
+      ],
+      "usage": "動作と短い台詞",
+      "card": "modes/f368.md",
+      "group": "structure"
+    },
+    {
       "id": "hs0y",
       "title": "隠喩の語り",
       "aliases": [
@@ -119,16 +140,6 @@
       "group": "rhetoric"
     },
     {
-      "id": "rwrm",
-      "title": "舞台台詞",
-      "aliases": [
-        "戯曲化"
-      ],
-      "usage": "自分の動作を添える台詞",
-      "card": "modes/rwrm.md",
-      "group": "performance"
-    },
-    {
       "id": "o24l",
       "title": "割り込む本音",
       "aliases": [
@@ -137,17 +148,6 @@
       ],
       "usage": "心の声",
       "card": "modes/o24l.md",
-      "group": "performance"
-    },
-    {
-      "id": "f368",
-      "title": "断片的な会話",
-      "aliases": [
-        "切り返しの会話",
-        "断片場面"
-      ],
-      "usage": "動作と短い台詞",
-      "card": "modes/f368.md",
       "group": "performance"
     },
     {

@@ -48,10 +48,10 @@ def build_prompt(character, selected, surface):
             card = (REFERENCES / mode['card']).read_text(encoding='utf-8')
             operation = card.split('## 会話で実行する操作\n', 1)[1].split('\n## ', 1)[0].strip()
             sections.append(f"### {mode['title']}\n\n{operation}")
-        if surface == 'agent-guild':
-            sections.append((REFERENCES / 'appearance.md').read_text(encoding='utf-8').strip())
     else:
         sections.append('基本の性格・口調で答える。')
+    if surface == 'agent-guild':
+        sections.append((REFERENCES / 'appearance.md').read_text(encoding='utf-8').strip())
     return '\n\n'.join(sections) + '\n'
 
 

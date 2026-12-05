@@ -24,14 +24,14 @@ fn voice_reads_a_legacy_v9_row_and_saves_only_the_remaining_styles() {
             rusqlite::params![
                 "口数は少ないが、仕事の質には妥協しない。",
                 "です・ます調で、要点は箇条書きで整理する。",
-                r#"["eoo8","o24l","mivg","em6k","hs0y","mivg"]"#,
+                r#"["eoo8","o24l","rwrm","mivg","f368","hs0y","rwrm"]"#,
                 agent.id.as_str(),
             ],
         )
     }).unwrap();
     let repository = SqliteAgentRepository::new(db.clone());
     let mut loaded = repository.get(&agent.id).unwrap().unwrap();
-    assert_eq!(loaded.voice.styles, styles(&["o24l", "mivg", "hs0y"]));
+    assert_eq!(loaded.voice.styles, styles(&["o24l", "rwrm", "hs0y"]));
     assert_eq!(loaded.personality, "口数は少ないが、仕事の質には妥協しない。");
     assert_eq!(loaded.tone, "です・ます調で、要点は箇条書きで整理する。");
     repository.update(&loaded).unwrap();
@@ -46,6 +46,15 @@ fn voice_reads_a_legacy_v9_row_and_saves_only_the_remaining_styles() {
     loaded.voice.styles.clear();
     repository.update(&loaded).unwrap();
     assert_eq!(repository.list().unwrap()[0].voice, VoiceSettings::default());
+
+    db.with(|conn| {
+        conn.execute(
+            "UPDATE agents SET voice_mode='fixed', voice_styles_json=?1 WHERE id=?2",
+            rusqlite::params![r#"["mivg",null]"#, agent.id.as_str()],
+        )
+    })
+    .unwrap();
+    assert_eq!(repository.get(&agent.id).unwrap().unwrap().voice, VoiceSettings::default());
     drop((repository, db));
     std::fs::remove_dir_all(dir).unwrap();
 }

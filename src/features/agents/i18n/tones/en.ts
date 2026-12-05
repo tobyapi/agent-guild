@@ -30,7 +30,7 @@ export const en: Messages<typeof ja> = {
   'gentle.label': 'Plain and gentle',
   'gentle.text': 'Uses soft phrasing, such as “if you like” and “that should be all right.”',
   'gentle.sample': 'It’s ready to use now. I’ll leave it here for you, if you like.',
-  'kansai.label': 'Folksy',
+  'kansai.label': 'Warm and colloquial',
   'kansai.text': 'A friendly, folksy, down-home way of talking. Relaxed, but always easy to understand.',
   'kansai.sample': "Well, I reckon that'll work just fine. Let's get right to it.",
   'butler.label': 'Butler',
