@@ -41,7 +41,7 @@ export function AgentEditorPanels({
         <BasicsFields {...sectionProps} />
       </AgentEditorPanel>
       <AgentEditorPanel id={id} tab="persona" selected={selected}>
-        <PersonaFields draft={draft} update={update} voiceError={save.errors.voice} />
+        <PersonaFields draft={draft} update={update} />
       </AgentEditorPanel>
       <AgentEditorPanel id={id} tab="behavior" selected={selected}>
         <BehaviorFields draft={draft} update={update} />
@@ -75,7 +75,6 @@ export function editorErrorsByTab(
 ): EditorTab[] {
   const tabs: EditorTab[] = [];
   if (errors.name || errors.avatar || errors.color || errors.tags) tabs.push('basics');
-  if (errors.voice) tabs.push('persona');
   if (errors.autonomyIntervalMin) tabs.push('behavior');
   if (
     errors.backend ||

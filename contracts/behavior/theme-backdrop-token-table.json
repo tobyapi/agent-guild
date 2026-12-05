@@ -783,7 +783,7 @@
     },
     {
       "file": "src/features/agents/model/validation.ts",
-      "line": 77,
+      "line": 60,
       "expression": "color: draft.color,"
     },
     {
@@ -17527,7 +17527,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:77",
+          "name": "src/features/agents/model/validation.ts:60",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -17537,7 +17537,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 77,
+              "line": 60,
               "expression": "color: draft.color,"
             }
           ],
@@ -33771,7 +33771,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:77",
+          "name": "src/features/agents/model/validation.ts:60",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -33781,7 +33781,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 77,
+              "line": 60,
               "expression": "color: draft.color,"
             }
           ],
@@ -48615,7 +48615,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:77",
+          "name": "src/features/agents/model/validation.ts:60",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -48625,7 +48625,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 77,
+              "line": 60,
               "expression": "color: draft.color,"
             }
           ],
@@ -63459,7 +63459,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:77",
+          "name": "src/features/agents/model/validation.ts:60",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -63469,7 +63469,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 77,
+              "line": 60,
               "expression": "color: draft.color,"
             }
           ],
@@ -79703,7 +79703,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:77",
+          "name": "src/features/agents/model/validation.ts:60",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -79713,7 +79713,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 77,
+              "line": 60,
               "expression": "color: draft.color,"
             }
           ],
@@ -94547,7 +94547,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:77",
+          "name": "src/features/agents/model/validation.ts:60",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -94557,7 +94557,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 77,
+              "line": 60,
               "expression": "color: draft.color,"
             }
           ],

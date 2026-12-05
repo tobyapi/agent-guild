@@ -13,7 +13,7 @@ fn choices_rule_has_one_sample_block_in_the_output_rules() {
     let history = history();
     let job = task_job(&history);
     for subject in ["haru", "kaname"] {
-        let (system, _) = build(subject, "off", Language::Ja, &history[..3], &job, None);
+        let (system, _) = build(subject, &[], Language::Ja, &history[..3], &job, None);
         assert_eq!(system.matches("```a2ui\n").count(), 1, "{subject}");
         let rules = &system[system.find("## 出力のルール").unwrap()..];
         assert!(rules.contains("人間に2〜5択を尋ねる最終返答"), "{subject}");

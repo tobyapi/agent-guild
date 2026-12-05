@@ -1,7 +1,5 @@
 // エージェントの入力の検証と AgentInput への変換（docs/design.md §2 入力規則。正はサーバの validation）。
-import { normalizeVoice, voiceProblem } from '@/shared/lib/voice';
-import type { VoiceProblem } from '@/shared/lib/voice';
-import { tVoice } from '../i18n/voice';
+import { normalizeVoice } from '@/shared/lib/voice';
 import { checkAvatar } from '@/shared/lib/avatar';
 import { isHexColor } from '@/shared/lib/colors';
 import { checkAccessProgram, checkEffort, withAccessProgram, withEffort } from '@/shared/lib/models';
@@ -16,19 +14,9 @@ import { rolePermissions, toolsEnabled, toolsRequested } from '@/shared/lib/perm
 import type { AgentTemplate } from '@/shared/types/domain';
 
 export type AgentField =
-  | 'voice'
-  | 'name'
-  | 'avatar'
-  | 'color'
-  | 'tags'
-  | 'backend'
-  | 'effort'
-  | 'accessProgram'
-  | 'permissions'
-  | 'autonomyIntervalMin';
+  'name' | 'avatar' | 'color' | 'tags' | 'backend' | 'effort' | 'accessProgram' | 'permissions' | 'autonomyIntervalMin';
 
 const AGENT_FIELDS: readonly AgentField[] = [
-  'voice',
   'name',
   'avatar',
   'color',
@@ -49,14 +37,9 @@ export interface ValidationContext {
 export type DraftResult =
   { ok: true; input: AgentInput } | { ok: false; errors: AgentErrors; optionErrors: Record<string, string> };
 
-function voiceError(problem: VoiceProblem | null): string | null {
-  return problem === null ? null : tVoice(problem);
-}
-
 function fieldErrors(draft: AgentDraft, ctx: ValidationContext): AgentErrors {
   const backend = ctx.backends.find((candidate) => candidate.id === draft.backend);
   const entries: Array<[AgentField, string | null]> = [
-    ['voice', voiceError(voiceProblem(draft.voice))],
     ['name', checkMemberName(draft.name, ctx.takenNames)],
     ['avatar', checkAvatar(draft.avatar)],
     ['color', isHexColor(draft.color) ? null : tBrain('chooseColor')],

@@ -1,4 +1,4 @@
 interface:
-  display_name: "キャラクター会話・27文体"
-  short_description: "性格と会話に合う文体を返答ごとに自動で選ぶ"
-  default_prompt: "$character-voice 性格・一人称・普段の口調を保ち、会話に合う表現を自動で選んで。強度は弱。"
+  display_name: "キャラクターの会話"
+  short_description: "選んだ文体を毎回の返答で使う"
+  default_prompt: "$character-voice 性格と口調を保ち、指定した文体を毎回すべて使って。"

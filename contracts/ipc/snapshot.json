@@ -50,8 +50,7 @@
       "createdAt": 1793320000000,
       "deletedAt": null,
       "voice": {
-        "mode": "auto",
-        "intensity": "weak"
+        "styles": []
       }
     },
     {
@@ -91,8 +90,7 @@
       "createdAt": 1793320001000,
       "deletedAt": null,
       "voice": {
-        "mode": "auto",
-        "intensity": "weak"
+        "styles": []
       }
     },
     {
@@ -134,8 +132,7 @@
       "createdAt": 1793320002000,
       "deletedAt": 1793325000000,
       "voice": {
-        "mode": "auto",
-        "intensity": "weak"
+        "styles": []
       }
     }
   ],

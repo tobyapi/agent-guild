@@ -1,7 +1,7 @@
-//! キャラクターの会話文体。文体名と規則は同梱スキルを正とする。
+//! 会話の文体と、内蔵スキルが持つカタログ。
 
 mod catalog;
 mod settings;
 
-pub use catalog::{appearance_guide, mode_card, selection_guide, voice_modes, VoiceMode};
-pub use settings::{migrate_stored_voice, normalize_voice, VoiceIntensity, VoiceSettings};
+pub use catalog::{mode_card, runtime_guide, voice_modes, VoiceGroup, VoiceMode};
+pub use settings::{legacy_voice_mode, normalize_voice, VoiceSettings};

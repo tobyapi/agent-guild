@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { applyLanguage, currentLanguage } from '@/shared/i18n';
 import { personalities } from './personalities';
 import {
   appendPresetText,
@@ -80,10 +81,35 @@ describe('プリセットの表', () => {
     expect(headings).toEqual([presetGroupLabel('character')]);
   });
 
+  it.each(['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko'] as const)('%s の追加プリセットに翻訳がある', (language) => {
+    const previous = currentLanguage();
+    try {
+      applyLanguage(language);
+      const personality = findPreset(personalities(), 'sarcastic');
+      const additions = tones().filter(({ id }) => id === 'rural' || id === 'urban');
+      expect(personalities()).toHaveLength(21);
+      expect(tones()).toHaveLength(21);
+      expect(personality?.text).toBeTruthy();
+      expect(additions).toHaveLength(2);
+      for (const preset of [personality!, ...additions]) {
+        expect(preset.label).toBeTruthy();
+        expect(preset.text).toBeTruthy();
+        if (language !== 'ja') {
+          const original = findPreset([...PERSONALITIES, ...TONES], preset.id);
+          expect(preset.label).not.toBe(original?.label);
+          expect(preset.text).not.toBe(original?.text);
+        }
+      }
+      expect(additions.every((preset) => preset.sample.trim() !== '')).toBe(true);
+    } finally {
+      applyLanguage(previous);
+    }
+  });
+
   it('キャラクターは性格と話し方で同じ id・label の対になっている', () => {
     const pair = ({ id, label }: AnyPreset) => [id, label];
     expect(inGroup(PERSONALITIES, 'character').map(pair)).toEqual(inGroup(TONES, 'character').map(pair));
-    expect(inGroup(PERSONALITIES, 'character').length).toBeGreaterThan(0);
+    expect(inGroup(PERSONALITIES, 'character')).toHaveLength(7);
   });
 });
 

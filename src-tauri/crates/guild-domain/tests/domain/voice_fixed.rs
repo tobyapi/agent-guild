@@ -1,80 +1,50 @@
-//! 会話の文体「指定」（fixed）: 保存値の規則と、選んだ文体を毎回すべて使わせる指示文。
+//! 選択された文体の順序と、共通ルール付きのシステムプロンプト。
 
-use guild_domain::prompt::{voice_section, VoiceGuide};
-use guild_domain::voice::{appearance_guide, migrate_stored_voice, normalize_voice, voice_modes, VoiceSettings};
+use guild_domain::prompt::voice_section;
+use guild_domain::voice::voice_modes;
 
-use super::voice::{person, prompt, styles};
-
-#[test]
-fn voice_fixed_keeps_order_drops_duplicates_and_needs_known_styles() {
-    let fixed = |ids: &[&str]| VoiceSettings { mode: "指定".to_owned(), styles: styles(ids), ..Default::default() };
-    let saved = normalize_voice(fixed(&["mivg", "em6k", "mivg"])).unwrap();
-    assert_eq!((saved.mode.as_str(), saved.styles.clone()), ("fixed", styles(&["mivg", "em6k"])));
-    assert_eq!(migrate_stored_voice(saved.clone()), saved, "正しい指定は読み込みでも変えない");
-    assert_eq!(normalize_voice(fixed(&[])).unwrap_err().field(), Some("voice"), "1つもなければ保存できない");
-    assert_eq!(normalize_voice(fixed(&["mivg", "走り書き"])).unwrap_err().field(), Some("voice"), "id 以外は不可");
-    assert_eq!(migrate_stored_voice(fixed(&[])).mode, "auto");
-    let auto = VoiceSettings { mode: "auto".to_owned(), styles: styles(&["mivg"]), ..Default::default() };
-    assert!(normalize_voice(auto).unwrap().styles.is_empty(), "auto / off では指定を持たない");
-    let all: Vec<String> = voice_modes().into_iter().map(|mode| mode.id).collect();
-    let every = VoiceSettings { mode: "fixed".to_owned(), styles: all.clone(), ..Default::default() };
-    assert_eq!(normalize_voice(every).unwrap().styles, all, "上限はない");
-}
+use super::voice::{person, prompt};
 
 #[test]
-fn voice_styles_are_omitted_from_json_unless_fixed() {
-    let auto = serde_json::to_value(VoiceSettings::default()).unwrap();
-    assert_eq!(auto, serde_json::json!({ "mode": "auto", "intensity": "weak" }));
-    let fixed = VoiceSettings { mode: "fixed".to_owned(), styles: styles(&["mivg"]), ..Default::default() };
-    let value = serde_json::to_value(&fixed).unwrap();
-    assert_eq!(value["styles"], serde_json::json!(["mivg"]));
-    assert_eq!(serde_json::from_value::<VoiceSettings>(value).unwrap(), fixed);
-}
-
-/// 指定では選んだ文体だけを選んだ順に並べ、毎回すべて使わせる。auto の「一つだけ」「報告では演技しない」は入れない
-#[test]
-fn voice_fixed_requires_every_chosen_style_in_every_reply() {
-    let text = prompt("fixed");
+fn voice_uses_every_chosen_style_in_every_reply_in_order() {
+    let selected = ["mivg", "hs0y", "o24l"];
+    let text = prompt(&selected);
     assert!(text.contains("性格: 控えめな司書") && text.contains("口調: 一人称は私。丁寧語"));
-    assert!(text.contains("保存設定は「指定」です。下の指定文体を、毎回の返答で必ず全部使ってください。"));
-    assert!(text.contains("### 指定文体（3個。毎回すべて使う）\n- 走り書き: 答えを先頭に"));
-    let list = text.split("毎回すべて使う）\n").nth(1).unwrap().split("### ").next().unwrap();
-    let titles: Vec<&str> = list.lines().map(|line| line.split(':').next().unwrap()).collect();
-    assert_eq!(titles, ["- 走り書き", "- 隠喩の語り", "- 割り込む本音"], "選んだ順");
+    assert!(text.contains("毎回の返答で以下の文体をすべて使い、語彙や構文で特徴が分かるように"));
+    let list = text.split_once("- 走り書き").unwrap().1;
+    assert!(list.find("- 隠喩の語り").unwrap() < list.find("- 割り込む本音").unwrap());
+    assert!(text.contains("- 走り書き: 答えを先頭に"));
+    assert!(text.contains("- 割り込む本音: 自分の短い内心を括弧に入れ"));
     for mode in voice_modes() {
         assert!(!text.contains(&mode.id));
-        let chosen = ["mivg", "hs0y", "o24l"].contains(&mode.id.as_str());
-        assert_eq!(text.contains(&format!("- {}: ", mode.title)), chosen, "{}", mode.title);
+        assert_eq!(
+            text.matches(&format!("- {}: ", mode.title)).count(),
+            usize::from(selected.contains(&mode.id.as_str()))
+        );
     }
-    for kept in [
-        "指定文体を一つも省かずに全部使う",
-        "作業の報告・調査結果・レビューや判定・手順説明・作業の相談への回答でも省かない",
-        "コード・コマンド・URL・引用・数値・固有名など正確さが要る箇所はそのまま保ち",
-        "tasks・notify・a2ui・skill-usage",
-        "名前・一人称・性格・口調・関係性は保ち",
-        "強度は指定文体すべてに適用する",
-        ":t[",
-        "\n- 禁止: ",
-    ] {
-        assert!(text.contains(kept), "{kept}");
-    }
-    for auto_only in ["一つを選んで", "普段の口調のまま答えてよい", "### 文体の候補", "手順やコードの部分"]
+    for obsolete in ["保存された強度", "一つを選んで", "報告では演技しない", "### 文体の候補"]
     {
-        assert!(!text.contains(auto_only), "{auto_only}");
+        assert!(!text.contains(obsolete), "{obsolete}");
     }
-    let full = voice_section(&person("fixed"), VoiceGuide::Full);
-    assert!(full.contains("毎回の返答で必ず全部使ってください") && full.contains(&appearance_guide()));
-    assert!(full.contains("- 走り書き: ") && !full.contains("- 否定列挙: "));
 }
 
-/// auto と off の節は「指定」を足しても変わらない（文体の並びを持っていても無視する）
 #[test]
-fn voice_auto_and_off_ignore_styles() {
-    for mode in ["auto", "off"] {
-        let plain = voice_section(&person(mode), VoiceGuide::Compact);
-        let mut with_styles = person(mode);
-        with_styles.voice.styles = styles(&["mivg"]);
-        assert_eq!(voice_section(&with_styles, VoiceGuide::Compact), plain, "{mode}");
-        assert!(!plain.contains("指定文体"), "{mode}");
+fn voice_without_styles_keeps_usual_voice_and_shared_rules() {
+    let text = voice_section(&person(&[]));
+    assert!(text.contains("基本の性格・口調で応答してください"));
+    assert!(!text.contains("### 選んだ文体"));
+    for selected in [&[][..], &["mivg", "hs0y", "o24l"][..]] {
+        let text = prompt(selected);
+        for rule in [
+            "内容は正確に伝え",
+            "コード・コマンド・URL・引用・数値・固有名を保つ",
+            "tasks・notify・a2ui・skill-usage",
+            "ユーザーの台詞・行動・内心を代筆しない",
+            "文体をいくつ使っても、返答を不要に長くしない",
+            "### 見た目（専用構文）",
+            "表示のためのスキル登録やツール実行は不要",
+        ] {
+            assert_eq!(text.matches(rule).count(), 1, "{rule}");
+        }
     }
 }

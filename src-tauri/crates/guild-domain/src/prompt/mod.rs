@@ -23,7 +23,7 @@ mod safeguards;
 mod skills;
 mod voice;
 mod worktree;
-pub use voice::{voice_section, VoiceGuide, VOICE_GUIDE};
+pub use voice::voice_section;
 
 pub use conversation::{
     build_conversation_prompt, ConsultSource, HISTORY_LIMIT, MESSAGE_CHAR_LIMIT, PROGRESS_LIMIT, RECENT_CHANNEL_LIMIT,
@@ -89,7 +89,7 @@ pub fn build_system_prompt_with_global(ctx: &PromptContext<'_>, instructions: &s
     let sections = [
         language::section(ctx.language),
         persona::section(ctx.agent),
-        voice::section(ctx.agent),
+        voice_section(ctx.agent),
         global_instructions_section(instructions),
         answering::work_section(ctx),
         answering::manager_reply_section(ctx),

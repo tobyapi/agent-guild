@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use guild_application::ports::AgentRepository;
-use guild_domain::voice::{VoiceIntensity, VoiceSettings};
+use guild_domain::voice::VoiceSettings;
 use rusqlite::Connection;
 
 use super::{saved_agent, temp_dir};
@@ -13,47 +13,49 @@ fn styles(ids: &[&str]) -> Vec<String> {
 }
 
 #[test]
-fn voice_constraints_reject_unknown_modes_and_preserve_intensity() {
+fn voice_reads_a_legacy_v9_row_and_saves_only_the_remaining_styles() {
     let dir = temp_dir("voice-persistence");
     let path = dir.join("guild.db");
     let db = Arc::new(Database::open(&path).unwrap());
-    let mut agent = saved_agent(&db, "voice-agent", "ミナ", 1);
-    assert_eq!(agent.voice, VoiceSettings::default());
-    agent.voice = VoiceSettings { mode: "045".to_owned(), intensity: VoiceIntensity::Medium, styles: vec![] };
-    assert!(SqliteAgentRepository::new(db.clone()).update(&agent).is_err());
-    agent.voice.mode = "auto".into();
-    SqliteAgentRepository::new(db.clone()).update(&agent).unwrap();
-    drop(db);
-    let db = Arc::new(Database::open(&path).unwrap());
+    let agent = saved_agent(&db, "voice-agent", "ミナ", 1);
+    db.with(|conn| {
+        conn.execute(
+            "UPDATE agents SET personality=?1, tone=?2, voice_mode='fixed', voice_intensity='strong', voice_styles_json=?3 WHERE id=?4",
+            rusqlite::params![
+                "口数は少ないが、仕事の質には妥協しない。",
+                "です・ます調で、要点は箇条書きで整理する。",
+                r#"["eoo8","o24l","rwrm","mivg","f368","hs0y","rwrm"]"#,
+                agent.id.as_str(),
+            ],
+        )
+    }).unwrap();
     let repository = SqliteAgentRepository::new(db.clone());
-    assert_eq!(repository.get(&agent.id).unwrap().unwrap().voice.mode, "auto");
-    assert_eq!(repository.get(&agent.id).unwrap().unwrap().voice.intensity, VoiceIntensity::Medium);
-    agent.voice = VoiceSettings::default();
-    repository.update(&agent).unwrap();
-    assert_eq!(repository.list().unwrap()[0].voice.mode, "auto");
+    let mut loaded = repository.get(&agent.id).unwrap().unwrap();
+    assert_eq!(loaded.voice.styles, styles(&["o24l", "rwrm", "hs0y"]));
+    assert_eq!(loaded.personality, "口数は少ないが、仕事の質には妥協しない。");
+    assert_eq!(loaded.tone, "です・ます調で、要点は箇条書きで整理する。");
+    repository.update(&loaded).unwrap();
     drop((repository, db));
-    std::fs::remove_dir_all(dir).unwrap();
-}
 
-#[test]
-fn fixed_voice_keeps_the_chosen_styles_in_order_and_needs_at_least_one() {
-    let dir = temp_dir("voice-fixed");
-    let path = dir.join("guild.db");
     let db = Arc::new(Database::open(&path).unwrap());
     let repository = SqliteAgentRepository::new(db.clone());
-    let mut agent = saved_agent(&db, "fixed-agent", "ミナ", 1);
-    agent.voice = VoiceSettings { mode: "fixed".to_owned(), intensity: VoiceIntensity::Strong, styles: vec![] };
-    assert!(repository.update(&agent).is_err(), "指定なのに文体が空なら DB でも拒否する");
-    agent.voice.styles = styles(&["o24l", "mivg", "hs0y"]);
-    repository.update(&agent).unwrap();
-    let mut auto = agent.clone();
-    auto.voice = VoiceSettings { mode: "auto".to_owned(), styles: styles(&["mivg"]), ..Default::default() };
-    assert!(repository.update(&auto).is_err(), "自動で文体の並びを持つ行は作れない");
+    let saved = repository.get(&agent.id).unwrap().unwrap();
+    assert_eq!(saved.voice, loaded.voice);
+    assert_eq!(saved.personality, loaded.personality);
+    assert_eq!(saved.tone, loaded.tone);
+    loaded.voice.styles.clear();
+    repository.update(&loaded).unwrap();
+    assert_eq!(repository.list().unwrap()[0].voice, VoiceSettings::default());
+
+    db.with(|conn| {
+        conn.execute(
+            "UPDATE agents SET voice_mode='fixed', voice_styles_json=?1 WHERE id=?2",
+            rusqlite::params![r#"["mivg",null]"#, agent.id.as_str()],
+        )
+    })
+    .unwrap();
+    assert_eq!(repository.get(&agent.id).unwrap().unwrap().voice, VoiceSettings::default());
     drop((repository, db));
-    let db = Arc::new(Database::open(&path).unwrap());
-    let saved = SqliteAgentRepository::new(db.clone()).get(&agent.id).unwrap().unwrap();
-    assert_eq!(saved.voice, agent.voice);
-    drop(db);
     std::fs::remove_dir_all(dir).unwrap();
 }
 
@@ -89,24 +91,21 @@ fn a_version_8_database_is_upgraded_once_without_losing_agents() {
     drop(v8_database(&path));
     let db = Arc::new(Database::open(&path).unwrap());
     let agents = SqliteAgentRepository::new(db.clone()).list().unwrap();
-    let summary: Vec<_> = agents
-        .iter()
-        .map(|a| (a.id.as_str().to_owned(), a.name.clone(), a.voice.mode.clone(), a.voice.intensity, a.tags.clone()))
-        .collect();
+    let summary: Vec<_> = agents.iter().map(|a| (a.id.as_str().to_owned(), a.name.clone(), a.tags.clone())).collect();
     let tags = vec!["作業者".to_owned(), "z".to_owned()];
     assert_eq!(
         summary,
         vec![
-            ("a".to_owned(), "ミナ".to_owned(), "auto".to_owned(), VoiceIntensity::Medium, tags.clone()),
-            ("b".to_owned(), "ハル".to_owned(), "off".to_owned(), VoiceIntensity::Strong, tags.clone()),
-            ("c".to_owned(), "ソラ".to_owned(), "auto".to_owned(), VoiceIntensity::Weak, tags),
+            ("a".to_owned(), "ミナ".to_owned(), tags.clone()),
+            ("b".to_owned(), "ハル".to_owned(), tags.clone()),
+            ("c".to_owned(), "ソラ".to_owned(), tags),
         ],
         "同じ作成時刻は rowid の順（移行前の順番）のまま"
     );
     assert!(agents.iter().all(|a| a.voice.styles.is_empty()));
     assert_eq!(agents[0].backend_options["effort"], "high");
     let mut fixed = agents[1].clone();
-    fixed.voice = VoiceSettings { mode: "fixed".to_owned(), styles: styles(&["mivg", "em6k"]), ..fixed.voice };
+    fixed.voice = VoiceSettings { styles: styles(&["mivg", "o24l"]) };
     SqliteAgentRepository::new(db.clone()).update(&fixed).unwrap();
     drop(db);
 
@@ -118,7 +117,7 @@ fn a_version_8_database_is_upgraded_once_without_losing_agents() {
         "SELECT count(*)=3 FROM actors WHERE kind='agent'",
         "SELECT count(*)=6 FROM agent_tags",
         "SELECT count(*)=3 FROM skills",
-        "SELECT voice_styles_json='[\"mivg\",\"em6k\"]' FROM agents WHERE id='b'",
+        "SELECT voice_styles_json='[\"mivg\",\"o24l\"]' FROM agents WHERE id='b'",
     ] {
         assert!(conn.query_row(sql, [], |r| r.get::<_, bool>(0)).unwrap(), "{sql}");
     }

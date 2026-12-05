@@ -1,62 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import cases from '../../../contracts/behavior/voice.json';
-import {
-  DEFAULT_VOICE,
-  migrateStoredVoice,
-  migrateStoredVoiceMode,
-  normalizeVoice,
-  resolveVoiceMode,
-  voiceProblem,
-  VOICE_MODES,
-} from './voice';
+import { DEFAULT_VOICE, normalizeVoice, VOICE_MODES } from './voice';
 
-describe('会話文体の選択', () => {
-  it.each(cases)('$input を $expected に解決する', ({ input, expected }) => {
-    expect(resolveVoiceMode(input)).toBe(expected);
+describe('会話文体の読み込み', () => {
+  it.each(cases)('$input → $expected', ({ input, expected }) => {
+    const normalized = normalizeVoice(input);
+    expect(normalized).toEqual({ styles: expected });
+    expect(normalizeVoice(normalized)).toEqual(normalized);
   });
-  it('内部IDと文体名ではモードを選択できず、旧保存値は自動へ移る', () => {
-    expect(VOICE_MODES).toHaveLength(27);
-    for (const mode of VOICE_MODES) {
-      for (const key of [mode.id, mode.title, ...mode.aliases]) {
-        expect(resolveVoiceMode(key)).toBeNull();
-        expect(migrateStoredVoiceMode(key)).toBe('auto');
-      }
-    }
-    expect(migrateStoredVoiceMode('off')).toBe('off');
-    expect(migrateStoredVoiceMode('fixed')).toBe('fixed');
-    expect(DEFAULT_VOICE).toEqual({ mode: 'auto', intensity: 'weak' });
-  });
-});
 
-describe('会話文体の指定', () => {
-  it('選んだ順を保ち、重複は最初だけ残す。上限はない', () => {
-    const voice = { mode: '指定', intensity: 'strong' as const, styles: ['mivg', ' em6k ', 'mivg'] };
-    expect(voiceProblem(voice)).toBeNull();
-    expect(normalizeVoice(voice)).toEqual({ mode: 'fixed', intensity: 'strong', styles: ['mivg', 'em6k'] });
+  it('未保存はいつもの口調にする', () => {
+    expect(normalizeVoice()).toEqual(DEFAULT_VOICE);
+    expect(DEFAULT_VOICE).toEqual({ styles: [] });
+  });
+
+  it('カタログの文体をすべて送っても、組み立ては最初の1つだけ残す', () => {
+    expect(VOICE_MODES).toHaveLength(18);
+    expect(VOICE_MODES.filter((mode) => mode.group === 'structure')).toHaveLength(7);
+    expect(VOICE_MODES.filter((mode) => mode.group === 'rhetoric')).toHaveLength(6);
+    expect(VOICE_MODES.filter((mode) => mode.group === 'performance')).toHaveLength(5);
     const all = VOICE_MODES.map((mode) => mode.id);
-    expect(normalizeVoice({ mode: 'fixed', intensity: 'weak', styles: all }).styles).toEqual(all);
-  });
-  it('1つもないとき・一覧にない文体は保存できない', () => {
-    expect(voiceProblem({ mode: 'fixed', intensity: 'weak' })).toBe('noStyles');
-    expect(voiceProblem({ mode: 'fixed', intensity: 'weak', styles: [] })).toBe('noStyles');
-    expect(voiceProblem({ mode: 'fixed', intensity: 'weak', styles: ['mivg', '走り書き'] })).toBe('unknownStyle');
-    expect(voiceProblem({ mode: '045', intensity: 'weak' })).toBe('invalid');
-  });
-  it('自動・いつもの口調では文体の並びを送らない', () => {
-    expect(normalizeVoice({ mode: 'auto', intensity: 'medium', styles: ['mivg'] })).toEqual({
-      mode: 'auto',
-      intensity: 'medium',
-    });
-    expect(voiceProblem({ mode: 'off', intensity: 'weak', styles: ['unknown'] })).toBeNull();
-  });
-  it('読み込み時: 正しい指定はそのまま、壊れた指定と旧値は自動へ（強度は保つ）', () => {
-    const fixed = { mode: 'fixed', intensity: 'medium' as const, styles: ['hs0y', 'mivg'] };
-    expect(migrateStoredVoice(fixed)).toEqual(fixed);
-    expect(migrateStoredVoice({ mode: 'fixed', intensity: 'strong', styles: [] })).toEqual({
-      mode: 'auto',
-      intensity: 'strong',
-    });
-    expect(migrateStoredVoice({ mode: '045', intensity: 'strong' })).toEqual({ mode: 'auto', intensity: 'strong' });
-    expect(migrateStoredVoice(undefined)).toEqual(DEFAULT_VOICE);
+    expect(normalizeVoice({ styles: all }).styles).toHaveLength(12);
   });
 });

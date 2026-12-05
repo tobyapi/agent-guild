@@ -11,7 +11,7 @@ mod upgrade9;
 mod validate;
 
 use super::{schema, OpenError};
-use guild_domain::voice::{normalize_voice, VoiceSettings};
+use guild_domain::voice::legacy_voice_mode;
 use identity::{classify, Generation};
 use rusqlite::{functions::FunctionFlags, Connection, OpenFlags, TransactionBehavior};
 use std::{
@@ -74,7 +74,7 @@ fn convert(path: &Path, backup: &Path, root: &Path) -> Result<()> {
     db.execute("ATTACH DATABASE ?1 AS legacy", [source::uri(backup)?])?;
     db.create_scalar_function("legacy_voice_mode", 1, FunctionFlags::SQLITE_DETERMINISTIC, |ctx| {
         let mode = ctx.get::<Option<String>>(0)?.unwrap_or_else(|| "auto".to_owned());
-        Ok(normalize_voice(VoiceSettings { mode, ..VoiceSettings::default() }).ok().map(|voice| voice.mode))
+        Ok(legacy_voice_mode(&mode))
     })?;
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
     if !matches!(classify(&tx)?, Generation::Legacy) {

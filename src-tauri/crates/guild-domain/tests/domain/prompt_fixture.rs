@@ -9,15 +9,15 @@ use guild_domain::locale::Language;
 use guild_domain::message::{Message, MessageKind};
 use guild_domain::profile::Profile;
 use guild_domain::prompt::{build_conversation_prompt, build_system_prompt, PromptContext};
-use guild_domain::voice::{VoiceIntensity, VoiceSettings};
+use guild_domain::voice::VoiceSettings;
 
 use super::support::{agent, backend, by, channel, message};
 
-fn agents(voice: &str) -> Vec<Agent> {
+fn agents(styles: &[&str]) -> Vec<Agent> {
     let mut haru = agent("haru", "worker", "ハル");
     haru.personality = "落ち着いた職人肌".to_owned();
     haru.tone = "一人称は私。丁寧語".to_owned();
-    haru.voice = VoiceSettings { mode: voice.to_owned(), intensity: VoiceIntensity::Weak, styles: vec![] };
+    haru.voice = VoiceSettings { styles: styles.iter().map(|id| (*id).to_owned()).collect() };
     let mut kaname = agent("kaname", "manager", "カナメ");
     kaname.voice = haru.voice.clone();
     vec![kaname, haru, agent("sora", "worker", "ソラ"), agent("logica", "expert", "ロジカ")]
@@ -101,24 +101,16 @@ pub fn report_job(history: &[Message]) -> JobSpec {
     }
 }
 
-/// 固定入力のエージェント（文体の設定込み）
-pub fn member(subject: &str, voice: &str) -> Agent {
-    let Some(person) = agents(voice).into_iter().find(|a| a.id.as_str() == subject) else {
-        panic!("{subject} がいません");
-    };
-    person
-}
-
 /// subject の視点で (システム, 会話) を作る
 pub fn build(
     subject: &str,
-    voice: &str,
+    styles: &[&str],
     language: Language,
     history: &[Message],
     job: &JobSpec,
     delegation: Option<&Delegation>,
 ) -> (String, String) {
-    let agents = agents(voice);
+    let agents = agents(styles);
     let backends = vec![backend("claude")];
     let lobby = channel("c1", &["me", "kaname", "haru", "sora"]);
     let me = Profile::default();

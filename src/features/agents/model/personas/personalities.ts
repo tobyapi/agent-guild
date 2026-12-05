@@ -17,6 +17,7 @@ const ENTRIES = [
   { id: 'ideas' },
   { id: 'perfectionist' },
   { id: 'easygoing' },
+  { id: 'sarcastic' },
   // キャラクター（ラノベ・漫画・アニメの女性キャラクター風の類型）。話し方にも同じ id・label の対がある
   { id: 'tsundere', group: 'character' },
   { id: 'ojousama', group: 'character' },

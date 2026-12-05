@@ -17,6 +17,8 @@ const ENTRIES = [
   { id: 'kansai' },
   { id: 'butler' },
   { id: 'samurai' },
+  { id: 'rural' },
+  { id: 'urban' },
   // キャラクター（ラノベ・漫画・アニメの女性キャラクター風の類型）。性格にも同じ id・label の対がある
   { id: 'tsundere', group: 'character' },
   { id: 'ojousama', group: 'character' },
