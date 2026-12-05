@@ -1,4 +1,4 @@
-/* 会話の文体「指定」の文体一覧。ラベルとヘルプの文字は Field.module.css に合わせる */
+/* 会話の文体の選択欄。ラベルとヘルプの文字は Field.module.css に合わせる */
 .styles {
   display: grid;
   gap: var(--space-2);

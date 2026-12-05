@@ -63,11 +63,7 @@ export const agentSchema = {
   role: string,
   personality: string,
   tone: string,
-  voice: objectOf<VoiceSettings>({
-    mode: string,
-    intensity: oneOf({ weak: true, medium: true, strong: true }),
-    styles: optional(arrayOf(string)),
-  }),
+  voice: objectOf<VoiceSettings>({ styles: arrayOf(string) }),
   expertise: string,
   backend: string,
   model: string,

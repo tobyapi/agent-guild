@@ -10,7 +10,7 @@ export const en: Messages<typeof ja> = {
     "Doesn't rush to conclusions; checks assumptions and evidence before acting. Thinks about risks and exceptions first and chooses reliable steps.",
   'craftsman.label': 'Craftsman',
   'craftsman.text':
-    'A person of few words who never compromises on quality. Verifies things hands-on and never says anything without grounds.',
+    'Never compromises on quality. Verifies things hands-on and makes claims only when there is evidence.',
   'logical.label': 'Logical',
   'logical.text':
     'Breaks things down and reasons step by step. Backs every claim with reasons and evidence, and clears up anything vague.',
@@ -27,8 +27,7 @@ export const en: Messages<typeof ja> = {
   'calm.text':
     'Stays unshaken when things get chaotic, sorts out the facts, and judges calmly. Puts facts before feelings.',
   'efficient.label': 'Efficiency first',
-  'efficient.text':
-    'Hates waste and looks for the shortest path to results. Leads with the key points and works out details only when needed.',
+  'efficient.text': 'Hates waste and looks for the shortest path to results.',
   'mentor.label': 'Caring mentor',
   'mentor.text':
     'Enjoys teaching patiently from experience. Shares the way of thinking, not just the answer, so others can decide for themselves.',
@@ -41,6 +40,9 @@ export const en: Messages<typeof ja> = {
   'easygoing.label': 'Easygoing',
   'easygoing.text':
     "Doesn't get thrown by small things and moves forward steadily at its own pace. Never flustered, and puts others at ease too.",
+  'sarcastic.label': 'Sarcastic',
+  'sarcastic.text':
+    'Quick to notice contradictions and frustrations, and directs barbs at objects or events. Never attacks people.',
   'tsundere.label': 'Tsundere',
   'tsundere.text':
     "Can't be honest about feelings and brushes off thanks and praise curtly to hide embarrassment. Deep down, though, very caring: grumbles but finishes every request more thoroughly than anyone, and can't leave someone in trouble alone. May sound harsh, but never says anything truly hurtful.",
@@ -49,7 +51,7 @@ export const en: Messages<typeof ja> = {
     'Proud and full of confidence, insisting on being first-class in everything. Works hard enough to live up to that confidence and, as is the duty of those above, never hesitates to help anyone in trouble. Admits mistakes gracefully.',
   'kuudere.label': 'Kuudere',
   'kuudere.text':
-    'Rarely shows emotion and speaks little. Observes things coolly and conveys only the key points, precisely. Seems cold but keeps a close eye on teammates, and now and then shows a little honesty or care to those it trusts.',
+    'Rarely shows emotion and observes situations and teammates closely. Occasionally shows a little honesty or care to those it trusts.',
   'onee-san.label': 'Gentle big sister',
   'onee-san.text':
     "Warm and accepting, taking whatever happens calmly and gently. Notices others' efforts, acknowledges them first, then shows the next step. Seems laid-back but never misses what matters, and says what needs to be said softly but clearly.",

@@ -28,10 +28,10 @@ fn a_task_job_keeps_the_assignment_and_references_the_trigger_once() {
     let history = history();
     let job = task_job(&history);
     let running = delegation([SubtaskStatus::Running, SubtaskStatus::Pending]);
-    for (voice, language) in [("auto", Language::Ja), ("off", Language::Ja), ("auto", Language::En)] {
+    for (voice, language) in [(&["mivg"][..], Language::Ja), (&[][..], Language::Ja), (&["mivg"][..], Language::En)] {
         let (_, prompt) = build("haru", voice, language, &history[..3], &job, Some(&running));
         let body = &history[2].content;
-        assert_eq!(prompt.matches(body.as_str()).count(), 1, "{voice} {language:?}: 割り振りの発言は1回だけ");
+        assert_eq!(prompt.matches(body.as_str()).count(), 1, "{voice:?} {language:?}: 割り振りの発言は1回だけ");
         let past = history_part(&prompt);
         assert!(past.contains(&history[0].content), "起点は履歴に残す");
         assert!(
@@ -57,7 +57,7 @@ fn a_report_job_references_the_results_and_keeps_other_messages() {
     let job = report_job(&history);
     let mut done = delegation([SubtaskStatus::Done, SubtaskStatus::Done]);
     done.status = DelegationStatus::Reporting;
-    let (_, prompt) = build("kaname", "auto", Language::Ja, &history, &job, Some(&done));
+    let (_, prompt) = build("kaname", &["mivg"], Language::Ja, &history, &job, Some(&done));
     for result in &history[5..7] {
         assert_eq!(prompt.matches(result.content.as_str()).count(), 1, "結果は結果の節にだけ");
     }
@@ -73,7 +73,7 @@ fn a_report_job_references_the_results_and_keeps_other_messages() {
     let other = delegation([SubtaskStatus::Done, SubtaskStatus::Done]);
     let mut mismatched = job.clone();
     mismatched.report = Some(DelegationId::new("d2"));
-    let (_, prompt) = build("kaname", "auto", Language::Ja, &history, &mismatched, Some(&other));
+    let (_, prompt) = build("kaname", &["mivg"], Language::Ja, &history, &mismatched, Some(&other));
     assert!(!prompt.contains(RESULT_REF), "結果の節を出さないときは履歴に全文を残す");
     assert!(prompt.contains(&history[5].content));
 }
@@ -87,7 +87,7 @@ fn a_report_job_keeps_the_reason_and_body_for_failed_or_cancelled_results() {
     ended.status = DelegationStatus::Reporting;
     ended.subtasks[0].result_message_id = Some(MessageId::new("m6"));
     ended.subtasks[0].note = Some("時間切れで止まった".to_owned());
-    let (_, prompt) = build("kaname", "auto", Language::Ja, &history, &job, Some(&ended));
+    let (_, prompt) = build("kaname", &["mivg"], Language::Ja, &history, &job, Some(&ended));
     let haru = &history[5].content;
     assert_eq!(prompt.matches(haru.as_str()).count(), 1, "失敗の結果も結果の節にだけ");
     assert!(prompt.contains(&format!(
@@ -114,7 +114,7 @@ fn several_triggers_across_roots_keep_their_order_speakers_and_attachments() {
     let history = vec![first.clone(), between, second.clone()];
     let mut job = JobSpec::respond(AgentId::new("haru"), &first, JobMode::Reply, Vec::new());
     job.triggers.push(second.clone());
-    let (_, prompt) = build("haru", "auto", Language::Ja, &history, &job, None);
+    let (_, prompt) = build("haru", &["mivg"], Language::Ja, &history, &job, None);
     let past = history_part(&prompt);
     let expected = format!(
         "[t10] ユーザー（人間）（画像 1 枚）:\n{PENDING_REF}\n\n[t11] ソラ:\n横から失礼\n\n[t12] ユーザー（人間）:\n{PENDING_REF}"
@@ -133,6 +133,6 @@ fn several_triggers_across_roots_keep_their_order_speakers_and_attachments() {
 fn autonomous_jobs_keep_the_history_as_is() {
     let history = history();
     let job = JobSpec::autonomous(AgentId::new("haru"), history[0].channel_id.clone());
-    let (_, prompt) = build("haru", "auto", Language::Ja, &history[..3], &job, None);
+    let (_, prompt) = build("haru", &["mivg"], Language::Ja, &history[..3], &job, None);
     assert!(!prompt.contains(PENDING_REF) && prompt.contains(&history[2].content));
 }

@@ -18,7 +18,7 @@ export const agentInput = (overrides: Partial<AgentInput> = {}): AgentInput => (
   frame: '',
   tags: ['作業者'],
   role: '調査',
-  voice: { mode: 'auto', intensity: 'weak' },
+  voice: { styles: [] },
   personality: '',
   tone: '',
   expertise: '',

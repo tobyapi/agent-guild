@@ -1,36 +1,22 @@
 ---
 name: character-voice
-description: AIキャラクターの性格・口調と会話の目的に応じて27の話し方を自動選択する。口調設計、ロールプレイ、継続したチャット、短いリアクションに使う。基本の人格と必要な情報を保って応答する。
+description: 選んだ文体を毎回の返答に使う。性格・口調を保ったまま、18文体から組み立て・ことばの技・演出を組み合わせる。
 ---
 
 # キャラクターの会話
 
-相手の発言へ、会話に合う話し方で返答する。キャラクターの名前、一人称、関係性、知識を維持し、表現だけを調整する。
+[文体の一覧](references/catalog.md)と[組み合わせ方](references/selection.md)を読み、指定された文体のカードを参照する。指定された文体を毎回すべて使い、語彙や構文で特徴が分かるようにする。指定がなければ普段の口調で答える。
 
-## 選ぶ
-
-1. [自動選択の判断基準](references/selection.md)を読み、先に返答の目的と必要な情報を決める。
-2. [27文体の一覧](references/catalog.md)から性格・口調と合う文体を一つまで選び、該当カードを読む。普段の口調のまま返してもよい。
-3. [会話の実行規約](references/runtime.md)と[見た目の判断](references/appearance.md)に従う。表示も発言ごとに選ぶ。
-
-既定の強度は「弱」。選んだ文体は今回の返答だけに使い、次の返答では状況を見直す。文体の内部IDを会話の指示に用いない。
-
-## 会話に合わせる
-
-自分のキャラクターの返答だけを書く。問答記録・舞台台詞・断片的な会話・聞き手との関係発覚でも、実際のユーザーの台詞・動作・正体を代筆しない。複数役の台本を頼まれた場合に限り両役を書く。
-
-感情音の応答は短いリアクションに使う。新情報への質問には必要な答えを添える。強度「強」でも返答を不要に長くしない。
-
-[使い分けと会話例](references/examples.md)には、質問への応答とリアクションの例を載せている。
+[共通ルール](references/runtime.md)を守る。装飾は[見た目の判断](references/appearance.md)に従う。[会話例](references/examples.md)で組み合わせを確認できる。
 
 ## 検索と持ち運び
 
-Python があれば、文体一覧の検索と自動選択用の指示文の表示ができる。
+Python で一覧を検索し、使う文体を指定して指示文を出力できる。
 
 ```powershell
-python scripts/voice_modes.py list 会話
-python scripts/voice_modes.py prompt --character '一人称は私。控えめで丁寧な司書。'
-python scripts/voice_modes.py prompt --surface agent-guild --character '一人称は私。明るい案内役。'
+python scripts/voice_modes.py list 組み立て
+python scripts/voice_modes.py prompt --character '一人称は私。控えめで丁寧な司書。' --style 中立の報告 --style 用語ほどき
+python scripts/voice_modes.py prompt --surface agent-guild --style 割り込む本音
 ```
 
-コマンドは標準出力へ表示するだけ。`--surface` の既定は `plain`。agent-guild では同梱された判断基準を各AIへ直接渡すため、個別のスキル登録は不要。
+コマンドは標準出力へ表示する。表示先の既定は `plain`。agent-guild のエージェント設定では、選んだ文体の指示をアプリが渡す。
