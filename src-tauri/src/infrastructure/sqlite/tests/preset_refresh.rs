@@ -119,6 +119,32 @@ fn refresh_preserves_each_unmatched_or_blank_field_verbatim() {
 }
 
 #[test]
+fn refresh_updates_the_legacy_english_kansai_tone_without_adding_styles() {
+    let db = super::memory();
+    let repo = SqliteAgentRepository::new(db.clone());
+    let texts = snapshot();
+    let replacement = &pair(&texts.tones, "kansai", "en").replacement;
+    let legacy = "A friendly, folksy, down-home way of talking. Relaxed, but always easy to understand.";
+    let edited = format!("{legacy} Uses clipped sentences.");
+    let cases = [("legacy", legacy, replacement.as_str()), ("edited", edited.as_str(), edited.as_str())];
+
+    for (id, original, _) in cases {
+        let mut agent = saved_agent(&db, id, id, 1);
+        agent.tone = original.into();
+        repo.update(&agent).unwrap();
+    }
+
+    for _ in 0..2 {
+        db.refresh_persona_presets().unwrap();
+        for (id, _, expected) in cases {
+            let agent = repo.get(&AgentId::new(id)).unwrap().unwrap();
+            assert_eq!(agent.tone, expected, "{id}");
+            assert!(agent.voice.styles.is_empty(), "{id}");
+        }
+    }
+}
+
+#[test]
 fn a_failed_refresh_rolls_back_prior_row_updates() {
     let db = super::memory();
     let repo = SqliteAgentRepository::new(db.clone());
