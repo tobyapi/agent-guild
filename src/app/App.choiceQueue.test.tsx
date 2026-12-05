@@ -123,14 +123,16 @@ it('prefills and sends the question quote from Other while retaining the draft a
   click(card('詳細な比較').getByRole('button', { name: /そのほか/ }));
   await advance(500);
 
-  expect(composer.value).toMatch(/^@ハル\n\n> .* の質問「.*詳細な比較.*」への返事:\n\n前に書いた返事です$/u);
+  expect(composer.value).toMatch(
+    /^@ハル\n\n> .* の質問「.*詳細な比較.*」への返事: （選択肢: A\. 案その1 \/ B\. 案その2）\n\n前に書いた返事です$/u,
+  );
   expect(document.activeElement).toBe(composer);
   fireEvent.keyDown(composer, { key: 'Enter' });
   await advance(15_000);
 
   const log = await finish(invoke('list_messages', { channelId: 'channel-lobby', beforeSeq: null, limit: 20 }));
   const reply = log.find((message) => message.authorId === 'me' && message.content.endsWith('前に書いた返事です'));
-  expect(reply?.content).toContain('」への返事:');
+  expect(reply?.content).toContain('」への返事: （選択肢: A. 案その1 / B. 案その2）');
   expect(reply?.replyToId).toBeNull();
   expect(queueButton().getAttribute('aria-label')).toBe('あとで答える（未回答 1 件）');
 });

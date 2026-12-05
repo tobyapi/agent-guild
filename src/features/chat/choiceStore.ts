@@ -8,7 +8,7 @@ import { notifyError } from '@/shared/ui';
 import type { Agent, Message } from '@/shared/types/domain';
 import { chatApi } from './api';
 import { requestMention } from './composerRequests';
-import { labelProblem } from './model/a2uiChoices';
+import { CHOICE_LABEL_MAX, labelProblem } from './model/a2uiChoices';
 import { choiceSource, findActiveProposal, readChoiceView } from './model/choiceRead';
 import { useChoiceQueueStore } from './choiceQueueStore';
 import { receiveMessage, useChatStore } from './store';
@@ -79,6 +79,17 @@ function checkedChoice(
   return { agent, labels: question.labels };
 }
 
+// 引用した質問や選択肢から、別のエージェントを呼ばない。
+function neutralizeMentions(text: string): string {
+  return text.replace(/[@＠﹫]/gu, '$& ');
+}
+
+function quoteChoiceLabel(label: string): string {
+  const characters = Array.from(neutralizeMentions(label));
+  if (characters.length <= CHOICE_LABEL_MAX) return characters.join('');
+  return `${characters.slice(0, CHOICE_LABEL_MAX - 1).join('')}…`;
+}
+
 /**
  * 「そのほか」: 送らずに、そのチャンネルの入力欄へ「@今の名前 」を用意する（アプリが付けるボタン。AI の出力からは作らない）。
  * 押せる条件は選択肢と同じ（送信中・押せない提案では何もしない）。用意できたら true
@@ -95,8 +106,8 @@ export function startOtherReply(target: ChoiceTarget, fromQueue = false): boolea
   const quote = question
     ? `> ${t('queueOtherQuote', {
         time: formatDateTime(question.createdAt),
-        // 引用した質問中のメンションから、別のエージェントを呼ばない。
-        summary: question.summary.replace(/[@＠﹫]/gu, '$& ') || t('queueQuestion'),
+        summary: neutralizeMentions(question.summary) || t('queueQuestion'),
+        choices: checked.labels.map(quoteChoiceLabel).join(' / '),
       })}`
     : undefined;
   return requestMention(target.channelId, { author: checked.agent, everyone, quote });

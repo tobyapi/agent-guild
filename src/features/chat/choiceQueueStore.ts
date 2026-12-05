@@ -42,24 +42,45 @@ export const useChoiceQueueStore = create<ChoiceQueueState>()(() => ({
   status: 'idle',
 }));
 
-function summarizeQuestion(beforeBlock: string): string {
+export function summarizeQuestion(beforeBlock: string): string {
   const limit = 220;
-  let summary = '';
-  for (const paragraph of beforeBlock.split(/\r?\n[ \t]*\r?\n/u).reverse()) {
-    const text = paragraph
-      .replace(/^[ \t]*(?:#{1,6}[ \t]+|>+[ \t]*|[-+*][ \t]+|\d+\.[ \t]+)/gmu, '')
-      .replace(/!?\[([^\]\n]*)\]\([^\n)]*\)/gu, '$1')
-      .replace(/(\*{1,3}|_{1,3}|~~|`+)([^\n]+?)\1/gu, '$2')
-      .replace(/[ \t]+#+[ \t]*$/gmu, '')
-      .replace(/\s+/gu, ' ')
-      .trim();
-    if (!text) continue;
-    const characters = Array.from(summary ? `${text} ${summary}` : text);
-    if (characters.length > limit) {
-      const tail = characters.slice(1 - limit).join('');
-      return summary || `…${tail.trimStart()}`;
-    }
-    summary = characters.join('');
+  const paragraphs = beforeBlock
+    .split(/\r?\n[ \t]*\r?\n/u)
+    .map((paragraph) => ({
+      isList: paragraph
+        .trim()
+        .split(/\r?\n/u)
+        .every((line) => /^[ \t]*(?:[-+*]|\d+\.)[ \t]+/u.test(line)),
+      text: paragraph
+        .replace(/^[ \t]*(?:#{1,6}[ \t]+|>+[ \t]*|[-+*][ \t]+|\d+\.[ \t]+)/gmu, '')
+        .replace(/!?\[([^\]\n]*)\]\([^\n)]*\)/gu, '$1')
+        .replace(/(\*{1,3}|_{1,3}|~~|`+)([^\n]+?)\1/gu, '$2')
+        .replace(/[ \t]+#+[ \t]*$/gmu, '')
+        .replace(/\s+/gu, ' ')
+        .trim(),
+    }))
+    .filter(({ text }) => text);
+
+  // 末尾に選択肢の説明が並ぶときは、その前の問いに先に字数を使う。
+  const prose = paragraphs.findLastIndex(({ isList }) => !isList);
+  const start = prose === -1 ? paragraphs.length - 1 : prose;
+  let summary = paragraphs[start]?.text ?? '';
+  const characters = Array.from(summary);
+  if (characters.length > limit)
+    return `…${characters
+      .slice(1 - limit)
+      .join('')
+      .trimStart()}`;
+
+  for (const { text } of paragraphs.slice(start + 1)) {
+    const next = `${summary} ${text}`;
+    if (Array.from(next).length > limit) return summary;
+    summary = next;
+  }
+  for (const { text } of paragraphs.slice(0, start).reverse()) {
+    const next = `${text} ${summary}`;
+    if (Array.from(next).length > limit) break;
+    summary = next;
   }
   return summary;
 }

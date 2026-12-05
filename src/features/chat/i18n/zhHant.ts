@@ -98,7 +98,7 @@ export const zhHant: Messages<typeof ja> = {
   queueFilter: '問題狀態',
   queuePending: '未回答',
   queueQuestion: '選擇題',
-  queueOtherQuote: '回覆 {time} 的問題「{summary}」：',
+  queueOtherQuote: '回覆 {time} 的問題「{summary}」：（選項：{choices}）',
   queueGoToChannel: '在頻道中查看',
   queueDismiss: '關閉',
   queueEmptyPending: '沒有未回答的問題',

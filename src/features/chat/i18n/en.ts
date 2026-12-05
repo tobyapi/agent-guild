@@ -101,7 +101,7 @@ export const en: Messages<typeof ja> = {
   queueFilter: 'Question status',
   queuePending: 'Unanswered',
   queueQuestion: 'Question with choices',
-  queueOtherQuote: 'Reply to the question from {time}: “{summary}”',
+  queueOtherQuote: 'Reply to the question from {time}: “{summary}” (Choices: {choices})',
   queueGoToChannel: 'View in channel',
   queueDismiss: 'Dismiss',
   queueEmptyPending: 'No unanswered questions',

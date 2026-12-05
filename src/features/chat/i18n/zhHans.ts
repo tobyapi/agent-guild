@@ -98,7 +98,7 @@ export const zhHans: Messages<typeof ja> = {
   queueFilter: '问题状态',
   queuePending: '未回答',
   queueQuestion: '选择题',
-  queueOtherQuote: '回复 {time} 的问题「{summary}」：',
+  queueOtherQuote: '回复 {time} 的问题「{summary}」：（选项：{choices}）',
   queueGoToChannel: '在频道中查看',
   queueDismiss: '关闭',
   queueEmptyPending: '没有未回答的问题',

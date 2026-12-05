@@ -3,7 +3,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MESSAGE_PAGE_MAX } from '@/shared/lib/limits';
 import { chatApi } from './api';
 import { readChoiceQueuePreferences } from './choiceQueuePersistence';
-import { closeQueuedQuestion, loadChoiceQueue, pickedAnswer, useChoiceQueueStore } from './choiceQueueStore';
+import {
+  closeQueuedQuestion,
+  loadChoiceQueue,
+  pickedAnswer,
+  summarizeQuestion,
+  useChoiceQueueStore,
+} from './choiceQueueStore';
 import { humanMessage, message, SAMPLE_LABELS } from './model/choiceFixtures.test-support';
 
 vi.mock('@/features/agents', () => ({ getAllAgents: () => [{ id: 'agent-a', name: '白竜2' }] }));
@@ -23,6 +29,31 @@ beforeEach(() => {
   restart();
 });
 afterEach(() => vi.restoreAllMocks());
+
+it('keeps the question before three long choice explanations in one list paragraph', () => {
+  const question = 'どれで進める？';
+  const list = ['A. 調査だけ', 'B. 設計まで', 'C. ここで止める']
+    .map((label) => `- **${label}**: ${'説明'.repeat(35)}`)
+    .join('\r\n');
+  expect(summarizeQuestion([question, list].join('\r\n\r\n'))).toBe(question);
+});
+
+it('keeps whole list paragraphs after the question as long as they fit', () => {
+  const question = 'どれで進める？';
+  const first = 'A. 調査だけ';
+  const second = 'B. 設計まで ' + '説明'.repeat(110);
+  expect(summarizeQuestion([question, `- ${first}`, `- ${second}`].join('\n\n'))).toBe(`${question} ${first}`);
+});
+
+it('keeps the end of an overlong single paragraph with a leading ellipsis', () => {
+  const tail = '📋'.repeat(219);
+  expect(summarizeQuestion('長い前置き' + tail)).toBe(`…${tail}`);
+});
+
+it('keeps a paragraph of exactly 220 characters without an ellipsis', () => {
+  const paragraph = '📋'.repeat(220);
+  expect(summarizeQuestion(paragraph)).toBe(paragraph);
+});
 
 it('restores pending, answered and closed questions from storage even when the answer is on a different page', async () => {
   const old = message({ seq: 1 });

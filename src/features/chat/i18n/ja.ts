@@ -98,7 +98,7 @@ export const ja = {
   queueFilter: '質問の状態',
   queuePending: '未回答',
   queueQuestion: '選択肢の質問',
-  queueOtherQuote: '{time} の質問「{summary}」への返事:',
+  queueOtherQuote: '{time} の質問「{summary}」への返事: （選択肢: {choices}）',
   queueGoToChannel: 'チャンネルで見る',
   queueDismiss: '閉じる',
   queueEmptyPending: '未回答の質問はありません',
