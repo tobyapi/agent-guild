@@ -58,6 +58,11 @@ impl Database {
         Ok(Self { conn: Mutex::new(conn) })
     }
 
+    /// The data-directory lock is held until the caller records completion.
+    pub(crate) fn refresh_persona_presets(&self) -> Result<(), DbError> {
+        self.with(super::persona_presets::refresh)
+    }
+
     /// 一貫したコピーを path に作る（VACUUM INTO。path にファイルがあってはいけない）
     pub fn export_to(&self, path: &Path) -> Result<(), DbError> {
         let target = path.to_string_lossy().into_owned();

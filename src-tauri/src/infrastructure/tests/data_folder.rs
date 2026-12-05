@@ -17,7 +17,7 @@ fn the_marker_identifies_guild_data() {
     let dir = TempDir::new("marker");
     assert_eq!(read_marker(&dir.0), MarkerState::Missing);
     write_marker(&dir.0).unwrap();
-    assert_eq!(read_marker(&dir.0), MarkerState::Valid);
+    assert_eq!(read_marker(&dir.0), MarkerState::Valid { persona_presets_refreshed: false });
     fs::write(dir.0.join("guild-data.json"), r#"{ "app": "other", "layoutVersion": 1 }"#).unwrap();
     assert_eq!(read_marker(&dir.0), MarkerState::Foreign);
     fs::write(dir.0.join("guild-data.json"), r#"{ "app": "agent-guild", "layoutVersion": 9 }"#).unwrap();

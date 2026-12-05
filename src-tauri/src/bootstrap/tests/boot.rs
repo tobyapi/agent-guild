@@ -26,7 +26,7 @@ fn the_default_folder_is_created_and_marked() {
     let root = TempDir::new("default");
     let data = root.0.join("guild");
     let opened = open(&paths(data.clone(), StorageSource::Default)).unwrap();
-    assert_eq!(read_marker(&data), MarkerState::Valid);
+    assert_eq!(read_marker(&data), MarkerState::Valid { persona_presets_refreshed: true });
     assert!(data.join("guild.db").exists() && data.join(".lock").exists());
     drop(opened);
     assert!(open(&paths(data, StorageSource::Default)).is_ok(), "2回目も開ける");
@@ -104,4 +104,47 @@ fn startup_pins_the_data_root_and_rejects_linked_workspaces() {
     fs::create_dir_all(data.join("agents/a1")).unwrap();
     symlink(&outside, data.join("agents/a1/work")).unwrap();
     assert_eq!(reason(&paths(data, StorageSource::Settings)), Some(BootReason::Corrupt));
+}
+
+#[test]
+fn an_existing_data_folder_refreshes_presets_only_on_first_startup() {
+    use std::sync::Arc;
+
+    use guild_application::ports::AgentRepository;
+
+    use crate::bootstrap::seed::run_once;
+    use crate::infrastructure::clock::SystemClock;
+    use crate::infrastructure::data_dir::write_marker;
+    use crate::infrastructure::ids::UuidGenerator;
+    use crate::infrastructure::sqlite::{Database, SqliteAgentRepository, SqliteGuildStateRepository};
+
+    const OLD_TONE: &str = "正確で丁寧なビジネス敬語。結論を先に述べ、要点は箇条書きで整理する。";
+    const NEW_TONE: &str = "「申し上げます」「いたします」などを使う、改まったビジネス敬語。";
+
+    let root = TempDir::new("persona-refresh-boot");
+    write_marker(&root.0).unwrap();
+    let db = Arc::new(Database::open(&root.0.join("guild.db")).unwrap());
+    run_once(&SqliteGuildStateRepository::new(db.clone()), &UuidGenerator, &SystemClock::new()).unwrap();
+    let repo = SqliteAgentRepository::new(db);
+    let mut agent = repo.list().unwrap().remove(0);
+    agent.tone = OLD_TONE.to_owned();
+    repo.update(&agent).unwrap();
+    drop(repo);
+
+    let app_paths = paths(root.0.clone(), StorageSource::Settings);
+    let opened = open(&app_paths).unwrap();
+    let repo = SqliteAgentRepository::new(Arc::new(opened.database));
+    let mut refreshed = repo.get(&agent.id).unwrap().unwrap();
+    agent.tone = NEW_TONE.to_owned();
+    agent.voice.styles.push("iwkf".into());
+    assert_eq!(refreshed, agent);
+    assert_eq!(read_marker(&root.0), MarkerState::Valid { persona_presets_refreshed: true });
+
+    refreshed.tone = OLD_TONE.to_owned();
+    refreshed.voice.styles.clear();
+    repo.update(&refreshed).unwrap();
+    drop((repo, opened.lock));
+    let reopened = open(&app_paths).unwrap();
+    let repo = SqliteAgentRepository::new(Arc::new(reopened.database));
+    assert_eq!(repo.get(&agent.id).unwrap().unwrap(), refreshed);
 }

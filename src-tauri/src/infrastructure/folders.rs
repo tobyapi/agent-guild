@@ -83,8 +83,8 @@ fn folder_state(dir: &Path, current: bool) -> AppResult<FolderState> {
         return Ok(FolderState::Empty);
     }
     Ok(match read_marker(dir) {
-        MarkerState::Valid if current => FolderState::Guild,
-        MarkerState::Valid => database_state(dir),
+        MarkerState::Valid { .. } if current => FolderState::Guild,
+        MarkerState::Valid { .. } => database_state(dir),
         MarkerState::Missing | MarkerState::Foreign => FolderState::Foreign,
         MarkerState::Newer(_) => FolderState::IncompatibleGuild(newer_data()),
         MarkerState::Unreadable(reason) => FolderState::IncompatibleGuild(reason),
