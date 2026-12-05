@@ -5,9 +5,8 @@ import type { Channel } from '@/shared/types/domain';
 import { Button, Icon, notifyError } from '@/shared/ui';
 import { closeQueuedQuestion, type QueuedQuestion } from '../choiceQueueStore';
 import { useChoiceSending, useChoiceStore } from '../choiceStore';
-import { useAuthorResolver } from '../hooks/useAuthorResolver';
 import { t } from '../i18n';
-import { choiceGate } from '../model/choiceRead';
+import type { AuthorView } from '../model/authors';
 import { ChoiceBlock } from './ChoiceBlock';
 import styles from './ChoiceQueue.module.css';
 
@@ -15,24 +14,19 @@ export interface QueueItem {
   channel: Channel;
   question: QueuedQuestion;
   answer: number | null | undefined;
+  author: AuthorView;
 }
 
 export function ChoiceQueueCard({
   channel,
   question,
   answer,
+  author,
   onNavigate,
 }: QueueItem & {
   onNavigate: (question: QueuedQuestion, other: boolean) => void;
 }) {
-  const author = useAuthorResolver()(question.authorId);
   const sending = useChoiceSending(channel.id);
-  const gate = choiceGate(
-    { id: question.messageId, authorId: question.authorId, seq: question.seq },
-    author,
-    channel,
-    question.messageId,
-  );
   const dismiss = () => {
     try {
       if (useChoiceStore.getState().sending[channel.id]) return;
@@ -55,7 +49,7 @@ export function ChoiceQueueCard({
         {answer === undefined ? (
           <ChoiceBlock
             read={{ kind: 'buttons', labels: question.labels }}
-            gate={gate}
+            gate="open"
             channelId={channel.id}
             messageId={question.messageId}
             authorId={question.authorId}

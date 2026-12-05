@@ -25,7 +25,7 @@ export function useMentionRequests(
           composerDrafts.setText(channelId, textarea.value);
         }
         const current = composerDrafts.text(channelId);
-        const next = draftWithMention(current, request.author, request.everyone);
+        const next = draftWithMention(current, request.author, request.everyone, request.quote);
         if (next !== null && !(textarea && typeMention(textarea, current, next))) {
           pendingCaretRef.current = next.length;
           composerDrafts.setText(channelId, next);

@@ -8,6 +8,8 @@ export interface MentionRequest {
   author: MentionTarget;
   /** 削除されていない全エージェント（下書きがすでに相手を呼んでいるかの判定に使う） */
   everyone: readonly MentionTarget[];
+  /** 一覧から答えるときに下書きへ添える、元の質問の引用行 */
+  quote?: string;
 }
 
 type Receiver = (request: MentionRequest) => void;

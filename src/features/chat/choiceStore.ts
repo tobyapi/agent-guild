@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { getAllAgents } from '@/features/agents';
 import { useChannelsStore } from '@/features/channels';
 import { errorMessage } from '@/shared/lib/errors';
+import { formatDateTime } from '@/shared/lib/time';
 import { notifyError } from '@/shared/ui';
 import type { Agent, Message } from '@/shared/types/domain';
 import { chatApi } from './api';
@@ -90,7 +91,15 @@ export function startOtherReply(target: ChoiceTarget, fromQueue = false): boolea
     return false;
   }
   const everyone = getAllAgents().filter((agent) => agent.deletedAt === null);
-  return requestMention(target.channelId, { author: checked.agent, everyone });
+  const question = fromQueue ? useChoiceQueueStore.getState().questions.get(target.messageId) : undefined;
+  const quote = question
+    ? `> ${t('queueOtherQuote', {
+        time: formatDateTime(question.createdAt),
+        // 引用した質問中のメンションから、別のエージェントを呼ばない。
+        summary: question.summary.replace(/[@＠﹫]/gu, '$& ') || t('queueQuestion'),
+      })}`
+    : undefined;
+  return requestMention(target.channelId, { author: checked.agent, everyone, quote });
 }
 
 /** 選択を人間の発言として送る。送れたら true（送信中・押せない状態なら送らずに false） */

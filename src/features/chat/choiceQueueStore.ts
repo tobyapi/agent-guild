@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getAllAgents } from '@/features/agents';
+import { findA2uiBlock } from '@/shared/lib/a2uiBlock';
 import { MESSAGE_PAGE_MAX } from '@/shared/lib/limits';
 import { HUMAN_ID, SYSTEM_ID, type Message } from '@/shared/types/domain';
 import { chatApi } from './api';
@@ -8,7 +9,7 @@ import {
   writeChoiceQueuePreferences,
   type ChoiceQueuePreferences,
 } from './choiceQueuePersistence';
-import { choiceSource, findAnswers, readChoiceView } from './model/choiceRead';
+import { choiceSource, findAnswers, readChoiceBlock } from './model/choiceRead';
 
 export interface QueuedQuestion {
   messageId: string;
@@ -29,7 +30,7 @@ interface QuestionReply {
 interface ChoiceQueueState extends ChoiceQueuePreferences {
   questions: ReadonlyMap<string, QueuedQuestion>;
   replies: ReadonlyMap<string, QuestionReply>;
-  legacyAnswers: ReadonlyMap<string, number>;
+  legacyAnswers: ReadonlyMap<string, number | null>;
   status: 'idle' | 'loading' | 'ready' | 'error';
 }
 
@@ -41,13 +42,36 @@ export const useChoiceQueueStore = create<ChoiceQueueState>()(() => ({
   status: 'idle',
 }));
 
+function summarizeQuestion(beforeBlock: string): string {
+  const limit = 220;
+  let summary = '';
+  for (const paragraph of beforeBlock.split(/\r?\n[ \t]*\r?\n/u).reverse()) {
+    const text = paragraph
+      .replace(/^[ \t]*(?:#{1,6}[ \t]+|>+[ \t]*|[-+*][ \t]+|\d+\.[ \t]+)/gmu, '')
+      .replace(/!?\[([^\]\n]*)\]\([^\n)]*\)/gu, '$1')
+      .replace(/(\*{1,3}|_{1,3}|~~|`+)([^\n]+?)\1/gu, '$2')
+      .replace(/[ \t]+#+[ \t]*$/gmu, '')
+      .replace(/\s+/gu, ' ')
+      .trim();
+    if (!text) continue;
+    const characters = Array.from(summary ? `${text} ${summary}` : text);
+    if (characters.length > limit) {
+      const tail = characters.slice(1 - limit).join('');
+      return summary || `…${tail.trimStart()}`;
+    }
+    summary = characters.join('');
+  }
+  return summary;
+}
+
 export function readQueuedQuestion(message: Message): QueuedQuestion | null {
   if (message.kind !== 'chat' || message.authorId === HUMAN_ID || message.authorId === SYSTEM_ID) return null;
-  const { content, read } = readChoiceView(message, choiceSource(message));
-  if (read?.kind !== 'buttons') return null;
-  const text = content.replace(/\s+/gu, ' ').trim();
-  const characters = Array.from(text);
-  const summary = characters.length > 220 ? characters.slice(0, 220).join('') + '…' : text;
+  const source = choiceSource(message);
+  const found = findA2uiBlock(source);
+  if (found.kind !== 'one') return null;
+  const read = readChoiceBlock(found.block.body, found.block.closed);
+  if (read.kind !== 'buttons') return null;
+  const summary = summarizeQuestion(source.split(/\r?\n/u).slice(0, found.block.start).join('\n'));
   return {
     messageId: message.id,
     channelId: message.channelId,
@@ -112,10 +136,10 @@ export async function loadChoiceQueue(): Promise<void> {
     const { legacyBeforeMs } = preferences;
     const byChannel = await fetchChoiceHistory(legacyBeforeMs);
     const names = new Map(getAllAgents().map((agent) => [agent.id, agent.name]));
-    const legacyAnswers = new Map<string, number>();
+    const legacyAnswers = new Map<string, number | null>();
     for (const descending of byChannel.values()) {
       const answers = findAnswers(descending.reverse(), (id) => names.get(id) ?? '', legacyBeforeMs);
-      for (const [id, picked] of answers) if (picked !== null) legacyAnswers.set(id, picked);
+      for (const [id, picked] of answers) legacyAnswers.set(id, picked);
     }
     useChoiceQueueStore.setState((state) => {
       const messages = Array.from(byChannel.values()).flat();

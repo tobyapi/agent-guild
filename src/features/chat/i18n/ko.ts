@@ -100,6 +100,7 @@ export const ko: Messages<typeof ja> = {
   queueFilter: '질문 상태',
   queuePending: '미답변',
   queueQuestion: '선택지가 있는 질문',
+  queueOtherQuote: '{time}에 받은 질문 「{summary}」에 대한 답변:',
   queueGoToChannel: '채널에서 보기',
   queueDismiss: '닫기',
   queueEmptyPending: '미답변 질문이 없습니다',

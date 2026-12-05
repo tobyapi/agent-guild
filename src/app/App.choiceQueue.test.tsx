@@ -4,8 +4,15 @@ import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { invoke } from '@/shared/api';
 import { advance, bootApp, closeApp, openDialog } from './appFlow.test-support';
 
-beforeAll(bootApp);
-afterAll(closeApp);
+const scroll = vi.fn();
+beforeAll(async () => {
+  Object.defineProperty(Element.prototype, 'scrollIntoView', { value: scroll, configurable: true });
+  await bootApp();
+});
+afterAll(() => {
+  closeApp();
+  Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+});
 
 async function finish<T>(pending: Promise<T>) {
   await advance(400);
@@ -60,21 +67,16 @@ it('keeps two channels’ questions after intervening text and records each butt
   expect(answer?.replyToId).toBe(question?.id);
   expect(answer?.replyToId).toBeTruthy();
 
-  const scroll = vi.fn();
-  Object.defineProperty(Element.prototype, 'scrollIntoView', { value: scroll, configurable: true });
   click(card('配布方法').getByRole('button', { name: 'チャンネルで見る' }));
   await advance(500);
   expect(screen.getByRole('heading', { name: '設計' })).toBeTruthy();
   expect(document.getElementById('message-' + question?.id)?.dataset.highlight).toBe('on');
   expect(scroll).toHaveBeenCalled();
   click(queueButton());
-  click(card('次の勉強会').getByRole('button', { name: /そのほか/ }));
+  click(card('次の勉強会').getByRole('button', { name: 'チャンネルで見る' }));
   await advance(500);
-  const composer = screen.getByRole<HTMLTextAreaElement>('textbox', { name: '#ロビー へのメッセージ' });
-  expect(composer.value).toBe('@ハル ');
-  expect(document.activeElement).toBe(composer);
+  expect(screen.getByRole('heading', { name: 'ロビー' })).toBeTruthy();
   expect(queueButton().getAttribute('aria-label')).toBe('あとで答える（未回答 1 件）');
-  Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
 
   click(queueButton());
   click(card('次の勉強会').getByRole('button', { name: /^閉じる$/ }));
@@ -96,4 +98,49 @@ it('also files a choice sent from the channel under Answered', async () => {
   click(queueButton());
   click(queue().getByRole('button', { name: '回答済み' }));
   expect(card('会場候補').getByText('C. 案その3')).toBeTruthy();
+});
+
+it('shows the question and adjacent context from a long Markdown post in the queue', async () => {
+  click(queue().getByRole('button', { name: '閉じる' }));
+  await finish(
+    invoke('send_message', { channelId: 'channel-lobby', content: '@ハル 詳細な比較を2択で', attachments: [] }),
+  );
+  await advance(15_000);
+  click(queueButton());
+
+  const summary = card('詳細な比較').getByRole('heading').textContent;
+  expect(summary).toContain('2つの案から選んでください。');
+  expect(summary).toContain('当日の問い合わせを確認する担当を決めます。');
+  expect(summary).not.toMatch(/次回の配布方法を|##|\*\*/u);
+  expect(Array.from(summary).length).toBeLessThanOrEqual(220);
+});
+
+it('prefills and sends the question quote from Other while retaining the draft and the pending question', async () => {
+  click(openDialog().querySelector<HTMLButtonElement>('button[aria-label="閉じる"]')!);
+  const composer = screen.getByRole<HTMLTextAreaElement>('textbox', { name: '#ロビー へのメッセージ' });
+  fireEvent.change(composer, { target: { value: '前に書いた返事です' } });
+  click(queueButton());
+  click(card('詳細な比較').getByRole('button', { name: /そのほか/ }));
+  await advance(500);
+
+  expect(composer.value).toMatch(/^@ハル\n\n> .* の質問「.*詳細な比較.*」への返事:\n\n前に書いた返事です$/u);
+  expect(document.activeElement).toBe(composer);
+  fireEvent.keyDown(composer, { key: 'Enter' });
+  await advance(15_000);
+
+  const log = await finish(invoke('list_messages', { channelId: 'channel-lobby', beforeSeq: null, limit: 20 }));
+  const reply = log.find((message) => message.authorId === 'me' && message.content.endsWith('前に書いた返事です'));
+  expect(reply?.content).toContain('」への返事:');
+  expect(reply?.replyToId).toBeNull();
+  expect(queueButton().getAttribute('aria-label')).toBe('あとで答える（未回答 1 件）');
+});
+
+it('removes a deleted author’s pending question from the queue and its badge', async () => {
+  click(queueButton());
+  expect(card('詳細な比較').getByRole('button', { name: 'A. 案その1' })).toBeTruthy();
+  await finish(invoke('delete_agent', { id: 'agent-hal' }));
+  await advance(500);
+
+  expect(queue().getByText('未回答の質問はありません')).toBeTruthy();
+  expect(queueButton().getAttribute('aria-label')).toBe('あとで答える');
 });

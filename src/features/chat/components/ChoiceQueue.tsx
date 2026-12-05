@@ -6,6 +6,8 @@ import { startOtherReply } from '../choiceStore';
 import { useJumpStore } from '../jump';
 import { t } from '../i18n';
 import { loadThroughMessage } from '../store';
+import { useAuthorResolver } from '../hooks/useAuthorResolver';
+import { choiceGate } from '../model/choiceRead';
 import { ChoiceQueueCard, type QueueItem } from './ChoiceQueueCard';
 import styles from './ChoiceQueue.module.css';
 
@@ -13,6 +15,7 @@ export function ChoiceQueueButton() {
   const [open, setOpen] = useState(false);
   const [navigation, setNavigation] = useState<{ question: QueuedQuestion; other: boolean } | null>(null);
   const channels = useChannels();
+  const resolveAuthor = useAuthorResolver();
   const queue = useChoiceQueueStore();
   const byId = new Map(channels.map((channel) => [channel.id, channel]));
   const pending: QueueItem[] = [];
@@ -22,7 +25,10 @@ export function ChoiceQueueButton() {
     const channel = byId.get(question.channelId);
     if (!channel || queue.closed.has(question.messageId)) continue;
     const answer = pickedAnswer(queue, question);
-    const item = { channel, question, answer };
+    const author = resolveAuthor(question.authorId);
+    const target = { id: question.messageId, authorId: question.authorId, seq: question.seq };
+    if (answer === undefined && choiceGate(target, author, channel, target.id) !== 'open') continue;
+    const item = { channel, question, answer, author };
     (answer === undefined ? pending : answered).push(item);
   }
 

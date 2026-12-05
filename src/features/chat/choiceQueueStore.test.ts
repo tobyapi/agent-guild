@@ -31,6 +31,7 @@ it('restores pending, answered and closed questions from storage even when the a
   const later = Array.from({ length: MESSAGE_PAGE_MAX - 1 }, (_, i) => ({
     ...humanMessage('別件'),
     seq: 4 + i,
+    createdAt: 1001 + i,
   }));
   const reply = { ...humanMessage('@改名後 ' + SAMPLE_LABELS[1]), seq: 500, replyToId: old.id };
   const list = vi
@@ -60,4 +61,18 @@ it('infers exact legacy button replies only before the first-load boundary', asy
   const state = useChoiceQueueStore.getState();
   expect(pickedAnswer(state, state.questions.get(answered.id)!)).toBe(0);
   expect(pickedAnswer(state, state.questions.get(pending.id)!)).toBeUndefined();
+});
+
+it('files legacy prose and choices sent before an author rename as answered without a label', async () => {
+  const prose = message({ seq: 1 });
+  const oldName = message({ seq: 3 });
+  const proseReply = { ...humanMessage('来週の予定を見てからにします'), seq: 2, createdAt: 2 };
+  const choiceReply = { ...humanMessage('@以前の名前 ' + SAMPLE_LABELS[0]), seq: 4, createdAt: 4 };
+  vi.spyOn(chatApi, 'choiceActivity').mockResolvedValue([prose, proseReply, oldName, choiceReply]);
+
+  await loadChoiceQueue();
+
+  const state = useChoiceQueueStore.getState();
+  expect(pickedAnswer(state, state.questions.get(prose.id)!)).toBeNull();
+  expect(pickedAnswer(state, state.questions.get(oldName.id)!)).toBeNull();
 });

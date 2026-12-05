@@ -23,6 +23,7 @@ describe('choiceCountOf', () => {
     expect(choiceCountOf(message('1択'))).toBeNull();
     expect(choiceCountOf(message('6択'))).toBeNull();
     expect(choiceCountOf(message('3つ調べて'))).toBeNull();
+    expect(choiceCountOf(message('@ハル\n\n> 「次回を3択で」への返事:\n\n参加人数を見て決めます'))).toBeNull();
     expect(choiceCountOf(message('3択', 'agent'))).toBeNull();
     expect(choiceCountOf(undefined)).toBeNull();
   });
