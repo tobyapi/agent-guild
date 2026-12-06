@@ -102,6 +102,7 @@ fn agent_input(seed: SeedAgent) -> Result<AgentInput, String> {
         backend: seed.backend,
         model: seed.model,
         backend_options: serde_json::Map::new(),
+        permissions: None,
         unmentioned: defaults.unmentioned,
         consultable: defaults.consultable,
         can_delegate: defaults.can_delegate,

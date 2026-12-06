@@ -32,8 +32,11 @@ pub fn ready_backend(id: &str) -> BackendInfo {
         status_message: String::new(),
         options: Vec::new(),
         permission_rules: Vec::new(),
+        strict_permission_rules: Vec::new(),
         leak_risks: Vec::new(),
         unrestricted: Vec::new(),
+        required_permissions: Vec::new(),
+        legacy_read_with_outside_write: false,
         mid_run_post: None,
 
         tools_option: None,

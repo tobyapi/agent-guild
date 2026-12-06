@@ -83,7 +83,7 @@ function cancelJob(id, waiting) {
   if (mode === 'late') setTimeout(() => send({ type: 'result', id, text: 'too late' }), 100);
 }
 
-export function startFakeRunner({ protocolVersion = 7, sendReady = true, probeMode = 'reply' } = {}) {
+export function startFakeRunner({ protocolVersion = 8, sendReady = true, probeMode = 'reply' } = {}) {
   const waiting = new Map();
   const receivedRuns = [];
   const handlers = {

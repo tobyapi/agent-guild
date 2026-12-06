@@ -8,6 +8,7 @@ mod delegations;
 mod frame_kinds;
 mod frames;
 mod opening;
+mod permissions;
 mod preset_refresh;
 mod records;
 mod skill_declarations;
@@ -50,6 +51,7 @@ pub(super) fn input(template: &str, name: &str) -> AgentInput {
         backend: "claude".to_owned(),
         model: "sonnet".to_owned(),
         backend_options: serde_json::Map::new(),
+        permissions: None,
         unmentioned: defaults.unmentioned,
         consultable: defaults.consultable,
         can_delegate: defaults.can_delegate,

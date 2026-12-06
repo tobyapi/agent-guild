@@ -248,7 +248,7 @@
     },
     {
       "file": "src/features/agents/components/editor/AgentPreview.tsx",
-      "line": 26,
+      "line": 27,
       "expression": "color={draft.color}"
     },
     {
@@ -368,47 +368,32 @@
     },
     {
       "file": "src/features/agents/components/editor/PermissionFields.module.css",
-      "line": 9,
-      "expression": "color: var(--text-secondary);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PermissionFields.module.css",
-      "line": 38,
-      "expression": "color: var(--text-muted);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PermissionFields.module.css",
-      "line": 42,
-      "expression": "color: var(--text-primary);"
-    },
-    {
-      "file": "src/features/agents/components/editor/PermissionFields.module.css",
-      "line": 53,
+      "line": 31,
       "expression": "background: var(--warning-soft);"
     },
     {
       "file": "src/features/agents/components/editor/PermissionFields.module.css",
-      "line": 54,
+      "line": 32,
       "expression": "color: var(--text-primary);"
     },
     {
       "file": "src/features/agents/components/editor/PermissionFields.module.css",
-      "line": 62,
+      "line": 40,
       "expression": "color: var(--warning);"
     },
     {
       "file": "src/features/agents/components/editor/PermissionFields.module.css",
-      "line": 70,
+      "line": 43,
       "expression": ":global(:root[data-background='active']) .notice {"
     },
     {
       "file": "src/features/agents/components/editor/PermissionFields.module.css",
-      "line": 71,
+      "line": 44,
       "expression": "--glass-ink-weight: 0%;"
     },
     {
       "file": "src/features/agents/components/editor/PermissionFields.module.css",
-      "line": 72,
+      "line": 45,
       "expression": "background: var(--b-warning-soft);"
     },
     {
@@ -608,12 +593,12 @@
     },
     {
       "file": "src/features/agents/model/draft.ts",
-      "line": 137,
+      "line": 141,
       "expression": "color: presetColor(colorIndex),"
     },
     {
       "file": "src/features/agents/model/draft.ts",
-      "line": 160,
+      "line": 165,
       "expression": "color: agent.color,"
     },
     {
@@ -708,7 +693,7 @@
     },
     {
       "file": "src/features/agents/model/validation.ts",
-      "line": 60,
+      "line": 58,
       "expression": "color: draft.color,"
     },
     {
@@ -16415,7 +16400,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.tsx:26",
+          "name": "src/features/agents/components/editor/AgentPreview.tsx:27",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -16425,7 +16410,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.tsx",
-              "line": 26,
+              "line": 27,
               "expression": "color={draft.color}"
             }
           ],
@@ -16602,7 +16587,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:9",
+          "name": "src/features/agents/components/editor/PermissionFields.module.css:32",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -16612,48 +16597,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 9,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:38",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 38,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:42",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 42,
+              "line": 32,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:54",
+          "name": "src/features/agents/components/editor/PermissionFields.module.css:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -16663,24 +16614,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 54,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:62",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 62,
+              "line": 40,
               "expression": "color: var(--warning);"
             }
           ],
@@ -17078,7 +17012,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:137",
+          "name": "src/features/agents/model/draft.ts:141",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -17088,14 +17022,14 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 137,
+              "line": 141,
               "expression": "color: presetColor(colorIndex),"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:160",
+          "name": "src/features/agents/model/draft.ts:165",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -17105,7 +17039,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 160,
+              "line": 165,
               "expression": "color: agent.color,"
             }
           ],
@@ -17418,7 +17352,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:60",
+          "name": "src/features/agents/model/validation.ts:58",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -17428,7 +17362,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 60,
+              "line": 58,
               "expression": "color: draft.color,"
             }
           ],
@@ -32625,7 +32559,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.tsx:26",
+          "name": "src/features/agents/components/editor/AgentPreview.tsx:27",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -32635,7 +32569,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.tsx",
-              "line": 26,
+              "line": 27,
               "expression": "color={draft.color}"
             }
           ],
@@ -32812,7 +32746,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:9",
+          "name": "src/features/agents/components/editor/PermissionFields.module.css:32",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -32822,48 +32756,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 9,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:38",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 38,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:42",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 42,
+              "line": 32,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:54",
+          "name": "src/features/agents/components/editor/PermissionFields.module.css:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -32873,24 +32773,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 54,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:62",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 62,
+              "line": 40,
               "expression": "color: var(--warning);"
             }
           ],
@@ -33288,7 +33171,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:137",
+          "name": "src/features/agents/model/draft.ts:141",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33298,14 +33181,14 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 137,
+              "line": 141,
               "expression": "color: presetColor(colorIndex),"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:160",
+          "name": "src/features/agents/model/draft.ts:165",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -33315,7 +33198,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 160,
+              "line": 165,
               "expression": "color: agent.color,"
             }
           ],
@@ -33628,7 +33511,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:60",
+          "name": "src/features/agents/model/validation.ts:58",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -33638,7 +33521,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 60,
+              "line": 58,
               "expression": "color: draft.color,"
             }
           ],
@@ -47435,7 +47318,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.tsx:26",
+          "name": "src/features/agents/components/editor/AgentPreview.tsx:27",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -47445,7 +47328,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.tsx",
-              "line": 26,
+              "line": 27,
               "expression": "color={draft.color}"
             }
           ],
@@ -47622,7 +47505,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:9",
+          "name": "src/features/agents/components/editor/PermissionFields.module.css:32",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -47632,48 +47515,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 9,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:38",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 38,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:42",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 42,
+              "line": 32,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:54",
+          "name": "src/features/agents/components/editor/PermissionFields.module.css:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -47683,24 +47532,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 54,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:62",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 62,
+              "line": 40,
               "expression": "color: var(--warning);"
             }
           ],
@@ -48098,7 +47930,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:137",
+          "name": "src/features/agents/model/draft.ts:141",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -48108,14 +47940,14 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 137,
+              "line": 141,
               "expression": "color: presetColor(colorIndex),"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:160",
+          "name": "src/features/agents/model/draft.ts:165",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -48125,7 +47957,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 160,
+              "line": 165,
               "expression": "color: agent.color,"
             }
           ],
@@ -48438,7 +48270,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:60",
+          "name": "src/features/agents/model/validation.ts:58",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -48448,7 +48280,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 60,
+              "line": 58,
               "expression": "color: draft.color,"
             }
           ],
@@ -62245,7 +62077,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.tsx:26",
+          "name": "src/features/agents/components/editor/AgentPreview.tsx:27",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -62255,7 +62087,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.tsx",
-              "line": 26,
+              "line": 27,
               "expression": "color={draft.color}"
             }
           ],
@@ -62432,7 +62264,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:9",
+          "name": "src/features/agents/components/editor/PermissionFields.module.css:32",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62442,48 +62274,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 9,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:38",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 38,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:42",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 42,
+              "line": 32,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:54",
+          "name": "src/features/agents/components/editor/PermissionFields.module.css:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62493,24 +62291,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 54,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:62",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 62,
+              "line": 40,
               "expression": "color: var(--warning);"
             }
           ],
@@ -62908,7 +62689,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:137",
+          "name": "src/features/agents/model/draft.ts:141",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62918,14 +62699,14 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 137,
+              "line": 141,
               "expression": "color: presetColor(colorIndex),"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:160",
+          "name": "src/features/agents/model/draft.ts:165",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -62935,7 +62716,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 160,
+              "line": 165,
               "expression": "color: agent.color,"
             }
           ],
@@ -63248,7 +63029,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:60",
+          "name": "src/features/agents/model/validation.ts:58",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -63258,7 +63039,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 60,
+              "line": 58,
               "expression": "color: draft.color,"
             }
           ],
@@ -78455,7 +78236,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.tsx:26",
+          "name": "src/features/agents/components/editor/AgentPreview.tsx:27",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -78465,7 +78246,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.tsx",
-              "line": 26,
+              "line": 27,
               "expression": "color={draft.color}"
             }
           ],
@@ -78642,7 +78423,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:9",
+          "name": "src/features/agents/components/editor/PermissionFields.module.css:32",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -78652,48 +78433,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 9,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:38",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 38,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:42",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 42,
+              "line": 32,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:54",
+          "name": "src/features/agents/components/editor/PermissionFields.module.css:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -78703,24 +78450,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 54,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:62",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 62,
+              "line": 40,
               "expression": "color: var(--warning);"
             }
           ],
@@ -79118,7 +78848,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:137",
+          "name": "src/features/agents/model/draft.ts:141",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -79128,14 +78858,14 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 137,
+              "line": 141,
               "expression": "color: presetColor(colorIndex),"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:160",
+          "name": "src/features/agents/model/draft.ts:165",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -79145,7 +78875,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 160,
+              "line": 165,
               "expression": "color: agent.color,"
             }
           ],
@@ -79458,7 +79188,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:60",
+          "name": "src/features/agents/model/validation.ts:58",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -79468,7 +79198,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 60,
+              "line": 58,
               "expression": "color: draft.color,"
             }
           ],
@@ -93265,7 +92995,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.tsx:26",
+          "name": "src/features/agents/components/editor/AgentPreview.tsx:27",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -93275,7 +93005,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.tsx",
-              "line": 26,
+              "line": 27,
               "expression": "color={draft.color}"
             }
           ],
@@ -93452,7 +93182,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:9",
+          "name": "src/features/agents/components/editor/PermissionFields.module.css:32",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -93462,48 +93192,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 9,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:38",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 38,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:42",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 42,
+              "line": 32,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:54",
+          "name": "src/features/agents/components/editor/PermissionFields.module.css:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -93513,24 +93209,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 54,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/agents/components/editor/PermissionFields.module.css:62",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/PermissionFields.module.css",
-              "line": 62,
+              "line": 40,
               "expression": "color: var(--warning);"
             }
           ],
@@ -93928,7 +93607,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:137",
+          "name": "src/features/agents/model/draft.ts:141",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -93938,14 +93617,14 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 137,
+              "line": 141,
               "expression": "color: presetColor(colorIndex),"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:160",
+          "name": "src/features/agents/model/draft.ts:165",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -93955,7 +93634,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 160,
+              "line": 165,
               "expression": "color: agent.color,"
             }
           ],
@@ -94268,7 +93947,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/validation.ts:60",
+          "name": "src/features/agents/model/validation.ts:58",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -94278,7 +93957,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/validation.ts",
-              "line": 60,
+              "line": 58,
               "expression": "color: draft.color,"
             }
           ],

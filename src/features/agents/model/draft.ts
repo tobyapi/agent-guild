@@ -4,6 +4,7 @@ import type { VoiceSettings } from '@/shared/types/domain';
 import { presetColor } from '@/shared/lib/colors';
 import { accessProgramFrom, checkAccessProgram, checkEffort, effortFrom } from '@/shared/lib/models';
 import { PERMISSION_ORDER, permissionRuleProblem } from '@/shared/lib/permissions';
+import { missingRequiredPermissions } from '@/shared/lib/permissionPolicy';
 import type {
   Agent,
   AgentTemplate,
@@ -42,6 +43,7 @@ export interface AgentDraft {
   /** 保存されていた backendOptions（バックエンドの一覧が届いていないときにそのまま保つ） */
   storedOptions: Record<string, unknown>;
   permissions: Permissions;
+  legacyPermissions: boolean;
   unmentioned: UnmentionedPolicy;
   consultable: boolean;
   canDelegate: boolean;
@@ -81,21 +83,24 @@ function fromDefaults(defaults: AgentTemplateDefaults): Pick<AgentDraft, keyof A
 
 /** 権限をそのまま使えるバックエンドを優先し、その中で準備済みのものから選ぶ。 */
 function withCompatibleBackend(draft: AgentDraft, backends: readonly BackendInfo[]): AgentDraft {
-  const compatible = backends.filter(
+  const runnable = backends.filter(
+    (backend) => missingRequiredPermissions(draft.permissions, backend, '', {}).length === 0,
+  );
+  const compatible = runnable.filter(
     (backend) =>
       // 道具の利用を切り替えるバックエンドは、有効にするまで会話専用。権限を使う役割では、有効になっている前提で選ばない
       (backend.toolsOption === null || !PERMISSION_ORDER.some((key) => draft.permissions[key])) &&
       PERMISSION_ORDER.every((key) => !draft.permissions[key] || backend.capabilities[key]) &&
       permissionRuleProblem(backend, draft.permissions) === null,
   );
-  const choices = compatible.length > 0 ? compatible : backends;
+  const choices = [compatible, runnable, backends].find((group) => group.length > 0) ?? [];
   const backend = choices.find((candidate) => candidate.status === 'ready') ?? choices[0];
   return backend ? changeBackend(draft, backend.id) : draft;
 }
 
 /**
  * テンプレートの既定値（タグ・担当・得意分野・権限・振る舞い・自発活動）を一括で入れる。入力済みの値も上書きする。
- * 作成時だけ使い、固定権限は先頭タグに対応する役割から別途求める
+ * 作成時だけ使う
  */
 export function applyTemplate(
   draft: AgentDraft,
@@ -105,17 +110,16 @@ export function applyTemplate(
   return withCompatibleBackend({ ...draft, ...fromDefaults(template?.defaults ?? BLANK_DEFAULTS) }, backends);
 }
 
-/** 編集時の役割変更。人格・モデル・追加タグは保ち、役割の権限と基本の応答方法を切り替える。 */
+/** 編集時の役割変更。人格・モデル・追加タグ・権限を保ち、基本の応答方法を切り替える。 */
 export function changeRole(
   draft: AgentDraft,
   template: AgentTemplate,
   templates: readonly AgentTemplate[],
 ): AgentDraft {
   const extras = templateOfTag(templates, draft.tags[0] ?? '') ? draft.tags.slice(1) : draft.tags;
-  const { permissions, unmentioned, consultable, canDelegate } = template.defaults;
+  const { unmentioned, consultable, canDelegate } = template.defaults;
   return {
     ...draft,
-    permissions: { ...permissions },
     unmentioned,
     consultable,
     canDelegate,
@@ -145,6 +149,7 @@ export function newDraft(
     accessProgram: '',
     optionValues: {},
     storedOptions: {},
+    legacyPermissions: false,
     autonomyIntervalMin: String(DEFAULT_INTERVAL_MIN),
     autonomyChannelId: null,
     ...fromDefaults(BLANK_DEFAULTS),
@@ -172,6 +177,7 @@ export function draftFromAgent(agent: Agent, backends: readonly BackendInfo[]): 
     optionValues: optionValuesFrom(specs, agent.backendOptions),
     storedOptions: agent.backendOptions,
     permissions: agent.permissions,
+    legacyPermissions: agent.legacyPermissions ?? false,
     unmentioned: agent.unmentioned,
     consultable: agent.consultable,
     canDelegate: agent.canDelegate,

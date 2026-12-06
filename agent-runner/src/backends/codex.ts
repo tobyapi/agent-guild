@@ -1,6 +1,6 @@
 // Codex backend descriptor; execution is shared with Responses-compatible providers.
 import { codexCatalog } from './codex-runtime/models.ts';
-import { LEAK_RISKS, PERMISSION_RULES, UNRESTRICTED } from './codex-runtime/options.ts';
+import { LEAK_RISKS, PERMISSION_RULES, REQUIRED_PERMISSIONS, UNRESTRICTED } from './codex-runtime/options.ts';
 import { runCodex } from './codex-runtime.ts';
 import { generateCodexImage } from './codex-runtime/image.ts';
 import { CAN_LOGIN, loginCodex } from './codex/login.ts';
@@ -27,6 +27,7 @@ const info = (): BackendDescriptor => ({
   permissionRules: [...PERMISSION_RULES],
   leakRisks: LEAK_RISKS.map((risk) => [...risk]),
   unrestricted: [...UNRESTRICTED],
+  requiredPermissions: [...REQUIRED_PERMISSIONS],
   midRunPost: 'text',
 
   toolsOption: null,

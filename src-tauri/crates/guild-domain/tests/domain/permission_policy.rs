@@ -56,13 +56,14 @@ fn role_permissions_follow_the_shared_examples() {
             existing.backend_options.insert("enableTools".to_owned(), serde_json::json!(true));
         }
         existing.tags = case.tags;
-        existing.permissions = ALL;
+        existing.permissions = case.permissions;
+        existing.legacy_permissions = true;
         assert_eq!(existing.behavior().permissions, case.permissions, "{}", case.name);
         assert_eq!(effective_permissions(&existing, Some(backend)), case.usable, "{}", case.name);
-        // 過去に保存した個別権限がオフでも、現在の先頭タグから権限を求める（移行不要）。
+        // 個別にオフにしても、役割の既定から許可を補わない。
         existing.permissions = Permissions::default();
-        assert_eq!(existing.behavior().permissions, case.permissions, "{}: 古い保存値", case.name);
-        assert_eq!(effective_permissions(&existing, Some(backend)), case.usable, "{}: 古い保存値", case.name);
+        assert_eq!(existing.behavior().permissions, Permissions::default(), "{}", case.name);
+        assert_eq!(effective_permissions(&existing, Some(backend)), Permissions::default(), "{}", case.name);
         assert!(contains(case.permissions, case.usable), "{}: 使える操作は権限を超えない", case.name);
     }
 }
@@ -150,4 +151,16 @@ fn a_tools_option_requires_explicit_opt_in_and_a_tool_capable_model() {
     assert_eq!(effective_permissions(&existing, Some(&info)), Permissions::default());
     // 申告が届いていない（ランナーが起動していない）あいだは、役割の権限のまま
     assert_eq!(effective_permissions(&existing, None), existing.behavior().permissions);
+}
+
+#[test]
+fn an_unenforceable_opt_out_blocks_the_run_without_changing_saved_permissions() {
+    let mut info = backend("codex");
+    info.unrestricted = vec![PermissionKey::RunCommands];
+    let mut configured = agent("test", "worker", "テスト");
+    configured.permissions.run_commands = false;
+    assert_eq!(effective_permissions(&configured, Some(&info)), Permissions::default());
+    assert!(configured.permissions.skills);
+    configured.legacy_permissions = true;
+    assert_eq!(effective_permissions(&configured, Some(&info)), configured.permissions);
 }

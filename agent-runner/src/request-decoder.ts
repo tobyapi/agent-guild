@@ -1,5 +1,4 @@
 // 受信した JSON オブジェクトを RunnerRequest として検証する。未知のフィールドは捨てる。
-// 未知の type・不正な要求は理由つきで返す（id があれば Dispatcher が bad_request を返し、なければ記録だけする）。
 
 import type { RunRequest } from './backends/types.ts';
 import { decodeBackground } from './backgrounds/decoder.ts';
@@ -152,6 +151,7 @@ function decodeRun(value: JsonObject, id: string | null): DecodeResult {
     intent: value.intent,
     model: value.model,
     permissions,
+    ...(value.legacyPermissions === true && { legacyPermissions: true }),
     skills,
     images,
     options: value.options,

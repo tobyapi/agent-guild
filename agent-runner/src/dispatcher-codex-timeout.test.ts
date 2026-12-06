@@ -77,6 +77,7 @@ it.each([
       kind: 'message',
       value: {
         ...runRequest('codex'),
+        legacyPermissions: true,
         id,
         dataRoot: root,
         workspace,

@@ -2,6 +2,7 @@ import type { Messages } from '../i18n.ts';
 import type { ja } from './ja.ts';
 
 export const en: Messages<typeof ja> = {
+  permissionDenials: 'This backend cannot enforce the disabled permissions ({permissions}). The run was blocked.',
   thinking: 'Thinking…',
   writing: 'Writing…',
   webSearch: 'Web search: {query}',

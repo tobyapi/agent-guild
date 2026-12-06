@@ -43,6 +43,7 @@ pub fn request(prompt: &str) -> RunRequest {
         prompt: prompt.to_owned(),
         intent: "# 人間の依頼\n> 試して\n".to_owned(),
         model: String::new(),
+        legacy_permissions: false,
         permissions: Permissions {
             web_search: true,
             web_fetch: true,

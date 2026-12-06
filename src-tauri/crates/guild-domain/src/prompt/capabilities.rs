@@ -11,16 +11,20 @@ pub(super) fn describe(permissions: &Permissions) -> String {
     if permissions.web_fetch {
         abilities.push("Webページの閲覧");
     }
-    if permissions.write_files && permissions.write_anywhere {
-        abilities.push("作業場所の外も含めたファイルの読み書き");
-    } else if permissions.read_files && permissions.read_anywhere && permissions.write_files {
-        abilities.push("作業場所の外も含めたファイルの読み取りと作業場所でのファイル作成・編集");
-    } else if permissions.write_files {
-        abilities.push("作業場所でのファイルの読み書き");
-    } else if permissions.read_files && permissions.read_anywhere {
-        abilities.push("作業場所の外も含めたファイルの読み取り");
-    } else if permissions.read_files {
-        abilities.push("ファイルの読み取り");
+    match (permissions.read_files, permissions.read_anywhere, permissions.write_files, permissions.write_anywhere) {
+        (true, true, true, true) => abilities.push("作業場所の外も含めたファイルの読み書き"),
+        (true, true, true, false) => {
+            abilities.push("作業場所の外も含めたファイルの読み取りと作業場所でのファイル作成・編集");
+        }
+        (true, false, true, true) => {
+            abilities.push("作業場所でのファイルの読み取りと作業場所の外も含めたファイルの作成・編集");
+        }
+        (true, _, true, _) => abilities.push("作業場所でのファイルの読み書き"),
+        (true, true, false, _) => abilities.push("作業場所の外も含めたファイルの読み取り"),
+        (true, _, false, _) => abilities.push("ファイルの読み取り"),
+        (false, _, true, true) => abilities.push("作業場所の外も含めたファイルの作成・編集"),
+        (false, _, true, false) => abilities.push("作業場所でのファイルの作成・編集"),
+        _ => (),
     }
     if permissions.run_commands {
         abilities.push("コマンドの実行");

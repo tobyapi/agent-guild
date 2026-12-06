@@ -33,6 +33,8 @@ export type RunnerRequest =
       /** 空文字ならバックエンド既定 */
       model: string;
       permissions: Permissions;
+      /** アプリが保存した旧版データに対する互換実行。 */
+      legacyPermissions?: boolean;
       /** SDK ごとの置き場所への展開はアダプタの責務 */
       skills: SkillPayload[];
       /** 応える発言と会話の起点に貼られた画像（発言の順）。なければ空 */

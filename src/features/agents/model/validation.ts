@@ -10,8 +10,7 @@ import { tBrain } from '../i18n/brain';
 import { checkIntervalMin, DEFAULT_INTERVAL_MIN, parseIntervalMin } from './autonomy';
 import { parseOptionValues } from './backendOptions';
 import type { AgentDraft } from './draft';
-import { rolePermissions, toolsEnabled, toolsRequested } from '@/shared/lib/permissionPolicy';
-import type { AgentTemplate } from '@/shared/types/domain';
+import { toolsEnabled, toolsRequested } from '@/shared/lib/permissionPolicy';
 
 export type AgentField =
   'name' | 'avatar' | 'color' | 'tags' | 'backend' | 'effort' | 'accessProgram' | 'permissions' | 'autonomyIntervalMin';
@@ -29,7 +28,6 @@ export type AgentErrors = Partial<Record<AgentField, string>>;
 
 export interface ValidationContext {
   backends: readonly BackendInfo[];
-  templates: readonly AgentTemplate[];
   /** 重複してはいけない名前（削除されていない他のエージェントと人間のプロフィール名） */
   takenNames: readonly string[];
 }
@@ -68,6 +66,7 @@ function toInput(draft: AgentDraft, backendOptions: Record<string, unknown>): Ag
     backend: draft.backend,
     model: draft.model.trim(),
     backendOptions: withAccessProgram(withEffort(backendOptions, draft.effort), draft.accessProgram),
+    permissions: draft.permissions,
     unmentioned: draft.unmentioned,
     consultable: draft.consultable,
     canDelegate: draft.canDelegate,
@@ -79,8 +78,6 @@ function toInput(draft: AgentDraft, backendOptions: Record<string, unknown>): Ag
 
 /** 入力を検証し、問題がなければ保存する形（AgentInput）にする */
 export function validateAgentDraft(draft: AgentDraft, ctx: ValidationContext): DraftResult {
-  // 権限は役割だけで決める（バックエンドでは変えない。Rust の保存時の正規化と同じ）
-  draft = { ...draft, permissions: rolePermissions(ctx.templates, draft.tags) };
   const errors = fieldErrors(draft, ctx);
   const toolError = toolModelError(draft, ctx);
   if (toolError) errors.permissions = toolError;

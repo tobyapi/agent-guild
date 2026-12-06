@@ -107,63 +107,59 @@ it('keeps the auto-selected basics tab after the validation error is fixed', asy
   expect(dialog.getAllByRole('tab')[0]?.getAttribute('aria-selected')).toBe('true');
 });
 
-const permissions = [
-  'Web 検索',
-  'Web ページを読む',
-  'ファイルを読む',
-  'ファイルを書く',
-  '作業フォルダの外にも書く',
-  'コマンドを実行',
-  'スキルを使う',
-];
-const grantedPermissions = () => {
-  const list = within(openDialog()).getByRole('list', { name: '役割で決まる権限', hidden: true });
-  return within(list)
-    .getAllByRole('listitem', { hidden: true })
-    .filter((item) => item.hasAttribute('data-granted'))
-    .map((item) => item.firstElementChild?.textContent);
-};
-const enabledPermissions = () => {
-  const list = within(openDialog()).getByRole('list', { name: '役割で決まる権限', hidden: true });
-  return within(list)
-    .getAllByRole('listitem', { hidden: true })
-    .filter((item) => item.querySelector('[data-allowed]'))
-    .map((item) => item.firstElementChild?.textContent);
-};
+const permissionRows = () =>
+  within(within(openDialog()).getByRole('list', { name: 'できること', hidden: true })).getAllByRole('listitem', {
+    hidden: true,
+  });
+const enabledPermissions = () =>
+  permissionRows()
+    .filter((item) => item.querySelector('[id$="-hint"]')?.textContent === 'オン・使用可能')
+    .map((item) => item.querySelector('[id$="-label"]')?.textContent);
+const brain = () => fireEvent.click(within(openDialog()).getByRole('tab', { name: 'AI と権限' }));
+const permissionSwitch = (name: string) => within(openDialog()).getByRole('switch', { name });
 
-it('役割で権限が固定され、バックエンドを変えても個別スイッチや依存エラーを出さない', async () => {
+it('個別の権限を保存して開き直し、役割とモデルを変えても保持する', async () => {
   fireEvent(openDialog(), new Event('cancel', { cancelable: true }));
   fireEvent.click(screen.getByRole('button', { name: '作業者を作成' }));
-  expect(enabledPermissions()).toEqual(permissions);
-  for (const name of permissions) expect(within(openDialog()).queryByRole('switch', { name })).toBeNull();
-
-  const workspaceOnly = ['ファイルを読む', 'ファイルを書く', 'コマンドを実行', 'スキルを使う'];
-  for (const name of [/^マネージャー/, /^専門家/]) {
-    fireEvent.click(within(openDialog()).getByRole('radio', { name }));
-    expect(enabledPermissions()).toEqual(['ファイルを読む', '作業フォルダの外も読む', ...workspaceOnly.slice(1)]);
+  const dialog = within(openDialog());
+  fireEvent.click(dialog.getByRole('radio', { name: /^専門家/ }));
+  brain();
+  const switches = within(dialog.getByRole('list', { name: 'できること' })).getAllByRole('switch');
+  expect(switches).toHaveLength(8);
+  const initial = switches.map((control) => control.getAttribute('aria-checked'));
+  for (const [index, control] of switches.entries()) {
+    fireEvent.click(control);
+    expect(switches.map((item) => item.getAttribute('aria-checked'))).toEqual(
+      initial.map((checked, position) => (position === index ? String(checked !== 'true') : checked)),
+    );
+    fireEvent.click(control);
   }
-  fireEvent.click(within(openDialog()).getByRole('tab', { name: 'AI と権限' }));
-  fireEvent.change(within(openDialog()).getByRole('combobox', { name: 'バックエンド' }), {
-    target: { value: 'claude' },
+  expect(permissionSwitch('Web 検索').getAttribute('aria-checked')).toBe('false');
+  expect(permissionSwitch('作業フォルダの外も読む').getAttribute('aria-checked')).toBe('true');
+  fireEvent.click(permissionSwitch('コマンドを実行'));
+  expect(permissionSwitch('コマンドを実行').getAttribute('aria-checked')).toBe('false');
+  expect(dialog.getByText(/実行を開始できません/)).toBeTruthy();
+  fireEvent.change(dialog.getByRole('combobox', { name: 'バックエンド' }), { target: { value: 'claude' } });
+  fireEvent.change(dialog.getByRole('combobox', { name: 'モデル' }), {
+    target: { value: 'claude-haiku-4-5-20251001' },
   });
-  expect(enabledPermissions()).toEqual(['ファイルを読む', '作業フォルダの外も読む', 'ファイルを書く', 'スキルを使う']);
-  expect(within(openDialog()).getByText(/Claudeでは、このうち次の操作を使いません/)).toBeTruthy();
-  // 権限（役割で決まる）はバックエンドを変えても同じ。変わるのは、その AI で使わない操作だけ
-  expect(grantedPermissions()).toEqual(['ファイルを読む', '作業フォルダの外も読む', ...workspaceOnly.slice(1)]);
-  fireEvent.change(within(openDialog()).getByPlaceholderText('タグを追加'), { target: { value: '作業者、' } });
-  expect(enabledPermissions()).toEqual(['ファイルを読む', '作業フォルダの外も読む', 'ファイルを書く', 'スキルを使う']);
+  expect(permissionSwitch('コマンドを実行').getAttribute('aria-checked')).toBe('false');
+  fireEvent.click(permissionSwitch('ファイルを書く'));
+  fireEvent.click(dialog.getByRole('tab', { name: '基本' }));
   await submitName('コハク');
   expect(within(openDialog()).getByRole('heading', { name: 'コハク を編集' })).toBeTruthy();
-  expect(enabledPermissions()).toEqual(['ファイルを読む', '作業フォルダの外も読む', 'ファイルを書く', 'スキルを使う']);
   fireEvent.click(within(openDialog()).getByRole('radio', { name: /^作業者/ }));
-  expect(grantedPermissions()).toEqual(permissions);
-  expect(enabledPermissions()).toEqual(permissions.filter((name) => name !== 'コマンドを実行'));
+  brain();
+  for (const name of ['コマンドを実行', 'ファイルを書く', 'Web 検索']) {
+    expect(permissionSwitch(name).getAttribute('aria-checked')).toBe('false');
+  }
+  expect(permissionSwitch('作業フォルダの外も読む').getAttribute('aria-checked')).toBe('true');
   fireEvent.click(within(openDialog()).getByRole('button', { name: '保存' }));
   await advance(1000);
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-it('役割は5つで、発案者は呼ばれたときだけ答える設定で作成・保存できる', async () => {
+it('役割は4つで、発案者は呼ばれたときだけ答える設定で作成・保存できる', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'エージェントを追加' }));
   const roles = within(openDialog()).getByRole('radiogroup', { name: 'どんな役割を任せますか' });
   const cards = within(roles).getAllByRole('radio');
@@ -172,7 +168,6 @@ it('役割は5つで、発案者は呼ばれたときだけ答える設定で作
     '発案者',
     '専門家',
     'マネージャー',
-    '箱庭作業者',
   ]);
   fireEvent.click(within(roles).getByRole('radio', { name: /^発案者/ }));
   fireEvent.click(within(openDialog()).getByRole('tab', { name: '振る舞い' }));
@@ -201,7 +196,6 @@ it('役割は5つで、発案者は呼ばれたときだけ答える設定で作
     'Web ページを読む',
     'ファイルを読む',
     'ファイルを書く',
-    'コマンドを実行',
     'スキルを使う',
   ]);
 });

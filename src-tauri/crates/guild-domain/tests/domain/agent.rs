@@ -38,7 +38,7 @@ fn rejects_short_intervals_and_missing_backend() {
 }
 
 #[test]
-fn role_permissions_replace_individual_settings_and_ignore_the_backend() {
+fn role_defaults_ignore_the_backend() {
     let mut codex = backend("codex");
     codex.permission_rules =
         vec![PermissionRule { when: PermissionKey::WriteFiles, requires: vec![PermissionKey::RunCommands] }];
@@ -63,7 +63,7 @@ fn restricted_roles_never_gain_outside_access_to_enable_commands() {
     let mut claude = backend("claude");
     claude.permission_rules =
         vec![PermissionRule { when: PermissionKey::RunCommands, requires: vec![PermissionKey::WriteAnywhere] }];
-    for role in ["ideator", "expert", "manager", "sandboxed"] {
+    for role in ["ideator", "expert", "manager"] {
         let raw = input(role, "ハル");
         let permissions =
             guild_domain::agent::role_permissions(&normalize_agent_input(raw, Some(&claude)).unwrap().tags);
@@ -106,15 +106,18 @@ fn names_are_unique_after_nfkc_and_case_folding() {
 fn apply_keeps_identity_history_and_deletion() {
     let mut haru = Agent::new(AgentId::new("a1"), input("worker", "ハル"), 100);
     haru.last_autonomous_at = Some(500);
+    haru.permissions.web_search = false;
+    let permissions = haru.permissions;
     haru.apply(input("expert", "ハル2"));
     assert_eq!((haru.id.as_str(), haru.created_at, haru.last_autonomous_at), ("a1", 100, Some(500)));
     assert_eq!((haru.name.as_str(), haru.consultable, haru.deleted_at), ("ハル2", true, None));
+    assert_eq!(haru.permissions, permissions);
 }
 
 #[test]
 fn templates_match_the_design_table() {
     let ids: Vec<String> = templates().into_iter().map(|t| t.id).collect();
-    assert_eq!(ids, ["worker", "ideator", "expert", "manager", "sandboxed"]);
+    assert_eq!(ids, ["worker", "ideator", "expert", "manager"]);
     for template in templates() {
         assert_eq!(template.accent.as_deref(), Some(template.id.as_str()), "accent はテンプレート ID と同じ名前");
         assert_eq!(template.defaults.tags, vec![template.label.clone()]);
@@ -130,13 +133,17 @@ fn saved_japanese_ideator_tag_resolves_to_the_renamed_role() {
 }
 
 #[test]
-fn roles_start_with_their_fixed_permissions_and_response_policy() {
+fn roles_start_with_their_default_permissions_and_response_policy() {
     let defaults = |id: &str| find_template(id).map(|t| t.defaults).unwrap();
     let (worker, expert, manager) = (defaults("worker"), defaults("expert"), defaults("manager"));
     assert_eq!(worker.permissions, ALL);
-    let workspace_only =
-        guild_domain::agent::Permissions { web_search: false, web_fetch: false, write_anywhere: false, ..ALL };
-    assert_eq!(defaults("sandboxed").permissions, workspace_only);
+    let workspace_only = guild_domain::agent::Permissions {
+        web_search: false,
+        web_fetch: false,
+        read_anywhere: false,
+        write_anywhere: false,
+        ..ALL
+    };
     assert_eq!(expert.permissions, guild_domain::agent::Permissions { read_anywhere: true, ..workspace_only });
     assert_eq!(manager.permissions, guild_domain::agent::Permissions { read_anywhere: true, ..workspace_only });
     assert_eq!((worker.unmentioned, worker.consultable), (UnmentionedPolicy::Answer, false));
@@ -154,16 +161,6 @@ fn roles_start_with_their_fixed_permissions_and_response_policy() {
     assert_eq!((ideator.unmentioned, ideator.consultable), (UnmentionedPolicy::Ignore, true));
     assert!(!ideator.can_delegate && !ideator.autonomy_enabled);
     assert!(templates().iter().all(|t| !t.defaults.autonomy_enabled), "勝手に会話を増やさない");
-}
-
-#[test]
-fn sandboxed_worker_starts_with_the_worker_role_and_quiet_response_settings() {
-    let sandboxed = find_template("sandboxed").unwrap().defaults;
-    assert_eq!(sandboxed.role, find_template("worker").unwrap().defaults.role);
-    assert_eq!(sandboxed.unmentioned, UnmentionedPolicy::Answer);
-    assert!(!sandboxed.consultable);
-    assert!(!sandboxed.can_delegate);
-    assert!(!sandboxed.autonomy_enabled);
 }
 
 #[test]

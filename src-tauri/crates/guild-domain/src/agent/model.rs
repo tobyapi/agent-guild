@@ -26,6 +26,8 @@ pub struct AgentInput {
     pub backend: String,
     pub model: String,
     pub backend_options: Map<String, Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub permissions: Option<Permissions>,
     pub unmentioned: UnmentionedPolicy,
     pub consultable: bool,
     pub can_delegate: bool,
@@ -46,7 +48,7 @@ pub struct Agent {
     /// アイコンの枠の ID（空は枠なし。`builtin:<名前>` か `custom:<ID>`。guild-domain の frame）
     #[serde(default)]
     pub frame: String,
-    /// 先頭は固定権限を決める役割。残りは表示と絞り込み用の自由なタグ
+    /// 先頭は役割。残りは表示と絞り込み用の自由なタグ
     pub tags: Vec<String>,
     pub role: String,
     pub personality: String,
@@ -61,8 +63,11 @@ pub struct Agent {
     pub model: String,
     /// バックエンド固有の設定（キーと型は BackendInfo.options が定める）
     pub backend_options: Map<String, Value>,
-    /// 役割から算出した権限。保存・Snapshot・実行時に能力と依存関係で絞り直す
+    /// エージェントに保存した許可。実行時の利用可否はバックエンドによる
     pub permissions: Permissions,
+    /// 旧版で設定済みのバックエンドと権限に対する互換実行。
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub legacy_permissions: bool,
     pub unmentioned: UnmentionedPolicy,
     /// 他のエージェントにメンションされたら、チャンネル外からでも参加して答える
     pub consultable: bool,
@@ -94,6 +99,7 @@ impl Agent {
             backend,
             model,
             backend_options,
+            permissions,
             unmentioned,
             consultable,
             can_delegate,
@@ -101,7 +107,7 @@ impl Agent {
             autonomy_interval_min,
             autonomy_channel_id,
         } = input;
-        let permissions = super::role_permissions(&tags);
+        let permissions = permissions.unwrap_or_else(|| super::role_permissions(&tags));
         Self {
             id,
             name,
@@ -118,6 +124,7 @@ impl Agent {
             model,
             backend_options,
             permissions,
+            legacy_permissions: false,
             unmentioned,
             consultable,
             can_delegate,
@@ -131,9 +138,17 @@ impl Agent {
     }
 
     /// 編集できる項目を入力で置き換える（id・作成日時・最後の自発活動・削除状態は保つ）
-    pub fn apply(&mut self, input: AgentInput) {
-        let (last_autonomous_at, deleted_at) = (self.last_autonomous_at, self.deleted_at);
-        *self = Self { last_autonomous_at, deleted_at, ..Self::new(self.id.clone(), input, self.created_at) };
+    pub fn apply(&mut self, mut input: AgentInput) {
+        input.permissions.get_or_insert(self.permissions);
+        let next = Self::new(self.id.clone(), input, self.created_at);
+        *self = Self {
+            legacy_permissions: self.legacy_permissions
+                && next.backend == self.backend
+                && next.permissions == self.permissions,
+            last_autonomous_at: self.last_autonomous_at,
+            deleted_at: self.deleted_at,
+            ..next
+        };
     }
 
     /// 削除されていない

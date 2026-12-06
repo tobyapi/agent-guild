@@ -44,7 +44,7 @@ export const ja = {
   toolsFallback: '道具の利用',
   unusableNeedsTools: '{tools}をオンにして、道具に対応したモデルを選ぶと使えます',
   unusableNoTool: '{backend}には、この操作の道具がありません',
-  unusableNeedsRole: '{missing}も許されている役割でだけ使います',
+  unusableNeedsGrants: '{missing}の許可も必要です',
   unusableNever: '使いません',
   unusableUnsafe: '{backend}では単独で安全に守れないため、{needs}',
   color_shu: '朱',

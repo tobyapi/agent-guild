@@ -1,5 +1,4 @@
-// 権限は役割（先頭タグ）だけで決まり、どのバックエンドでも同じ（rolePermissions）。バックエンドで違ってよいのは
-// 「その AI で実際に使える操作」だけで、役割の権限を広げずに求める（supportedPermissions・modelPermissions）。
+// 作成時の初期権限と、バックエンドで使用できる操作の判定。
 // Rust の agent/permission_policy.rs と同じ規則を UI とモックで使う。
 import type { AgentTemplate, BackendInfo, PermissionKey, Permissions } from '@/shared/types/domain';
 import { t } from './i18n';
@@ -31,14 +30,21 @@ export function rolePermissions(templates: readonly AgentTemplate[], tags: reado
   };
 }
 
-/** 役割の権限のうち、そのバックエンドで使える操作。許可範囲を広げず、道具がない操作と、単独では守れない操作を取り除く。 */
-export function supportedPermissions(permissions: Permissions, backend: BackendInfo | undefined): Permissions {
+/** エージェントの権限のうち、そのバックエンドで使える操作。許可範囲を広げず、道具がない操作と、単独では守れない操作を取り除く。 */
+export function supportedPermissions(
+  permissions: Permissions,
+  backend: BackendInfo | undefined,
+  legacy = false,
+): Permissions {
   const effective = effectivePermissions(permissions, backend?.capabilities);
   if (!backend) return effective;
+  const rules = legacy
+    ? backend.permissionRules
+    : [...backend.permissionRules, ...(backend.strictPermissionRules ?? [])];
   let changed = true;
   while (changed) {
     changed = false;
-    for (const rule of backend.permissionRules) {
+    for (const rule of rules) {
       if (effective[rule.when] && rule.requires.some((key) => !effective[key])) {
         effective[rule.when] = false;
         changed = true;
@@ -63,17 +69,35 @@ export function toolsEnabled(backend: BackendInfo, model: string, options: Reado
   return toolsRequested(backend, options) && spec?.tools === true;
 }
 
-/** 役割の権限のうち、その AI（バックエンド・モデル・設定）で使える操作。道具を使えない設定なら何も使えない（会話専用） */
+/** エージェントの権限のうち、その AI（バックエンド・モデル・設定）で使える操作。道具を使えない設定なら何も使えない（会話専用） */
 export function modelPermissions(
   permissions: Permissions,
   backend: BackendInfo | undefined,
   model: string,
   options: Readonly<Record<string, unknown>>,
+  legacy = false,
 ): Permissions {
-  if (backend && !toolsEnabled(backend, model, options)) {
-    return Object.fromEntries(Object.keys(permissions).map((key) => [key, false])) as Permissions;
+  const usable = supportedPermissions(permissions, backend, legacy);
+  if (backend && (!toolsEnabled(backend, model, options) || requiredOff(usable, backend, legacy).length > 0)) {
+    return Object.fromEntries(PERMISSION_ORDER.map((key) => [key, false])) as Permissions;
   }
-  return supportedPermissions(permissions, backend);
+  return usable;
+}
+
+export function missingRequiredPermissions(
+  permissions: Permissions,
+  backend: BackendInfo | undefined,
+  model: string,
+  options: Readonly<Record<string, unknown>>,
+  legacy = false,
+): PermissionKey[] {
+  if (!backend || !toolsEnabled(backend, model, options)) return [];
+  return requiredOff(supportedPermissions(permissions, backend, legacy), backend, legacy);
+}
+
+function requiredOff(usable: Permissions, backend: BackendInfo, legacy: boolean): PermissionKey[] {
+  const required = [...(backend.requiredPermissions ?? []), ...(legacy ? [] : backend.unrestricted)];
+  return [...new Set(required)].filter((key) => !usable[key]);
 }
 
 export interface UnusablePermission {
@@ -83,7 +107,7 @@ export interface UnusablePermission {
 }
 
 /**
- * 役割では許可されているのに、その AI では使わない操作と理由。権限を広げて使えるようにはしない
+ * 設定では許可されているのに、その AI では使わない操作と理由。権限を広げて使えるようにはしない
  * （守れない操作を外すだけ）ので、利用者に権限の変更は促さない。
  */
 export function unusablePermissions(
@@ -91,31 +115,37 @@ export function unusablePermissions(
   backend: BackendInfo | undefined,
   model: string,
   options: Readonly<Record<string, unknown>>,
+  legacy = false,
 ): UnusablePermission[] {
   if (!backend) return [];
-  const usable = modelPermissions(permissions, backend, model, options);
-  const withTools = supportedPermissions(permissions, backend);
+  const withTools = supportedPermissions(permissions, backend, legacy);
+  const enabled = toolsEnabled(backend, model, options);
   const toolsLabel = backend.options.find((option) => option.key === backend.toolsOption)?.label ?? t('toolsFallback');
-  return PERMISSION_ORDER.filter((key) => permissions[key] && !usable[key]).map((key) => {
+  return PERMISSION_ORDER.filter((key) => permissions[key] && (!withTools[key] || !enabled)).map((key) => {
     if (withTools[key]) {
       return { key, reason: t('unusableNeedsTools', { tools: t('quote', { text: toolsLabel }) }) };
     }
     if (!backend.capabilities[key]) return { key, reason: t('unusableNoTool', { backend: backend.label }) };
-    const rule = backend.permissionRules.find((candidate) => candidate.when === key);
-    const missing = rule?.requires.filter((required) => !withTools[required]) ?? [];
+    const rules = legacy
+      ? backend.permissionRules
+      : [...backend.permissionRules, ...(backend.strictPermissionRules ?? [])];
+    const missing = [...new Set(rules.filter((rule) => rule.when === key).flatMap((rule) => rule.requires))].filter(
+      (required) => !withTools[required],
+    );
     const needs =
-      missing.length > 0 ? t('unusableNeedsRole', { missing: quotedPermissions(missing) }) : t('unusableNever');
+      missing.length > 0 ? t('unusableNeedsGrants', { missing: quotedPermissions(missing) }) : t('unusableNever');
     return { key, reason: t('unusableUnsafe', { backend: backend.label, needs }) };
   });
 }
 
-/**
- * 役割では許可していないのに、そのバックエンドでは止められない操作（BackendInfo.unrestricted）。
- * 権限は役割で決まるが、これらだけは役割の権限より広く動きうるので、編集画面で知らせる。
- */
-export function unrestrictedPermissions(permissions: Permissions, backend: BackendInfo | undefined): PermissionKey[] {
+/** 互換実行で、オフでもバックエンドの動作を制限できない項目。 */
+export function unrestrictedPermissions(
+  permissions: Permissions,
+  backend: BackendInfo | undefined,
+  usable?: Permissions,
+): PermissionKey[] {
   if (!backend) return [];
-  // 作業フォルダの外にも書ける役割は、外も読める（外のファイルを直すには読む必要がある）
-  const granted = { ...permissions, readAnywhere: permissions.readAnywhere || permissions.writeAnywhere };
-  return PERMISSION_ORDER.filter((key) => backend.unrestricted.includes(key) && !granted[key]);
+  const exposed = new Set(backend.unrestricted);
+  if (backend.legacyReadWithOutsideWrite && usable?.writeAnywhere && usable.readFiles) exposed.add('readAnywhere');
+  return PERMISSION_ORDER.filter((key) => exposed.has(key) && !permissions[key]);
 }

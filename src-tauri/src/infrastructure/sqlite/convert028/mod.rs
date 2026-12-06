@@ -1,5 +1,6 @@
 //! Convert a classified v0.1.28 database while the data-directory lock is held.
 mod adjustments;
+mod agent_permissions;
 mod backup;
 mod guild_profile;
 mod identity;
@@ -7,7 +8,7 @@ mod source;
 mod svg;
 #[cfg(test)]
 mod tests;
-mod upgrade9;
+mod upgrade;
 mod validate;
 
 use super::{schema, OpenError};
@@ -51,9 +52,9 @@ pub(super) fn prepare(path: &Path) -> std::result::Result<(), OpenError> {
     let (snapshot, generation) = checked_snapshot(path)?;
     match generation {
         Generation::Current => return Ok(()),
-        Generation::Previous => {
+        Generation::V8 | Generation::V9 => {
             drop(snapshot);
-            return upgrade9::run(path).map_err(|error| conversion(error, None));
+            return upgrade::run(path).map_err(|error| conversion(error, None));
         }
         Generation::Legacy => (),
     }
@@ -89,9 +90,10 @@ fn convert(path: &Path, backup: &Path, root: &Path) -> Result<()> {
        DROP TABLE skills; DROP TABLE profile; DROP TABLE avatar_frames; DROP TABLE agents;
        DROP TABLE channels; DROP TABLE meta;",
     )?;
-    schema::create(&tx)?;
+    schema::create_v9(&tx)?;
     tx.execute_batch(include_str!("copy.sql"))?;
     validate::converted(&tx)?;
+    agent_permissions::upgrade(&tx)?;
     backup::integrity(&tx)?;
     if !matches!(classify(&tx)?, Generation::Current) {
         return Err(fail("Converted schema mismatch"));

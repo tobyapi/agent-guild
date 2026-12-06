@@ -32,6 +32,8 @@ pub struct RunRequest {
     /// 空文字ならバックエンド既定
     pub model: String,
     pub permissions: Permissions,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub legacy_permissions: bool,
     pub skills: Vec<SkillPayload>,
     /// 応える発言と会話の起点に貼られた画像（発言の順）
     pub images: Vec<ImagePayload>,

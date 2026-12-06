@@ -6,8 +6,10 @@ import { unsafePathForm } from '../tool-paths.ts';
 import { BackendError, isInside, type RunRequest } from '../types.ts';
 import { canIsolate } from './sandbox.ts';
 
-/** PC 全体への読み書きは、役割が許していて、OS の隔離で管理領域などを守れるときだけ */
-export const anywhere = (request: RunRequest): boolean => request.permissions.writeAnywhere && canIsolate();
+/** 外への書き込みは、Seatbelt が使えるときだけ。旧版では外への読み取りも含んでいた。 */
+export function anywhere(request: RunRequest, write: boolean): boolean {
+  return canIsolate() && request.permissions.writeAnywhere && (write || request.legacyPermissions === true);
+}
 
 export async function fileTarget(request: RunRequest, path: string, write: boolean): Promise<string> {
   const absolute = resolve(request.workspace, path);
@@ -29,7 +31,7 @@ export async function fileTarget(request: RunRequest, path: string, write: boole
       throw new BackendError('unsupported_permission', 'リンク先を確認できません');
     target = resolve(await realpath(dirname(absolute)), basename(absolute));
   }
-  if (!anywhere(request)) {
+  if (!anywhere(request, write)) {
     const roots = await Promise.all(
       (write ? [request.workspace] : [request.workspace, ...request.readableDirs]).map((root) => realpath(root)),
     );

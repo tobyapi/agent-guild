@@ -14,7 +14,7 @@ pub const AUTONOMY_INTERVAL_MIN: u32 = 5;
 /// アバター（data URL を含む）の最大バイト数
 pub const AVATAR_MAX_BYTES: usize = 2 * 1024 * 1024;
 
-/// 入力を検証して正規化する。権限は役割（先頭タグ）だけで決め、バックエンドでは変えない。
+/// 入力を検証して正規化する。バックエンドの能力は保存する権限を変えない。
 /// backend は選んだバックエンドの情報（ランナーが未起動で分からなければ None。そのときは backendOptions を保つ）
 pub fn normalize_agent_input(
     mut input: AgentInput,
@@ -65,8 +65,9 @@ pub fn normalize_agent_input(
     if let Some(info) = backend {
         input.backend_options = validated_backend_options(input.backend_options, info, &input.model)?;
     }
-    // 信頼モード（コマンドの通信）は作業者の権限の組でだけ保存する。ほかの役割では既定（off）に戻す
-    if !command_network_allowed(&role_permissions(&input.tags)) {
+    // コマンドの通信には明示的な許可の組み合わせが必要。
+    let permissions = input.permissions.unwrap_or_else(|| role_permissions(&input.tags));
+    if !command_network_allowed(&permissions) {
         input.backend_options.remove(COMMAND_NETWORK_OPTION);
     }
     Ok(input)

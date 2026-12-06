@@ -171,7 +171,7 @@ async function scopedFile(
   run: ((exe: string, argv: string[], input?: string) => Promise<string>) | null,
   direct: (operation: LocalFileOperation) => Promise<string>,
 ): Promise<string> {
-  const roots = anywhere(request)
+  const roots = anywhere(request, name === 'write_file')
     ? ['/']
     : await Promise.all(
         (name === 'write_file' ? [request.workspace] : [request.workspace, ...request.readableDirs]).map((root) =>

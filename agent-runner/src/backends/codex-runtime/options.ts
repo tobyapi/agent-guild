@@ -144,6 +144,8 @@ export const LEAK_RISKS: readonly (readonly PermissionKey[])[] = [['webFetch']];
  * （Windows の標準の隔離では「Restricted read-only access requires the elevated Windows sandbox backend」で拒否される）
  * ので、絞らない。外への書き込みとネットワークは sandbox が止める
  */
+export const REQUIRED_PERMISSIONS: readonly PermissionKey[] = ['readFiles', 'skills'];
+
 export const UNRESTRICTED: readonly PermissionKey[] = ['readAnywhere', 'writeFiles', 'runCommands'];
 
 /**

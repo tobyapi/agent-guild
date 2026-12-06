@@ -195,6 +195,7 @@ pub fn input(template: &str, name: &str) -> AgentInput {
         backend: "claude".to_owned(),
         model: String::new(),
         backend_options: serde_json::Map::new(),
+        permissions: None,
         unmentioned: defaults.unmentioned,
         consultable: defaults.consultable,
         can_delegate: defaults.can_delegate,

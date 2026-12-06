@@ -59,6 +59,13 @@ export const MOCK_BACKENDS: BackendInfo[] = [
       },
     ],
     permissionRules: [{ when: 'writeAnywhere', requires: ['writeFiles'] }],
+    legacyReadWithOutsideWrite: true,
+    strictPermissionRules: [
+      { when: 'readAnywhere', requires: ['readFiles'] },
+      { when: 'writeFiles', requires: ['readFiles'] },
+      { when: 'writeAnywhere', requires: ['readAnywhere'] },
+      { when: 'runCommands', requires: ['readFiles'] },
+    ],
     leakRisks: [
       ['readFiles', 'writeAnywhere', 'webFetch'],
       ['readFiles', 'readAnywhere', 'webFetch'],
@@ -121,6 +128,7 @@ export const MOCK_BACKENDS: BackendInfo[] = [
     ],
     leakRisks: [['webFetch']],
     unrestricted: ['readAnywhere', 'writeFiles', 'runCommands'],
+    requiredPermissions: ['readFiles', 'skills'],
     midRunPost: 'text',
 
     toolsOption: null,

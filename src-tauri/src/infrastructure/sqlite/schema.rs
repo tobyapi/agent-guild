@@ -1,19 +1,27 @@
 use rusqlite::Connection;
 
 pub(super) const APPLICATION_ID: i32 = 0x4755_494c;
-pub(super) const VERSION: i64 = 9;
+pub(super) const VERSION: i64 = 10;
 /// 版 8 の形（凍結）。新規作成でも、この上に UPGRADE_V9 を重ねる
 pub(super) const DDL: &str = include_str!("schema-v1.sql");
 /// 版 8 → 9: 会話の文体に「指定」と文体の並びを足す（agents を作り直す）
 pub(super) const UPGRADE_V9: &str = include_str!("schema-v9.sql");
-pub(super) const STRUCTURE: u64 = 0x350347a18c17f266;
+pub(super) const UPGRADE_V10: &str = include_str!("schema-v10.sql");
+pub(super) const STRUCTURE: u64 = 0xc2d00f3564bd879;
+pub(super) const STRUCTURE_V9: u64 = 0x350347a18c17f266;
 /// 版 8 の形の指紋。この形の版 8 だけを版 9 へ上げる
 pub(super) const STRUCTURE_V8: u64 = 0xf959f1a4b64c56dd;
 pub(super) fn create(conn: &Connection) -> rusqlite::Result<()> {
+    create_v9(conn)?;
+    conn.execute_batch(UPGRADE_V10)?;
+    conn.pragma_update(None, "user_version", VERSION)
+}
+
+pub(super) fn create_v9(conn: &Connection) -> rusqlite::Result<()> {
     conn.execute_batch(DDL)?;
     conn.execute_batch(UPGRADE_V9)?;
     conn.pragma_update(None, "application_id", APPLICATION_ID)?;
-    conn.pragma_update(None, "user_version", VERSION)
+    conn.pragma_update(None, "user_version", 9)
 }
 
 fn hash_text(hash: &mut u64, text: &str) {
@@ -50,6 +58,9 @@ mod tests {
         let v8 = Connection::open_in_memory().unwrap();
         v8.execute_batch(DDL).unwrap();
         assert_eq!(structure(&v8).unwrap(), STRUCTURE_V8);
+        let v9 = Connection::open_in_memory().unwrap();
+        create_v9(&v9).unwrap();
+        assert_eq!(structure(&v9).unwrap(), STRUCTURE_V9);
         let c = Connection::open_in_memory().unwrap();
         create(&c).unwrap();
         assert_eq!(structure(&c).unwrap(), STRUCTURE);

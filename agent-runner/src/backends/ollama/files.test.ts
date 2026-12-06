@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { REAL_MACOS, runRequest } from '../run.test-support.ts';
 import { fileTool } from './files.ts';
+import { seatbeltProfile } from './sandbox.ts';
 
 let root: string;
 const signal = new AbortController().signal;
@@ -66,6 +67,12 @@ describe('Ollama file permissions', () => {
     req.permissions.writeAnywhere = true;
     await fileTool(req, 'write_file', '../allowed', 'ok', signal);
     expect(await readFile(join(root, 'allowed'), 'utf8')).toBe('ok');
+    await expect(fileTool(req, 'read_file', '../allowed', '', signal)).rejects.toHaveProperty(
+      'code',
+      'unsupported_permission',
+    );
+    const legacy = { ...req, legacyPermissions: true };
+    expect(await fileTool(legacy, 'read_file', '../allowed', '', signal)).toBe('ok');
     await expect(fileTool(req, 'write_file', req.stateDir + '/config', 'bad', signal)).rejects.toHaveProperty(
       'code',
       'unsupported_permission',
@@ -96,4 +103,14 @@ describe('Ollama file permissions', () => {
       'unsupported_permission',
     );
   });
+});
+
+it('外への書き込みを許しても、Seatbelt の外部読み取りは旧設定だけに付随する', () => {
+  const req = request();
+  req.permissions.writeAnywhere = true;
+  const profile = (legacyPermissions: boolean) =>
+    seatbeltProfile({ ...req, legacyPermissions }, req.workspace, [], req.stateDir);
+  expect(profile(false)).toContain('(allow file-write*)');
+  expect(profile(false)).not.toContain('(allow file-read*)');
+  expect(profile(true)).toContain('(allow file-read*)');
 });

@@ -31,8 +31,10 @@ function setup(backend: string) {
     send: (event) => events.push(event),
     exit: vi.fn(),
   });
+  const request = runRequest(backend);
+  request.permissions.readAnywhere = true;
   const run = (id: string, workspace = '/work', timeoutMinutes?: number) =>
-    dispatcher.receive({ kind: 'message', value: { ...runRequest(backend), id, workspace, timeoutMinutes } });
+    dispatcher.receive({ kind: 'message', value: { ...request, id, workspace, timeoutMinutes } });
   const cancel = (id: string) => dispatcher.receive({ kind: 'message', value: { type: 'cancel', id } });
   return { contexts, finish, events, dispatcher, run, cancel };
 }

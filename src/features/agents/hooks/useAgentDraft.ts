@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useBackends } from '@/features/runtime';
 import { permissionRole, rolePermissions } from '@/shared/lib/permissionPolicy';
-import type { Agent, AgentTemplate } from '@/shared/types/domain';
+import { PERMISSION_ORDER } from '@/shared/lib/permissions';
+import type { Agent, AgentTemplate, BackendInfo } from '@/shared/types/domain';
 import {
   applyPreset,
   applyTemplate,
@@ -17,23 +18,14 @@ import type { AgentPreset } from '../model/presets';
 import type { EditorTarget } from '../store';
 import { useAllAgents, useTemplates } from './useAgents';
 
-/** 権限は入力状態にかかわらず、役割と現在のバックエンドから求める。保存済みの個別設定も引き継がない。 */
 export function useAgentDraft(target: EditorTarget) {
   const agents = useAllAgents();
   const backends = useBackends();
   const templates = useTemplates();
   const agent: Agent | null =
     target.mode === 'edit' ? (agents.find((candidate) => candidate.id === target.agentId) ?? null) : null;
-  const [values, setDraft] = useState<AgentDraft>(() => {
-    if (agent) return draftFromAgent(agent, backends);
-    const template = templates.find((candidate) => target.mode === 'create' && candidate.id === target.templateId);
-    const created = newDraft(
-      template ?? (target.mode === 'create' && !target.headTag ? templates[0] : undefined),
-      backends,
-      agents.length,
-    );
-    return target.mode === 'create' && target.headTag ? putHeadTag(created, target.headTag) : created;
-  });
+  const [values, setDraft] = useState(() => initialDraft(target, agent, templates, backends, agents.length));
+  const [permissionsEdited, setPermissionsEdited] = useState(false);
   const [edited, setEdited] = useState(false);
   const [replaced, setReplaced] = useState(false);
   const [backendEdited, setBackendEdited] = useState(false);
@@ -44,6 +36,7 @@ export function useAgentDraft(target: EditorTarget) {
   }, []);
   const update: DraftUpdate = useCallback(
     (key, value) => {
+      if (key === 'permissions') setPermissionsEdited(true);
       if (key === 'effort' || key === 'optionValues') setBackendEdited(true);
       change((current) => ({ ...current, [key]: value }));
     },
@@ -57,7 +50,10 @@ export function useAgentDraft(target: EditorTarget) {
     setDraft((current) =>
       agent
         ? changeRole(current, template, templates)
-        : applyTemplate(current, template, backendEdited ? [] : backends),
+        : {
+            ...applyTemplate(current, template, backendEdited ? [] : backends),
+            ...(permissionsEdited ? { permissions: current.permissions } : {}),
+          },
     );
   };
   const choosePreset = (preset: AgentPreset) => {
@@ -78,10 +74,9 @@ export function useAgentDraft(target: EditorTarget) {
       ),
     );
   };
-  // 権限は役割（先頭タグ）だけで決まる。バックエンドやモデルを変えても変わらない
   const draft = useMemo(
-    () => ({ ...values, permissions: rolePermissions(templates, values.tags) }),
-    [values, templates],
+    () => resolvePermissions(values, agent, permissionsEdited, templates),
+    [agent, permissionsEdited, values, templates],
   );
   return {
     agent,
@@ -95,4 +90,34 @@ export function useAgentDraft(target: EditorTarget) {
     chooseTemplate,
     choosePreset,
   };
+}
+
+function initialDraft(
+  target: EditorTarget,
+  agent: Agent | null,
+  templates: readonly AgentTemplate[],
+  backends: readonly BackendInfo[],
+  agentCount: number,
+): AgentDraft {
+  if (agent) return draftFromAgent(agent, backends);
+  const template = templates.find((candidate) => target.mode === 'create' && candidate.id === target.templateId);
+  const headTag = target.mode === 'create' ? target.headTag : undefined;
+  const created = newDraft(template ?? (headTag ? undefined : templates[0]), backends, agentCount);
+  return headTag ? putHeadTag(created, headTag) : created;
+}
+
+function resolvePermissions(
+  draft: AgentDraft,
+  agent: Agent | null,
+  permissionsEdited: boolean,
+  templates: readonly AgentTemplate[],
+): AgentDraft {
+  if (agent) {
+    const legacyPermissions =
+      agent.legacyPermissions === true &&
+      agent.backend === draft.backend &&
+      PERMISSION_ORDER.every((key) => agent.permissions[key] === draft.permissions[key]);
+    return draft.legacyPermissions === legacyPermissions ? draft : { ...draft, legacyPermissions };
+  }
+  return permissionsEdited ? draft : { ...draft, permissions: rolePermissions(templates, draft.tags) };
 }

@@ -1,4 +1,4 @@
-//! 役割の固定権限と、作成時に入れる既定値の表（design.md §2）。権限は作成後も役割に従う。
+//! 作成時に使う役割と既定値の表（design.md §2）。
 //! テンプレートの ID を書いてよいのはこのファイルだけ（ハーネスが検査）。
 //! テンプレートを足すときは、ROWS・契約の実例（contracts/ipc）・ブラウザ用モック（seedTemplates.ts）を一緒に更新する。
 
@@ -57,7 +57,7 @@ const FULL_ACCESS: Permissions = Permissions {
     web_search: true,
     web_fetch: true,
     read_files: true,
-    read_anywhere: false,
+    read_anywhere: true,
     write_files: true,
     write_anywhere: true,
     run_commands: true,
@@ -66,10 +66,10 @@ const FULL_ACCESS: Permissions = Permissions {
 
 /// 作業範囲を限定する役割は作業フォルダ内の操作とスキル。Web と外部への書き込みは許さない。
 const WORKSPACE_TOOLS: Permissions =
-    Permissions { web_search: false, web_fetch: false, write_anywhere: false, ..FULL_ACCESS };
+    Permissions { web_search: false, web_fetch: false, read_anywhere: false, write_anywhere: false, ..FULL_ACCESS };
 
 /// UI に並べる順。調査や利用者目線は担当・得意分野で表す。
-const ROWS: [Row; 5] = [
+const ROWS: [Row; 4] = [
     Row {
         id: "worker",
         builtin_skills: &[],
@@ -141,18 +141,6 @@ const ROWS: [Row; 5] = [
         permissions: Permissions { read_anywhere: true, ..WORKSPACE_TOOLS },
         unmentioned: UnmentionedPolicy::Lead,
         flags: Flags { can_delegate: true, can_notify: true, manager_reply: true, ..QUIET },
-    },
-    Row {
-        id: "sandboxed",
-        builtin_skills: &[],
-        label: ["箱庭作業者", "SandboxedWorker", "沙箱执行者", "沙箱執行者", "샌드박스작업자"],
-        legacy_tags: &[],
-        description: texts::SANDBOXED_DESCRIPTION,
-        role: texts::WORKER_ROLE,
-        expertise: texts::EMPTY,
-        permissions: WORKSPACE_TOOLS,
-        unmentioned: UnmentionedPolicy::Answer,
-        flags: QUIET,
     },
 ];
 

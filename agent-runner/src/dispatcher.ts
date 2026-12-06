@@ -2,7 +2,7 @@ import { DispatcherJobs } from './dispatcher-jobs.ts';
 import { apiKeyWork } from './dispatcher-api-key.ts';
 import { applyBackendAuthMode } from './backends/auth-mode-request.ts';
 import type { BackendRegistry } from './backends/registry.ts';
-import { usableRequest, type BackendAdapter, type ImageRequest, type RunRequest } from './backends/types.ts';
+import { enforceableRequest, type BackendAdapter, type ImageRequest, type RunRequest } from './backends/types.ts';
 import type { ParsedLine } from './line-parser.ts';
 import { setLanguage } from './i18n.ts';
 import { logError } from './log.ts';
@@ -133,13 +133,14 @@ export class Dispatcher {
     this.#jobs.start(
       id,
       async (signal, isCurrent, budget) => {
+        const run = enforceableRequest(request, adapter.info());
         if (request.prepareWorkspace) {
           await prepareRunWorkspace(request, signal);
           signal.throwIfAborted();
         }
         const context = runContext(id, signal, isCurrent, this.#options.send, this.#approvals, budget);
         try {
-          return await adapter.run(usableRequest(request, adapter.info()), context);
+          return await adapter.run(run, context);
         } finally {
           this.#approvals.cancelRun(id);
         }

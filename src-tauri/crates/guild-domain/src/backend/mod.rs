@@ -117,10 +117,18 @@ pub struct BackendInfo {
     pub options: Vec<OptionSpec>,
     /// 守れない権限の組み合わせを防ぐ規則
     pub permission_rules: Vec<PermissionRule>,
+    /// 旧版との互換実行を除いた場合に適用する追加の依存関係。
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub strict_permission_rules: Vec<PermissionRule>,
     /// どれかの組をすべて許すと、PC のどのファイルでも読めて外へも送れる権限の組（React が編集画面で知らせる。保存は止めない）
     pub leak_risks: Vec<Vec<PermissionKey>>,
     /// 役割で許可していなくても、このバックエンドでは止められない操作（React が編集画面で知らせる。権限そのものは役割で決まる）
     pub unrestricted: Vec<PermissionKey>,
+    /// オフの制限を守れず、バックエンドが実行を拒む操作。
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub required_permissions: Vec<PermissionKey>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub legacy_read_with_outside_write: bool,
     /// 作業の途中でチャットに投稿する方法（途中では投稿できないなら None）
     pub mid_run_post: Option<MidRunPost>,
     /// 道具を使うかどうかを切り替える設定（options の真偽値の項目の key）。None なら役割の権限どおりに使う

@@ -47,9 +47,9 @@ const DESCRIPTORS: readonly BackendDescriptor[] = [
   },
 ];
 
-function setup() {
+function setup(descriptors = DESCRIPTORS) {
   const seen = new Map<string, RunRequest>();
-  const adapters = DESCRIPTORS.map((descriptor): BackendAdapter => ({
+  const adapters = descriptors.map((descriptor): BackendAdapter => ({
     info: () => descriptor,
     probe: () => Promise.resolve({ status: 'ready', statusMessage: '' }),
     run(request) {
@@ -64,7 +64,7 @@ function setup() {
     send: (event) => events.push(event),
     exit: () => {},
   });
-  const run = (backend: string, permissions: Permissions): void =>
+  const run = (backend: string, permissions: Permissions, legacyPermissions = false): void =>
     dispatcher.receive(
       parseLine(
         JSON.stringify({
@@ -80,6 +80,7 @@ function setup() {
           intent: '',
           model: '',
           permissions,
+          legacyPermissions,
           skills: [],
           images: [],
           options: {},
@@ -111,5 +112,35 @@ describe('Dispatcher は役割の権限を、バックエンドが守れる操�
       await settle();
       expect(seen.get('unsandboxed')?.permissions).toEqual(granted);
     }
+  });
+});
+
+describe('バックエンドの制約がスイッチに反する場合', () => {
+  const limited: BackendDescriptor = {
+    ...DESCRIPTORS[0]!,
+    unrestricted: ['runCommands'],
+    requiredPermissions: ['skills'],
+    permissionRules: [{ when: 'writeAnywhere', requires: ['webFetch'] }],
+  };
+
+  it('コマンドのオフを保証できなければモデルを起動しない。旧設定だけ互換実行する', async () => {
+    const selected = { ...ALL, runCommands: false };
+    const strict = setup([limited]);
+    strict.run(limited.id, selected);
+    await settle();
+    expect(strict.seen.size).toBe(0);
+    expect(strict.events).toContainEqual(expect.objectContaining({ code: 'unsupported_permission' }));
+
+    const legacy = setup([limited]);
+    legacy.run(limited.id, selected, true);
+    await settle();
+    expect(legacy.seen.get(limited.id)?.permissions).toEqual(selected);
+  });
+
+  it('Web 閲覧をオフにすると、依存する外への書き込みも実行時だけ外す', async () => {
+    const { seen, run } = setup([limited]);
+    run(limited.id, { ...ALL, webFetch: false });
+    await settle();
+    expect(seen.get(limited.id)?.permissions).toEqual({ ...ALL, webFetch: false, writeAnywhere: false });
   });
 });

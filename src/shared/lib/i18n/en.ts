@@ -46,7 +46,7 @@ export const en: Messages<typeof ja> = {
   toolsFallback: 'Tool use',
   unusableNeedsTools: 'Available when you turn on {tools} and choose a model that supports tools',
   unusableNoTool: '{backend} has no tool for this action',
-  unusableNeedsRole: 'only used for roles that also allow {missing}',
+  unusableNeedsGrants: 'also requires {missing}',
   unusableNever: 'not used',
   unusableUnsafe: "{backend} can't safely enforce this on its own, so it is {needs}",
   color_shu: 'Vermilion',

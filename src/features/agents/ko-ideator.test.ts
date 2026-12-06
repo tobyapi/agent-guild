@@ -18,7 +18,7 @@ test('the Korean template and manual tag both produce a valid ideator input', ()
   if (!manual.ok) throw Error(manual.error);
 
   for (const tags of [draft.tags, manual.tags]) {
-    const result = validateAgentDraft({ ...draft, tags }, { templates, takenNames: [], backends: [] });
+    const result = validateAgentDraft({ ...draft, tags }, { takenNames: [], backends: [] });
     expect(result).toMatchObject({ ok: true, input: { tags: ['아이디어담당'] } });
     if (result.ok) expect(permissionRole(templates, result.input.tags)?.id).toBe('ideator');
   }

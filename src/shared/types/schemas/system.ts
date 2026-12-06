@@ -25,7 +25,7 @@ import type {
   StorageSource,
   UpdateStatus,
 } from '../domain';
-import { anyOf, arrayOf, boolean, nullable, number, objectOf, oneOf, string } from '../schema';
+import { anyOf, arrayOf, boolean, nullable, number, objectOf, oneOf, optional, string } from '../schema';
 import type { Schema } from '../schema';
 import { backendSetupSchema } from './backendSetup';
 import {
@@ -79,8 +79,11 @@ export const backendInfoSchema = {
   statusMessage: string,
   options: arrayOf(objectOf(optionSpecSchema)),
   permissionRules: arrayOf(objectOf(permissionRuleSchema)),
+  strictPermissionRules: optional(arrayOf(objectOf(permissionRuleSchema))),
   leakRisks: arrayOf(arrayOf(permissionKey)),
   unrestricted: arrayOf(permissionKey),
+  requiredPermissions: optional(arrayOf(permissionKey)),
+  legacyReadWithOutsideWrite: optional(boolean),
   midRunPost: nullable(oneOf<MidRunPost>({ tool: true, text: true })),
 
   toolsOption: nullable(string),

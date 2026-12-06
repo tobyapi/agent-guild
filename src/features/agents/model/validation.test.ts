@@ -5,7 +5,7 @@ import type { AgentDraft } from './draft';
 import { allCapabilities, BACKENDS, TEMPLATES } from './fixtures.test-support';
 import { agentErrorField, validateAgentDraft } from './validation';
 
-const ctx = { templates: TEMPLATES, backends: BACKENDS, takenNames: ['ハル', 'あなた'] };
+const ctx = { backends: BACKENDS, takenNames: ['ハル', 'あなた'] };
 const draft = (overrides: Partial<AgentDraft>): AgentDraft => ({
   ...newDraft(TEMPLATES[0], BACKENDS, 0),
   name: 'ミライ',
@@ -63,11 +63,11 @@ describe('validateAgentDraft', () => {
     if (!result.ok) expect(result.optionErrors).toEqual({ maxTurns: '数値を入力してください' });
   });
 
-  it('個別の権限は無視し、役割の固定設定で保存する', () => {
+  it('個別の権限をそのまま保存する', () => {
     const permissions = { ...allCapabilities, runCommands: false, writeAnywhere: false };
     const result = validateAgentDraft(draft({ backend: 'codex', permissions }), ctx);
     expect(result.ok).toBe(true);
-    expect(result.ok && result.input).not.toHaveProperty('permissions');
+    expect(result.ok && result.input.permissions).toEqual(permissions);
     expect(validateAgentDraft(draft({ backend: 'codex', permissions: allCapabilities }), ctx).ok).toBe(true);
     const expert = newDraft(
       TEMPLATES.find((template) => template.id === 'expert'),
@@ -94,7 +94,7 @@ describe('agentErrorField', () => {
   });
 });
 
-it('道具の利用を切り替えるバックエンドでも権限は役割のまま保存し、道具は明示有効化した対応モデルだけで使う', () => {
+it('道具の利用を切り替えるバックエンドでも権限は設定のまま保存し、道具は明示有効化した対応モデルだけで使う', () => {
   const info: BackendInfo = {
     ...(BACKENDS[0] as BackendInfo),
     id: 'ollama',
@@ -106,14 +106,14 @@ it('道具の利用を切り替えるバックエンドでも権限は役割の�
   };
   const local = { ...ctx, backends: [info] };
   const old = validateAgentDraft(draft({ backend: 'ollama', model: 'small', optionValues: {} }), local);
-  // 権限は役割で決まるので、道具を有効にしていなくても変わらない（有効にするまでは、使える操作がないだけ）
-  expect(old.ok && old.input).not.toHaveProperty('permissions');
+  // 道具を有効にしていなくても、保存する設定は変わらない
+  expect(old.ok && old.input.permissions).toEqual(draft({}).permissions);
   expect(old.ok && old.input.backendOptions.enableTools).toBeUndefined();
   const enabled = validateAgentDraft(
     draft({ backend: 'ollama', model: 'small', optionValues: { enableTools: true } }),
     local,
   );
-  expect(enabled.ok && enabled.input).not.toHaveProperty('permissions');
+  expect(enabled.ok && enabled.input.permissions).toEqual(draft({}).permissions);
   expect(enabled.ok && enabled.input.backendOptions.enableTools).toBe(true);
   const unsupported = validateAgentDraft(
     draft({ backend: 'ollama', model: 'unknown', optionValues: { enableTools: true } }),

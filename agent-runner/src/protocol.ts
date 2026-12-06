@@ -18,7 +18,7 @@
 //   例外: 作業場所の MEMORY.md は writeFiles に関係なくいつでも読み書きさせる。1ファイルに絞れないプラットフォームでは
 //   作業場所への書き込みを許し、MEMORY.md 以外を書かないことはエージェントがルール（プロンプト）を守ることに任せる。
 
-export const PROTOCOL_VERSION = 7;
+export const PROTOCOL_VERSION = 8;
 
 import type { ApprovalEvent } from './protocol-approval.ts';
 import type { BackendSetup } from './protocol-backend.ts';
@@ -101,6 +101,8 @@ export interface BackendInfo {
   options: OptionSpec[];
   /** 単独では守れない操作の規則（run の権限からこの規則に反する操作を取り除いて実行する） */
   permissionRules: PermissionRule[];
+  /** 互換実行を除いた場合に適用する追加の依存関係。 */
+  strictPermissionRules?: PermissionRule[];
   /** どれかの組をすべて許すと、PC のどのファイルでも読めて外へも送れる（資料に紛れた指示で持ち出されうる。React が知らせる） */
   leakRisks: PermissionKey[][];
   /**
@@ -108,6 +110,10 @@ export interface BackendInfo {
    * 権限は役割で決まり、どのバックエンドでも同じだが、ここに挙げた操作だけは役割の権限より広く動きうる
    */
   unrestricted: PermissionKey[];
+  /** Off のときバックエンドが実行を拒む操作。 */
+  requiredPermissions?: PermissionKey[];
+  /** 互換実行では作業場所外への書き込みに、同じ範囲の読み取りが付随する。 */
+  legacyReadWithOutsideWrite?: boolean;
   /** 作業の途中でチャットに投稿する方法（途中では投稿できないなら null） */
   midRunPost: MidRunPost | null;
 

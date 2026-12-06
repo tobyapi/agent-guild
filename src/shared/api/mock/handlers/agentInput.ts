@@ -72,7 +72,10 @@ export function validateAgentInput(
     name: input.name.trim(),
     frame: checkFrameId(input.frame),
     tags: cleanTags(input.tags),
-    permissions: rolePermissions(core.state.templates, input.tags),
+    permissions:
+      input.permissions ??
+      core.state.agents.find((agent) => agent.id === selfId)?.permissions ??
+      rolePermissions(core.state.templates, input.tags),
     backendOptions: pickOptions(backend, input),
   };
 }

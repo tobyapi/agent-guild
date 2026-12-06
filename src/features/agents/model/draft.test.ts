@@ -131,7 +131,7 @@ describe('変更', () => {
     expect(changeModel(high, 'my-model', BACKENDS[0]).effort).toBe('high');
   });
 
-  it('役割変更では人格・モデル・追加タグを保ち、権限と応答方法を切り替える', () => {
+  it('役割変更では人格・モデル・追加タグ・権限を保ち、応答方法を切り替える', () => {
     if (!expert) throw new Error('専門家がありません');
     const changed = changeRole(
       { ...draft, tags: ['作業者', '設計'], model: 'opus', personality: '丁寧' },
@@ -145,7 +145,7 @@ describe('変更', () => {
       consultable: true,
       unmentioned: 'fallback',
     });
-    expect(changed.permissions).toEqual(expert.defaults.permissions);
+    expect(changed.permissions).toEqual(draft.permissions);
   });
 });
 

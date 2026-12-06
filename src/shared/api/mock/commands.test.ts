@@ -32,7 +32,6 @@ describe('モックのコマンド', () => {
       '発案者',
       '専門家',
       'マネージャー',
-      '箱庭作業者',
     ]);
     expect(snapshot.channels).toMatchObject([{ name: 'ロビー', memberIds: [HUMAN_ID, SEED_IDS.starter] }]);
     expect(snapshot.backends.find((backend) => backend.id === 'codex')?.status).toBe('needs_auth');
@@ -116,7 +115,7 @@ describe('モックのコマンド', () => {
     });
   });
 
-  it('create_agent: タグを検証し、権限は個別の入力にかかわらず役割で固定する', async () => {
+  it('create_agent: タグを検証し、役割の既定と個別の権限を保存する', async () => {
     const mock = await createHarness();
     const badTag = agentInput({ tags: ['#設計'] });
     await expect(mock.transport.invoke('create_agent', { input: badTag })).rejects.toMatchObject({ field: 'tags' });
@@ -124,7 +123,13 @@ describe('モックのコマンド', () => {
       backend: 'codex',
       backendOptions: {},
     });
-    expect((await mock.transport.invoke('create_agent', { input: codex })).permissions).toEqual(allowAll);
+    const created = await mock.transport.invoke('create_agent', { input: codex });
+    expect(created.permissions).toEqual(allowAll);
+    const permissions = { ...allowAll, webSearch: false, runCommands: false };
+    await mock.transport.invoke('update_agent', { id: created.id, input: { ...codex, permissions } });
+    await mock.transport.invoke('update_agent', { id: created.id, input: { ...codex, tags: ['専門家'] } });
+    const snapshot = await mock.transport.invoke('get_snapshot', {});
+    expect(snapshot.agents.find((agent) => agent.id === created.id)?.permissions).toEqual(permissions);
   });
 
   it('delete_agent は論理削除（一覧には残り、チャンネルからは外れる）', async () => {
