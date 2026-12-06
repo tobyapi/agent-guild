@@ -4,7 +4,7 @@ export const allowAll = {
   webSearch: true,
   webFetch: true,
   readFiles: true,
-  readAnywhere: false,
+  readAnywhere: true,
   writeFiles: true,
   writeAnywhere: true,
   runCommands: true,

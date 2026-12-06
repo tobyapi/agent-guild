@@ -1,6 +1,6 @@
 import type { ApprovalResponse } from './protocol-approval.ts';
 import type { ImagePayload, SkillPayload } from './protocol-payloads.ts';
-import type { Language, Permissions } from './protocol.ts';
+import type { Language, PermissionKey, Permissions } from './protocol.ts';
 
 export const RUN_TIMEOUT_MINUTES = [30, 60, 120] as const;
 
@@ -33,6 +33,9 @@ export type RunnerRequest =
       /** 空文字ならバックエンド既定 */
       model: string;
       permissions: Permissions;
+      /** アプリが保存した旧版データに対する互換実行。 */
+      explicitPermissions?: PermissionKey[];
+      legacyPermissions?: boolean;
       /** SDK ごとの置き場所への展開はアダプタの責務 */
       skills: SkillPayload[];
       /** 応える発言と会話の起点に貼られた画像（発言の順）。なければ空 */

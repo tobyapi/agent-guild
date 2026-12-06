@@ -110,32 +110,4 @@ export const MOCK_TEMPLATES: AgentTemplate[] = [
       autonomyEnabled: false,
     },
   },
-  {
-    id: 'sandboxed',
-    roleTags: ['箱庭作業者', 'SandboxedWorker', '沙箱执行者', '沙箱執行者', '샌드박스작업자'],
-    builtinSkills: [],
-    label: '箱庭作業者',
-    description:
-      '作業フォルダの中だけで調べ、作り、試して仕事を完成させます。Webは使いません。メンションがなくても答えます。',
-    accent: 'sandboxed',
-    defaults: {
-      tags: ['箱庭作業者'],
-      role: '必要な調査・制作・実装・動作確認を一連の仕事として進め、完成させる',
-      expertise: '',
-      permissions: {
-        webSearch: false,
-        webFetch: false,
-        readFiles: true,
-        readAnywhere: false,
-        writeFiles: true,
-        writeAnywhere: false,
-        runCommands: true,
-        skills: true,
-      },
-      unmentioned: 'answer',
-      consultable: false,
-      canDelegate: false,
-      autonomyEnabled: false,
-    },
-  },
 ];

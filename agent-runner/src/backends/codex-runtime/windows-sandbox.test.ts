@@ -47,12 +47,17 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('Codex Windows sandbox startup', () => {
-  it('uses the common capability probe and overrides provider selection with MXC', async () => {
-    await runCodex(runRequest('codex'), runContext(), provider);
+  it.each([true, false])('uses MXC and passes Web access %s to the SDK', async (webFetch) => {
+    const request = runRequest('codex');
+    await runCodex({ ...request, permissions: { ...request.permissions, webFetch } }, runContext(), provider);
     expect(mock.prepare).toHaveBeenCalledOnce();
     expect(mock.construct.mock.calls[0]?.[0].config).toHaveProperty('windows.sandbox', 'mxc');
     expect(mock.start).toHaveBeenCalledWith(
-      expect.objectContaining({ sandboxMode: 'workspace-write', approvalPolicy: 'never', networkAccessEnabled: false }),
+      expect.objectContaining({
+        sandboxMode: 'workspace-write',
+        approvalPolicy: 'never',
+        networkAccessEnabled: webFetch,
+      }),
     );
   });
 

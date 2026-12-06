@@ -69,6 +69,8 @@ export const agentSchema = {
   model: string,
   backendOptions: recordOf(anything),
   permissions: objectOf(permissionsSchema),
+  explicitPermissions: optional(arrayOf(permissionKey)),
+  legacyPermissions: optional(boolean),
   unmentioned: unmentionedPolicy,
   consultable: boolean,
   canDelegate: boolean,
@@ -80,13 +82,10 @@ export const agentSchema = {
   deletedAt: nullable(number),
 } satisfies Schema<Agent>;
 
-export const agentInputSchema: Schema<AgentInput> = omitKeys(agentSchema, [
-  'id',
-  'createdAt',
-  'lastAutonomousAt',
-  'deletedAt',
-  'permissions',
-]);
+export const agentInputSchema: Schema<AgentInput> = {
+  ...omitKeys(agentSchema, ['id', 'createdAt', 'lastAutonomousAt', 'deletedAt', 'permissions', 'legacyPermissions']),
+  permissions: optional(objectOf(permissionsSchema)),
+};
 
 const templateDefaultsSchema = {
   tags: arrayOf(string),

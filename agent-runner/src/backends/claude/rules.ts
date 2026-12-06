@@ -16,6 +16,14 @@ export function permissionRules(): PermissionRule[] {
   return declaredRules(rules());
 }
 
+// 外への書き込みは、同じ道具で外のファイルを読める場合がある。スイッチで運用する場合は両方の許可が必要。
+export const STRICT_PERMISSION_RULES: PermissionRule[] = [
+  { when: 'readAnywhere', requires: ['readFiles'] },
+  { when: 'writeFiles', requires: ['readFiles'] },
+  { when: 'writeAnywhere', requires: ['readAnywhere'] },
+  { when: 'runCommands', requires: ['readFiles'] },
+];
+
 /** Claude で守れない権限の組み合わせなら、その理由 */
 export function unenforceableReason(
   permissions: Permissions,

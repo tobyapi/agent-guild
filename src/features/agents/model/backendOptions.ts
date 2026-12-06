@@ -17,7 +17,7 @@ const WORKER_PERMISSIONS = [
   'runCommands',
 ] as const;
 
-/** 画面に出す項目（役割の権限では効かないものを除く。保存された値は Rust が役割に合わせて消す） */
+/** 画面に出す項目（役割の権限では効かないものを除く。保存時も Rust が権限に照らして確認する） */
 export function shownOptionSpecs(specs: readonly OptionSpec[], permissions: Permissions): OptionSpec[] {
   const worker = WORKER_PERMISSIONS.every((key) => permissions[key]);
   return specs.filter((spec) => spec.key !== COMMAND_NETWORK_OPTION || worker);

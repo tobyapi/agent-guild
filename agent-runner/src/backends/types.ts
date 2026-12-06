@@ -3,6 +3,7 @@
 // environment.ts・executables.ts・skill-files.ts（と skill-files/）に置く。
 
 import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { t } from '../texts/index.ts';
 import type {
   BackendInfo,
   BackendSetup,
@@ -119,11 +120,17 @@ export function brokenRule<R extends PermissionRule>(rules: readonly R[], permis
  */
 export function usablePermissions(
   granted: Permissions,
-  { capabilities, permissionRules }: Pick<BackendDescriptor, 'capabilities' | 'permissionRules'>,
+  {
+    capabilities,
+    permissionRules,
+    strictPermissionRules,
+  }: Pick<BackendDescriptor, 'capabilities' | 'permissionRules' | 'strictPermissionRules'>,
+  legacyPermissions = false,
 ): Permissions {
+  const rules = legacyPermissions ? permissionRules : [...permissionRules, ...(strictPermissionRules ?? [])];
   const usable = { ...granted };
   for (const key of Object.keys(usable) as (keyof Permissions)[]) usable[key] = granted[key] && capabilities[key];
-  for (let rule = brokenRule(permissionRules, usable); rule; rule = brokenRule(permissionRules, usable)) {
+  for (let rule = brokenRule(rules, usable); rule; rule = brokenRule(rules, usable)) {
     usable[rule.when] = false;
   }
   return usable;
@@ -131,7 +138,18 @@ export function usablePermissions(
 
 /** 権限を、このバックエンドが使える操作に絞った依頼（アダプタにはこれを渡す。Dispatcher が呼ぶ） */
 export function usableRequest(request: RunRequest, info: BackendDescriptor): RunRequest {
-  return { ...request, permissions: usablePermissions(request.permissions, info) };
+  return { ...request, permissions: usablePermissions(request.permissions, info, request.legacyPermissions) };
+}
+
+/** オフを守れない構成は、モデルを起動する前に拒否する。 */
+export function enforceableRequest(request: RunRequest, info: BackendDescriptor): RunRequest {
+  const required = [
+    ...(info.requiredPermissions ?? []),
+    ...info.unrestricted.filter((key) => request.explicitPermissions?.includes(key)),
+  ];
+  const denied = [...new Set(required)].filter((key) => !request.permissions[key]);
+  if (denied.length > 0) rejectUnenforceable(info.label, t('permissionDenials', { permissions: denied.join(', ') }));
+  return usableRequest(request, info);
 }
 
 /** 絞ったあとにも false の効果を確実に防げない組み合わせが残るなら、黙って実行せずに拒否する（絞り方と守り方の食い違いへの備え） */

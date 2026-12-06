@@ -12,9 +12,10 @@ function literal(path: string): string {
 export function seatbeltProfile(request: RunRequest, workspace: string, readable: string[], stateDir: string): string {
   const roots = [workspace, ...readable];
   const writable = [workspace];
-  const reads = request.permissions.writeAnywhere
-    ? '(allow file-read*)'
-    : `(allow file-read* ${[...roots, '/System/Library', '/System/iOSSupport/System/Library', '/usr/bin', '/usr/sbin', '/usr/lib', '/usr/libexec', '/usr/share', '/bin', '/sbin', '/private/var/db/dyld'].map((root) => `(subpath ${literal(root)})`).join(' ')})`;
+  const reads =
+    request.legacyPermissions === true && request.permissions.writeAnywhere
+      ? '(allow file-read*)'
+      : `(allow file-read* ${[...roots, '/System/Library', '/System/iOSSupport/System/Library', '/usr/bin', '/usr/sbin', '/usr/lib', '/usr/libexec', '/usr/share', '/bin', '/sbin', '/private/var/db/dyld'].map((root) => `(subpath ${literal(root)})`).join(' ')})`;
   const writes = !request.permissions.writeFiles
     ? ''
     : request.permissions.writeAnywhere

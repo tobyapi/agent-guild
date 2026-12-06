@@ -1,4 +1,4 @@
-//! エージェントのモデル。権限は先頭タグに対応する役割の表から固定し、その他の振る舞いは本人の設定で決める。
+//! エージェントのモデル。役割の表は作成時の権限と振る舞いの初期値を定める。
 //! テンプレート ID やタグの文字列をハードコードせず、役割表を共通のポリシーで引く（design.md §2）。
 
 mod behavior;
@@ -15,7 +15,7 @@ mod validation;
 pub use behavior::Behavior;
 pub use model::{Agent, AgentInput};
 pub use name::{ensure_unique_name, name_key, name_taken, normalize_name, NAME_MAX_CHARS};
-pub use permission_policy::{role_can_notify, role_permissions, usable_permissions};
+pub use permission_policy::{role_can_notify, role_permissions};
 pub use permissions::{effective_permissions, PermissionKey, Permissions};
 pub use tags::{normalize_tags, TAG_MAX_CHARS, TAG_MAX_COUNT};
 pub use template_model::{AgentTemplate, AgentTemplateDefaults};

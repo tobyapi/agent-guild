@@ -1,7 +1,7 @@
 //! 権限は役割だけで決まり、バックエンドでは変わらない: 保存・全体像・ランナーへの依頼のどれも同じ。
 //! バックエンドで変わるのは、プロンプトの「できること」に書く「実際に使える操作」だけ。
 use crate::support::runtime::{ready_backend, reply};
-use crate::support::TestApp;
+use crate::support::{input, TestApp};
 use guild_application::ports::RuntimeRequest;
 use guild_domain::agent::{templates, Agent, PermissionKey, Permissions};
 use guild_domain::backend::{BackendInfo, PermissionRule};
@@ -68,4 +68,32 @@ async fn the_prompt_only_describes_what_the_backend_can_actually_use() {
     let (_, _, chat) = run_once("worker", chat_only()).await;
     assert!(chat.system_prompt.contains("ツールは使えないので、会話だけで答えます。"));
     assert!(chat.skills.is_empty(), "使えないスキルは準備しない");
+}
+
+#[tokio::test]
+async fn agent_switches_reach_snapshot_prompt_and_runner_after_a_role_change() {
+    let app = TestApp::new();
+    let mut configuration = input("worker", "コハク");
+    configuration.backend = "unsandboxed".to_owned();
+    app.runtime.backends.lock().push(unsandboxed());
+    let permissions = Permissions { read_files: true, run_commands: true, skills: false, ..Permissions::default() };
+    configuration.permissions = Some(permissions);
+    configuration.explicit_permissions = Some(vec![PermissionKey::RunCommands, PermissionKey::Skills]);
+    let agent = app.services.agents.create(configuration).unwrap();
+    let mut updated = input("expert", "コハク");
+    updated.backend = agent.backend.clone();
+    updated.model = "another-model".to_owned();
+    let edited = app.services.agents.update(&agent.id, updated).unwrap();
+    assert_eq!(edited.permissions, permissions);
+    let channel = app.channel("作業", &[&edited]);
+    app.runtime.script(agent.id.as_str(), reply("了解です。"));
+    app.services.conversation.send_human_message(&channel.id, "@コハク お願いします", &[]).unwrap();
+    app.settle().await;
+    let request = app.runtime.requests_for(agent.id.as_str()).pop().unwrap();
+    assert_eq!(request.permissions, permissions);
+    assert_eq!(request.model, "another-model");
+    assert_eq!(request.explicit_permissions, [PermissionKey::RunCommands, PermissionKey::Skills]);
+    assert!(request.skills.is_empty());
+    assert!(!request.system_prompt.contains("コマンドの実行"), "依存関係を満たさない操作は案内しない");
+    assert_eq!(app.services.snapshot.get().unwrap().agents[0].permissions, permissions);
 }

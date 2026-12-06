@@ -23,6 +23,8 @@ pub fn input(template: &str, name: &str) -> AgentInput {
         backend: "claude".to_owned(),
         model: String::new(),
         backend_options: serde_json::Map::new(),
+        permissions: None,
+        explicit_permissions: None,
         unmentioned: defaults.unmentioned,
         consultable: defaults.consultable,
         can_delegate: defaults.can_delegate,
@@ -90,12 +92,14 @@ pub const ALL: Permissions = Permissions {
     web_search: true,
     web_fetch: true,
     read_files: true,
-    read_anywhere: false,
+    read_anywhere: true,
     write_files: true,
     write_anywhere: true,
     run_commands: true,
     skills: true,
 };
+
+pub const WORKER: Permissions = Permissions { read_anywhere: false, ..ALL };
 
 pub fn backend(id: &str) -> BackendInfo {
     BackendInfo {
@@ -108,8 +112,11 @@ pub fn backend(id: &str) -> BackendInfo {
         status_message: String::new(),
         options: Vec::new(),
         permission_rules: Vec::new(),
+        strict_permission_rules: Vec::new(),
         leak_risks: Vec::new(),
         unrestricted: Vec::new(),
+        required_permissions: Vec::new(),
+        legacy_read_with_outside_write: false,
         mid_run_post: None,
 
         tools_option: None,

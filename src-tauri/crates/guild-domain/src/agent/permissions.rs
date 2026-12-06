@@ -1,10 +1,10 @@
 //! 権限（protocol.ts・TS の Permissions）と実効権限の計算。
-//! 権限は役割だけで決まり（Agent::behavior().permissions）、ランナーにもそのまま渡す。実効権限は、そのうち
+//! 保存した権限はランナーにもそのまま渡す。実効権限は、そのうち
 //! エージェントのバックエンドが実際に使える操作で、プロンプトの「できること」と画面の表示に使う。
 
 use serde::{Deserialize, Serialize};
 
-use super::{usable_permissions, Agent};
+use super::{permission_policy::usable_permissions, Agent};
 use crate::backend::BackendInfo;
 use crate::locale;
 
@@ -115,12 +115,18 @@ impl Permissions {
     }
 }
 
-/// 役割の権限のうち、このエージェントのバックエンドが実際に使える操作（役割の権限を超えない）。
-/// 保存済みの個別権限には依存しない。
+/// 保存した権限のうち、このエージェントのバックエンドが使える操作。
 pub fn effective_permissions(agent: &Agent, backend: Option<&BackendInfo>) -> Permissions {
     // 道具の利用を切り替えるバックエンドでは、有効にしていて、モデルが道具に対応しているときだけ使える（それまでは会話専用）
     if backend.is_some_and(|info| !info.tools_enabled(&agent.backend_options, &agent.model)) {
         return Permissions::default();
     }
-    usable_permissions(agent.behavior().permissions, backend)
+    let granted = agent.behavior().permissions;
+    if backend.is_some_and(|info| {
+        info.required_permissions.iter().any(|&key| !granted.get(key))
+            || info.unrestricted.iter().any(|key| agent.explicit_permissions.contains(key) && !granted.get(*key))
+    }) {
+        return Permissions::default();
+    }
+    usable_permissions(granted, backend, agent.legacy_permissions)
 }

@@ -153,6 +153,7 @@ export const ollamaAdapter: BackendAdapter = {
       },
     ],
     permissionRules: PERMISSION_RULES,
+    legacyReadWithOutsideWrite: true,
     leakRisks: [],
     unrestricted: [],
     midRunPost: 'tool',

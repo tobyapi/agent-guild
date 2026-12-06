@@ -13,7 +13,7 @@ import { CAN_LOGIN, openLoginWindow } from './claude/login.ts';
 import { consumeMessages } from './claude/messages.ts';
 import { claudeCatalog } from './claude/models.ts';
 import { claudeOptions } from './claude/options.ts';
-import { LEAK_RISKS, permissionRules, unenforceableReason } from './claude/rules.ts';
+import { LEAK_RISKS, permissionRules, STRICT_PERMISSION_RULES, unenforceableReason } from './claude/rules.ts';
 import { writeSkillPlugin } from './claude/plugin.ts';
 import { probeClaude } from './claude/probe.ts';
 import { t } from './claude/texts/index.ts';
@@ -135,6 +135,8 @@ export const claudeAdapter: BackendAdapter = {
       ...descriptor,
       capabilities: { ...descriptor.capabilities, runCommands: commandSandboxReady() },
       permissionRules: permissionRules(),
+      strictPermissionRules: STRICT_PERMISSION_RULES,
+      legacyReadWithOutsideWrite: true,
     };
   },
   // コマンドの隔離が使えるかを先に確かめる（info() の capabilities が、この結果を使う）

@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use super::{ImagePayload, Permissions, SkillPayload};
+use super::{ImagePayload, PermissionKey, Permissions, SkillPayload};
 
 /// 1回の実行の依頼（protocol.ts の run から type と id を除いたもの）
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -32,6 +32,10 @@ pub struct RunRequest {
     /// 空文字ならバックエンド既定
     pub model: String,
     pub permissions: Permissions,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub explicit_permissions: Vec<PermissionKey>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub legacy_permissions: bool,
     pub skills: Vec<SkillPayload>,
     /// 応える発言と会話の起点に貼られた画像（発言の順）
     pub images: Vec<ImagePayload>,

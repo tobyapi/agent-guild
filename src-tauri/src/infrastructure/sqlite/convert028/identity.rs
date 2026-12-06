@@ -12,16 +12,17 @@ const FROZEN: [&str; 7] = [
 const OLD_STRUCTURE: u64 = 0x1098ca4437397d6b;
 pub(super) enum Generation {
     Current,
-    /// 1.0.0〜1.0.15 の版 8。開くときに版 9 へ上げる
-    Previous,
+    V8,
+    V9,
     Legacy,
 }
-/// 1.0.0 以降の版: いまの版 9 か、開くときに上げる版 8。定義が合わなければ None
+/// 1.0.0 以降の版。保存されたスキーマ定義も照合する。
 fn since_1_0(conn: &Connection, version: i64) -> Result<Option<Generation>, OpenError> {
     let shape = schema::structure(conn).map_err(super::corrupt)?;
     Ok(match (version, shape) {
         (schema::VERSION, schema::STRUCTURE) => Some(Generation::Current),
-        (8, schema::STRUCTURE_V8) => Some(Generation::Previous),
+        (8, schema::STRUCTURE_V8) => Some(Generation::V8),
+        (9, schema::STRUCTURE_V9) => Some(Generation::V9),
         _ => None,
     })
 }
@@ -35,7 +36,7 @@ pub(super) fn classify(conn: &Connection) -> Result<Generation, OpenError> {
     if v > schema::VERSION {
         return Err(OpenError::Newer(v as usize));
     }
-    if v == schema::VERSION || v == 8 {
+    if (8..=schema::VERSION).contains(&v) {
         if let Some(generation) = since_1_0(conn, v)? {
             return Ok(generation);
         }

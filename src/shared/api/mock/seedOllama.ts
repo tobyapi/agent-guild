@@ -68,6 +68,7 @@ export const MOCK_OLLAMA: BackendInfo = {
   ],
   leakRisks: [],
   unrestricted: [],
+  legacyReadWithOutsideWrite: true,
   midRunPost: 'tool',
 
   toolsOption: 'enableTools',

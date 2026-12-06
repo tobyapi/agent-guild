@@ -2,6 +2,7 @@ import type { Messages } from '../i18n.ts';
 import type { ja } from './ja.ts';
 
 export const ko: Messages<typeof ja> = {
+  permissionDenials: '이 백엔드에서 끈 권한({permissions})을 제한할 수 없어 실행을 차단했습니다.',
   thinking: '생각하는 중…',
   writing: '작성하는 중…',
   webSearch: '웹 검색: {query}',

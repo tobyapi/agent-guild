@@ -1,5 +1,6 @@
 // ランナーの共通の文字列（途中経過・Dispatcher と共通部品のエラー）。日本語の表が正（キーの一覧）。
 export const ja = {
+  permissionDenials: 'このバックエンドではオフの制限を守れないため実行を停止しました。対象は {permissions} です。',
   thinking: '考え中…',
   writing: '書いています…',
   webSearch: 'Web検索: {query}',

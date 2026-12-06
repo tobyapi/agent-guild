@@ -1,15 +1,16 @@
 //! runner-client の型と、ドメイン・ポートの型の変換。
 
 mod approval;
+mod permissions;
 
 pub(super) use approval::approval_decision;
 use approval::{approval_request, approval_status};
 use guild_application::ports::{ImagePayload, ImageRuntimeRequest, RunUpdate, RuntimeRequest, SkillPayload};
-use guild_domain::agent::{PermissionKey, Permissions};
 use guild_domain::backend::{
     ApiKeySpec, BackendInfo, BackendSetup, BackendStatus, InstallGuide, LoginSpec, MidRunPost, ModelSpec, OptionSpec,
-    OptionType, PermissionRule, RuntimeState, RuntimeStatus, StartSpec,
+    OptionType, RuntimeState, RuntimeStatus, StartSpec,
 };
+use permissions::{key, permissions_from, permissions_to, rule, runner_key};
 use runner_client as runner;
 
 pub(super) fn status(status: runner::RunnerStatus) -> RuntimeStatus {
@@ -37,7 +38,10 @@ pub(super) fn backend(info: runner::BackendInfo) -> BackendInfo {
         options: info.options.into_iter().map(option).collect(),
         permission_rules: info.permission_rules.into_iter().map(rule).collect(),
         leak_risks: info.leak_risks.into_iter().map(|risk| risk.into_iter().map(key).collect()).collect(),
+        strict_permission_rules: info.strict_permission_rules.into_iter().map(rule).collect(),
         unrestricted: info.unrestricted.into_iter().map(key).collect(),
+        required_permissions: info.required_permissions.into_iter().map(key).collect(),
+        legacy_read_with_outside_write: info.legacy_read_with_outside_write,
         mid_run_post: info.mid_run_post.map(mid_run_post),
         tools_option: info.tools_option,
         local: info.local,
@@ -103,23 +107,6 @@ pub(super) fn update(update: runner::RunUpdate) -> RunUpdate {
     }
 }
 
-fn rule(rule: runner::PermissionRule) -> PermissionRule {
-    PermissionRule { when: key(rule.when), requires: rule.requires.into_iter().map(key).collect() }
-}
-
-fn key(key: runner::PermissionKey) -> PermissionKey {
-    match key {
-        runner::PermissionKey::WebSearch => PermissionKey::WebSearch,
-        runner::PermissionKey::WebFetch => PermissionKey::WebFetch,
-        runner::PermissionKey::ReadFiles => PermissionKey::ReadFiles,
-        runner::PermissionKey::ReadAnywhere => PermissionKey::ReadAnywhere,
-        runner::PermissionKey::WriteFiles => PermissionKey::WriteFiles,
-        runner::PermissionKey::WriteAnywhere => PermissionKey::WriteAnywhere,
-        runner::PermissionKey::RunCommands => PermissionKey::RunCommands,
-        runner::PermissionKey::Skills => PermissionKey::Skills,
-    }
-}
-
 fn option(spec: runner::OptionSpec) -> OptionSpec {
     OptionSpec {
         key: spec.key,
@@ -151,6 +138,8 @@ pub(super) fn request(request: RuntimeRequest) -> runner::RunRequest {
         intent: request.intent,
         model: request.model,
         permissions: permissions_to(request.permissions),
+        explicit_permissions: request.explicit_permissions.into_iter().map(runner_key).collect(),
+        legacy_permissions: request.legacy_permissions,
         skills: request.skills.into_iter().map(skill).collect(),
         images: request.images.into_iter().map(image).collect(),
         options: request.options,
@@ -181,30 +170,4 @@ fn skill(skill: SkillPayload) -> runner::SkillPayload {
 
 fn image(image: ImagePayload) -> runner::ImagePayload {
     runner::ImagePayload { path: image.path, media_type: image.media_type }
-}
-
-fn permissions_from(p: runner::Permissions) -> Permissions {
-    Permissions {
-        web_search: p.web_search,
-        web_fetch: p.web_fetch,
-        read_files: p.read_files,
-        read_anywhere: p.read_anywhere,
-        write_files: p.write_files,
-        write_anywhere: p.write_anywhere,
-        run_commands: p.run_commands,
-        skills: p.skills,
-    }
-}
-
-fn permissions_to(p: Permissions) -> runner::Permissions {
-    runner::Permissions {
-        web_search: p.web_search,
-        web_fetch: p.web_fetch,
-        read_files: p.read_files,
-        read_anywhere: p.read_anywhere,
-        write_files: p.write_files,
-        write_anywhere: p.write_anywhere,
-        run_commands: p.run_commands,
-        skills: p.skills,
-    }
 }

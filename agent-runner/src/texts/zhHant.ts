@@ -2,6 +2,7 @@ import type { Messages } from '../i18n.ts';
 import type { ja } from './ja.ts';
 
 export const zhHant: Messages<typeof ja> = {
+  permissionDenials: '此後端無法執行已關閉的權限限制（{permissions}），執行已阻擋。',
   thinking: '思考中…',
   writing: '正在撰寫…',
   webSearch: '網頁搜尋: {query}',

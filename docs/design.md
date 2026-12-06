@@ -1,6 +1,6 @@
 # AIギルド 設計書（仕様と契約）— 改訂2
 
-人間と AI エージェント（作業者・発案者・専門家・マネージャー・箱庭作業者）がチャンネルで会話する Tauri デスクトップアプリ。
+人間と AI エージェント（作業者・発案者・専門家・マネージャー）がチャンネルで会話する Tauri デスクトップアプリ。
 エージェントごとにバックエンド（Claude / Codex / Ollama など）を選べ、異なるバックエンドのエージェント同士も同じチャンネルで会話する。
 コード構造は `docs/architecture.md`。型の正は `src/shared/types/domain/` と `agent-runner/src/protocol.ts`。実例は `contracts/`。
 
@@ -16,13 +16,14 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 
 ## 2. ドメイン
 
-### 権限は役割で固定し、会話の振る舞いは本人の設定で決める
+### エージェントの権限と会話の振る舞い
 
-すべてのエージェントが同じ形を持つ。先頭タグに対応する役割の固定権限を使い、会話の応答方法は次の設定で決める。
+すべてのエージェントが同じ形を持つ。作成時の権限の初期値は先頭タグの役割に従う。会話の応答方法は次の設定で決める。
 
 | 設定 | 意味 |
 |---|---|
-| `permissions` | 許す操作（webSearch / webFetch / readFiles / readAnywhere / writeFiles / writeAnywhere / runCommands / skills）。readAnywhere は読み取りだけを作業場所の外（PC 全体）に広げる。writeAnywhere は書き込み（Claude では読み取りも）の範囲を PC 全体に広げる。runCommands もあれば、PATH などの OS の設定もコマンドで変えられる（Codex の writeAnywhere は規則により必ず runCommands を伴い、sandbox も外れる）。保存値の個別変更は採用せず、実効権限は役割表から算出してバックエンドの capabilities と permissionRules で絞る |
+| `permissions` | 許す操作（webSearch / webFetch / readFiles / readAnywhere / writeFiles / writeAnywhere / runCommands / skills）。readAnywhere は読み取りだけを作業場所の外（PC 全体）に広げる。writeAnywhere は書き込み（Claude では読み取りも）の範囲を PC 全体に広げる。runCommands もあれば、PATH などの OS の設定もコマンドで変えられる（Codex の writeAnywhere は規則により必ず runCommands を伴い、sandbox も外れる）。実効権限は保存値をバックエンドの capabilities と permissionRules で絞る |
+| `explicitPermissions` | 利用者が操作した権限の項目。役割の初期値と旧版から移行した値には操作の印を付けない |
 | `unmentioned` | メンションのない人間の発言に `lead`（最初に受ける。lead がいれば他は答えない）/ `answer`（答える）/ `fallback`（lead も answer もいないときだけ答える）/ `ignore`（答えない） |
 | `consultable` | 他のエージェントにメンションされたら、チャンネル外からでも自動で参加して答える（相談相手になる） |
 | `canDelegate` | tasks ブロックでタスクを割り振れる（マネージャー。§7.1） |
@@ -32,9 +33,9 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 | `tags` | 先頭タグは役割とサイドバーの区分。残りは分類用で権限に影響しない。役割の名前はどの言語の表示名でもよい（テンプレートの `roleTags` のどれかに一致すればその役割。作成時はいまの言語の表示名が入る） |
 
 **役割の表**（Rust の guild-domain が唯一の定義。`Snapshot.templates` で React に届く）は、権限の固定設定と作成時の既定値を持つ。権限を個別に変更する UI は置かない。保存・Snapshot・実行時に必ず先頭タグから権限を求め直すため、既存エージェントも次の実行から固定設定に従う。履歴・人格・モデルは保持する。
-**権限は役割だけで決まり、どのバックエンドでも同じ**（保存する値・Snapshot の `permissions`・ランナーへ渡す値のどれも）。バックエンドごとに違ってよいのは「その AI で実際に使える操作（実効権限）」だけで、道具がない操作（`capabilities`）と、単独では守れない操作（`permissionRules`）を、依存関係が収束するまで取り除いて求める。許可を追加して解決しない。実効権限はプロンプトの「できること」と画面の表示に使い、ランナーは渡された権限から同じ規則で自分でも取り除く（§5。考え方と各バックエンドの守り方は role-permissions.md）。Ollamaは既定で会話のみ。macOSで `enableTools: true` を保存した会話モデルは、役割のファイル・スキル・単一プロセスのコマンド権限を利用できる。ネイティブtools非対応モデルはJSON操作を使う。`toolProtocol: json` の明示指定でもJSON操作に切り替えられる。
-専門家・マネージャーの readAnywhere はClaude・Codexの読み取りをPC全体へ広げる。OllamaのreadAnywhereとWebは未対応で、通常は作業場所と追加の読取フォルダに限る。Ollamaのファイル・スキルの道具はどの OS でも使える。コマンドは OS の隔離の中でだけ使い（macOS の Seatbelt と、対応する Windows 11 の MXC。command-sandbox.md）、作業フォルダの外への書き込みは Seatbelt のある macOS だけで使う（ollama-tools.md）。作業者のwriteAnywhereは管理領域を除くPC全体への読み書きを許可する。
-作成時は固定設定をそのまま使えるバックエンドを優先する。編集時の役割変更は人格・モデル・追加タグを保ち、権限と基本の応答方法（unmentioned・consultable・canDelegate）を入れ替える。
+**権限はエージェントごとに保存する。** Snapshot とランナーには保存値を渡す。バックエンドの能力と依存関係から使用可能な操作を求め、許可を追加しない。Ollama の道具は、対応モデルで明示的に有効化したときに使える。
+専門家・マネージャーの readAnywhere はClaude・Codexの読み取りをPC全体へ広げる。OllamaのreadAnywhereとWebは未対応で、通常は作業場所と追加の読取フォルダに限る。Ollamaのファイル・スキルの道具はどの OS でも使える。コマンドは OS の隔離の中でだけ使い（macOS の Seatbelt と、対応する Windows 11 の MXC。command-sandbox.md）、作業フォルダの外への書き込みは Seatbelt のある macOS だけで使う（ollama-tools.md）。writeAnywhere はバックエンドに応じて管理領域を除く PC 全体への書き込みを許可する。読み取りに影響する場合は、バックエンドの依存関係と制約を適用する。
+作成時は役割の初期設定に対応するバックエンドを優先する。編集時に役割を変えると基本の応答方法（unmentioned・consultable・canDelegate）が切り替わる。保存済みの権限は、そのスイッチを変更するときに更新する。
 
 | テンプレート（表の順） | tags | permissions | unmentioned | consultable | canDelegate | autonomyEnabled | accent |
 |---|---|---|---|---|---|---|---|
@@ -42,7 +43,6 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 | `ideator` 発案者 | 発案者 | webSearch, webFetch, readFiles, writeFiles, runCommands, skills | ignore | true | false | false | ideator |
 | `expert` 専門家 | 専門家 | readFiles, readAnywhere, writeFiles, runCommands, skills | fallback | true | false | false | expert |
 | `manager` マネージャー | マネージャー | readFiles, readAnywhere, writeFiles, runCommands, skills | lead | false | true | false | manager |
-| `sandboxed` 箱庭作業者 | 箱庭作業者 | readFiles, writeFiles, runCommands, skills | answer | false | false | false | sandboxed |
 
 担当（role）と得意分野（expertise）の書き出し（defaults.role / defaults.expertise）:
 
@@ -52,7 +52,6 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 | ideator | 目的に合う複数のアイデアや別の切り口を考える。案ごとの狙いと違いを示し、未確認の仮説は事実と区別して、選べる形でまとめて返す | （空） |
 | expert | 専門知識や指定された目線で相談とレビューに答え、完成条件を満たすかを根拠とともに確認し、改善案を示す | （空） |
 | manager | 目的と完成条件を整理し、分担が必要かを判断する。一連の仕事は1人に任せ、独立して進められる部分だけを分担し、結果を検証してまとめる | 方針・優先順位・分担の判断と結果の統合 |
-| sandboxed | 必要な調査・制作・実装・動作確認を一連の仕事として進め、完成させる | （空） |
 
 - `AgentTemplate.builtinSkills` は作成・役割変更時に参照として追加する内蔵スキルの name 一覧。初期エージェントも同じ作成処理を通す。同名スキルは上書きせず、以前の役割のスキルも保持する。通常の保存では追加し直さないので、不要な既定スキルを外せる。既存エージェントへの一括遡及追加はしない。
 
@@ -62,17 +61,16 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 | 発案者 | concept-shift, introspection |
 | 専門家 | expert-collaboration, universal-critique |
 | マネージャー | universal-manager, reflection, eli5 |
-| 箱庭作業者 | なし |
 
-- 標準の役割は「作業者・発案者・専門家・マネージャー・箱庭作業者」の5つ。調査・議事録は作業者の人格例、反対意見・利用者目線は専門家の人格例にまとめる。追加タグ・担当・得意分野で視点を表現できる。
+- 標準の役割は「作業者・発案者・専門家・マネージャー」の4つ。調査・議事録は作業者の人格例、反対意見・利用者目線は専門家の人格例にまとめる。追加タグ・担当・得意分野で視点を表現できる。
 - 発案者は指名・相談・割り振りがあったときにだけ答え、自発活動は既定で無効。案ごとの狙いと違いをまとめて返す。
 - 作業者は必要な調査・制作・動作確認を続けて行う。マネージャーは分担の必要性を判断し、独立した部分だけ分ける。全員を順番に呼び出す固定の手順は設けない。
 - システムプロンプトの「基本の役割」は現在の先頭タグに対応する表から毎回組み立てる。個別の担当・人格・得意分野を保ちながら、役割変更を次回の実行に反映する。
 - 専門家には、スキルの登録や実効権限にかかわらず、同梱の `expert-collaboration` の本文を基本指示に入れる。全バックエンドで同じ扱いとする。内蔵参照と同本文のコピー（改名したものを含む）は実行時のスキル一覧から外す。役割変更後も参照はエディターに残るが、専門家を外れれば協働指示は入らない。同名でも利用者が本文を変えたスキルは通常どおり使用できる。
 - マネージャーには、人間への返答を通常は短くやさしく、詳細を求められたときは詳しくする指示を毎回渡す。現在の先頭タグから役割を判定するため、委任設定、スキルの参照、バックエンドの道具の有無にかかわらず届く。
-- 表に存在しないタグは役割未設定として扱う。旧役割名を別の役割へ自動変換せず、編集画面で5種類から選べる。既存データや履歴は削除しない。
+- 表に存在しないタグは役割未設定として扱う。編集画面では4種類の役割を選べる。旧版の箱庭作業者は移行時に作業者へ変更し、既存の権限・ID・履歴を引き継ぐ。
 
-- テンプレートを足すときは guild-domain の表、契約の実例、ブラウザ用モックを更新する。専用色を使う場合だけ `--kind-<accent>` トークンを足す。箱庭作業者は中立色で表示する。
+- テンプレートを足すときは guild-domain の表、契約の実例、ブラウザ用モックを更新する。専用色を使う場合だけ `--kind-<accent>` トークンを足す。
 - タグやテンプレート ID・accent をハードコードした条件分岐は禁止。権限の役割対応は表を引く共通ポリシーに集約する。
 - React はタグのチップに、そのタグを先頭に持つテンプレートの accent の色を付ける（CSS 変数 `--kind-<accent>` を組み立てるだけで、値による分岐はしない。トークンがない・一致しなければ中立）。
 
@@ -205,14 +203,14 @@ JS の引数は camelCase、Rust の引数は snake_case（Tauri 2 が自動変�
 - **CI の確認**: `.github/workflows/check.yml` が、main への push・プルリクエスト・手動実行で `npm run check` を走らせる。開発している環境に合わせて Windows で動かし、改行は LF のまま取り出す（Windows の runner の git は既定で CRLF に変えるため、取り出す前に `core.autocrlf` を false にする）。
 
 - **ライフサイクル**: runner-client は生成に失敗しない。内部の監視タスクが起動・ready 待ち・版の確認・異常終了時の再起動（バックオフ付き、同時に1つ）を行い、状態 `starting / ready / unavailable(理由)` を公開する。Rust はこれを `Snapshot.runtime` に載せ、変化したら state-changed を出す。ランナーが使えない間の実行は `runtime` エラーで即座に失敗する。
-- **作業場所の境界**（プロトコルの版 7）: run と image は canonicalize 済みの `dataRoot` を持つ。ランナーは `workspace` と `stateDir` が `dataRoot/agents/<id>/` または `dataRoot/tools/<purpose>/` の正しい組み合わせで、途中の要素がリンクや junction ではなく、実体も `dataRoot` の中にあることを、作成・削除やアダプタの起動より前に確かめる。image の `output` は `workspace` の中だけ。アプリは保存先を開く前と起動時にも、管理するフォルダ・ファイルのリンクと Windows の reparse point を拒否する。
+- **作業場所の境界**（プロトコルの版 7 で導入）: run と image は canonicalize 済みの `dataRoot` を持つ。ランナーは `workspace` と `stateDir` が `dataRoot/agents/<id>/` または `dataRoot/tools/<purpose>/` の正しい組み合わせで、途中の要素がリンクや junction ではなく、実体も `dataRoot` の中にあることを、作成・削除やアダプタの起動より前に確かめる。image の `output` は `workspace` の中だけ。アプリは保存先を開く前と起動時にも、管理するフォルダ・ファイルのリンクと Windows の reparse point を拒否する。
 - アプリ終了時は shutdown を送り、猶予を過ぎたら kill。Windows ではジョブオブジェクト（KILL_ON_JOB_CLOSE）に入れて孤児プロセスを残さない。ランナーは stdin の EOF でも終了する。子の stderr は常に読み取って log に流す。
 - **中断**: 会話の `run` は cancel 後も終端イベントか接続断まで Rust の実行枠を保持し、その後に `Cancelled` として扱う。画像などの依頼は終端イベントか猶予（10秒）で `Cancelled` として扱う。中断自体の error 発言は出さない。
 - **認証状態**: アダプタは ready / probe のときに認証の有無を確認し、`status` と `statusMessage` に載せる。macOS では `claude auth status`・`codex login status` に聞く。ほかの確認は資格情報ファイルや環境変数の存在を見る。
 - **ログイン**: `BackendInfo.setup.login` を申告したアダプタは `login` 要求を受け付ける。アダプタは利用者がログインを終えるまで待つ。成功時は result（text は空）、失敗時は error（auth）で終える。Dispatcher は終端イベントの前に状態を確かめ直して `backends` を送る。cancel でログインを中断する。
 - **言語**: ランナーが作る画面向けの文字列（`BackendInfo` の説明・設定項目・セットアップの文言・途中経過・エラーの文面）は「いまの言語」で作る（`agent-runner/src/i18n.ts`。docs/i18n.md）。起動時は環境変数 `GUILD_LANGUAGE`（`ja` / `en` / `zh-Hans` / `zh-Hant` / `ko`。ない・知らない値なら `ja`）、以後は `setLanguage`（`{ type: 'setLanguage', language }`。id も返事もない。知らない言語は bad_request の扱い）で変わる。ランナーは言語を変えたら状態を確かめ直して `backends` を送り直す（状態の説明は確かめた時点の言語で作るため）。モデルへの指示と道具の結果は訳さない。
 - **バックエンドごとの違いの申告**: Rust と React は、バックエンドの ID で分岐しない。違いはアダプタが `BackendInfo` で申告する。
-  - `toolsOption`: 道具を使うかどうかを切り替える設定（`options` の真偽値の項目の key）。`null` なら役割の権限どおりに使う。key があるバックエンドは、その設定が true で、選んだモデルが道具に対応している（`ModelSpec.tools`）ときだけ道具を使い、それまでは会話専用。
+  - `toolsOption`: 道具を使うかどうかを切り替える設定（`options` の真偽値の項目の key）。`null` なら保存した権限をもとに使う。key があるバックエンドは、その設定が true で、選んだモデルが道具に対応している（`ModelSpec.tools`）ときだけ道具を使い、それまでは会話専用。
   - `local`: この PC の中で動く（運用統計で、費用を 0 として出す）。
   - `frameGeneration`: このバックエンドでアイコンの枠を生成できる（`generate_avatar_frame`）。申告するアダプタは `image` 要求（下の「画像の依頼」）を受け付ける。申告しないバックエンドには描かせず、React は申告するバックエンドが1つもなければ生成の操作を出さない。いまは Codex のアダプタだけが true（Grok・Muse も申告しない）。Rust は申告のない古い形を false として読む。
   - `setup`: アプリからのセットアップでできること。`install`（CLI の公式インストーラーの案内。`install_backend_cli`）・`start`（止まっているアプリの起動。`start_backend`）・`login`（ボタンの文言と待っている間の案内。`login_backend`）・`apiKey`（API キーの保存と、代わりに使う環境変数の名前。`backend_api_key`）。できないものは `null`。
@@ -248,12 +246,13 @@ Ollama はローカルモデルのバックエンド。`/api/chat` に `:local` 
 | コマンド実行 | 認証環境を継ぐ内蔵 Bash はどの役割にも渡さない。共通の隔離（command-sandbox.md）が使える PC でだけ、隔離の中で動く道具 `mcp__guild__run_command` を渡す（`claude/rules.ts`・`claude/command.ts`。書けるのは作業場所だけ・通信なし・環境変数は許可リストだけ。外に影響しないので操作の確認にはかけない）。隔離が使えない PC では `capabilities.runCommands=false` として渡さない | 止められない。sandbox で効果を封じる |
 | 守れない組み合わせ（unsupported_permission） | コマンドの隔離が使えないのに、絞り込み前の「コマンドあり」が残った場合。「外にも書く」なのに書き込みがない | readFiles=false、skills=false、「書き込みあり・コマンドなし」（＝**Codex の作業者は runCommands の許可が必要**）。「外にも書く」なのに書き込みか Web閲覧がない |
 
-- **使える操作の規則**: run の `permissions` は役割で決まる権限で、どのバックエンドにも同じものが届く。そのうち単独では守れない操作を取り除くため、アダプタは `BackendInfo.permissionRules: { when: PermissionKey; requires: PermissionKey[] }[]`（「when の操作は、requires もすべて許されているときだけ使える」）と、その PC で提供できる `capabilities` を申告する。Claude は `{ when: 'writeAnywhere', requires: ['writeFiles'] }` を申告し、隔離を使えると確かめたときだけ `capabilities.runCommands=true` にする。Codex は `{ when: 'writeFiles', requires: ['runCommands'] }` と `{ when: 'writeAnywhere', requires: ['writeFiles', 'webFetch'] }`。ランナーの Dispatcher は、アダプタに渡す前に `capabilities` と規則で権限を絞る（`usablePermissions`。許可は足さない）ので、アダプタは自分が守れる操作だけを受け取る。絞ったあとにも守れない組み合わせが残るとき（readFiles=false・skills=false のような「条件なしに守れない」もの）は、実行時に unsupported_permission で拒否する。
-  - Rust は同じ規則で実効権限（§2）を求め、プロンプトの「できること」とスキルの準備に使う（保存する権限とランナーへ渡す権限は役割のまま）。ランナーが未起動でバックエンドの情報がないときは絞らない。
-  - React は編集画面で同じ判定（`src/shared/lib/permissionPolicy.ts`）を行い、「できること」の区画に、役割の権限と、その AI では使わない操作を理由つきで出す（保存は止めない）。モックも同じ判定を使う。
-- **止められない操作**: アダプタは `BackendInfo.unrestricted: PermissionKey[]`（役割で許可していなくても、そのバックエンドでは止められない操作）を申告する。Codex・Muse は `['readAnywhere', 'writeFiles', 'runCommands']`（シェルで作業し、sandbox は作業場所への書き込みを許す。読み取り先は Windows の標準の隔離では絞れない）、Claude と Ollama は空。React は、役割で許可していないものを編集画面の注意の帯で知らせる（権限そのものは変えない）。
+- **ランナーの互換性**（プロトコルの版 8）。旧ランナーが個別設定の起動拒否を省かないよう、起動時に版の完全一致を要求する。
+- **使える操作の規則**: run の `permissions` はエージェントごとの保存値で、どのバックエンドにも同じものが届く。そのうち単独では守れない操作を取り除くため、アダプタは `BackendInfo.permissionRules: { when: PermissionKey; requires: PermissionKey[] }[]`（「when の操作は、requires もすべて許されているときだけ使える」）と、その PC で提供できる `capabilities` を申告する。Claude は `{ when: 'writeAnywhere', requires: ['writeFiles'] }` を申告し、隔離を使えると確かめたときだけ `capabilities.runCommands=true` にする。Codex は `{ when: 'writeFiles', requires: ['runCommands'] }` と `{ when: 'writeAnywhere', requires: ['writeFiles', 'webFetch'] }`。ランナーの Dispatcher は、アダプタに渡す前に `capabilities` と規則で権限を絞る（`usablePermissions`。許可は足さない）ので、アダプタは自分が守れる操作だけを受け取る。個別設定でオフにした操作を制限できない場合は、ランナーが開始前に unsupported_permission で拒否する。移行したエージェントの互換条件と個々のバックエンドの制約は role-permissions.md を参照。
+  - Rust は同じ規則で実効権限（§2）を求め、プロンプトの「できること」とスキルの準備に使う（保存する権限とランナーへ渡す権限はエージェントの設定値）。ランナーが未起動でバックエンドの情報がないときは絞らない。
+  - React は編集画面で同じ判定（`src/shared/lib/permissionPolicy.ts`）を行い、「できること」の区画に、設定した許可と、その AI で使える操作や制限できない操作を出す（保存は止めない）。モックも同じ判定を使う。
+- **止められない操作**: アダプタは `BackendInfo.unrestricted: PermissionKey[]`（役割で許可していなくても、そのバックエンドでは止められない操作）を申告する。Codex・Muse は `['readAnywhere', 'writeFiles', 'runCommands']`（シェルで作業し、sandbox は作業場所への書き込みを許す。読み取り先は Windows の標準の隔離では絞れない）、Claude と Ollama は空。Codex・Muse は `requiredPermissions` で `readFiles` と `skills` が必要なことも申告する。React は編集画面で対象項目を示し、ランナーは同じ申告から判定する。
 - **操作の確認**（Claude。backendOptions の `operationCheck`、既定でオン。Codex は SDK に操作の前に割り込む仕組みがないのでできない）: パスの判定（canUseTool）を通ったもののうち、外に影響する操作（Web ページを開く・作業フォルダの外への書き込み。そのため WebFetch は allowedTools で先に許さない）を、実行の前に小さいモデル（Haiku。利用者の Claude Code で、ツールなし・1ターン・設定ファイルを読まない）に確かめる（`claude/check.ts`・`claude/judge.ts`）。隔離されたコマンドは作業場所の中だけに書け、通信できないため対象にしない。渡すのは run の `intent`・作業フォルダ・操作の中身だけで、資料の本文は渡さない。返事は ALLOW か「DENY: 理由」で、DENY なら操作を拒否して理由をエージェントに返し（人間には聞かない。別のやり方で進めるか、できなかったことを返答に書くよう伝える）、途中の投稿でチャットに「🛡️ 操作の確認で止めました」と残す。確かめられなかったとき（失敗・30秒の時間切れ・読めない返事）も止める。1回あたり5〜7秒ほどかかる（ほとんどが Claude Code の起動と応答待ち。推論を浅くしても変わらなかった）。
-- **Ollama の操作の確認**（`operationCheck`、既定でオン）。コマンドと、PC 全体への書き込み権限があるときのファイル書き込みを、同じローカルモデルにツールなしで判定させる（`ollama/operation-check.ts`）。判定には run の `intent`・作業フォルダ・操作の引数を渡し、「ALLOW: 理由」か「DENY: 理由」の1行を求める。明示的な ALLOW はそのまま通し、DENY・不明・判定失敗（空の依頼や60秒の判定時間切れを含む）ならチャットで承認を待つ。一回の許可は表示した操作要求だけに適用する。拒否または承認の時間切れでは判定理由を投稿し、エージェントには失敗をツール結果として返して続行する。役割の権限と OS の隔離は引き続き適用する。ネイティブ呼び出しと JSON 操作で同じ承認の経路を使う。
+- **Ollama の操作の確認**（`operationCheck`、既定でオン）。コマンドと、PC 全体への書き込み権限があるときのファイル書き込みを、同じローカルモデルにツールなしで判定させる（`ollama/operation-check.ts`）。判定には run の `intent`・作業フォルダ・操作の引数を渡し、「ALLOW: 理由」か「DENY: 理由」の1行を求める。明示的な ALLOW はそのまま通し、DENY・不明・判定失敗（空の依頼や60秒の判定時間切れを含む）ならチャットで承認を待つ。一回の許可は表示した操作要求だけに適用する。拒否または承認の時間切れでは判定理由を投稿し、エージェントには失敗をツール結果として返して続行する。エージェントの権限と OS の隔離は引き続き適用する。ネイティブ呼び出しと JSON 操作で同じ承認の経路を使う。
 - **持ち出しの危険**: アダプタは `BackendInfo.leakRisks: PermissionKey[][]`（どれかの組をすべて許すと、PC のどのファイルでも読めて外へも送れる。Web ページなどに紛れた指示で中身を持ち出されうる）を申告する。Claude は `[['readFiles', 'writeAnywhere', 'webFetch'], ['readFiles', 'readAnywhere', 'webFetch']]`（外にも書けるなら読み取りもどこでもでき、Web 閲覧は URL で外へ送れる）、Codex は `[['webFetch']]`（sandbox はどこでも読めて、コマンドは止められず、Web 閲覧で sandbox のネットワークを開けるため）。React は実効権限で判定して編集画面で知らせる（保存は止めない。ui-design.md §6.3）。
 
 ## 6. 実行モデル（Rust の application/conversation）
@@ -422,7 +421,7 @@ AI が人間に2〜5択を尋ねる返答に、A2UI v1.0 の `createSurface` を
 
 - **リリース後に壊してはいけない境界**: (1) データフォルダ（構成・guild-data.json・SQLite スキーマ・settings.json）(2) スキル形式（Agent Skills の SKILL.md 標準）(3) 将来のエージェント定義のエクスポート形式。
 - React ⇄ Rust の IPC と Rust ⇄ ランナーのプロトコルは、同じアプリに同梱して同時に出荷する**内部契約**。自由に変えてよいが、文書とフィクスチャは常に正しく保つ。
-- SQLite の application_id は `0x4755494c`。現在は user_version 9 で、`schema-v1.sql`（版 8 の凍結定義）に `schema-v9.sql` を重ねた表・索引定義を照合する。新規作成も同じ2段で作る。1.0.0〜1.0.15 の版 8（`schema-v1.sql` の定義と一致するものだけ）は開くときに版 9 へ上げる: 外部キーを止めた接続の1回のトランザクションで agents を一時表へ退避して作り直し（rowid も保つ。会話の文体の `voice_mode` に `fixed` を足し、`voice_styles_json` を追加）、行数・整合性・外部キー・定義の照合が通ったときだけ確定する。失敗すれば版 8 のまま残る。定義が一致しない版 8 は書き込まずに「読み込めません」で止める。変換対象は v0.1.28 と同一のスキーマ 7、指紋 `14512365f8e91d16`、既知の実体定義を備えた DB。データフォルダのロックを保持し、WAL 内の確定済み変更も含む読み取り用スナップショットを検査する。
+- SQLite の application_id は `0x4755494c`。現在は user_version 10。新規作成では `schema-v1.sql`（版 8 の凍結定義）に `schema-v9.sql` と `schema-v10.sql` を重ねる。既存の版 8 と 9 は、それぞれの指紋が一致する場合に1回のトランザクションで更新する。版 8 からは rowid を保持して agents 表を再構成し、版 10 では旧役割の権限を各行に保存して箱庭作業者を作業者に移す。v0.1.28 からの変換対象は同一のスキーマ 7、指紋 `14512365f8e91d16`、既知の実体定義を備えた DB。データフォルダのロックを保持し、WAL 内の確定済み変更も含む読み取り用スナップショットを検査する。
 - 変換前に旧データを検査し、SQLite Backup API で `backups/pre-1.0.0/.pending/guild.db.partial` にコピーする。全行・rowid・採番・整合性を照合して同期し、`backups/pre-1.0.0/<UTC日時>-<UUID>/guild.db` に確定する。再試行時は元の DB と別ファイルで、旧スキーマ・整合性・全行と rowid を再照合できた正式バックアップを使える。変換は1回のトランザクションで行い、検証後に確定する。再起動時も DB の状態から開始する。
 - 手動復元はすべての AIギルドを閉じ、現在の保存先を保管してから行う。空の別フォルダへ `guild-data.json`、元の `agents/`・`attachments/`・`frames/`・`backgrounds/` のうち存在するもの、検証済みのバックアップを `guild.db` として配置し、v0.1.28 で開く。WAL・SHM と途中の `.partial` は持ち込まない。バックアップが復元するのは DB の内容で、DB 外のファイルは別途保管が必要。
 - 発言の並びは seq（INTEGER PRIMARY KEY AUTOINCREMENT）。エージェントは論理削除。外部キー: skills → agents、channel_members・messages → channels（ON DELETE CASCADE）。
@@ -458,7 +457,7 @@ AI が人間に2〜5択を尋ねる返答に、A2UI v1.0 の `createSurface` を
 
 ## チャンネルの作業範囲
 
-作業範囲は **shared（エージェントごとの作業場所）だけ**。全チャンネルで同じ `agents/<agent>/work` と `MEMORY.md` を使い、管理領域は `agents/<agent>/state/<backend>` に用意する。権限は役割で決まり、バックエンドが守れない操作は実効権限から取り除く。範囲の選択画面と変更 API はない。
+作業範囲は **shared（エージェントごとの作業場所）だけ**。全チャンネルで同じ `agents/<agent>/work` と `MEMORY.md` を使い、管理領域は `agents/<agent>/state/<backend>` に用意する。ファイルやコマンドの許可はエージェントごとに保存し、実効権限はバックエンドが守れる範囲で決める。範囲の選択画面と変更 API はない。
 
 ランナーには SQLite の `history_after_seq` より後の発言を渡す。`guard_old_roots` が有効なら、境界以前の起点からのジョブも停止する。名前や話題を編集しても、この2つの値は保持する。画面には全履歴が表示される。
 

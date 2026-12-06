@@ -16,7 +16,6 @@ it('役割に応じた既定スキルを付け、通常の保存では外した�
     ideator: ['concept-shift', 'introspection'],
     expert: ['expert-collaboration', 'universal-critique'],
     manager: ['eli5', 'reflection', 'universal-manager'],
-    sandboxed: [],
   };
   for (const template of snapshot.templates) {
     const input = { ...original, ...template.defaults, name: template.label };

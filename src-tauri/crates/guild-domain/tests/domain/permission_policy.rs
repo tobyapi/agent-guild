@@ -1,5 +1,5 @@
 //! UI・保存・実行が同じ役割の権限を使うことと、権限がバックエンドで変わらないことを、共有の実例で確かめる。
-use super::support::{agent, backend, input, ALL};
+use super::support::{agent, backend, input, ALL, WORKER};
 use guild_domain::agent::PermissionKey;
 use guild_domain::agent::{effective_permissions, normalize_agent_input, Permissions};
 use guild_domain::backend::{BackendInfo, PermissionRule};
@@ -56,13 +56,14 @@ fn role_permissions_follow_the_shared_examples() {
             existing.backend_options.insert("enableTools".to_owned(), serde_json::json!(true));
         }
         existing.tags = case.tags;
-        existing.permissions = ALL;
+        existing.permissions = case.permissions;
+        existing.legacy_permissions = true;
         assert_eq!(existing.behavior().permissions, case.permissions, "{}", case.name);
         assert_eq!(effective_permissions(&existing, Some(backend)), case.usable, "{}", case.name);
-        // 過去に保存した個別権限がオフでも、現在の先頭タグから権限を求める（移行不要）。
+        // 個別にオフにしても、役割の既定から許可を補わない。
         existing.permissions = Permissions::default();
-        assert_eq!(existing.behavior().permissions, case.permissions, "{}: 古い保存値", case.name);
-        assert_eq!(effective_permissions(&existing, Some(backend)), case.usable, "{}: 古い保存値", case.name);
+        assert_eq!(existing.behavior().permissions, Permissions::default(), "{}", case.name);
+        assert_eq!(effective_permissions(&existing, Some(backend)), Permissions::default(), "{}", case.name);
         assert!(contains(case.permissions, case.usable), "{}: 使える操作は権限を超えない", case.name);
     }
 }
@@ -136,12 +137,12 @@ fn a_tools_option_requires_explicit_opt_in_and_a_tool_capable_model() {
     // 権限は役割のまま。道具を有効にするまでは、使える操作がないだけ
     assert_eq!(
         guild_domain::agent::role_permissions(&normalize_agent_input(raw.clone(), Some(&info)).unwrap().tags),
-        ALL
+        WORKER
     );
     raw.backend_options.insert("enableTools".to_owned(), json!(true));
     assert_eq!(
         guild_domain::agent::role_permissions(&normalize_agent_input(raw.clone(), Some(&info)).unwrap().tags),
-        ALL
+        WORKER
     );
     existing.backend_options = raw.backend_options.clone();
     assert_eq!(effective_permissions(&existing, Some(&info)), ALL);
@@ -150,4 +151,17 @@ fn a_tools_option_requires_explicit_opt_in_and_a_tool_capable_model() {
     assert_eq!(effective_permissions(&existing, Some(&info)), Permissions::default());
     // 申告が届いていない（ランナーが起動していない）あいだは、役割の権限のまま
     assert_eq!(effective_permissions(&existing, None), existing.behavior().permissions);
+}
+
+#[test]
+fn an_unenforceable_opt_out_blocks_the_run_without_changing_saved_permissions() {
+    let mut info = backend("codex");
+    info.unrestricted = vec![PermissionKey::RunCommands];
+    let mut configured = agent("test", "worker", "テスト");
+    configured.permissions.run_commands = false;
+    configured.explicit_permissions = vec![PermissionKey::RunCommands];
+    assert_eq!(effective_permissions(&configured, Some(&info)), Permissions::default());
+    assert!(configured.permissions.skills);
+    configured.explicit_permissions = vec![PermissionKey::WebSearch];
+    assert_eq!(effective_permissions(&configured, Some(&info)), configured.permissions);
 }

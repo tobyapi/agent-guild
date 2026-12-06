@@ -44,8 +44,9 @@ impl AgentService {
     }
 
     /// 実行中のジョブには影響しない（次のジョブから反映）
-    pub fn update(&self, id: &AgentId, input: AgentInput) -> AppResult<Agent> {
+    pub fn update(&self, id: &AgentId, mut input: AgentInput) -> AppResult<Agent> {
         let mut agent = self.require(id)?;
+        input.permissions.get_or_insert(agent.permissions);
         let input = self.validate(input, Some(id))?;
         let changed_role =
             guild_domain::agent::role_template(&agent.tags) != guild_domain::agent::role_template(&input.tags);

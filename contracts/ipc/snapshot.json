@@ -267,7 +267,34 @@
           "waiting": "開いた窓とブラウザでログインを進めてください。終わると自動で状態が変わります。"
         },
         "apiKey": null
-      }
+      },
+      "strictPermissionRules": [
+        {
+          "when": "readAnywhere",
+          "requires": [
+            "readFiles"
+          ]
+        },
+        {
+          "when": "writeFiles",
+          "requires": [
+            "readFiles"
+          ]
+        },
+        {
+          "when": "writeAnywhere",
+          "requires": [
+            "readAnywhere"
+          ]
+        },
+        {
+          "when": "runCommands",
+          "requires": [
+            "readFiles"
+          ]
+        }
+      ],
+      "legacyReadWithOutsideWrite": true
     },
     {
       "id": "codex",
@@ -363,7 +390,11 @@
         "login": null,
         "apiKey": null
       },
-      "themeGeneration": true
+      "themeGeneration": true,
+      "requiredPermissions": [
+        "readFiles",
+        "skills"
+      ]
     },
     {
       "id": "ollama",
@@ -456,7 +487,8 @@
         },
         "login": null,
         "apiKey": null
-      }
+      },
+      "legacyReadWithOutsideWrite": true
     },
     {
       "id": "grok",
@@ -682,41 +714,6 @@
         "经理",
         "經理",
         "매니저"
-      ]
-    },
-    {
-      "id": "sandboxed",
-      "label": "箱庭作業者",
-      "description": "作業フォルダの中だけで調べ、作り、試して仕事を完成させます。Webは使いません。メンションがなくても答えます。",
-      "accent": "sandboxed",
-      "defaults": {
-        "tags": [
-          "箱庭作業者"
-        ],
-        "role": "必要な調査・制作・実装・動作確認を一連の仕事として進め、完成させる",
-        "expertise": "",
-        "permissions": {
-          "webSearch": false,
-          "webFetch": false,
-          "readFiles": true,
-          "readAnywhere": false,
-          "writeFiles": true,
-          "writeAnywhere": false,
-          "runCommands": true,
-          "skills": true
-        },
-        "unmentioned": "answer",
-        "consultable": false,
-        "canDelegate": false,
-        "autonomyEnabled": false
-      },
-      "builtinSkills": [],
-      "roleTags": [
-        "箱庭作業者",
-        "SandboxedWorker",
-        "沙箱执行者",
-        "沙箱執行者",
-        "샌드박스작업자"
       ]
     }
   ],

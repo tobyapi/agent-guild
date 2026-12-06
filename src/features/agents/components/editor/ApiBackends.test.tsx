@@ -33,7 +33,7 @@ function Harness({
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        const result = validateAgentDraft(draft, { backends: catalog, templates: TEMPLATES, takenNames: [] });
+        const result = validateAgentDraft(draft, { backends: catalog, takenNames: [] });
         if (!result.ok) throw new Error(JSON.stringify(result));
         onSave(result.input);
       }}

@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use guild_application::ports::AgentRepository;
 use guild_application::{AppError, AppResult};
-use guild_domain::agent::{name_key, name_taken, role_permissions, Agent, UnmentionedPolicy};
+use guild_domain::agent::{name_key, name_taken, Agent, UnmentionedPolicy};
 use guild_domain::ids::{AgentId, ChannelId};
 use guild_domain::voice::VoiceSettings;
 use rusqlite::{params, Connection, OptionalExtension, Row};
@@ -16,7 +16,7 @@ const COLUMNS: &str = "id, name, avatar, color, \
     (SELECT json_group_array(label) FROM (SELECT label FROM agent_tags WHERE agent_id=agents.id ORDER BY position)), \
     role_description, personality, tone, expertise, backend, model, backend_options_json, unmentioned, consultable, \
     can_delegate, autonomy_enabled, autonomy_interval_min, autonomy_channel_id, last_autonomous_at, created_at, \
-    deleted_at, coalesce(frame_id,''), voice_mode, voice_styles_json";
+    deleted_at, coalesce(frame_id,''), voice_mode, voice_styles_json, permissions_json, legacy_permissions, explicit_permissions_json";
 
 pub struct SqliteAgentRepository {
     db: Arc<Database>,
@@ -89,12 +89,12 @@ pub(super) fn insert_agent(conn: &Connection, agent: &Agent) -> rusqlite::Result
 
 const INSERT: &str = "INSERT INTO agents (id,name,name_key,avatar,color,role_description,personality,tone,expertise,
     backend,model,backend_options_json,unmentioned,consultable,can_delegate,autonomy_enabled,autonomy_interval_min,
-    autonomy_channel_id,last_autonomous_at,frame_id,voice_mode,voice_intensity,voice_styles_json,created_at,deleted_at)
-    VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,nullif(?20,''),?21,'weak',?22,?23,?24)";
+    autonomy_channel_id,last_autonomous_at,frame_id,voice_mode,voice_intensity,voice_styles_json,permissions_json,legacy_permissions,explicit_permissions_json,created_at,deleted_at)
+    VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,nullif(?20,''),?21,'weak',?22,?23,?24,?25,?26,?27)";
 const UPDATE: &str = "UPDATE agents SET name=?2,name_key=?3,avatar=?4,color=?5,role_description=?6,personality=?7,
     tone=?8,expertise=?9,backend=?10,model=?11,backend_options_json=?12,unmentioned=?13,consultable=?14,
     can_delegate=?15,autonomy_enabled=?16,autonomy_interval_min=?17,autonomy_channel_id=?18,last_autonomous_at=?19,
-    frame_id=nullif(?20,''),voice_mode=?21,voice_intensity='weak',voice_styles_json=?22 WHERE id=?1";
+    frame_id=nullif(?20,''),voice_mode=?21,voice_intensity='weak',voice_styles_json=?22,permissions_json=?23,legacy_permissions=?24,explicit_permissions_json=?25 WHERE id=?1";
 
 fn write_agent(conn: &Connection, agent: &Agent, sql: &str) -> rusqlite::Result<usize> {
     // v9 の制約に合わせる互換値。設定として保存するのは文体のリストだけ。
@@ -122,6 +122,9 @@ fn write_agent(conn: &Connection, agent: &Agent, sql: &str) -> rusqlite::Result<
         agent.frame,
         mode,
         to_json(&agent.voice.styles)?,
+        to_json(&agent.permissions)?,
+        agent.legacy_permissions,
+        to_json(&agent.explicit_permissions)?,
         agent.created_at,
         agent.deleted_at
     ];
@@ -146,7 +149,9 @@ fn read_agent(row: &Row<'_>) -> rusqlite::Result<Agent> {
         name: row.get(1)?,
         avatar: row.get(2)?,
         color: row.get(3)?,
-        permissions: role_permissions(&tags),
+        permissions: json_column(row, 24)?,
+        legacy_permissions: row.get(25)?,
+        explicit_permissions: json_column(row, 26)?,
         tags,
         role: row.get(5)?,
         personality: row.get(6)?,

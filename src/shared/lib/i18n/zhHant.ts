@@ -46,7 +46,7 @@ export const zhHant: Messages<typeof ja> = {
   toolsFallback: '使用工具',
   unusableNeedsTools: '開啟{tools}並選擇支援工具的模型後即可使用',
   unusableNoTool: '{backend}沒有執行此操作的工具',
-  unusableNeedsRole: '僅在同時允許{missing}的角色中使用',
+  unusableNeedsGrants: '也需要允許 {missing}',
   unusableNever: '不使用',
   unusableUnsafe: '{backend}無法單獨安全地限制此操作，因此{needs}',
   color_shu: '朱紅',

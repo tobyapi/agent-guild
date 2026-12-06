@@ -84,7 +84,10 @@ describe('contracts/runner', () => {
         statusMessage: '',
         ...EMPTY_CATALOG,
       };
-      expect(sortedKeys(info)).toEqual(sortedKeys(example));
+      const optionalPermissions = ['requiredPermissions', 'strictPermissionRules', 'legacyReadWithOutsideWrite'];
+      expect(sortedKeys(info).filter((key) => !optionalPermissions.includes(key))).toEqual(
+        sortedKeys(example).filter((key) => !optionalPermissions.includes(key)),
+      );
       expect(sortedKeys(info.capabilities)).toEqual(sortedKeys(example.capabilities));
       for (const option of info.options) expect(sortedKeys(option)).toEqual(sortedKeys(example.options[0] ?? {}));
     }

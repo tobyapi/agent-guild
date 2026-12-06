@@ -36,7 +36,10 @@ fn optional_records_and_files_round_trip_through_the_app_reader() {
     assert_eq!(state.interrupted_jobs().unwrap().len(), 1);
     let agents = SqliteAgentRepository::new(db.clone()).list().unwrap();
     assert_eq!(agents[0].tags, ["作業者", "z"]);
-    assert_eq!(agents[0].permissions, role_permissions(&agents[0].tags));
+    let mut previous_worker = role_permissions(&agents[0].tags);
+    previous_worker.read_anywhere = false;
+    assert_eq!(agents[0].permissions, previous_worker);
+    assert!(agents[0].legacy_permissions);
     db.with(|c| {
         for test in [
             "SELECT frame_id='custom:svg' FROM user_profile",

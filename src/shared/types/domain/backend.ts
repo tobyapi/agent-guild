@@ -68,6 +68,8 @@ export interface BackendInfo {
   options: OptionSpec[];
   /** 実効権限がこの規則に反するエージェントは保存できない（validation）。編集画面でも知らせる */
   permissionRules: PermissionRule[];
+  /** 互換実行を除いた場合に適用する追加の依存関係。 */
+  strictPermissionRules?: PermissionRule[];
   /**
    * 持ち出しの危険がある権限の組。どれかの組をすべて許すと、このパソコンのどのファイルでも読めて外へも送れる
    * （資料に紛れた指示で中身を持ち出されうる）。編集画面で知らせる（保存は止めない）
@@ -75,6 +77,10 @@ export interface BackendInfo {
   leakRisks: PermissionKey[][];
   /** 役割で許可していなくても、このバックエンドでは止められない操作（編集画面で知らせる。権限そのものは役割で決まる） */
   unrestricted: PermissionKey[];
+  /** Off のときバックエンドが実行を拒む操作。 */
+  requiredPermissions?: PermissionKey[];
+  /** 互換実行では作業場所外への書き込みに、同じ範囲の読み取りが付随する。 */
+  legacyReadWithOutsideWrite?: boolean;
   /** 作業の途中でチャットに投稿する方法（途中では投稿できないなら null） */
   midRunPost: MidRunPost | null;
   /**

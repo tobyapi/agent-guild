@@ -8,7 +8,7 @@ use guild_domain::channel::Channel;
 use guild_domain::conversation::JobSpec;
 
 pub(super) struct RunScope {
-    /// ランナーに渡す権限: 役割の権限（バックエンドやチャンネルでは変わらない）。
+    /// ランナーに渡すエージェントの権限（バックエンドやチャンネルでは変わらない）。
     /// 守れない操作を取り除くのはアダプタ（渡した権限を超えることはしない）
     pub permissions: Permissions,
     /// そのうち、このバックエンドが実際に使える操作（プロンプトの「できること」とスキルの準備に使う）

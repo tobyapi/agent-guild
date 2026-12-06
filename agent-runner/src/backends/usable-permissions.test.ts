@@ -32,7 +32,7 @@ const info = (id: string) => createBuiltinRegistry().find(id)!.info();
 
 describe('役割の権限と、バックエンドで使える操作（Rust・画面と共有の実例）', () => {
   it.each(cases)('$name', (example) => {
-    expect(usablePermissions(example.permissions, info(example.backend))).toEqual(example.usable);
+    expect(usablePermissions(example.permissions, info(example.backend), true)).toEqual(example.usable);
   });
   it('発案者を Grok に渡すと、検索と読み取りが残り、書き込みとコマンドは使わない', () => {
     const granted = cases.find((example) => example.tags[0] === '発案者')!.permissions;

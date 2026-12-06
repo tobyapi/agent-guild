@@ -46,7 +46,7 @@ export const ko: Messages<typeof ja> = {
   toolsFallback: '도구 사용',
   unusableNeedsTools: '{tools}을(를) 켜고 도구를 지원하는 모델을 선택하면 사용할 수 있습니다',
   unusableNoTool: '{backend}에는 이 작업을 위한 도구가 없습니다',
-  unusableNeedsRole: '{missing}도 허용된 역할에서만 사용합니다',
+  unusableNeedsGrants: '{missing} 허용도 필요합니다',
   unusableNever: '사용하지 않습니다',
   unusableUnsafe: '{backend}에서는 단독으로 안전하게 제한할 수 없으므로 {needs}',
   color_shu: '주홍',

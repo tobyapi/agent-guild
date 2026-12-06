@@ -12,9 +12,10 @@ import styles from './AgentPreview.module.css';
 /** 編集ダイアログの左のプレビュー。入力するとすぐに変わる */
 export function AgentPreview({ draft }: { draft: AgentDraft }) {
   const name = draft.name.trim();
-  // 注意の札は、役割の権限のうちこの AI で実際に使える操作について出す
+  // 注意の札は、エージェントの権限のうちこの AI で実際に使える操作について出す
   const backend = useBackend(draft.backend);
-  const usable = modelPermissions(draft.permissions, backend, draft.model, draft.optionValues);
+  const { permissions, explicitPermissions, optionValues, model, legacyPermissions } = draft;
+  const usable = modelPermissions(permissions, backend, model, optionValues, legacyPermissions, explicitPermissions);
   const risky = riskyGrants(usable);
   const leaky = leakRisk(backend, usable) !== null;
   const behaviors = behaviorSummary(draft);

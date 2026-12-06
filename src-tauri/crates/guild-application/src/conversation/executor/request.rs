@@ -1,5 +1,5 @@
 //! 実行の依頼（RuntimeRequest）を組み立てる: 作業場所・権限・スキル・MEMORY.md・履歴（history.rs）・割り振り・プロンプト。
-//! ランナーに渡す権限は役割で決まるもの。プロンプトの「できること」は、そのうちこのバックエンドで実際に使える操作。
+//! ランナーに渡す権限はエージェントの保存値。プロンプトの「できること」は、そのうちこのバックエンドで実際に使える操作。
 
 use std::path::PathBuf;
 
@@ -76,6 +76,8 @@ pub(super) fn build(ports: &Ports, job: &JobSpec, timeout_minutes: Option<u16>) 
         intent: build_intent(&ctx, &history, job),
         model: agent.model.clone(),
         permissions,
+        explicit_permissions: agent.explicit_permissions.clone(),
+        legacy_permissions: agent.legacy_permissions,
         skills: skills.iter().map(payload).collect(),
         images: image_payloads(ports, job, &history),
         options: agent.backend_options.clone(),

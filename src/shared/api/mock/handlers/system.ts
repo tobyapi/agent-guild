@@ -1,5 +1,4 @@
 import { GLOBAL_INSTRUCTIONS_LIMIT } from '@/shared/lib/globalInstructions';
-import { rolePermissions } from '@/shared/lib/permissionPolicy';
 // 起動状態・スナップショット・プロフィール・バックエンドの再確認・再起動・リンクを開く。
 import { isExternalUrl } from '@/shared/lib/links';
 import { isAbsolutePath } from '@/shared/lib/paths';
@@ -92,10 +91,7 @@ export const systemHandlers: HandlerGroup<SystemCommands> = {
   get_snapshot: (_args, { state, conversation }) => ({
     guild: state.guild,
     me: state.me,
-    agents: state.agents.map((agent) => ({
-      ...agent,
-      permissions: rolePermissions(state.templates, agent.tags),
-    })),
+    agents: state.agents,
     channels: state.channels,
     backends: state.backends,
     templates: state.templates,

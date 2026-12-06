@@ -6,14 +6,6 @@ pub(super) type Texts = [&'static str; 5];
 
 pub(super) const EMPTY: Texts = ["", "", "", "", ""];
 
-pub(super) const SANDBOXED_DESCRIPTION: Texts = [
-    "作業フォルダの中だけで調べ、作り、試して仕事を完成させます。Webは使いません。メンションがなくても答えます。",
-    "Researches, builds, and tests only inside its work folder to finish the job. No web access. Answers even without a mention.",
-    "只在工作文件夹内调查、制作并测试，完成工作。不使用网络。即使没有提及也会回答。",
-    "只在工作資料夾內調查、製作並測試，完成工作。不使用網路。即使沒有提及也會回答。",
-    "작업 폴더 안에서만 조사·제작·시험하여 일을 완성합니다. 웹은 쓰지 않습니다. 멘션이 없어도 답합니다.",
-];
-
 pub(super) const WORKER_ROLE: Texts = [
     "必要な調査・制作・実装・動作確認を一連の仕事として進め、完成させる",
     "Carry research, creation, implementation, and testing through as one continuous job and finish it",

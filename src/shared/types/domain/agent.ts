@@ -1,5 +1,5 @@
 import type { BackendId } from './backend';
-import type { Permissions } from './permissions';
+import type { PermissionKey, Permissions } from './permissions';
 import type { VoiceSettings } from './voice';
 
 /**
@@ -20,7 +20,7 @@ export interface Agent {
   color: string;
   /** アイコンの枠の ID。空は枠なし。`builtin:<名前>`（内蔵）か `custom:<ID>`（生成。Snapshot.frames） */
   frame: string;
-  /** 先頭は固定権限を決める役割とサイドバーの区分。残りは分類用（全体で0〜8個、各1〜16文字） */
+  /** 先頭は役割とサイドバーの区分。残りは分類用（全体で0〜8個、各1〜16文字） */
   tags: string[];
   role: string;
   personality: string;
@@ -33,8 +33,10 @@ export interface Agent {
   model: string;
   /** バックエンド固有の設定。キーと型は BackendInfo.options が定める */
   backendOptions: Record<string, unknown>;
-  /** 役割から算出する固定権限。保存・Snapshot・実行時にバックエンドの能力と依存関係で絞る */
+  /** このエージェントに保存した許可。実行時の利用可否はバックエンドによる */
   permissions: Permissions;
+  explicitPermissions?: PermissionKey[];
+  legacyPermissions?: boolean;
   unmentioned: UnmentionedPolicy;
   /** 他のエージェントにメンションされたら、チャンネル外からでも参加して答える（相談相手になる） */
   consultable: boolean;
@@ -50,7 +52,12 @@ export interface Agent {
   deletedAt: number | null;
 }
 
-export type AgentInput = Omit<Agent, 'id' | 'createdAt' | 'lastAutonomousAt' | 'deletedAt' | 'permissions'>;
+export type AgentInput = Omit<
+  Agent,
+  'id' | 'createdAt' | 'lastAutonomousAt' | 'deletedAt' | 'permissions' | 'legacyPermissions'
+> & {
+  permissions?: Permissions;
+};
 
 /**
  * テンプレートの見た目のアクセント。トークン `--kind-<accent>` と `--kind-<accent>-soft` の名前に対応する（例: 'worker' → --kind-worker）。
@@ -60,7 +67,7 @@ export type TemplateAccent = string | null;
 
 /**
  * エージェント作成時のテンプレート（Rust の guild-domain が唯一の定義。Snapshot.templates で届く）。
- * 権限は作成後も先頭タグに対応する役割で固定する。他の項目は作成時の既定値。
+ * 権限も作成時の既定値。
  */
 export interface AgentTemplate {
   id: string;

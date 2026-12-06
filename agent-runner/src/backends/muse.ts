@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { withoutSecrets } from './agent-env.ts';
 import { findCodex, codexNotFound } from './codex-runtime/executable.ts';
-import { LEAK_RISKS, PERMISSION_RULES, UNRESTRICTED } from './codex-runtime/options.ts';
+import { LEAK_RISKS, PERMISSION_RULES, REQUIRED_PERMISSIONS, UNRESTRICTED } from './codex-runtime/options.ts';
 import { runCodex, type CodexProvider } from './codex-runtime.ts';
 import { t } from './codex-runtime/texts/index.ts';
 import {
@@ -114,7 +114,7 @@ export const museAdapter: BackendAdapter = {
       webSearch: false,
       webFetch: true,
       readFiles: true,
-      readAnywhere: false,
+      readAnywhere: true,
       writeFiles: true,
       writeAnywhere: true,
       runCommands: true,
@@ -124,6 +124,7 @@ export const museAdapter: BackendAdapter = {
     permissionRules: [...PERMISSION_RULES],
     leakRisks: LEAK_RISKS.map((risk) => [...risk]),
     unrestricted: [...UNRESTRICTED],
+    requiredPermissions: [...REQUIRED_PERMISSIONS],
     midRunPost: 'text',
 
     toolsOption: null,

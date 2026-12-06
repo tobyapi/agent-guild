@@ -64,7 +64,10 @@ export function AgentEditorPanels({
           model={draft.model}
           options={draft.optionValues}
           permissions={draft.permissions}
-          tags={draft.tags}
+          legacy={draft.legacyPermissions}
+          explicitPermissions={draft.explicitPermissions}
+          onChange={state.setPermission}
+          onReset={state.resetPermissions}
           error={save.errors.permissions}
         />
       </AgentEditorPanel>

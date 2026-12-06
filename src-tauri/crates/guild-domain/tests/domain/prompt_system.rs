@@ -21,6 +21,7 @@ fn agents() -> Vec<Agent> {
     let logica = agent("logica", "expert", "ロジカ");
     let mut reader = agent("reader", "expert", "参照係");
     reader.tags.clear();
+    reader.permissions = guild_domain::agent::role_permissions(&reader.tags);
     vec![haru, sora, logica, agent("gear", "expert", "ギア"), ghost, reader]
 }
 
@@ -86,7 +87,7 @@ fn worker_prompt_describes_writing_and_memory() {
     assert!(prompt.contains("- タグ: 作業者\n"));
     assert!(prompt.contains("## あなたの仕事"));
     assert!(!prompt.contains("## 相談・レビューへの答え方"), "consultable でなければ答え方の節はない");
-    assert!(prompt.contains("作業場所の外も含めたファイルの読み書き"));
+    assert!(prompt.contains("作業場所でのファイルの読み取りと作業場所の外も含めたファイルの作成・編集"));
     assert!(prompt.contains("コマンドの実行"));
     assert!(prompt.contains("MEMORY.md に追記してください"));
     assert!(prompt.contains("### MEMORY.md の現在の内容（末尾）\n人間はコーヒー派"));
@@ -97,7 +98,7 @@ fn permissions_and_tags_appear_in_the_prompt() {
     let prompt = system_prompt("sora", &[], "");
     assert!(prompt.contains("コマンドの実行"));
     assert!(prompt.contains("- タグ: 作業者・実装\n"));
-    assert!(prompt.contains("作業場所の外も含めたファイルの読み書き"));
+    assert!(prompt.contains("作業場所でのファイルの読み取りと作業場所の外も含めたファイルの作成・編集"));
     assert!(prompt.contains("外のファイルは頼まれた範囲だけを変え"));
 }
 
