@@ -185,11 +185,21 @@ describe('バックエンドの制約がスイッチに反する場合', () => {
     expect(events).toContainEqual(expect.objectContaining({ code: 'unsupported_permission' }));
   });
 
-  it('Web 閲覧をオフにすると、依存する外への書き込みも実行時だけ外す', async () => {
-    const descriptor = codexAdapter.info();
+  it.each([codexAdapter, museAdapter])('明示オフで依存する外への書き込みを実行時だけ外す %#', async (adapter) => {
+    const descriptor = adapter.info();
     const { seen, run } = setup([descriptor]);
-    run(descriptor.id, { ...ALL, webFetch: false }, { explicitPermissions: ['webFetch', 'writeAnywhere'] });
+    const granted = { ...ALL, webSearch: false, webFetch: false };
+    run(descriptor.id, granted, { explicitPermissions: ['webFetch', 'writeAnywhere'] });
     await settle();
-    expect(seen.get(descriptor.id)?.permissions).toEqual({ ...ALL, webFetch: false, writeAnywhere: false });
+    expect(seen.get(descriptor.id)?.permissions).toEqual({ ...granted, writeAnywhere: false });
+  });
+
+  it.each([codexAdapter, museAdapter])('旧設定の Web 閲覧オフを引き継いで実行する %#', async (adapter) => {
+    const descriptor = adapter.info();
+    const { seen, events, run } = setup([descriptor]);
+    run(descriptor.id, EXPERT, { legacyPermissions: true });
+    await settle();
+    expect(seen.get(descriptor.id)?.permissions).toEqual(EXPERT);
+    expect(events).toContainEqual(expect.objectContaining({ type: 'result' }));
   });
 });
