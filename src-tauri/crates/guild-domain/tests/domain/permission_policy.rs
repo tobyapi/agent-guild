@@ -1,5 +1,5 @@
 //! UI・保存・実行が同じ役割の権限を使うことと、権限がバックエンドで変わらないことを、共有の実例で確かめる。
-use super::support::{agent, backend, input, ALL};
+use super::support::{agent, backend, input, ALL, WORKER};
 use guild_domain::agent::PermissionKey;
 use guild_domain::agent::{effective_permissions, normalize_agent_input, Permissions};
 use guild_domain::backend::{BackendInfo, PermissionRule};
@@ -137,12 +137,12 @@ fn a_tools_option_requires_explicit_opt_in_and_a_tool_capable_model() {
     // 権限は役割のまま。道具を有効にするまでは、使える操作がないだけ
     assert_eq!(
         guild_domain::agent::role_permissions(&normalize_agent_input(raw.clone(), Some(&info)).unwrap().tags),
-        ALL
+        WORKER
     );
     raw.backend_options.insert("enableTools".to_owned(), json!(true));
     assert_eq!(
         guild_domain::agent::role_permissions(&normalize_agent_input(raw.clone(), Some(&info)).unwrap().tags),
-        ALL
+        WORKER
     );
     existing.backend_options = raw.backend_options.clone();
     assert_eq!(effective_permissions(&existing, Some(&info)), ALL);
@@ -159,8 +159,9 @@ fn an_unenforceable_opt_out_blocks_the_run_without_changing_saved_permissions() 
     info.unrestricted = vec![PermissionKey::RunCommands];
     let mut configured = agent("test", "worker", "テスト");
     configured.permissions.run_commands = false;
+    configured.explicit_permissions = vec![PermissionKey::RunCommands];
     assert_eq!(effective_permissions(&configured, Some(&info)), Permissions::default());
     assert!(configured.permissions.skills);
-    configured.legacy_permissions = true;
+    configured.explicit_permissions = vec![PermissionKey::WebSearch];
     assert_eq!(effective_permissions(&configured, Some(&info)), configured.permissions);
 }

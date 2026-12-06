@@ -30,6 +30,7 @@ export const ko: Messages<typeof ja> = {
   errorChoice: '선택지에서 고르십시오',
   permissionsSection: '할 수 있는 일',
   permissionSwitches: '이 에이전트에 허용할 작업을 선택합니다. 각 항목에 선택한 AI에서의 동작을 표시합니다.',
+  resetPermissions: '역할 기본값으로 되돌리기',
   unrestricted: '설정에서 끔 · {backend}에서 제한할 수 없음',
   permissionsPreventRun: '{backend}에서 이 제한을 적용할 수 없어 실행을 시작할 수 없습니다.',
   permissionRunBlocked: '실행 차단됨',

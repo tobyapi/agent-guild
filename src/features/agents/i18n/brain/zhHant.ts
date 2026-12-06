@@ -30,6 +30,7 @@ export const zhHant: Messages<typeof ja> = {
   errorChoice: '請從選項中選擇',
   permissionsSection: '可執行的操作',
   permissionSwitches: '選擇此代理人獲准執行的操作。每項會顯示所選 AI 如何處理此設定。',
+  resetPermissions: '恢復角色預設權限',
   unrestricted: '設定已關閉 · {backend} 無法執行此限制',
   permissionsPreventRun: '{backend} 無法執行這些限制，執行將會被阻擋。',
   permissionRunBlocked: '執行已阻擋',

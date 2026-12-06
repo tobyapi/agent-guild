@@ -30,6 +30,7 @@ export const en: Messages<typeof ja> = {
   errorChoice: 'Choose one of the options',
   permissionsSection: 'What it can do',
   permissionSwitches: 'Choose what to allow for this agent. Each row shows how the selected AI handles the setting.',
+  resetPermissions: 'Reset to role defaults',
   unrestricted: 'Off in settings · {backend} cannot enforce this restriction',
   permissionsPreventRun: '{backend} cannot enforce these settings. Runs will be blocked.',
   permissionRunBlocked: 'Run blocked',

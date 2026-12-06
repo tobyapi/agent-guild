@@ -57,7 +57,7 @@ const FULL_ACCESS: Permissions = Permissions {
     web_search: true,
     web_fetch: true,
     read_files: true,
-    read_anywhere: true,
+    read_anywhere: false,
     write_files: true,
     write_anywhere: true,
     run_commands: true,
@@ -66,7 +66,7 @@ const FULL_ACCESS: Permissions = Permissions {
 
 /// 作業範囲を限定する役割は作業フォルダ内の操作とスキル。Web と外部への書き込みは許さない。
 const WORKSPACE_TOOLS: Permissions =
-    Permissions { web_search: false, web_fetch: false, read_anywhere: false, write_anywhere: false, ..FULL_ACCESS };
+    Permissions { web_search: false, web_fetch: false, write_anywhere: false, ..FULL_ACCESS };
 
 /// UI に並べる順。調査や利用者目線は担当・得意分野で表す。
 const ROWS: [Row; 4] = [

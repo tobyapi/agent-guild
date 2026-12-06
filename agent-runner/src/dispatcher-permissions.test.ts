@@ -1,6 +1,11 @@
 // run の権限は役割で決まり、どのバックエンドにも同じものが届く。Dispatcher は、その中でバックエンドが守って使える操作だけを
 // アダプタに渡す（アダプタは申告した以上の操作を受け取らない）。
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { codexAdapter } from './backends/codex.ts';
+import { museAdapter } from './backends/muse.ts';
 import { BackendRegistry } from './backends/registry.ts';
 import { PLAIN } from './backends/descriptor.test-support.ts';
 import type { BackendAdapter, BackendDescriptor, RunRequest } from './backends/types.ts';
@@ -64,7 +69,7 @@ function setup(descriptors = DESCRIPTORS) {
     send: (event) => events.push(event),
     exit: () => {},
   });
-  const run = (backend: string, permissions: Permissions, legacyPermissions = false): void =>
+  const run = (backend: string, permissions: Permissions, extra: Partial<RunRequest> = {}): void =>
     dispatcher.receive(
       parseLine(
         JSON.stringify({
@@ -80,10 +85,10 @@ function setup(descriptors = DESCRIPTORS) {
           intent: '',
           model: '',
           permissions,
-          legacyPermissions,
           skills: [],
           images: [],
           options: {},
+          ...extra,
         }),
       ),
     );
@@ -123,24 +128,68 @@ describe('バックエンドの制約がスイッチに反する場合', () => {
     permissionRules: [{ when: 'writeAnywhere', requires: ['webFetch'] }],
   };
 
-  it('コマンドのオフを保証できなければモデルを起動しない。旧設定だけ互換実行する', async () => {
-    const selected = { ...ALL, runCommands: false };
-    const strict = setup([limited]);
-    strict.run(limited.id, selected);
-    await settle();
-    expect(strict.seen.size).toBe(0);
-    expect(strict.events).toContainEqual(expect.objectContaining({ code: 'unsupported_permission' }));
+  it.each([codexAdapter, museAdapter])('明示オフは作業フォルダの準備より先に拒否する %#', async (adapter) => {
+    const descriptor = adapter.info();
+    const dataRoot = await realpath(await mkdtemp(join(tmpdir(), 'guild-permission-denial-')));
+    const owner = join(dataRoot, 'agents', 'a1');
+    const workspace = join(owner, 'work');
+    const stateDir = join(owner, 'state', descriptor.id);
+    const keep = join(stateDir, 'keep');
+    try {
+      await mkdir(stateDir, { recursive: true });
+      await writeFile(keep, 'original');
+      const keys = ['readFiles', 'readAnywhere', 'writeFiles', 'runCommands', 'skills'] as const;
+      for (const key of keys) {
+        const { seen, events, run } = setup([descriptor]);
+        run(
+          descriptor.id,
+          { ...ALL, [key]: false },
+          {
+            explicitPermissions: [key],
+            dataRoot,
+            workspace,
+            stateDir,
+            prepareWorkspace: true,
+          },
+        );
+        await settle();
+        expect(seen.size).toBe(0);
+        const error = events.find((event) => event.type === 'error');
+        expect(error?.code).toBe('unsupported_permission');
+        expect(error?.message).toContain(key);
+      }
+      await expect(realpath(workspace)).rejects.toMatchObject({ code: 'ENOENT' });
+      await expect(readFile(keep, 'utf8')).resolves.toBe('original');
+    } finally {
+      await rm(dataRoot, { recursive: true, force: true });
+    }
+  });
 
-    const legacy = setup([limited]);
-    legacy.run(limited.id, selected, true);
+  it('旧設定のオフを互換実行し、別のスイッチを変更してもオフを要求したことにはしない', async () => {
+    const descriptor = codexAdapter.info();
+    const selected = { ...EXPERT, webSearch: true, readAnywhere: false };
+    const settings: Partial<RunRequest>[] = [{ legacyPermissions: true }, { explicitPermissions: ['webSearch'] }];
+    for (const extra of settings) {
+      const { seen, run } = setup([descriptor]);
+      run(descriptor.id, selected, extra);
+      await settle();
+      expect(seen.get(descriptor.id)?.permissions).toEqual(selected);
+    }
+  });
+
+  it('旧設定でもバックエンドに必要な権限がオフなら拒否する', async () => {
+    const { seen, events, run } = setup([limited]);
+    run(limited.id, { ...ALL, skills: false }, { legacyPermissions: true });
     await settle();
-    expect(legacy.seen.get(limited.id)?.permissions).toEqual(selected);
+    expect(seen.size).toBe(0);
+    expect(events).toContainEqual(expect.objectContaining({ code: 'unsupported_permission' }));
   });
 
   it('Web 閲覧をオフにすると、依存する外への書き込みも実行時だけ外す', async () => {
-    const { seen, run } = setup([limited]);
-    run(limited.id, { ...ALL, webFetch: false });
+    const descriptor = codexAdapter.info();
+    const { seen, run } = setup([descriptor]);
+    run(descriptor.id, { ...ALL, webFetch: false }, { explicitPermissions: ['webFetch', 'writeAnywhere'] });
     await settle();
-    expect(seen.get(limited.id)?.permissions).toEqual({ ...ALL, webFetch: false, writeAnywhere: false });
+    expect(seen.get(descriptor.id)?.permissions).toEqual({ ...ALL, webFetch: false, writeAnywhere: false });
   });
 });

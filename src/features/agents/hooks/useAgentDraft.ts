@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useBackends } from '@/features/runtime';
 import { permissionRole, rolePermissions } from '@/shared/lib/permissionPolicy';
 import { PERMISSION_ORDER } from '@/shared/lib/permissions';
-import type { Agent, AgentTemplate, BackendInfo } from '@/shared/types/domain';
+import type { Agent, AgentTemplate, BackendInfo, PermissionKey } from '@/shared/types/domain';
 import {
   applyPreset,
   applyTemplate,
@@ -25,7 +25,6 @@ export function useAgentDraft(target: EditorTarget) {
   const agent: Agent | null =
     target.mode === 'edit' ? (agents.find((candidate) => candidate.id === target.agentId) ?? null) : null;
   const [values, setDraft] = useState(() => initialDraft(target, agent, templates, backends, agents.length));
-  const [permissionsEdited, setPermissionsEdited] = useState(false);
   const [edited, setEdited] = useState(false);
   const [replaced, setReplaced] = useState(false);
   const [backendEdited, setBackendEdited] = useState(false);
@@ -36,12 +35,19 @@ export function useAgentDraft(target: EditorTarget) {
   }, []);
   const update: DraftUpdate = useCallback(
     (key, value) => {
-      if (key === 'permissions') setPermissionsEdited(true);
       if (key === 'effort' || key === 'optionValues') setBackendEdited(true);
       change((current) => ({ ...current, [key]: value }));
     },
     [change],
   );
+  const setPermission = (key: PermissionKey, checked: boolean) =>
+    change((current) => withPermission(resolvePermissions(current, agent, templates), key, checked));
+  const resetPermissions = () =>
+    change((current) => ({
+      ...current,
+      permissions: rolePermissions(templates, current.tags),
+      explicitPermissions: [],
+    }));
   const templateId = permissionRole(templates, values.tags)?.id ?? null;
   const chooseTemplate = (template: AgentTemplate) => {
     setReplaced(!agent && edited && template.id !== templateId);
@@ -52,7 +58,7 @@ export function useAgentDraft(target: EditorTarget) {
         ? changeRole(current, template, templates)
         : {
             ...applyTemplate(current, template, backendEdited ? [] : backends),
-            ...(permissionsEdited ? { permissions: current.permissions } : {}),
+            ...(current.explicitPermissions.length > 0 ? { permissions: current.permissions } : {}),
           },
     );
   };
@@ -74,10 +80,7 @@ export function useAgentDraft(target: EditorTarget) {
       ),
     );
   };
-  const draft = useMemo(
-    () => resolvePermissions(values, agent, permissionsEdited, templates),
-    [agent, permissionsEdited, values, templates],
-  );
+  const draft = useMemo(() => resolvePermissions(values, agent, templates), [agent, values, templates]);
   return {
     agent,
     draft,
@@ -87,8 +90,18 @@ export function useAgentDraft(target: EditorTarget) {
     update,
     setBackend,
     setModel,
+    setPermission,
+    resetPermissions,
     chooseTemplate,
     choosePreset,
+  };
+}
+
+function withPermission(draft: AgentDraft, key: PermissionKey, checked: boolean): AgentDraft {
+  return {
+    ...draft,
+    permissions: { ...draft.permissions, [key]: checked },
+    explicitPermissions: PERMISSION_ORDER.filter((item) => item === key || draft.explicitPermissions.includes(item)),
   };
 }
 
@@ -106,18 +119,16 @@ function initialDraft(
   return headTag ? putHeadTag(created, headTag) : created;
 }
 
-function resolvePermissions(
-  draft: AgentDraft,
-  agent: Agent | null,
-  permissionsEdited: boolean,
-  templates: readonly AgentTemplate[],
-): AgentDraft {
+function resolvePermissions(draft: AgentDraft, agent: Agent | null, templates: readonly AgentTemplate[]): AgentDraft {
   if (agent) {
     const legacyPermissions =
       agent.legacyPermissions === true &&
       agent.backend === draft.backend &&
+      draft.explicitPermissions.length === 0 &&
       PERMISSION_ORDER.every((key) => agent.permissions[key] === draft.permissions[key]);
     return draft.legacyPermissions === legacyPermissions ? draft : { ...draft, legacyPermissions };
   }
-  return permissionsEdited ? draft : { ...draft, permissions: rolePermissions(templates, draft.tags) };
+  return draft.explicitPermissions.length > 0
+    ? draft
+    : { ...draft, permissions: rolePermissions(templates, draft.tags) };
 }

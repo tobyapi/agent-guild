@@ -593,12 +593,12 @@
     },
     {
       "file": "src/features/agents/model/draft.ts",
-      "line": 141,
+      "line": 134,
       "expression": "color: presetColor(colorIndex),"
     },
     {
       "file": "src/features/agents/model/draft.ts",
-      "line": 165,
+      "line": 159,
       "expression": "color: agent.color,"
     },
     {
@@ -17012,7 +17012,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:141",
+          "name": "src/features/agents/model/draft.ts:134",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -17022,14 +17022,14 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 141,
+              "line": 134,
               "expression": "color: presetColor(colorIndex),"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:165",
+          "name": "src/features/agents/model/draft.ts:159",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -17039,7 +17039,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 165,
+              "line": 159,
               "expression": "color: agent.color,"
             }
           ],
@@ -33171,7 +33171,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:141",
+          "name": "src/features/agents/model/draft.ts:134",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -33181,14 +33181,14 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 141,
+              "line": 134,
               "expression": "color: presetColor(colorIndex),"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:165",
+          "name": "src/features/agents/model/draft.ts:159",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -33198,7 +33198,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 165,
+              "line": 159,
               "expression": "color: agent.color,"
             }
           ],
@@ -47930,7 +47930,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:141",
+          "name": "src/features/agents/model/draft.ts:134",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -47940,14 +47940,14 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 141,
+              "line": 134,
               "expression": "color: presetColor(colorIndex),"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:165",
+          "name": "src/features/agents/model/draft.ts:159",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -47957,7 +47957,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 165,
+              "line": 159,
               "expression": "color: agent.color,"
             }
           ],
@@ -62689,7 +62689,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:141",
+          "name": "src/features/agents/model/draft.ts:134",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62699,14 +62699,14 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 141,
+              "line": 134,
               "expression": "color: presetColor(colorIndex),"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:165",
+          "name": "src/features/agents/model/draft.ts:159",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -62716,7 +62716,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 165,
+              "line": 159,
               "expression": "color: agent.color,"
             }
           ],
@@ -78848,7 +78848,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:141",
+          "name": "src/features/agents/model/draft.ts:134",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -78858,14 +78858,14 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 141,
+              "line": 134,
               "expression": "color: presetColor(colorIndex),"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:165",
+          "name": "src/features/agents/model/draft.ts:159",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -78875,7 +78875,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 165,
+              "line": 159,
               "expression": "color: agent.color,"
             }
           ],
@@ -93607,7 +93607,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:141",
+          "name": "src/features/agents/model/draft.ts:134",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -93617,14 +93617,14 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 141,
+              "line": 134,
               "expression": "color: presetColor(colorIndex),"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/model/draft.ts:165",
+          "name": "src/features/agents/model/draft.ts:159",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -93634,7 +93634,7 @@
           "sources": [
             {
               "file": "src/features/agents/model/draft.ts",
-              "line": 165,
+              "line": 159,
               "expression": "color: agent.color,"
             }
           ],

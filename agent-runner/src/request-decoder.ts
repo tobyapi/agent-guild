@@ -6,8 +6,9 @@ import { decodeTheme } from './themes/decoder.ts';
 import { decodeImage } from './image-request-decoder.ts';
 import { LANGUAGES, parseLanguage } from './i18n.ts';
 import { isJsonObject, type JsonObject } from './line-parser.ts';
+import { decodeRunPermissions } from './run-permission-decoder.ts';
 import { RUN_TIMEOUT_MINUTES } from './protocol-requests.ts';
-import type { ImagePayload, PermissionKey, Permissions, RunnerRequest } from './protocol.ts';
+import type { ImagePayload, RunnerRequest } from './protocol.ts';
 import { decodeSkills } from './skill-payload-decoder.ts';
 
 export type DecodeResult = { ok: true; request: RunnerRequest } | { ok: false; id: string | null; message: string };
@@ -22,22 +23,11 @@ const RUN_STRING_FIELDS = [
   'intent',
   'model',
 ] as const;
-const PERMISSION_KEYS = [
-  'webSearch',
-  'webFetch',
-  'readFiles',
-  'readAnywhere',
-  'writeFiles',
-  'writeAnywhere',
-  'runCommands',
-  'skills',
-] as const satisfies readonly PermissionKey[];
 const IMAGE_FIELDS = ['path', 'mediaType'] as const;
 
 const isString = (field: unknown): field is string => typeof field === 'string';
 const isRunTimeout = (value: unknown): value is RunRequest['timeoutMinutes'] =>
   value === undefined || RUN_TIMEOUT_MINUTES.some((minutes) => minutes === value);
-const isBoolean = (field: unknown): field is boolean => typeof field === 'boolean';
 
 function hasFields<K extends string, V>(
   value: JsonObject,
@@ -118,12 +108,11 @@ function decodeRun(value: JsonObject, id: string | null): DecodeResult {
     const invalid = RUN_STRING_FIELDS.filter((key) => !isString(value[key]));
     return reject(id, `run の ${invalid.join('・')} は文字列である必要があります`);
   }
-  const permissions = decodePermissions(value.permissions);
+  const grants = decodeRunPermissions(value);
   const skills = decodeSkills(value.skills);
   const images = decodeImages(value.images);
   const readableDirs = decodeStrings(value.readableDirs);
-  if (permissions === null)
-    return reject(id, `run の permissions には真偽値の ${PERMISSION_KEYS.join('・')} が必要です`);
+  if (grants === null) return reject(id, 'Invalid run permissions or explicitPermissions');
   if (skills === null) {
     return reject(
       id,
@@ -150,19 +139,13 @@ function decodeRun(value: JsonObject, id: string | null): DecodeResult {
     prompt: value.prompt,
     intent: value.intent,
     model: value.model,
-    permissions,
+    ...grants,
     ...(value.legacyPermissions === true && { legacyPermissions: true }),
     skills,
     images,
     options: value.options,
   };
   return { ok: true, request };
-}
-
-function decodePermissions(value: unknown): Permissions | null {
-  if (!isJsonObject(value) || !hasFields(value, PERMISSION_KEYS, isBoolean)) return null;
-  const { webSearch, webFetch, readFiles, readAnywhere, writeFiles, writeAnywhere, runCommands, skills } = value;
-  return { webSearch, webFetch, readFiles, readAnywhere, writeFiles, writeAnywhere, runCommands, skills };
 }
 
 function decodeImages(value: unknown): ImagePayload[] | null {

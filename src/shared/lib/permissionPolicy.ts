@@ -76,12 +76,16 @@ export function modelPermissions(
   model: string,
   options: Readonly<Record<string, unknown>>,
   legacy = false,
+  explicitPermissions: readonly PermissionKey[] = [],
 ): Permissions {
-  const usable = supportedPermissions(permissions, backend, legacy);
-  if (backend && (!toolsEnabled(backend, model, options) || requiredOff(usable, backend, legacy).length > 0)) {
+  if (
+    backend &&
+    (!toolsEnabled(backend, model, options) ||
+      missingRequiredPermissions(permissions, backend, model, options, explicitPermissions).length > 0)
+  ) {
     return Object.fromEntries(PERMISSION_ORDER.map((key) => [key, false])) as Permissions;
   }
-  return usable;
+  return supportedPermissions(permissions, backend, legacy);
 }
 
 export function missingRequiredPermissions(
@@ -89,15 +93,14 @@ export function missingRequiredPermissions(
   backend: BackendInfo | undefined,
   model: string,
   options: Readonly<Record<string, unknown>>,
-  legacy = false,
+  explicitPermissions: readonly PermissionKey[] = [],
 ): PermissionKey[] {
   if (!backend || !toolsEnabled(backend, model, options)) return [];
-  return requiredOff(supportedPermissions(permissions, backend, legacy), backend, legacy);
-}
-
-function requiredOff(usable: Permissions, backend: BackendInfo, legacy: boolean): PermissionKey[] {
-  const required = [...(backend.requiredPermissions ?? []), ...(legacy ? [] : backend.unrestricted)];
-  return [...new Set(required)].filter((key) => !usable[key]);
+  const required = [
+    ...(backend.requiredPermissions ?? []),
+    ...backend.unrestricted.filter((key) => explicitPermissions.includes(key)),
+  ];
+  return [...new Set(required)].filter((key) => !permissions[key]);
 }
 
 export interface UnusablePermission {
@@ -138,14 +141,14 @@ export function unusablePermissions(
   });
 }
 
-/** 互換実行で、オフでもバックエンドの動作を制限できない項目。 */
+/** オフの制限をバックエンドが保証できない項目。 */
 export function unrestrictedPermissions(
   permissions: Permissions,
   backend: BackendInfo | undefined,
   usable?: Permissions,
 ): PermissionKey[] {
   if (!backend) return [];
-  const exposed = new Set(backend.unrestricted);
+  const exposed = new Set([...backend.unrestricted, ...(backend.requiredPermissions ?? [])]);
   if (backend.legacyReadWithOutsideWrite && usable?.writeAnywhere && usable.readFiles) exposed.add('readAnywhere');
   return PERMISSION_ORDER.filter((key) => exposed.has(key) && !permissions[key]);
 }

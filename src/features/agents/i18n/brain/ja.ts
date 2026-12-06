@@ -30,6 +30,7 @@ export const ja = {
   // できること
   permissionsSection: 'できること',
   permissionSwitches: 'このエージェントで許可する操作を選びます。各項目に、選択中の AI での動作を表示します。',
+  resetPermissions: '役割の初期値に戻す',
   unrestricted: 'オフ設定・{backend}では制限できません',
   permissionsPreventRun: 'この設定では {backend} が制限を適用できないため、実行を開始できません。',
   permissionRunBlocked: '実行停止中',

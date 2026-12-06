@@ -14,8 +14,8 @@ export function AgentPreview({ draft }: { draft: AgentDraft }) {
   const name = draft.name.trim();
   // 注意の札は、エージェントの権限のうちこの AI で実際に使える操作について出す
   const backend = useBackend(draft.backend);
-  const { permissions, optionValues, model, legacyPermissions } = draft;
-  const usable = modelPermissions(permissions, backend, model, optionValues, legacyPermissions);
+  const { permissions, explicitPermissions, optionValues, model, legacyPermissions } = draft;
+  const usable = modelPermissions(permissions, backend, model, optionValues, legacyPermissions, explicitPermissions);
   const risky = riskyGrants(usable);
   const leaky = leakRisk(backend, usable) !== null;
   const behaviors = behaviorSummary(draft);

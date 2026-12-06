@@ -143,11 +143,13 @@ export function usableRequest(request: RunRequest, info: BackendDescriptor): Run
 
 /** オフを守れない構成は、モデルを起動する前に拒否する。 */
 export function enforceableRequest(request: RunRequest, info: BackendDescriptor): RunRequest {
-  const run = usableRequest(request, info);
-  const required = [...(info.requiredPermissions ?? []), ...(request.legacyPermissions ? [] : info.unrestricted)];
-  const denied = [...new Set(required)].filter((key) => !run.permissions[key]);
+  const required = [
+    ...(info.requiredPermissions ?? []),
+    ...info.unrestricted.filter((key) => request.explicitPermissions?.includes(key)),
+  ];
+  const denied = [...new Set(required)].filter((key) => !request.permissions[key]);
   if (denied.length > 0) rejectUnenforceable(info.label, t('permissionDenials', { permissions: denied.join(', ') }));
-  return run;
+  return usableRequest(request, info);
 }
 
 /** 絞ったあとにも false の効果を確実に防げない組み合わせが残るなら、黙って実行せずに拒否する（絞り方と守り方の食い違いへの備え） */

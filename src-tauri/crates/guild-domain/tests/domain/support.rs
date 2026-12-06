@@ -24,6 +24,7 @@ pub fn input(template: &str, name: &str) -> AgentInput {
         model: String::new(),
         backend_options: serde_json::Map::new(),
         permissions: None,
+        explicit_permissions: None,
         unmentioned: defaults.unmentioned,
         consultable: defaults.consultable,
         can_delegate: defaults.can_delegate,
@@ -97,6 +98,8 @@ pub const ALL: Permissions = Permissions {
     run_commands: true,
     skills: true,
 };
+
+pub const WORKER: Permissions = Permissions { read_anywhere: false, ..ALL };
 
 pub fn backend(id: &str) -> BackendInfo {
     BackendInfo {

@@ -267,7 +267,34 @@
           "waiting": "開いた窓とブラウザでログインを進めてください。終わると自動で状態が変わります。"
         },
         "apiKey": null
-      }
+      },
+      "strictPermissionRules": [
+        {
+          "when": "readAnywhere",
+          "requires": [
+            "readFiles"
+          ]
+        },
+        {
+          "when": "writeFiles",
+          "requires": [
+            "readFiles"
+          ]
+        },
+        {
+          "when": "writeAnywhere",
+          "requires": [
+            "readAnywhere"
+          ]
+        },
+        {
+          "when": "runCommands",
+          "requires": [
+            "readFiles"
+          ]
+        }
+      ],
+      "legacyReadWithOutsideWrite": true
     },
     {
       "id": "codex",
@@ -363,7 +390,11 @@
         "login": null,
         "apiKey": null
       },
-      "themeGeneration": true
+      "themeGeneration": true,
+      "requiredPermissions": [
+        "readFiles",
+        "skills"
+      ]
     },
     {
       "id": "ollama",
@@ -456,7 +487,8 @@
         },
         "login": null,
         "apiKey": null
-      }
+      },
+      "legacyReadWithOutsideWrite": true
     },
     {
       "id": "grok",
@@ -548,7 +580,7 @@
           "webSearch": true,
           "webFetch": true,
           "readFiles": true,
-          "readAnywhere": true,
+          "readAnywhere": false,
           "writeFiles": true,
           "writeAnywhere": true,
           "runCommands": true,

@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use super::{Permissions, UnmentionedPolicy};
+use super::{PermissionKey, Permissions, UnmentionedPolicy};
 use crate::ids::{AgentId, ChannelId};
 
 /// 作成・更新で受け取る項目（TS の AgentInput）
@@ -28,6 +28,8 @@ pub struct AgentInput {
     pub backend_options: Map<String, Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub permissions: Option<Permissions>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explicit_permissions: Option<Vec<PermissionKey>>,
     pub unmentioned: UnmentionedPolicy,
     pub consultable: bool,
     pub can_delegate: bool,
@@ -65,6 +67,8 @@ pub struct Agent {
     pub backend_options: Map<String, Value>,
     /// エージェントに保存した許可。実行時の利用可否はバックエンドによる
     pub permissions: Permissions,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub explicit_permissions: Vec<PermissionKey>,
     /// 旧版で設定済みのバックエンドと権限に対する互換実行。
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub legacy_permissions: bool,
@@ -100,6 +104,7 @@ impl Agent {
             model,
             backend_options,
             permissions,
+            explicit_permissions,
             unmentioned,
             consultable,
             can_delegate,
@@ -108,6 +113,9 @@ impl Agent {
             autonomy_channel_id,
         } = input;
         let permissions = permissions.unwrap_or_else(|| super::role_permissions(&tags));
+        let mut explicit_permissions = explicit_permissions.unwrap_or_default();
+        explicit_permissions.sort_unstable();
+        explicit_permissions.dedup();
         Self {
             id,
             name,
@@ -124,6 +132,7 @@ impl Agent {
             model,
             backend_options,
             permissions,
+            explicit_permissions,
             legacy_permissions: false,
             unmentioned,
             consultable,
@@ -140,11 +149,13 @@ impl Agent {
     /// 編集できる項目を入力で置き換える（id・作成日時・最後の自発活動・削除状態は保つ）
     pub fn apply(&mut self, mut input: AgentInput) {
         input.permissions.get_or_insert(self.permissions);
+        input.explicit_permissions.get_or_insert_with(|| self.explicit_permissions.clone());
         let next = Self::new(self.id.clone(), input, self.created_at);
         *self = Self {
             legacy_permissions: self.legacy_permissions
                 && next.backend == self.backend
-                && next.permissions == self.permissions,
+                && next.permissions == self.permissions
+                && next.explicit_permissions.is_empty(),
             last_autonomous_at: self.last_autonomous_at,
             deleted_at: self.deleted_at,
             ..next

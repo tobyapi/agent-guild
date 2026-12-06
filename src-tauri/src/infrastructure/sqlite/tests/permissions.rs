@@ -1,7 +1,7 @@
 use std::{fs, sync::Arc};
 
 use guild_application::ports::{AgentRepository, MessageRepository};
-use guild_domain::agent::{role_permissions, Permissions};
+use guild_domain::agent::{role_permissions, PermissionKey, Permissions};
 use guild_domain::author::Author;
 use guild_domain::ids::{AgentId, MessageId};
 use rusqlite::{params, Connection};
@@ -43,6 +43,22 @@ fn seed_v9(path: &std::path::Path) {
     .unwrap();
 }
 
+fn assert_migrated_agents(repo: &SqliteAgentRepository, limited: Permissions) {
+    for (id, _, tag) in RETIRED {
+        let agent = repo.get(&AgentId::new(id)).unwrap().unwrap();
+        assert_eq!(agent.tags, [tag, "手動タグ"]);
+        assert_eq!(agent.behavior().permissions, limited, "{id}");
+        assert!(agent.legacy_permissions);
+        assert!(agent.explicit_permissions.is_empty());
+        assert_eq!(agent.role, "担当");
+    }
+    for (id, tag) in UNCHANGED {
+        let agent = repo.get(&AgentId::new(id)).unwrap().unwrap();
+        assert_eq!(agent.tags, [tag, "手動タグ"]);
+        assert_eq!(agent.permissions, role_permissions(&agent.tags), "{id}");
+    }
+}
+
 #[test]
 fn previous_permissions_survive_retagging_and_reopen() {
     let dir = temp_dir("permission-upgrade");
@@ -57,22 +73,7 @@ fn previous_permissions_survive_retagging_and_reopen() {
     let repo = SqliteAgentRepository::new(db.clone());
     let limited =
         Permissions { read_files: true, write_files: true, run_commands: true, skills: true, ..Permissions::default() };
-    for (id, _, tag) in RETIRED {
-        let agent = repo.get(&AgentId::new(id)).unwrap().unwrap();
-        assert_eq!(agent.tags, [tag, "手動タグ"]);
-        assert_eq!(agent.behavior().permissions, limited, "{id}");
-        assert!(agent.legacy_permissions);
-        assert_eq!(agent.role, "担当");
-    }
-    for (id, tag) in UNCHANGED {
-        let agent = repo.get(&AgentId::new(id)).unwrap().unwrap();
-        assert_eq!(agent.tags, [tag, "手動タグ"]);
-        let mut expected = role_permissions(&agent.tags);
-        if id == "worker" {
-            expected.read_anywhere = false;
-        }
-        assert_eq!(agent.permissions, expected, "{id}");
-    }
+    assert_migrated_agents(&repo, limited);
     let message = SqliteMessageRepository::new(db.clone()).get(&MessageId::new("m1")).unwrap().unwrap();
     let id = AgentId::new("ja");
     assert_eq!(message.author_id, Author::Agent(id.clone()));
@@ -83,7 +84,9 @@ fn previous_permissions_survive_retagging_and_reopen() {
     let mut settings = super::input("expert", &edited.name);
     settings.backend = edited.backend.clone();
     settings.permissions = Some(Permissions { run_commands: false, web_search: true, ..edited.permissions });
+    settings.explicit_permissions = Some(vec![PermissionKey::WebSearch, PermissionKey::RunCommands]);
     edited.apply(settings);
+    assert_eq!(edited.explicit_permissions, [PermissionKey::WebSearch, PermissionKey::RunCommands]);
     assert!(!edited.legacy_permissions);
     repo.update(&edited).unwrap();
     drop(repo);

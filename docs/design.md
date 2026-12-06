@@ -16,13 +16,14 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 
 ## 2. ドメイン
 
-### 権限は役割で固定し、会話の振る舞いは本人の設定で決める
+### エージェントの権限と会話の振る舞い
 
 すべてのエージェントが同じ形を持つ。作成時の権限の初期値は先頭タグの役割に従う。会話の応答方法は次の設定で決める。
 
 | 設定 | 意味 |
 |---|---|
-| `permissions` | 許す操作（webSearch / webFetch / readFiles / readAnywhere / writeFiles / writeAnywhere / runCommands / skills）。readAnywhere は読み取りだけを作業場所の外（PC 全体）に広げる。writeAnywhere は書き込み（Claude では読み取りも）の範囲を PC 全体に広げる。runCommands もあれば、PATH などの OS の設定もコマンドで変えられる（Codex の writeAnywhere は規則により必ず runCommands を伴い、sandbox も外れる）。保存値の個別変更は採用せず、実効権限は役割表から算出してバックエンドの capabilities と permissionRules で絞る |
+| `permissions` | 許す操作（webSearch / webFetch / readFiles / readAnywhere / writeFiles / writeAnywhere / runCommands / skills）。readAnywhere は読み取りだけを作業場所の外（PC 全体）に広げる。writeAnywhere は書き込み（Claude では読み取りも）の範囲を PC 全体に広げる。runCommands もあれば、PATH などの OS の設定もコマンドで変えられる（Codex の writeAnywhere は規則により必ず runCommands を伴い、sandbox も外れる）。実効権限は保存値をバックエンドの capabilities と permissionRules で絞る |
+| `explicitPermissions` | 利用者が操作した権限の項目。役割の初期値と旧版から移行した値には操作の印を付けない |
 | `unmentioned` | メンションのない人間の発言に `lead`（最初に受ける。lead がいれば他は答えない）/ `answer`（答える）/ `fallback`（lead も answer もいないときだけ答える）/ `ignore`（答えない） |
 | `consultable` | 他のエージェントにメンションされたら、チャンネル外からでも自動で参加して答える（相談相手になる） |
 | `canDelegate` | tasks ブロックでタスクを割り振れる（マネージャー。§7.1） |
@@ -33,7 +34,7 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 
 **役割の表**（Rust の guild-domain が唯一の定義。`Snapshot.templates` で React に届く）は、権限の固定設定と作成時の既定値を持つ。権限を個別に変更する UI は置かない。保存・Snapshot・実行時に必ず先頭タグから権限を求め直すため、既存エージェントも次の実行から固定設定に従う。履歴・人格・モデルは保持する。
 **権限はエージェントごとに保存する。** Snapshot とランナーには保存値を渡す。バックエンドの能力と依存関係から使用可能な操作を求め、許可を追加しない。Ollama の道具は、対応モデルで明示的に有効化したときに使える。
-専門家・マネージャーの readAnywhere はClaude・Codexの読み取りをPC全体へ広げる。OllamaのreadAnywhereとWebは未対応で、通常は作業場所と追加の読取フォルダに限る。Ollamaのファイル・スキルの道具はどの OS でも使える。コマンドは OS の隔離の中でだけ使い（macOS の Seatbelt と、対応する Windows 11 の MXC。command-sandbox.md）、作業フォルダの外への書き込みは Seatbelt のある macOS だけで使う（ollama-tools.md）。作業者のwriteAnywhereは管理領域を除くPC全体への読み書きを許可する。
+専門家・マネージャーの readAnywhere はClaude・Codexの読み取りをPC全体へ広げる。OllamaのreadAnywhereとWebは未対応で、通常は作業場所と追加の読取フォルダに限る。Ollamaのファイル・スキルの道具はどの OS でも使える。コマンドは OS の隔離の中でだけ使い（macOS の Seatbelt と、対応する Windows 11 の MXC。command-sandbox.md）、作業フォルダの外への書き込みは Seatbelt のある macOS だけで使う（ollama-tools.md）。writeAnywhere はバックエンドに応じて管理領域を除く PC 全体への書き込みを許可する。読み取りに影響する場合は、バックエンドの依存関係と制約を適用する。
 作成時は役割の初期設定に対応するバックエンドを優先する。編集時に役割を変えると基本の応答方法（unmentioned・consultable・canDelegate）が切り替わる。保存済みの権限は、そのスイッチを変更するときに更新する。
 
 | テンプレート（表の順） | tags | permissions | unmentioned | consultable | canDelegate | autonomyEnabled | accent |
@@ -67,7 +68,7 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 - システムプロンプトの「基本の役割」は現在の先頭タグに対応する表から毎回組み立てる。個別の担当・人格・得意分野を保ちながら、役割変更を次回の実行に反映する。
 - 専門家には、スキルの登録や実効権限にかかわらず、同梱の `expert-collaboration` の本文を基本指示に入れる。全バックエンドで同じ扱いとする。内蔵参照と同本文のコピー（改名したものを含む）は実行時のスキル一覧から外す。役割変更後も参照はエディターに残るが、専門家を外れれば協働指示は入らない。同名でも利用者が本文を変えたスキルは通常どおり使用できる。
 - マネージャーには、人間への返答を通常は短くやさしく、詳細を求められたときは詳しくする指示を毎回渡す。現在の先頭タグから役割を判定するため、委任設定、スキルの参照、バックエンドの道具の有無にかかわらず届く。
-- 表に存在しないタグは役割未設定として扱う。旧役割名を別の役割へ自動変換せず、編集画面で5種類から選べる。既存データや履歴は削除しない。
+- 表に存在しないタグは役割未設定として扱う。編集画面では4種類の役割を選べる。旧版の箱庭作業者は移行時に作業者へ変更し、既存の権限・ID・履歴を引き継ぐ。
 
 - テンプレートを足すときは guild-domain の表、契約の実例、ブラウザ用モックを更新する。専用色を使う場合だけ `--kind-<accent>` トークンを足す。
 - タグやテンプレート ID・accent をハードコードした条件分岐は禁止。権限の役割対応は表を引く共通ポリシーに集約する。
@@ -247,9 +248,9 @@ Ollama はローカルモデルのバックエンド。`/api/chat` に `:local` 
 
 - **ランナーの互換性**（プロトコルの版 8）。旧ランナーが個別設定の起動拒否を省かないよう、起動時に版の完全一致を要求する。
 - **使える操作の規則**: run の `permissions` はエージェントごとの保存値で、どのバックエンドにも同じものが届く。そのうち単独では守れない操作を取り除くため、アダプタは `BackendInfo.permissionRules: { when: PermissionKey; requires: PermissionKey[] }[]`（「when の操作は、requires もすべて許されているときだけ使える」）と、その PC で提供できる `capabilities` を申告する。Claude は `{ when: 'writeAnywhere', requires: ['writeFiles'] }` を申告し、隔離を使えると確かめたときだけ `capabilities.runCommands=true` にする。Codex は `{ when: 'writeFiles', requires: ['runCommands'] }` と `{ when: 'writeAnywhere', requires: ['writeFiles', 'webFetch'] }`。ランナーの Dispatcher は、アダプタに渡す前に `capabilities` と規則で権限を絞る（`usablePermissions`。許可は足さない）ので、アダプタは自分が守れる操作だけを受け取る。個別設定でオフにした操作を制限できない場合は、ランナーが開始前に unsupported_permission で拒否する。移行したエージェントの互換条件と個々のバックエンドの制約は role-permissions.md を参照。
-  - Rust は同じ規則で実効権限（§2）を求め、プロンプトの「できること」とスキルの準備に使う（保存する権限とランナーへ渡す権限は役割のまま）。ランナーが未起動でバックエンドの情報がないときは絞らない。
+  - Rust は同じ規則で実効権限（§2）を求め、プロンプトの「できること」とスキルの準備に使う（保存する権限とランナーへ渡す権限はエージェントの設定値）。ランナーが未起動でバックエンドの情報がないときは絞らない。
   - React は編集画面で同じ判定（`src/shared/lib/permissionPolicy.ts`）を行い、「できること」の区画に、設定した許可と、その AI で使える操作や制限できない操作を出す（保存は止めない）。モックも同じ判定を使う。
-- **止められない操作**: アダプタは `BackendInfo.unrestricted: PermissionKey[]`（役割で許可していなくても、そのバックエンドでは止められない操作）を申告する。Codex・Muse は `['readAnywhere', 'writeFiles', 'runCommands']`（シェルで作業し、sandbox は作業場所への書き込みを許す。読み取り先は Windows の標準の隔離では絞れない）、Claude と Ollama は空。React は、役割で許可していないものを編集画面の注意の帯で知らせる（権限そのものは変えない）。
+- **止められない操作**: アダプタは `BackendInfo.unrestricted: PermissionKey[]`（役割で許可していなくても、そのバックエンドでは止められない操作）を申告する。Codex・Muse は `['readAnywhere', 'writeFiles', 'runCommands']`（シェルで作業し、sandbox は作業場所への書き込みを許す。読み取り先は Windows の標準の隔離では絞れない）、Claude と Ollama は空。Codex・Muse は `requiredPermissions` で `readFiles` と `skills` が必要なことも申告する。React は編集画面で対象項目を示し、ランナーは同じ申告から判定する。
 - **操作の確認**（Claude。backendOptions の `operationCheck`、既定でオン。Codex は SDK に操作の前に割り込む仕組みがないのでできない）: パスの判定（canUseTool）を通ったもののうち、外に影響する操作（Web ページを開く・作業フォルダの外への書き込み。そのため WebFetch は allowedTools で先に許さない）を、実行の前に小さいモデル（Haiku。利用者の Claude Code で、ツールなし・1ターン・設定ファイルを読まない）に確かめる（`claude/check.ts`・`claude/judge.ts`）。隔離されたコマンドは作業場所の中だけに書け、通信できないため対象にしない。渡すのは run の `intent`・作業フォルダ・操作の中身だけで、資料の本文は渡さない。返事は ALLOW か「DENY: 理由」で、DENY なら操作を拒否して理由をエージェントに返し（人間には聞かない。別のやり方で進めるか、できなかったことを返答に書くよう伝える）、途中の投稿でチャットに「🛡️ 操作の確認で止めました」と残す。確かめられなかったとき（失敗・30秒の時間切れ・読めない返事）も止める。1回あたり5〜7秒ほどかかる（ほとんどが Claude Code の起動と応答待ち。推論を浅くしても変わらなかった）。
 - **Ollama の操作の確認**（`operationCheck`、既定でオン）。コマンドと、PC 全体への書き込み権限があるときのファイル書き込みを、同じローカルモデルにツールなしで判定させる（`ollama/operation-check.ts`）。判定には run の `intent`・作業フォルダ・操作の引数を渡し、「ALLOW: 理由」か「DENY: 理由」の1行を求める。明示的な ALLOW はそのまま通し、DENY・不明・判定失敗（空の依頼や60秒の判定時間切れを含む）ならチャットで承認を待つ。一回の許可は表示した操作要求だけに適用する。拒否または承認の時間切れでは判定理由を投稿し、エージェントには失敗をツール結果として返して続行する。エージェントの権限と OS の隔離は引き続き適用する。ネイティブ呼び出しと JSON 操作で同じ承認の経路を使う。
 - **持ち出しの危険**: アダプタは `BackendInfo.leakRisks: PermissionKey[][]`（どれかの組をすべて許すと、PC のどのファイルでも読めて外へも送れる。Web ページなどに紛れた指示で中身を持ち出されうる）を申告する。Claude は `[['readFiles', 'writeAnywhere', 'webFetch'], ['readFiles', 'readAnywhere', 'webFetch']]`（外にも書けるなら読み取りもどこでもでき、Web 閲覧は URL で外へ送れる）、Codex は `[['webFetch']]`（sandbox はどこでも読めて、コマンドは止められず、Web 閲覧で sandbox のネットワークを開けるため）。React は実効権限で判定して編集画面で知らせる（保存は止めない。ui-design.md §6.3）。

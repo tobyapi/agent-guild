@@ -17,7 +17,7 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
       const backend = snapshot.backends.find((item) => item.id === example.backend) as BackendInfo;
       const permissions = rolePermissions(templates, example.tags);
       expect(permissions).toEqual(example.permissions);
-      expect(supportedPermissions(permissions, backend)).toEqual(example.usable);
+      expect(supportedPermissions(permissions, backend, true)).toEqual(example.usable);
     });
   it('権限は役割だけで決まり、どのバックエンドの実例でも同じ', () => {
     for (const example of cases) {
@@ -47,7 +47,7 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
     expect(unusable.map((item) => item.key)).toEqual(['runCommands']);
     expect(unusable[0]?.reason).toContain('Claudeには、この操作の道具がありません');
     expect(unusablePermissions(rolePermissions(templates, ['作業者']), claude, '', {}).map((item) => item.key)).toEqual(
-      ['runCommands'],
+      ['writeAnywhere', 'runCommands'],
     );
     expect(unusablePermissions(expert, undefined, '', {})).toEqual([]);
     const ollama = snapshot.backends.find((item) => item.id === 'ollama') as BackendInfo;
@@ -67,7 +67,7 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
       'runCommands',
     ]);
     expect(unrestrictedPermissions(rolePermissions(templates, ['専門家']), codex)).toEqual([]);
-    expect(unrestrictedPermissions(rolePermissions(templates, ['作業者']), codex)).toEqual([]);
+    expect(unrestrictedPermissions(rolePermissions(templates, ['作業者']), codex)).toEqual(['readAnywhere']);
     expect(unrestrictedPermissions(rolePermissions(templates, ['発案者']), claude)).toEqual([]);
     expect(unrestrictedPermissions(rolePermissions(templates, ['発案者']), undefined)).toEqual([]);
   });

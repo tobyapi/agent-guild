@@ -69,6 +69,7 @@ export const agentSchema = {
   model: string,
   backendOptions: recordOf(anything),
   permissions: objectOf(permissionsSchema),
+  explicitPermissions: optional(arrayOf(permissionKey)),
   legacyPermissions: optional(boolean),
   unmentioned: unmentionedPolicy,
   consultable: boolean,

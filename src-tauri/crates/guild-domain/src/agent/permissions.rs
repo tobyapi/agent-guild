@@ -121,12 +121,12 @@ pub fn effective_permissions(agent: &Agent, backend: Option<&BackendInfo>) -> Pe
     if backend.is_some_and(|info| !info.tools_enabled(&agent.backend_options, &agent.model)) {
         return Permissions::default();
     }
-    let effective = usable_permissions(agent.behavior().permissions, backend, agent.legacy_permissions);
+    let granted = agent.behavior().permissions;
     if backend.is_some_and(|info| {
-        let strict = if agent.legacy_permissions { &[][..] } else { &info.unrestricted[..] };
-        info.required_permissions.iter().chain(strict).any(|&key| !effective.get(key))
+        info.required_permissions.iter().any(|&key| !granted.get(key))
+            || info.unrestricted.iter().any(|key| agent.explicit_permissions.contains(key) && !granted.get(*key))
     }) {
         return Permissions::default();
     }
-    effective
+    usable_permissions(granted, backend, agent.legacy_permissions)
 }

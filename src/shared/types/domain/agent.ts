@@ -1,5 +1,5 @@
 import type { BackendId } from './backend';
-import type { Permissions } from './permissions';
+import type { PermissionKey, Permissions } from './permissions';
 import type { VoiceSettings } from './voice';
 
 /**
@@ -35,6 +35,7 @@ export interface Agent {
   backendOptions: Record<string, unknown>;
   /** このエージェントに保存した許可。実行時の利用可否はバックエンドによる */
   permissions: Permissions;
+  explicitPermissions?: PermissionKey[];
   legacyPermissions?: boolean;
   unmentioned: UnmentionedPolicy;
   /** 他のエージェントにメンションされたら、チャンネル外からでも参加して答える（相談相手になる） */

@@ -1,18 +1,10 @@
 // エージェント編集画面の入力中の値（AgentDraft）と、その作り方・変え方。
 import { DEFAULT_VOICE, normalizeVoice } from '@/shared/lib/voice';
-import type { VoiceSettings } from '@/shared/types/domain';
 import { presetColor } from '@/shared/lib/colors';
 import { accessProgramFrom, checkAccessProgram, checkEffort, effortFrom } from '@/shared/lib/models';
 import { PERMISSION_ORDER, permissionRuleProblem } from '@/shared/lib/permissions';
 import { missingRequiredPermissions } from '@/shared/lib/permissionPolicy';
-import type {
-  Agent,
-  AgentTemplate,
-  AgentTemplateDefaults,
-  BackendInfo,
-  Permissions,
-  UnmentionedPolicy,
-} from '@/shared/types/domain';
+import type { Agent, AgentTemplate, AgentTemplateDefaults, BackendInfo } from '@/shared/types/domain';
 import { tagKey, templateOfTag } from './accent';
 import { DEFAULT_INTERVAL_MIN } from './autonomy';
 import { optionValuesFrom } from './backendOptions';
@@ -30,7 +22,7 @@ export interface AgentDraft {
   role: string;
   personality: string;
   tone: string;
-  voice: VoiceSettings;
+  voice: Agent['voice'];
   expertise: string;
   backend: string;
   model: string;
@@ -42,9 +34,10 @@ export interface AgentDraft {
   optionValues: OptionValues;
   /** 保存されていた backendOptions（バックエンドの一覧が届いていないときにそのまま保つ） */
   storedOptions: Record<string, unknown>;
-  permissions: Permissions;
+  permissions: Agent['permissions'];
+  explicitPermissions: NonNullable<Agent['explicitPermissions']>;
   legacyPermissions: boolean;
-  unmentioned: UnmentionedPolicy;
+  unmentioned: Agent['unmentioned'];
   consultable: boolean;
   canDelegate: boolean;
   autonomyEnabled: boolean;
@@ -149,6 +142,7 @@ export function newDraft(
     accessProgram: '',
     optionValues: {},
     storedOptions: {},
+    explicitPermissions: [],
     legacyPermissions: false,
     autonomyIntervalMin: String(DEFAULT_INTERVAL_MIN),
     autonomyChannelId: null,
@@ -177,6 +171,7 @@ export function draftFromAgent(agent: Agent, backends: readonly BackendInfo[]): 
     optionValues: optionValuesFrom(specs, agent.backendOptions),
     storedOptions: agent.backendOptions,
     permissions: agent.permissions,
+    explicitPermissions: agent.explicitPermissions ?? [],
     legacyPermissions: agent.legacyPermissions ?? false,
     unmentioned: agent.unmentioned,
     consultable: agent.consultable,

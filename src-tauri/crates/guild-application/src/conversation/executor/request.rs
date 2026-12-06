@@ -76,6 +76,7 @@ pub(super) fn build(ports: &Ports, job: &JobSpec, timeout_minutes: Option<u16>) 
         intent: build_intent(&ctx, &history, job),
         model: agent.model.clone(),
         permissions,
+        explicit_permissions: agent.explicit_permissions.clone(),
         legacy_permissions: agent.legacy_permissions,
         skills: skills.iter().map(payload).collect(),
         images: image_payloads(ports, job, &history),

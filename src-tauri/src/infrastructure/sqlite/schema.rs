@@ -7,7 +7,7 @@ pub(super) const DDL: &str = include_str!("schema-v1.sql");
 /// 版 8 → 9: 会話の文体に「指定」と文体の並びを足す（agents を作り直す）
 pub(super) const UPGRADE_V9: &str = include_str!("schema-v9.sql");
 pub(super) const UPGRADE_V10: &str = include_str!("schema-v10.sql");
-pub(super) const STRUCTURE: u64 = 0xc2d00f3564bd879;
+pub(super) const STRUCTURE: u64 = 0xab87e0aa315afa63;
 pub(super) const STRUCTURE_V9: u64 = 0x350347a18c17f266;
 /// 版 8 の形の指紋。この形の版 8 だけを版 9 へ上げる
 pub(super) const STRUCTURE_V8: u64 = 0xf959f1a4b64c56dd;

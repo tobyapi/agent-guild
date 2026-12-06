@@ -67,6 +67,7 @@ function toInput(draft: AgentDraft, backendOptions: Record<string, unknown>): Ag
     model: draft.model.trim(),
     backendOptions: withAccessProgram(withEffort(backendOptions, draft.effort), draft.accessProgram),
     permissions: draft.permissions,
+    explicitPermissions: draft.explicitPermissions,
     unmentioned: draft.unmentioned,
     consultable: draft.consultable,
     canDelegate: draft.canDelegate,

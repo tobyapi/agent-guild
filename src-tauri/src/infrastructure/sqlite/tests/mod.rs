@@ -52,6 +52,7 @@ pub(super) fn input(template: &str, name: &str) -> AgentInput {
         model: "sonnet".to_owned(),
         backend_options: serde_json::Map::new(),
         permissions: None,
+        explicit_permissions: None,
         unmentioned: defaults.unmentioned,
         consultable: defaults.consultable,
         can_delegate: defaults.can_delegate,

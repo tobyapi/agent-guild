@@ -7,7 +7,7 @@ use guild_domain::agent::{
 use guild_domain::backend::PermissionRule;
 use guild_domain::ids::AgentId;
 
-use super::support::{agent, backend, input, ALL};
+use super::support::{agent, backend, input, WORKER};
 
 #[test]
 fn trims_and_accepts_a_valid_input() {
@@ -43,14 +43,14 @@ fn role_defaults_ignore_the_backend() {
     codex.permission_rules =
         vec![PermissionRule { when: PermissionKey::WriteFiles, requires: vec![PermissionKey::RunCommands] }];
     let raw = input("worker", "ソラ");
-    assert_eq!(guild_domain::agent::role_permissions(&normalize_agent_input(raw, Some(&codex)).unwrap().tags), ALL);
+    assert_eq!(guild_domain::agent::role_permissions(&normalize_agent_input(raw, Some(&codex)).unwrap().tags), WORKER);
     // バックエンドに道具がなくても、権限（役割で決まる）は変わらない。変わるのは実際に使える操作だけ
     codex.capabilities.run_commands = false;
     assert_eq!(
         guild_domain::agent::role_permissions(
             &normalize_agent_input(input("worker", "ソラ"), Some(&codex)).unwrap().tags
         ),
-        ALL
+        WORKER
     );
     let mut sora = agent("sora", "worker", "ソラ");
     sora.backend = "codex".to_owned();
@@ -80,7 +80,7 @@ fn restricted_roles_never_gain_outside_access_to_enable_commands() {
         guild_domain::agent::role_permissions(
             &normalize_agent_input(input("worker", "ハル"), Some(&claude)).unwrap().tags
         ),
-        ALL
+        WORKER
     );
 }
 
@@ -136,13 +136,13 @@ fn saved_japanese_ideator_tag_resolves_to_the_renamed_role() {
 fn roles_start_with_their_default_permissions_and_response_policy() {
     let defaults = |id: &str| find_template(id).map(|t| t.defaults).unwrap();
     let (worker, expert, manager) = (defaults("worker"), defaults("expert"), defaults("manager"));
-    assert_eq!(worker.permissions, ALL);
+    assert_eq!(worker.permissions, WORKER);
     let workspace_only = guild_domain::agent::Permissions {
         web_search: false,
         web_fetch: false,
         read_anywhere: false,
         write_anywhere: false,
-        ..ALL
+        ..WORKER
     };
     assert_eq!(expert.permissions, guild_domain::agent::Permissions { read_anywhere: true, ..workspace_only });
     assert_eq!(manager.permissions, guild_domain::agent::Permissions { read_anywhere: true, ..workspace_only });

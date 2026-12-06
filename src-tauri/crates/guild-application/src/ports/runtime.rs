@@ -59,6 +59,7 @@ pub struct RuntimeRequest {
     pub model: String,
     /// エージェントの保存済みの権限。ランナーもバックエンドの能力と照合する。
     pub permissions: Permissions,
+    pub explicit_permissions: Vec<guild_domain::agent::PermissionKey>,
     pub legacy_permissions: bool,
     pub skills: Vec<SkillPayload>,
     /// 応える発言と会話の起点に貼られた画像（発言の順）

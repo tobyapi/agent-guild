@@ -30,6 +30,7 @@ export const zhHans: Messages<typeof ja> = {
   errorChoice: '请从选项中选择',
   permissionsSection: '可执行的操作',
   permissionSwitches: '选择此智能体获准执行的操作。每项会显示所选 AI 如何处理此设置。',
+  resetPermissions: '恢复角色默认权限',
   unrestricted: '设置已关闭 · {backend} 无法执行此限制',
   permissionsPreventRun: '{backend} 无法执行这些限制，运行将被阻止。',
   permissionRunBlocked: '运行已阻止',

@@ -78,6 +78,7 @@ async fn agent_switches_reach_snapshot_prompt_and_runner_after_a_role_change() {
     app.runtime.backends.lock().push(unsandboxed());
     let permissions = Permissions { read_files: true, run_commands: true, skills: false, ..Permissions::default() };
     configuration.permissions = Some(permissions);
+    configuration.explicit_permissions = Some(vec![PermissionKey::RunCommands, PermissionKey::Skills]);
     let agent = app.services.agents.create(configuration).unwrap();
     let mut updated = input("expert", "コハク");
     updated.backend = agent.backend.clone();
@@ -91,6 +92,7 @@ async fn agent_switches_reach_snapshot_prompt_and_runner_after_a_role_change() {
     let request = app.runtime.requests_for(agent.id.as_str()).pop().unwrap();
     assert_eq!(request.permissions, permissions);
     assert_eq!(request.model, "another-model");
+    assert_eq!(request.explicit_permissions, [PermissionKey::RunCommands, PermissionKey::Skills]);
     assert!(request.skills.is_empty());
     assert!(!request.system_prompt.contains("コマンドの実行"), "依存関係を満たさない操作は案内しない");
     assert_eq!(app.services.snapshot.get().unwrap().agents[0].permissions, permissions);

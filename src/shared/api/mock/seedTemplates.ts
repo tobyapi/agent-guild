@@ -17,7 +17,7 @@ export const MOCK_TEMPLATES: AgentTemplate[] = [
         webSearch: true,
         webFetch: true,
         readFiles: true,
-        readAnywhere: true,
+        readAnywhere: false,
         writeFiles: true,
         writeAnywhere: true,
         runCommands: true,

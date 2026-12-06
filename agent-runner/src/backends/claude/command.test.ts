@@ -41,10 +41,10 @@ describe('コマンドの渡し方（隔離の有無を引数で指定）', () =
   it('隔離があるときだけコマンド能力を申告し、なければすべての役割からコマンドだけを外す', () => {
     expect(permissionRules().map((rule) => rule.when)).toEqual(['writeAnywhere']);
     for (const name of ALL_ROLES) {
-      const usable = usablePermissions(role(name), infoFor(true));
+      const usable = usablePermissions(role(name), infoFor(true), true);
       expect(usable, name).toEqual(role(name));
       expect(unenforceableReason(usable, true)).toBeNull();
-      const without = usablePermissions(role(name), infoFor(false));
+      const without = usablePermissions(role(name), infoFor(false), true);
       expect(without, name).toEqual({ ...role(name), runCommands: false });
       expect(unenforceableReason(role(name), false)).toContain('コマンド');
     }
@@ -78,6 +78,7 @@ describe.skipIf(!available)('隔離が使える PC での Claude の道具（本
     stateDir: join(root, 'state'),
     readableDirs: [join(root, 'peer')],
     permissions: role(name),
+    legacyPermissions: true,
   });
   const run = () => ({
     abortController: new AbortController(),
@@ -101,7 +102,7 @@ describe.skipIf(!available)('隔離が使える PC での Claude の道具（本
   it.each(ALL_ROLES)('%s: Bash は渡さず、隔離の中のコマンドの道具を確認なしで使えるようにする', (name) => {
     const req = request(name);
     expect(claudeAdapter.info().permissionRules.map((rule) => rule.when)).toEqual(['writeAnywhere']);
-    expect(usablePermissions(req.permissions, claudeAdapter.info())).toEqual(req.permissions);
+    expect(usablePermissions(req.permissions, claudeAdapter.info(), req.legacyPermissions)).toEqual(req.permissions);
     expect(toolsFor(req.permissions)).not.toContain('Bash');
     const options = claudeOptions(req, run());
     expect(options.tools).not.toContain('Bash');

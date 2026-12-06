@@ -144,7 +144,12 @@ export const LEAK_RISKS: readonly (readonly PermissionKey[])[] = [['webFetch']];
  * （Windows の標準の隔離では「Restricted read-only access requires the elevated Windows sandbox backend」で拒否される）
  * ので、絞らない。外への書き込みとネットワークは sandbox が止める
  */
-export const REQUIRED_PERMISSIONS: readonly PermissionKey[] = ['readFiles', 'skills'];
+const requiredPermissionErrors = [
+  ['readFiles', 'cannotStopReads'],
+  ['skills', 'cannotStopSkills'],
+] as const;
+
+export const REQUIRED_PERMISSIONS: readonly PermissionKey[] = requiredPermissionErrors.map(([key]) => key);
 
 export const UNRESTRICTED: readonly PermissionKey[] = ['readAnywhere', 'writeFiles', 'runCommands'];
 
@@ -153,7 +158,7 @@ export const UNRESTRICTED: readonly PermissionKey[] = ['readAnywhere', 'writeFil
  * 書き込みを許していないときも、MEMORY.md のために作業場所へは書ける（ほかのファイルを書かないのはエージェントに任せる）。
  */
 export function unenforceableReason(permissions: Permissions): string | null {
-  if (!permissions.readFiles) return t('cannotStopReads');
-  if (!permissions.skills) return t('cannotStopSkills');
+  const denied = requiredPermissionErrors.find(([key]) => !permissions[key]);
+  if (denied) return t(denied[1]);
   return brokenRule(rules(), permissions)?.reason ?? null;
 }

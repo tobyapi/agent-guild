@@ -124,12 +124,20 @@ describe('モックのコマンド', () => {
       backendOptions: {},
     });
     const created = await mock.transport.invoke('create_agent', { input: codex });
-    expect(created.permissions).toEqual(allowAll);
-    const permissions = { ...allowAll, webSearch: false, runCommands: false };
-    await mock.transport.invoke('update_agent', { id: created.id, input: { ...codex, permissions } });
+    const defaults = { ...allowAll, readAnywhere: false };
+    expect(created.permissions).toEqual(defaults);
+    const permissions = { ...defaults, webSearch: false, runCommands: false };
+    const explicitPermissions = ['webSearch', 'runCommands'] as const;
+    await mock.transport.invoke('update_agent', {
+      id: created.id,
+      input: { ...codex, permissions, explicitPermissions: [...explicitPermissions] },
+    });
     await mock.transport.invoke('update_agent', { id: created.id, input: { ...codex, tags: ['専門家'] } });
     const snapshot = await mock.transport.invoke('get_snapshot', {});
-    expect(snapshot.agents.find((agent) => agent.id === created.id)?.permissions).toEqual(permissions);
+    expect(snapshot.agents.find((agent) => agent.id === created.id)).toMatchObject({
+      permissions,
+      explicitPermissions,
+    });
   });
 
   it('delete_agent は論理削除（一覧には残り、チャンネルからは外れる）', async () => {
