@@ -24,7 +24,11 @@ const TOOL_NAMES = new Set([
 
 function readKey(action: JsonObject): string | undefined {
   if (action.tool === 'read_file' || action.tool === 'list_files') return `${action.tool}:${String(action.path)}`;
-  return action.tool === 'read_skill' ? `${action.tool}:${String(action.name)}` : undefined;
+  if (action.tool === 'read_skill') {
+    const path = process.platform === 'darwin' ? action.path : undefined;
+    return JSON.stringify([action.tool, action.name, path || '']);
+  }
+  return undefined;
 }
 
 async function runTool(
