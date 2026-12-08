@@ -2,7 +2,8 @@ import { createTranslator } from '../../i18n.ts';
 
 export const t = createTranslator({
   ja: {
-    limits: '文章・読取専用ツール・スキルに対応。画像・検索・書込・コマンド実行・MEMORY.md更新は未対応です。',
+    limits:
+      '文章・スキル・公開URL閲覧に対応。ファイル操作（MEMORY.md を含む）は権限に従います。書き込みとコマンドには Mac の隔離が必要です。',
     ready: '{name}: APIキーあり。API接続は未確認です。',
     auth: '{name}: APIキーが未設定、または資格情報ストアを読み取れません（{envVar}）。',
     model: '{name}: 一覧のモデルを選んでください。',
@@ -17,7 +18,8 @@ export const t = createTranslator({
     limit: 'APIのツール継続回数が上限に達しました。',
   },
   en: {
-    limits: 'Text, read-only tools and skills. Images, search, writes, commands and MEMORY.md updates are unsupported.',
+    limits:
+      'Text, skills and public URLs are supported. File access, including MEMORY.md, follows grants. Writes and commands require macOS isolation.',
     ready: '{name}: API key available; API connection has not been tested.',
     auth: '{name}: API key missing or credential store unavailable ({envVar}).',
     model: '{name}: select a listed model.',
@@ -33,7 +35,7 @@ export const t = createTranslator({
     limit: 'API tool turn limit reached.',
   },
   'zh-Hans': {
-    limits: '支持文本、只读工具和技能。不支持图片、搜索、写入、命令和 MEMORY.md 更新。',
+    limits: '支持文本、技能和公开网址。文件操作（含 MEMORY.md）受权限控制，写入和命令需要 macOS 隔离。',
     ready: '{name}: API 密钥可用；尚未验证 API 连接。',
     auth: '{name}: 未设置 API 密钥或凭据存储不可用（{envVar}）。',
     model: '{name}: 请选择列表中的模型。',
@@ -48,7 +50,7 @@ export const t = createTranslator({
     limit: '已达到 API 工具调用轮数限制。',
   },
   'zh-Hant': {
-    limits: '支援文字、唯讀工具和技能。不支援圖片、搜尋、寫入、命令和 MEMORY.md 更新。',
+    limits: '支援文字、技能及公開網址。檔案操作（含 MEMORY.md）依權限執行，寫入與命令需要 macOS 隔離。',
     ready: '{name}: API 金鑰可用；尚未驗證 API 連線。',
     auth: '{name}: 未設定 API 金鑰或認證存放區無法使用（{envVar}）。',
     model: '{name}: 請選擇清單中的模型。',
@@ -64,7 +66,7 @@ export const t = createTranslator({
   },
   ko: {
     limits:
-      '텍스트, 읽기 전용 도구와 스킬을 지원합니다. 이미지, 검색, 쓰기, 명령과 MEMORY.md 갱신은 지원하지 않습니다.',
+      '텍스트, 스킬과 공개 URL을 지원합니다. MEMORY.md를 포함한 파일은 권한을 따릅니다. 쓰기와 명령은 macOS 격리가 필요합니다.',
     ready: '{name}: API 키가 있습니다. API 연결은 확인하지 않았습니다.',
     auth: '{name}: API 키가 없거나 자격 증명 저장소를 읽을 수 없습니다 ({envVar}).',
     model: '{name}: 목록에서 모델을 선택하세요.',

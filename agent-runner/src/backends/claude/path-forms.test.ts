@@ -126,7 +126,7 @@ describe('Glob の pattern で起点の外を一覧させない（writeAnywhere 
 
   it('普通の pattern は引き続き通る', async () => {
     for (const policy of policies('発案者')) {
-      expect(await call(policy, 'Glob', { pattern: '**/*.{md,txt}', path: workspace })).toMatchObject({
+      expect(await call(policy, 'Glob', { pattern: '**/*.{md,txt}', path: peer })).toMatchObject({
         behavior: 'allow',
       });
     }
@@ -150,7 +150,7 @@ describe('canUseTool が呼ばれない呼び出し（PreToolUse のフック）
       await hookCall(hook, 'Grep', { pattern: 'x', file_path: workspace, path: join(home, '.ssh') }),
     ).toMatchObject(denied);
     expect(await hookCall(hook, 'Read', { file_path: join(workspace, 'notes.md') })).toEqual({});
-    expect(await hookCall(hook, 'Glob', { pattern: '**/*.md' })).toEqual({});
+    expect(await hookCall(hook, 'Glob', { pattern: '**/*.md', path: peer })).toEqual({});
     expect(await hookCall(hook, 'Bash', { command: 'ls' })).toEqual({});
     expect(await hookCall(hook, 'WebSearch', { query: 'x' })).toEqual({});
   });

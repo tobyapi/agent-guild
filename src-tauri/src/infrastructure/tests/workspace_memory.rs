@@ -108,7 +108,16 @@ fn memory_rejects_file_and_workspace_aliases_and_special_files() {
     assert!(workspace.read_memory(&agent).is_err(), "a MEMORY.md symlink must not be followed");
     fs::remove_file(&memory).unwrap();
 
-    let socket = UnixListener::bind(&memory).unwrap();
+    // A long TMPDIR can exceed sockaddr_un.sun_path. Exercise the same special-file
+    // gate with a named pipe in that case. The production reader uses O_NONBLOCK.
+    let socket = match UnixListener::bind(&memory) {
+        Ok(listener) => Some(listener),
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidInput => {
+            nix::unistd::mkfifo(&memory, nix::sys::stat::Mode::S_IRUSR).unwrap();
+            None
+        }
+        Err(e) => panic!("Unix socket fixture: {e}"),
+    };
     assert!(workspace.read_memory(&agent).is_err(), "special files must not be read");
     drop(socket);
     fs::remove_file(&memory).unwrap();

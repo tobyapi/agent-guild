@@ -5,9 +5,10 @@
 // 信頼モード（commandNetworkMode が dev）のときだけ、開発用のサイトへの通信をプロキシ（./egress-proxy.ts）経由で開ける。
 
 import { mkdir, realpath } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, relative, resolve } from 'node:path';
+import { managedMacPath } from '../secret-roots/macos-managed.ts';
 import { commandSandboxReady, runInSandbox } from '../command-sandbox.ts';
-import { BackendError, optionChoice, type RunRequest } from '../types.ts';
+import { BackendError, isInside, optionChoice, type RunRequest } from '../types.ts';
 import { startEgressProxy } from './egress-proxy.ts';
 import { devToolPaths } from './network.ts';
 import type { CommandScope } from './policy.ts';
@@ -36,6 +37,7 @@ const WORKER_PERMISSIONS = [
  * 保存された値に関係なく、それ以外はすべて off（相談先の専門家などには広がらない。判定はプロンプトに頼らずここで行う）
  */
 export function commandNetworkMode(request: Pick<RunRequest, 'permissions' | 'options'>): CommandNetworkChoice {
+  if (process.platform === 'darwin') return 'off';
   if (!WORKER_PERMISSIONS.every((key) => request.permissions[key])) return 'off';
   return optionChoice(request.options, COMMAND_NETWORK_OPTION, COMMAND_NETWORK_CHOICES) ?? 'off';
 }
@@ -80,24 +82,51 @@ async function devScope(scope: CommandScope, workspace: string): Promise<Command
   };
 }
 
+async function commandReadDirs(
+  request: RunRequest,
+  workspace: string,
+  physicalState: string,
+  extras: readonly string[] = [],
+): Promise<string[]> {
+  if (process.platform !== 'darwin') return existing([...request.readableDirs, ...extras]);
+  const canonical = { ...request, dataRoot: await realpath(request.dataRoot), stateDir: physicalState };
+  if (managedMacPath(canonical, workspace, true))
+    throw new BackendError('unsupported_permission', '管理領域と重なる作業場所でコマンドは実行できません');
+  if (!request.permissions.readFiles) return [];
+  const dirs = await existing(request.readableDirs);
+  const allowed = dirs.filter((dir) => !managedMacPath(canonical, dir, true));
+  if (!request.permissions.skills) return allowed;
+  // A staged skill directory may live under state. Only grant its original physical
+  // location, never the state root or a destination introduced by a link.
+  for (const extra of extras) {
+    const expected = resolve(physicalState, relative(request.stateDir, extra));
+    if (expected === physicalState || !isInside(expected, physicalState)) continue;
+    const physical = await realpath(extra).catch(() => null);
+    if (physical === expected) allowed.push(physical);
+  }
+  return allowed;
+}
+
 /** command は Windows PowerShell の文。戻り値は `exit=<終了コード>\n<出力>`。隔離を使えない PC では実行しない */
 export async function runRoleCommand(
   request: RunRequest,
   command: string,
   options: RoleCommandOptions,
 ): Promise<string> {
-  if (!commandSandboxReady()) {
+  if (!request.permissions.runCommands || !commandSandboxReady()) {
     throw new BackendError('unsupported_permission', 'この PC ではコマンドを隔離できないので、実行しません');
   }
   await mkdir(request.stateDir, { recursive: true });
   const [workspace, stateDir] = await Promise.all([realpath(request.workspace), realpath(request.stateDir)]);
-  const readable = await existing([...request.readableDirs, ...(options.extraReadable ?? [])]);
+  const blind = process.platform === 'darwin' && !request.permissions.readFiles;
+  const readable = await commandReadDirs(request, workspace, stateDir, options.extraReadable);
   const canWrite = request.permissions.writeFiles;
   const scope: CommandScope = {
     cwd: workspace,
     // 書き込みの権限がない役割では、作業場所も読み取りだけ（MEMORY.md の例外はファイル道具だけのもの）
     writable: canWrite ? [workspace] : [],
-    readable: canWrite ? readable : [workspace, ...readable],
+    readable: canWrite || blind ? readable : [workspace, ...readable],
+    ...(blind ? { writeOnly: true } : {}),
     // 管理領域の中に、隔離の中専用のホームを置く（実行のたびに Rust が管理領域ごと作り直す）
     home: join(stateDir, 'command-home'),
   };

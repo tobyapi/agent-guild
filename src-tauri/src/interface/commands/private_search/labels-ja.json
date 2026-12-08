@@ -1,0 +1,16 @@
+{
+  "title": "Google で自分だけ検索",
+  "notice": "この質問だけを Google に送ります。チャンネルには投稿されません。API の利用料がかかる場合があります。Google は質問と出力を30日間保持します。",
+  "question": "質問",
+  "send": "Google に送信",
+  "reset": "新しい質問",
+  "close": "閉じる",
+  "loading": "検索中…",
+  "denied": "このメンバーのモデル・Web 検索権限・検索先を確認してください。",
+  "key": "この Mac のアプリで GEMINI_API_KEY を設定してください。",
+  "auth": "Google の認証または課金設定を確認してください。",
+  "quota": "Google の利用枠に達しました。",
+  "network": "Google に接続できませんでした。",
+  "invalid": "Google 検索付きの回答を表示できませんでした。",
+  "length": "質問は UTF-8 で 1〜32768 バイト入力してください。"
+}

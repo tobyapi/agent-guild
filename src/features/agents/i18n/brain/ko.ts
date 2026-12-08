@@ -36,7 +36,7 @@ export const ko: Messages<typeof ja> = {
   permissionRunBlocked: '실행 차단됨',
   permissionDeniedByBackend: '설정에서 끔 · {backend}에서 제한할 수 없어 실행을 차단함',
   permissionMemory:
-    '에이전트 메모(MEMORY.md)는 대화에 포함됩니다. 일부 백엔드는 파일 권한을 꺼도 이 메모를 업데이트할 수 있습니다.',
+    'macOS에서는 파일 읽기·쓰기 권한이 에이전트 메모(MEMORY.md)에도 적용됩니다. 다른 운영체제에서는 메모가 대화에 포함되며 일부 백엔드는 쓰기를 꺼도 메모를 수정할 수 있습니다.',
   noBackendYet: 'AI가 준비되면 사용할 수 있는 작업을 확인합니다.',
   writeAnywhereNotice: '작업 공간 밖의 파일도 만들고 변경하거나 삭제할 수 있습니다.',
   notGranted: '끔 · 허용 안 함',
@@ -46,14 +46,12 @@ export const ko: Messages<typeof ja> = {
   describeReadFiles: '작업 공간 폴더(와 상담을 요청한 쪽의 작업 공간 폴더)의 파일을 읽습니다.',
   describeReadAnywhere: '읽기 범위를 이 컴퓨터 전체로 넓힙니다. 외부에 쓰는 것은 허용하지 않습니다.',
   describeWriteFiles: '작업 공간 폴더에 파일을 만들고 수정합니다.',
-  describeWriteAnywhere:
-    '이 컴퓨터 어디에 있는 파일이든 읽고 씁니다. "명령 실행"도 허용하면 PATH 같은 Windows 설정도 바꿀 수 있습니다. 소프트웨어 설치나 다른 폴더에 있는 프로젝트 작업에 사용합니다.',
+  describeWriteAnywhere: '작업 폴더 밖에도 파일을 쓸 수 있습니다. 읽을 수 있는 범위는 읽기 설정으로 정합니다.',
   describeRunCommands: '작업 공간 폴더에서 npm, git 같은 명령을 실행할 수 있게 합니다.',
   describeSkills: '등록한 스킬(안내서)을 읽고 나서 답합니다.',
   warnWriteAnywhere:
-    '이 컴퓨터의 어떤 파일이든 수정하거나 삭제할 수 있게 됩니다. Windows나 다른 앱의 설정, 이 길드의 데이터도 예외가 아니므로, 맡길 수 있는 역할의 에이전트에만 허용하십시오.',
-  warnRunCommands:
-    '명령은 이 컴퓨터에서 사용자와 같은 권한으로 실행됩니다. 파일 삭제나 외부 전송도 할 수 있으므로, 맡길 수 있는 역할의 에이전트에만 허용하십시오.',
+    '작업 폴더 밖의 프로젝트나 설정 파일을 변경할 수 있으므로 해당 파일을 맡길 에이전트에게만 허용하세요.',
+  warnRunCommands: '명령으로 수행할 수 있는 작업은 백엔드의 샌드박스와 실제 적용되는 권한에 따라 달라집니다.',
   autonomySection: '자율 활동',
   autonomyLabel: '스스로 움직이기',
   autonomyHint: '{minutes}분마다 스스로 조사하거나 제안합니다.',

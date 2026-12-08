@@ -1,3 +1,4 @@
+import { pretendPlatform } from '../run.test-support.ts';
 import { mkdir, readFile, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -21,6 +22,7 @@ import {
 vi.mock('node:os', async (original) => ({ ...(await original<typeof import('node:os')>()), homedir: () => home }));
 
 describe('readAnywhere の秘密の場所の除外', () => {
+  pretendPlatform('linux');
   it.each(secrets)('%s の内容は読めない', async (name) => {
     expect(await read(join(home, name))).toMatchObject({ behavior: 'deny' });
   });

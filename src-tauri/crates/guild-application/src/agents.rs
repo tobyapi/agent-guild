@@ -73,6 +73,23 @@ impl AgentService {
         Ok(())
     }
 
+    /// Read fresh membership, model and permissions for a human-initiated Google search.
+    pub fn private_search_model(&self, id: &AgentId, channel: &guild_domain::ids::ChannelId) -> Option<String> {
+        let agent = self.require(id).ok()?;
+        if agent.backend != "gemini" || !self.ports.channels.get(channel).ok()??.has_agent(id) {
+            return None;
+        }
+        let backends = self.ports.runtime.backends();
+        let backend = backends.iter().find(|info| info.id == agent.backend)?;
+        if !backend.options.iter().any(|option| option.key == "searchProvider")
+            || !guild_domain::agent::effective_permissions(&agent, Some(backend)).web_search
+        {
+            return None;
+        }
+        let model = &backend.model_spec(&agent.model)?.id;
+        matches!(model.as_str(), "gemini-4-hydrogen" | "gemini-4-argon" | "gemini-4-carbon").then(|| model.clone())
+    }
+
     pub fn open_workspace(&self, id: &AgentId) -> AppResult<()> {
         self.require(id)?;
         self.ports.workspace.reveal(id)

@@ -44,6 +44,7 @@ export const zhHant: Messages<typeof ja> = {
   leakBody:
     '{head}，代理人將能讀取這台電腦上的任何檔案，並能傳送到外部。網頁等內容中夾帶的指示可能導致檔案內容外洩。涉及機密的工作，請交給沒有這種組合的代理人。',
   toolsFallback: '使用工具',
+  unusableSearchProvider: '請在進階設定中選擇 Ollama Web Search',
   unusableNeedsTools: '開啟{tools}並選擇支援工具的模型後即可使用',
   unusableNoTool: '{backend}沒有執行此操作的工具',
   unusableNeedsGrants: '也需要允許 {missing}',

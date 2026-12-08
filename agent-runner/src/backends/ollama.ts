@@ -1,3 +1,4 @@
+import { macSearchOptions, macSearchRisks } from './api/search-provider.ts';
 import { readFile } from 'node:fs/promises';
 import type { ImagePayload, ModelSpec, Permissions } from '../protocol.ts';
 import { localChatModels, OllamaStopped, type LocalModel } from './ollama/api.ts';
@@ -11,10 +12,10 @@ import {
 } from './types.ts';
 import { prepareSkills } from './ollama/skills.ts';
 import { jsonChat } from './ollama/json-chat.ts';
-import { PERMISSION_RULES, validatePermissions } from './ollama/policy.ts';
+import { permissionRules, validatePermissions } from './ollama/policy.ts';
 import { toolChat } from './ollama/chat.ts';
 import { prepareCommandSandbox } from './command-sandbox.ts';
-import { canIsolate, canRunCommands } from './ollama/sandbox.ts';
+import { canIsolate, canRunCommands, canUseFileTools } from './ollama/sandbox.ts';
 import { t } from './ollama/texts/index.ts';
 
 const NO_TOOLS: Permissions = {
@@ -123,18 +124,19 @@ export const ollamaAdapter: BackendAdapter = {
     id: 'ollama',
     label: t('label'),
     capabilities: {
-      webSearch: false,
-      webFetch: false,
-      // ファイルとスキルは、どの OS でも作業場所の範囲をパスの判定で守って使う。コマンドは OS の隔離
-      // （macOS の Seatbelt・Windows の MXC）の中でだけ、PC 全体への書き込みは Seatbelt があるときだけ使う
-      readFiles: true,
-      readAnywhere: false,
-      writeFiles: true,
+      webSearch: process.platform === 'darwin',
+      webFetch: process.platform === 'darwin',
+      // macOS のファイルとコマンドは Seatbelt が実際に起動できるときに限る。
+      // ほかの OS のファイルはランナーで範囲を検査し、Windows のコマンドは MXC の中で使う。
+      readFiles: canUseFileTools(),
+      readAnywhere: canIsolate(),
+      writeFiles: canUseFileTools(),
       writeAnywhere: canIsolate(),
       runCommands: canRunCommands(),
       skills: true,
     },
     options: [
+      ...macSearchOptions(),
       {
         key: 'enableTools',
         label: t('enableToolsLabel'),
@@ -152,9 +154,12 @@ export const ollamaAdapter: BackendAdapter = {
         default: true,
       },
     ],
-    permissionRules: PERMISSION_RULES,
-    legacyReadWithOutsideWrite: true,
-    leakRisks: [],
+    permissionRules: permissionRules(),
+    legacyReadWithOutsideWrite: process.platform !== 'darwin',
+    leakRisks:
+      process.platform === 'darwin'
+        ? [...macSearchRisks(), ['readFiles', 'webFetch'], ['readAnywhere', 'webFetch']]
+        : [],
     unrestricted: [],
     midRunPost: 'tool',
 

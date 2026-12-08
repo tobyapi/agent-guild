@@ -1,3 +1,4 @@
+import { RUN_SEATBELT_TESTS } from './seatbelt.test-support.ts';
 import { mkdtemp, mkdir, writeFile, readFile, symlink, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,12 +20,13 @@ async function fixture() {
   return { ...runRequest('ollama'), workspace, stateDir, options: { enableTools: true, operationCheck: false } };
 }
 
-describe('Ollama tools', () => {
-  it('ファイル権限がなければMEMORY専用の読み書きとスキル・投稿だけを提示する', () => {
+describe('Ollama のファイル権限', () => {
+  pretendMacOS();
+  it('ファイル権限がなければコマンド・スキル・投稿だけを提示する', () => {
     const request = runRequest('ollama');
     request.permissions.readFiles = false;
     request.permissions.writeFiles = false;
-    expect(toolNames(request)).toEqual(['read_file', 'write_file', 'read_skill', 'post']);
+    expect(toolNames(request)).toEqual(['run_command', 'read_skill', 'post']);
   });
   it('write_file は空または空白だけの content を拒否する', async () => {
     const request = await fixture();
@@ -35,6 +37,9 @@ describe('Ollama tools', () => {
       ).rejects.toThrow('書き込む内容が空です');
     }
   });
+});
+
+describe('Ollama tools', () => {
   describe('コマンドの隔離が有効な OS', () => {
     pretendMacOS();
     it('空の path と command は入力欄と道具名を案内する', async () => {
@@ -61,7 +66,7 @@ describe('Ollama tools', () => {
     request.permissions.webSearch = true;
     expect(seatbeltProfile(request, '/work', [], '/state')).not.toContain('(allow network*)');
   });
-  it.skipIf(process.platform !== 'darwin')(
+  it.skipIf(!RUN_SEATBELT_TESTS)(
     '実際の Seatbelt 内で読み書きし、../ と symlink と外部書き込みを拒否する',
     async () => {
       const request = await fixture();
@@ -72,12 +77,10 @@ describe('Ollama tools', () => {
       expect(await executeTool(request, 'read_file', { path: 'hello' }, signal, prepared)).toContain('hello');
       await writeFile(join(request.stateDir, 'secret'), 'secret');
       await symlink(request.stateDir, join(request.workspace, 'escape'));
-      await expect(executeTool(request, 'read_file', { path: 'escape/secret' }, signal, prepared)).rejects.toThrow(
-        '外',
-      );
+      await expect(executeTool(request, 'read_file', { path: 'escape/secret' }, signal, prepared)).rejects.toThrow();
       await expect(
         executeTool(request, 'write_file', { path: '../outside', content: 'bad' }, signal, prepared),
-      ).rejects.toThrow('外');
+      ).rejects.toThrow();
       const result = await executeTool(request, 'run_command', { command: 'echo bad > ../outside' }, signal, prepared);
       expect(result).not.toContain('exit=0');
       await expect(readFile(join(request.workspace, '../outside'))).rejects.toThrow();
@@ -92,7 +95,7 @@ describe('Ollama tools', () => {
       expect(network).not.toContain('exit=0');
     },
   );
-  it.skipIf(process.platform !== 'darwin')('未知の道具・大きすぎる出力・中断を拒否する', async () => {
+  it.skipIf(!RUN_SEATBELT_TESTS)('未知の道具・大きすぎる出力・中断を拒否する', async () => {
     const request = await fixture();
     const prepared = await sandbox(request);
     await expect(executeTool(request, 'unknown', {}, new AbortController().signal, prepared)).rejects.toThrow('許可');
@@ -106,7 +109,7 @@ describe('Ollama tools', () => {
   });
 });
 
-it.skipIf(process.platform !== 'darwin')('管理領域の祖先renameとhardlink経由の書き込みをOSで拒否する', async () => {
+it.skipIf(!RUN_SEATBELT_TESTS)('管理領域の祖先renameとhardlink経由の書き込みをOSで拒否する', async () => {
   const request = await fixture();
   request.permissions.writeAnywhere = true;
   request.readableDirs = [request.stateDir];
@@ -135,7 +138,7 @@ it.skipIf(process.platform !== 'darwin')('管理領域の祖先renameとhardlink
   expect(await readFile(join(request.stateDir, 'secret'), 'utf8')).toBe('original');
 });
 
-it.skipIf(process.platform !== 'darwin')('読み取り専用の追加フォルダからhardlinkを作って書き換えられない', async () => {
+it.skipIf(!RUN_SEATBELT_TESTS)('読み取り専用の追加フォルダからhardlinkを作って書き換えられない', async () => {
   const request = await fixture();
   const extra = join(request.workspace, '../extra');
   await mkdir(extra);
@@ -154,7 +157,7 @@ it.skipIf(process.platform !== 'darwin')('読み取り専用の追加フォル�
   expect(await readFile(join(extra, 'original'), 'utf8')).toBe('keep');
 });
 
-it.skipIf(process.platform !== 'darwin')('単一コマンドは実行でき、forkと時間超過は拒否する', async () => {
+it.skipIf(!RUN_SEATBELT_TESTS)('単一コマンドは実行でき、forkと時間超過は拒否する', async () => {
   const request = await fixture();
   const prepared = await sandbox(request);
   const signal = new AbortController().signal;

@@ -14,6 +14,7 @@ pub mod links;
 pub mod local_files;
 pub mod messages;
 pub mod notifications;
+pub mod private_search;
 pub mod profile;
 pub mod run_limits;
 pub mod skills;

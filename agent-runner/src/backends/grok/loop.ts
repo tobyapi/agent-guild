@@ -8,6 +8,7 @@ export interface Loop {
   model: string;
   input: Item[];
   tools: () => Item[];
+  validate?: (name: string, args: string, toolCallId: string) => void;
   execute: (name: string, args: string, toolCallId: string) => Promise<string>;
   send: Send;
   context: RunContext;
@@ -50,14 +51,21 @@ async function calls(
   loop: Loop,
   ledger: Map<string, { signature: string; result: string }>,
 ): Promise<Item[]> {
-  const results: Item[] = [];
-  for (const item of output.filter((item) => item.type === 'function_call')) {
-    loop.context.signal.throwIfAborted();
-    const { id, name, args } = parsedCall(item);
+  const requests = output.filter((item) => item.type === 'function_call').map(parsedCall);
+  const seen = new Map<string, string>();
+  for (const { id, name, args } of requests) {
     const signature = JSON.stringify([name, args]);
+    const previous = ledger.get(id)?.signature ?? seen.get(id);
+    if (previous !== undefined && previous !== signature) throw invalid();
+    if (!ledger.has(id)) seen.set(id, signature);
+    loop.validate?.(name, args, id);
+  }
+  if (ledger.size + seen.size > 20) throw invalid();
+  const results: Item[] = [];
+  for (const { id, name, args } of requests) {
+    loop.context.signal.throwIfAborted();
     const previous = ledger.get(id);
-    if (previous && previous.signature !== signature) throw invalid();
-    if (!previous && ledger.size >= 20) throw invalid();
+    const signature = JSON.stringify([name, args]);
     const result = previous?.result ?? (await loop.execute(name, args, id));
     ledger.set(id, { signature, result });
     results.push({ type: 'function_call_output', call_id: id, output: result });

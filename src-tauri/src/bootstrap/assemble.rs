@@ -38,6 +38,16 @@ use crate::infrastructure::sqlite::{
 use crate::infrastructure::workspace::FsWorkspace;
 use crate::interface::state::AppState;
 
+fn runtime_spawner(_app: &AppHandle) -> Arc<dyn Spawner> {
+    let spawner: Arc<dyn Spawner> = Arc::new(TauriSpawner);
+    #[cfg(target_os = "macos")]
+    _app.manage(crate::interface::commands::private_search::PanelRuntime {
+        spawner: spawner.clone(),
+        state_changed: crate::infrastructure::events::STATE_CHANGED,
+    });
+    spawner
+}
+
 /// 通常時: ランナーを起動し、サービスを組み立て、初期データを入れて、スケジューラを動かす
 /// language は settings.json に保存した言語（BootStatus に添える。いまの言語は呼び出し側が設定済み）
 pub fn ready(
@@ -48,7 +58,7 @@ pub fn ready(
 ) -> Result<AppState, Box<dyn Error>> {
     let db = Arc::new(opened.database);
     let events: Arc<dyn EventPublisher> = Arc::new(TauriEventPublisher::new(app.clone()));
-    let spawner: Arc<dyn Spawner> = Arc::new(TauriSpawner);
+    let spawner = runtime_spawner(app);
     let clock: Arc<dyn Clock> = Arc::new(SystemClock::new());
     let state = Arc::new(SqliteGuildStateRepository::new(db.clone()));
     seed::run_once(&state, &UuidGenerator, clock.as_ref())?;

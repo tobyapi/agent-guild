@@ -35,7 +35,8 @@ export const zhHans: Messages<typeof ja> = {
   permissionsPreventRun: '{backend} 无法执行这些限制，运行将被阻止。',
   permissionRunBlocked: '运行已阻止',
   permissionDeniedByBackend: '设置已关闭 · {backend} 无法执行此限制，运行将被阻止',
-  permissionMemory: '智能体的笔记（MEMORY.md）会加入对话。部分后端在关闭文件权限后仍能更新此文件。',
+  permissionMemory:
+    '在 macOS 上，文件读写权限也适用于智能体的笔记（MEMORY.md）。在其他系统上，笔记会加入对话，部分后端在关闭写入后仍能更新笔记。',
   noBackendYet: 'AI 准备就绪后，会确认可用的操作。',
   writeAnywhereNotice: '可以创建、修改和删除工作区外的文件。',
   notGranted: '关闭 · 不允许',
@@ -45,14 +46,11 @@ export const zhHans: Messages<typeof ja> = {
   describeReadFiles: '读取工作区文件夹（以及咨询方的工作区文件夹）中的文件。',
   describeReadAnywhere: '将读取范围扩大到整台电脑。不允许向外部写入。',
   describeWriteFiles: '在工作区文件夹中创建和修改文件。',
-  describeWriteAnywhere:
-    '读写这台电脑上任意位置的文件。如果同时允许“运行命令”，还可以更改 PATH 等 Windows 设置。用于安装软件或处理其他文件夹中的项目。',
+  describeWriteAnywhere: '允许在工作文件夹以外写入文件。读取范围由读取设置决定。',
   describeRunCommands: '允许在工作区文件夹中运行 npm、git 等命令。',
   describeSkills: '先阅读已注册的技能（指南）再回答。',
-  warnWriteAnywhere:
-    '将可以修改或删除这台电脑上的任何文件，Windows 和其他应用的设置、本公会的数据也不例外。请只对可信任此角色的智能体允许。',
-  warnRunCommands:
-    '命令会以与你相同的权限在这台电脑上运行，也可能删除文件或向外部发送数据。请只对可信任此角色的智能体允许。',
+  warnWriteAnywhere: '这项权限可能允许修改工作文件夹以外的项目和设置文件，请仅授权给你信任的智能体。',
+  warnRunCommands: '命令可以执行的操作取决于后端的沙箱和实际生效的权限。',
   autonomySection: '自主活动',
   autonomyLabel: '主动行动',
   autonomyHint: '每 {minutes} 分钟主动进行调研或提出建议。',

@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { grokAdapter } from './grok.ts';
 import { usablePermissions } from './types.ts';
 import type { PermissionKey, Permissions } from '../protocol.ts';
+import { macToolSandboxReady } from './api/write.ts';
 import { runContext, runRequest } from './run.test-support.ts';
 import { execute, tools } from './grok/tools.ts';
 import { setLanguage, LANGUAGES } from '../i18n.ts';
 
-describe('Grok direct read-only contract', () => {
-  it.each(['win32', 'darwin', 'linux'])('%s disables writes and commands for all 256 grants', (platform) => {
+describe('Grok direct permission contract', () => {
+  it.each(['win32', 'darwin', 'linux'])('%s guards writes and commands for all 256 grants', (platform) => {
     const previous = process.platform;
     Object.defineProperty(process, 'platform', { value: platform });
     try {
@@ -17,9 +18,12 @@ describe('Grok direct read-only contract', () => {
         const granted = Object.fromEntries(keys.map((key, bit) => [key, Boolean(mask & (1 << bit))])) as Permissions;
         const usable = usablePermissions(granted, info);
         for (const key of keys) expect(usable[key] && !granted[key]).toBe(false);
-        expect(usable).toMatchObject({ writeFiles: false, writeAnywhere: false, runCommands: false });
+        expect(usable.writeFiles).toBe(granted.writeFiles && macToolSandboxReady());
+        expect(usable.writeAnywhere).toBe(usable.writeFiles && granted.writeAnywhere);
+        expect(usable.runCommands).toBe(granted.runCommands && macToolSandboxReady());
         const definitions = tools({ ...runRequest('grok'), permissions: usable });
-        expect(definitions.some((tool) => /write|command|memory/i.test(String(tool.name)))).toBe(false);
+        expect(definitions.some((tool) => tool.name === 'write_file')).toBe(usable.writeFiles);
+        expect(definitions.some((tool) => tool.name === 'run_command')).toBe(usable.runCommands);
         expect(definitions.some((tool) => tool.type === 'web_search')).toBe(usable.webSearch && usable.webFetch);
       }
       expect(info.unrestricted).toEqual([]);
@@ -31,7 +35,9 @@ describe('Grok direct read-only contract', () => {
   it.each(['write_file', 'run_command', 'update_memory', 'web_search', 'x_search', '__proto__'])(
     'rejects forged %s immediately',
     async (name) => {
-      await expect(execute(runRequest('grok'), runContext(), name, '{}')).rejects.toMatchObject({
+      const request = runRequest('grok');
+      request.permissions.writeFiles = request.permissions.runCommands = false;
+      await expect(execute(request, runContext(), name, '{}')).rejects.toMatchObject({
         code: 'unsupported_permission',
       });
     },

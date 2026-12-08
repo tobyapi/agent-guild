@@ -81,6 +81,20 @@ fn system_prompt_with_agents(
 }
 
 #[test]
+fn every_role_leaves_skill_announcements_out_of_message_bodies() {
+    for template in guild_domain::agent::templates() {
+        let subject = agent("logica", &template.id, "ロジカ");
+        let prompt = system_prompt_with_agents("logica", &[skill("reflection")], "", &[], &[subject]);
+        assert!(
+            prompt.contains("事前の利用予告も事後の使用報告も、途中投稿や最終返答を含むメッセージ本文には書かない"),
+            "{}",
+            template.id
+        );
+        assert!(prompt.contains("アプリの「スキルの記録」に任せてください"), "{}", template.id);
+    }
+}
+
+#[test]
 fn worker_prompt_describes_writing_and_memory() {
     let prompt = system_prompt("haru", &[], "人間はコーヒー派");
     assert!(prompt.starts_with("あなたは「ハル」です。"));
@@ -100,6 +114,7 @@ fn permissions_and_tags_appear_in_the_prompt() {
     assert!(prompt.contains("- タグ: 作業者・実装\n"));
     assert!(prompt.contains("作業場所でのファイルの読み取りと作業場所の外も含めたファイルの作成・編集"));
     assert!(prompt.contains("外のファイルは頼まれた範囲だけを変え"));
+    assert!(!prompt.contains("作業場所の外（このパソコンのほかの場所）のファイルも読み書きできます"));
 }
 
 #[test]
@@ -111,10 +126,10 @@ fn memory_is_cut_to_its_last_4000_chars() {
 }
 
 #[test]
-fn a_conversation_backend_can_reference_memory_without_writing_it() {
+fn a_conversation_backend_uses_the_platform_memory_policy() {
     let conversation_only = BackendInfo { capabilities: Permissions::default(), ..backend("claude") };
     let prompt = system_prompt_with_backends("haru", &[], "前回のメモ", &[conversation_only]);
-    assert!(prompt.contains("### MEMORY.md の現在の内容（末尾）\n前回のメモ"));
+    assert_eq!(prompt.contains("前回のメモ"), !cfg!(target_os = "macos"));
     assert!(!prompt.contains("MEMORY.md に追記してください"));
     assert!(!prompt.contains("読み書きしてかまいません"));
 }
@@ -136,11 +151,8 @@ fn a_consultable_reader_answers_consultations_and_keeps_memory_md_only() {
     assert!(prompt.contains("- 得意分野: 参照係の専門"));
     assert!(prompt.contains("ファイルの読み取り"));
     assert!(prompt.contains("ファイルの作成・編集はできません"));
-    assert!(prompt.contains("作業場所の MEMORY.md だけは例外として、いつでも読み書きしてかまいません"));
-    assert!(
-        prompt.contains("MEMORY.md 以外のファイルは、「できること」にあるとおりにしてください"),
-        "ほかは設定に従う"
-    );
+    assert_eq!(prompt.contains("作業場所の MEMORY.md だけは例外として"), !cfg!(target_os = "macos"));
+    assert_eq!(prompt.contains("MEMORY.md に追記してください"), !cfg!(target_os = "macos"));
     assert!(prompt.contains("### MEMORY.md の現在の内容（末尾）\n前回のメモ"), "書けなくても前回のメモは届く");
     assert!(!prompt.contains("自由にファイルを置けます"), "作業場所に自由に置けるのは書き込める人だけ");
     assert!(prompt.contains("- @ギア: ギアの専門") && !prompt.contains("- @参照係: "), "自分以外の相談相手だけ");

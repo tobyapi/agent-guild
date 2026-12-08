@@ -3,6 +3,8 @@ import type { ja } from './ja.ts';
 
 export const ko: Messages<typeof ja> = {
   notFound: 'Codex 설정이 필요합니다. AI 길드의 "설정 → 백엔드 → Codex"에서 진행하십시오.',
+  needsFileLogin:
+    '이 Mac은 키체인 로그인을 사용합니다. 격리된 채팅에는 API 키를 선택하거나 Codex CLI에서 파일 로그인을 설정하세요.',
   needsLogin: 'Codex를 사용하려면 ChatGPT 계정으로 로그인하십시오.',
   needsLoginTerminal: '터미널에서 `codex login`을 실행하거나 환경 변수 OPENAI_API_KEY를 설정하십시오.',
   loginLabel: 'ChatGPT로 로그인',
@@ -27,6 +29,7 @@ export const ko: Messages<typeof ja> = {
   experimental: '{name}(실험적 지원・실제 API 미검증)',
   webSearch: '웹 검색',
   webAndXSearch: '웹 검색・X 검색',
+  providerModelMac: 'macOS에서는 웹 검색에 Ollama Web Search를 사용합니다. API 이용료가 발생합니다.',
   providerModel: 'Codex SDK 경유. {search}은(는) 지원하지 않습니다. API 사용료가 발생합니다.',
   providerReady:
     '실험적 지원・실제 API 미검증. ready는 API 키와 CLI가 있는지만 확인한 것이며 연결 성공을 의미하지 않습니다.',

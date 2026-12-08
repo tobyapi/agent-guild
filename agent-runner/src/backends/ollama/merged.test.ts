@@ -1,10 +1,11 @@
+import { NESTED_SEATBELT_DENIED, RUN_SEATBELT_TESTS } from './seatbelt.test-support.ts';
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ollamaAdapter } from '../ollama.ts';
 import { parseAction } from './actions.ts';
-import { pretendMacOS, REAL_MACOS, runContext, runRequest } from '../run.test-support.ts';
+import { pretendMacOS, runContext, runRequest } from '../run.test-support.ts';
 import { localHttp } from './http.ts';
 import { fileTool } from './files.ts';
 import { runLocalCommand } from './command.ts';
@@ -54,7 +55,7 @@ describe('コマンドの操作確認', () => {
   });
 });
 
-it.skipIf(!REAL_MACOS)('JSON作業では think 設定を反映し、判定役は常に think:false', async () => {
+it.skipIf(!RUN_SEATBELT_TESTS)('JSON作業では think 設定を反映し、判定役は常に think:false', async () => {
   response({ models: [{ model: 'deepseek', capabilities: ['completion', 'thinking'] }] });
   action({ type: 'tool', tool: 'run_command', command: 'echo ok' });
   response({ message: { content: '**Allow**. 依頼されたコマンドです。' } });
@@ -66,7 +67,7 @@ it.skipIf(!REAL_MACOS)('JSON作業では think 設定を反映し、判定役は
   expect(http.mock.calls[3]?.[2]).toContain('exitCode');
 });
 
-it('MEMORY例外をリンク先の別ファイルの書き換えに使えない', async () => {
+it.skipIf(NESTED_SEATBELT_DENIED)('MEMORY例外をリンク先の別ファイルの書き換えに使えない', async () => {
   const req = request();
   req.permissions.writeFiles = false;
   await writeFile(join(req.workspace, 'keep'), 'keep');
@@ -101,7 +102,7 @@ it('ネイティブ経路でもスキル参照と途中投稿を提供する', a
   expect(http.mock.calls[3]?.[2]).toContain('CODE-7319');
 });
 
-it('展開したスキルの付属ファイルをJSON経路から読み、終了時に片付ける', async () => {
+it.skipIf(NESTED_SEATBELT_DENIED)('展開したスキルの付属ファイルをJSON経路から読み、終了時に片付ける', async () => {
   startJson();
   http.mockImplementationOnce((_path, _signal, body) => {
     const text = (JSON.parse(body ?? '{}') as { messages: { content: string }[] }).messages[0]!.content;
@@ -143,7 +144,7 @@ it('展開したスキルの付属ファイルをJSON経路から読み、終了
   expect(await readdir(req.stateDir)).toEqual(['ollama-actions.jsonl']);
 });
 
-it('thinking 対応モデルで自動選択したJSON操作から実ファイルを保存できる', async () => {
+it.skipIf(NESTED_SEATBELT_DENIED)('thinking 対応モデルで自動選択したJSON操作から実ファイルを保存できる', async () => {
   response({ models: [{ model: 'deepseek', capabilities: ['completion', 'tools', 'thinking'] }] });
   response({ capabilities: ['completion', 'tools', 'thinking'] });
   action({ type: 'tool', tool: 'write_file', path: 'forced-json', content: 'verified' });
@@ -161,7 +162,7 @@ it('JSONの前後に文章が付いた返答は既存パーサーで操作とし
   expect(parseAction(text)).toEqual({ type: 'final', text });
 });
 
-it.skipIf(!REAL_MACOS)('MEMORYのファイル例外をコマンドの書き込み権限へ広げない', async () => {
+it.skipIf(!RUN_SEATBELT_TESTS)('MEMORYのファイル例外をコマンドの書き込み権限へ広げない', async () => {
   const req = request();
   req.permissions.writeFiles = false;
   const result = JSON.parse(await runLocalCommand(req, 'printf bad > MEMORY.md', new AbortController().signal)) as {

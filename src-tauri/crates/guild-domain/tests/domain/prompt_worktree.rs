@@ -6,7 +6,7 @@ use guild_domain::agent::Permissions;
 use guild_domain::locale::Language;
 use guild_domain::profile::Profile;
 use guild_domain::prompt::{build_system_prompt, PromptContext};
-use guild_domain::worktree_home::{normalize_worktree_home, WorktreeHome};
+use guild_domain::worktree_home::WorktreeHome;
 
 use super::support::{agent, channel};
 
@@ -120,6 +120,7 @@ fn the_rule_stays_short() {
 #[cfg(windows)]
 #[test]
 fn homes_must_be_absolute_and_blank_means_default() {
+    use guild_domain::worktree_home::normalize_worktree_home;
     assert_eq!(normalize_worktree_home(None), Ok(None));
     assert_eq!(normalize_worktree_home(Some("  ")), Ok(None));
     assert_eq!(normalize_worktree_home(Some(r" D:\wt ")), Ok(Some(r"D:\wt".to_owned())));

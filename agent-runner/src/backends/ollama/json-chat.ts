@@ -2,7 +2,7 @@ import { isJsonObject, type JsonObject } from '../../line-parser.ts';
 import { count } from '../../usage.ts';
 import { localRef, ollamaRequest, type LocalModel } from './api.ts';
 import { BackendError, type RunContext, type RunRequest } from '../types.ts';
-import { executeAction, OUTPUT_FORMAT, parseAction, toolInstructions } from './actions.ts';
+import { executeAction, outputFormat, parseAction, toolInstructions } from './actions.ts';
 import { logAction, recordAction, recordPermissionStop } from './json-chat-log.ts';
 import { checkOperation } from './operation-check.ts';
 import { t } from './texts/index.ts';
@@ -11,9 +11,16 @@ import { replyMetrics, throwIfTruncated } from './response.ts';
 
 const ACTION_ITEM_LIMIT = 160;
 const ACTION_HISTORY_LIMIT = 10;
-const TOOL_NAMES = new Set(['read_file', 'list_files', 'write_file', 'run_command', 'read_skill', 'post']);
-const INVALID_TOOL_RESULT =
-  '失敗: action には final・read_file・list_files・write_file・run_command・read_skill・post のいずれかを指定してください';
+const TOOL_NAMES = new Set([
+  'read_file',
+  'list_files',
+  'write_file',
+  'run_command',
+  'fetch_url',
+  'search_web',
+  'read_skill',
+  'post',
+]);
 
 function readKey(action: JsonObject): string | undefined {
   if (action.tool === 'read_file' || action.tool === 'list_files') return `${action.tool}:${String(action.path)}`;
@@ -31,7 +38,8 @@ async function runTool(
   evalCount: number | undefined,
   history: string[],
 ): Promise<string> {
-  if (typeof action.tool !== 'string' || !TOOL_NAMES.has(action.tool)) return INVALID_TOOL_RESULT;
+  if (typeof action.tool !== 'string' || !TOOL_NAMES.has(action.tool))
+    return `失敗: action には ${outputFormat(request).properties.action.enum.join('・')} のいずれかを指定してください`;
   try {
     const denial = await checkOperation(request, model, action.tool, action, context);
     if (denial !== null) return denial;
@@ -111,6 +119,7 @@ export async function jsonChat(
 ): Promise<string> {
   const history: string[] = [];
   const successfulReads = new Map<string, number>();
+  const format = outputFormat(request);
   const messages: JsonObject[] = [
     { role: 'system', content: `${request.systemPrompt}\n\n${toolInstructions(request)}` },
     { role: 'user', content: prompt, ...(images.length ? { images } : {}) },
@@ -122,7 +131,7 @@ export async function jsonChat(
     const response = await ollamaRequest('/api/chat', context.signal, {
       model: localRef(model.id),
       stream: false,
-      format: OUTPUT_FORMAT,
+      format,
       options: generationOptions(model),
       ...(model.capabilities.includes('thinking') ? { think: false } : {}),
       messages,

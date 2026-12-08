@@ -36,6 +36,7 @@ export const zhHans: Messages<typeof ja> = {
   aloneTitle: '这个频道目前只有你',
   aloneText: '添加智能体，或用 @ 呼叫，对方就会加入。',
   addMembers: '添加成员',
+  privateSearch: '使用 Google 私密搜索',
   editAgent: '编辑 {name}',
   removeMember: '将 {name} 移出频道',
   pickerHelp: '你一定会在频道中。之后也可以用 @ 呼叫来添加成员。',

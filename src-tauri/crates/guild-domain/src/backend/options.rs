@@ -6,6 +6,12 @@ use super::{BackendInfo, OptionSpec, OptionType, ACCESS_PROGRAM_OPTION, EFFORT_O
 use crate::error::ValidationError;
 use crate::locale;
 
+impl OptionSpec {
+    pub(crate) fn uses_retired_search_provider(&self, value: &Value) -> bool {
+        self.key == "searchProvider" && self.default == "Ollama Web Search" && value == "Brave Search"
+    }
+}
+
 /// backendOptions を項目定義に合わせる: 未知のキーと null（＝既定値）は捨て、型が合わない値は拒否する。
 /// 推論の深さ（EFFORT_OPTION）は、モデル（空なら既定のモデル）が一覧にあればその efforts のどれかだけを受け付け、
 /// 一覧に無いモデル（自由入力・一覧が分からない）なら文字列であれば残す（使えない値はランナーが無視する）。
@@ -28,6 +34,9 @@ pub fn sanitize_backend_options(
             let Some(spec) = info.options.iter().find(|spec| spec.key == key) else {
                 continue;
             };
+            if spec.uses_retired_search_provider(&value) {
+                continue; // Use the Ollama default on the next save.
+            }
             if !accepts(spec, &value) {
                 let label = &spec.label;
                 return Err(invalid(locale::pick([

@@ -1,7 +1,8 @@
 // readAnywhere の拡張範囲を点検する（秘密の場所の一覧は secret-roots.ts）。writeAnywhere は対象外。
 import { lstat, opendir, realpath } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path';
-import { isInside } from '../types.ts';
+import { managedMacPath } from '../secret-roots/macos-managed.ts';
+import { isInside, type RunRequest } from '../types.ts';
 import { secretRoots } from './secret-roots.ts';
 
 /** 再帰検索の事前点検はメタデータのみ。点検しきれなければ許可しない。 */
@@ -53,7 +54,7 @@ function secretName(raw: string): boolean {
 
 async function originalReadable(target: string, actual: string, roots: readonly string[]): Promise<boolean> {
   for (const root of roots) {
-    if (isInside(target, root) && inside(actual, await physical(root))) return true;
+    if (isInside(target, root) && isInside(actual, await physical(root))) return true;
   }
   return false;
 }
@@ -62,6 +63,10 @@ function safeSearchPattern(tool: string, input: Record<string, unknown>): boolea
   if (tool !== 'Glob') return true;
   const pattern = input.pattern;
   return typeof pattern === 'string' && !isAbsolute(pattern) && !/\.\.|[\\{}~]/.test(pattern);
+}
+
+function linkDenial(nlink: number): string | null {
+  return process.platform === 'darwin' && nlink !== 1 ? '複数のリンクがあるファイルは操作できません' : null;
 }
 
 /** 拒否理由に子の名前やパスを含めない。検索の点検は内容を開かない。 */
@@ -76,7 +81,7 @@ async function inspectSearch(
   if (await forbidden(path, true)) return '検索範囲に除外対象の名前または場所があります';
   const info = await lstat(path);
   if (info.isSymbolicLink()) return '検索範囲にシンボリックリンクがあります';
-  if (info.isFile()) return null;
+  if (info.isFile()) return linkDenial(info.nlink);
   if (!info.isDirectory()) return '検索範囲に通常のファイル・ディレクトリ以外の項目があります';
   for await (const entry of await opendir(path)) {
     const reason = await inspectSearch(join(path, entry.name), forbidden, depth + 1, state);
@@ -85,8 +90,23 @@ async function inspectSearch(
   return null;
 }
 
+async function multipleLinks(path: string): Promise<boolean> {
+  const info = await lstat(path).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  return info !== null && info.isFile() && info.nlink !== 1;
+}
+
+async function managedFileDenial(request: RunRequest | undefined, target: string, actual: string, searching: boolean) {
+  if (!request) return null;
+  if ([target, actual].some((path) => managedMacPath(request, path, searching)))
+    return 'アプリの管理領域は操作できません';
+  return (await multipleLinks(actual)) ? '複数のリンクがあるファイルは操作できません' : null;
+}
+
 /** null は許可、それ以外は子の名前を含まない拒否理由。 */
-export function expandedReadPolicy(readableRoots: readonly string[]) {
+export function expandedReadPolicy(readableRoots: readonly string[], request?: RunRequest) {
   const roots = secretRoots();
   // 秘密の内容は開かない。既知の場所がリンクなら、その実体も除外する。
   let resolvedSecrets: Promise<string[]> | undefined;
@@ -101,6 +121,7 @@ export function expandedReadPolicy(readableRoots: readonly string[]) {
       }),
     ));
   const forbidden = async (path: string, ancestors: boolean): Promise<boolean> => {
+    if (request && managedMacPath(request, path, ancestors)) return true;
     if (resolve(path).split(sep).some(secretName)) return true;
     const all = [...roots, ...(await protectedRoots())];
     return all.some((root) => inside(path, root) || (ancestors && inside(root, path)));
@@ -108,10 +129,16 @@ export function expandedReadPolicy(readableRoots: readonly string[]) {
   return async (tool: string, target: string, input: Record<string, unknown>): Promise<string | null> => {
     try {
       const actual = await physical(target);
+      const searching = ['Grep', 'Glob', 'LS'].includes(tool);
+      const managed = await managedFileDenial(request, target, actual, searching);
+      if (managed) return managed;
       // 元の読み取り範囲は維持するが、そこから外へ出るリンクは拡張範囲として判定する。
-      if (await originalReadable(target, actual, readableRoots)) return null;
+      if (await originalReadable(target, actual, readableRoots)) {
+        if (request && searching)
+          return await inspectSearch(actual, (path) => Promise.resolve(managedMacPath(request, path)));
+        return null;
+      }
       if ((await forbidden(target, false)) || (await forbidden(actual, false))) return '秘密情報の除外対象です';
-      const searching = tool === 'Grep' || tool === 'Glob' || tool === 'LS';
       if (!searching) return null;
       // Glob の pattern で点検済みの起点を抜け出せないようにする。複雑な展開は許可しない。
       if (!safeSearchPattern(tool, input)) return 'Glob の pattern に起点外への展開を含む指定は使えません';

@@ -23,7 +23,7 @@
     "security": {
       "csp": {
         "default-src": "'self' ipc: http://ipc.localhost",
-        "connect-src": "'self' ipc: http://ipc.localhost https://genderswapai.com/images/ai-gijinka/",
+        "connect-src": "'self' ipc: http://ipc.localhost https://media.genderswapai.com/public-media/v1/",
         "img-src": "'self' data: blob: https:",
         "media-src": "'self' data: blob: https:",
         "style-src": "'self' 'unsafe-inline'",

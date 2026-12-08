@@ -36,6 +36,7 @@ export const ko: Messages<typeof ja> = {
   aloneTitle: '이 채널에는 아직 나만 있습니다',
   aloneText: '에이전트를 추가하거나 @로 부르면 참여합니다.',
   addMembers: '멤버 추가',
+  privateSearch: 'Google로 비공개 검색',
   editAgent: '{name} 편집',
   removeMember: '{name}을(를) 채널에서 빼기',
   pickerHelp: '나는 항상 포함됩니다. 나중에 @로 불러서 추가할 수도 있습니다.',

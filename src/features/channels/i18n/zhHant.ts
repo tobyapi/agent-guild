@@ -36,6 +36,7 @@ export const zhHant: Messages<typeof ja> = {
   aloneTitle: '這個頻道目前只有你',
   aloneText: '新增代理人，或用 @ 呼叫，對方就會加入。',
   addMembers: '新增成員',
+  privateSearch: '使用 Google 私密搜尋',
   editAgent: '編輯 {name}',
   removeMember: '將 {name} 移出頻道',
   pickerHelp: '你一定會在頻道中。之後也可以用 @ 呼叫來新增成員。',

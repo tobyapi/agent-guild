@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { spawn } from 'node:child_process';
-import { REAL_MACOS, runRequest } from '../run.test-support.ts';
+import { pretendMacOS, REAL_MACOS, runRequest } from '../run.test-support.ts';
 import { runLocalCommand } from './command.ts';
 
 vi.mock('node:child_process', () => ({ spawn: vi.fn() }));
@@ -13,7 +13,7 @@ const child = () =>
     stdout: new EventEmitter(),
     stderr: new EventEmitter(),
     stdin: Object.assign(new EventEmitter(), { end() {} }),
-    pid: 12345,
+    kill: vi.fn(),
   });
 let root: string;
 beforeEach(async () => {
@@ -33,8 +33,9 @@ const request = () => ({
   stateDir: join(root, 'state'),
 });
 
-// spawn はモックだが、隔離の用意（sandbox-exec があることの確認）は本物なので macOS だけで行う
+// 隔離は利用可能とし、実行プロセスのイベントをモックする。
 describe.skipIf(!REAL_MACOS)('sandbox process', () => {
+  pretendMacOS();
   it('秘密の環境変数を渡さず、終了コードと出力を返す', async () => {
     const proc = child();
     vi.stubEnv('EXAMPLE_API_KEY', 'private');
@@ -67,11 +68,11 @@ describe.skipIf(!REAL_MACOS)('sandbox process', () => {
     expect(vi.mocked(spawn).mock.calls[0]?.[0]).toBe('/usr/bin/sandbox-exec');
   });
 
-  it.skipIf(process.platform === 'win32')('POSIXのキャンセルではプロセス群を止め、cancelledを返す', async () => {
+  it.skipIf(process.platform === 'win32')('POSIXのキャンセルでは実行中の子を止め、cancelledを返す', async () => {
     const proc = child();
     const controller = new AbortController();
     let closed = false;
-    const kill = vi.spyOn(process, 'kill').mockImplementation(() => {
+    proc.kill.mockImplementation(() => {
       if (!closed) {
         closed = true;
         setTimeout(() => proc.emit('close', null), 0);
@@ -83,6 +84,6 @@ describe.skipIf(!REAL_MACOS)('sandbox process', () => {
       return proc as unknown as ReturnType<typeof spawn>;
     });
     await expect(runLocalCommand(request(), 'sleep 60', controller.signal)).rejects.toHaveProperty('code', 'cancelled');
-    expect(kill).toHaveBeenCalledWith(-12345, 'SIGKILL');
+    expect(proc.kill).toHaveBeenCalledWith('SIGKILL');
   });
 });

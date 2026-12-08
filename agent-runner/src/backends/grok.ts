@@ -9,6 +9,8 @@ import {
 } from './types.ts';
 import { client } from './grok/client.ts';
 import { runLoop } from './grok/loop.ts';
+import { validateCall } from './api/tools.ts';
+import { macToolSandboxReady } from './api/write.ts';
 import { tools, execute } from './grok/tools.ts';
 import { t } from './grok/texts.ts';
 import { input } from './grok/input.ts';
@@ -45,13 +47,14 @@ export const grokAdapter: BackendAdapter = {
       webFetch: true,
       readFiles: true,
       readAnywhere: true,
-      writeFiles: false,
-      writeAnywhere: false,
-      runCommands: false,
+      writeFiles: macToolSandboxReady(),
+      writeAnywhere: macToolSandboxReady(),
+      runCommands: macToolSandboxReady(),
       skills: true,
     },
     options: [],
     permissionRules: [
+      ...(process.platform === 'darwin' ? [{ when: 'readAnywhere' as const, requires: ['readFiles' as const] }] : []),
       { when: 'webSearch', requires: ['webFetch'] },
       { when: 'writeAnywhere', requires: ['writeFiles'] },
     ],
@@ -91,13 +94,10 @@ export const grokAdapter: BackendAdapter = {
       model: request.model || MODEL,
       input: await input(request, signal),
       tools: () => tools(request),
-      execute: (name, args, id) =>
-        execute(
-          request,
-          { ...posting, onSkillRead: (skill) => context.onSkillRead?.(skill, `backend:${id}`) },
-          name,
-          args,
-        ),
+      validate: (name, args, id) => {
+        validateCall(request, { name, args, id });
+      },
+      execute: (name, args, id) => execute(request, posting, name, args, id),
       send: client(key),
       context: posting,
     });

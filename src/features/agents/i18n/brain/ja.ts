@@ -36,7 +36,7 @@ export const ja = {
   permissionRunBlocked: '実行停止中',
   permissionDeniedByBackend: 'オフ設定・{backend}では制限できないため実行を停止します',
   permissionMemory:
-    '専用メモ（MEMORY.md）の内容は会話に含まれます。AI によっては、ファイル操作をオフにしても専用メモを更新できます。',
+    'Mac では専用メモ（MEMORY.md）にもファイルの読み書き設定が適用されます。他の OS ではメモの内容が会話に入り、一部の AI は書き込みオフでも更新できます。',
   noBackendYet: 'AI の準備ができると、使える操作を確認します。',
   writeAnywhereNotice: '作業フォルダの外のファイルも作成・変更・削除できます。',
   notGranted: 'オフ・許可なし',
@@ -46,14 +46,12 @@ export const ja = {
   describeReadFiles: '作業フォルダ（と相談元の作業フォルダ）のファイルを読みます。',
   describeReadAnywhere: '読み取りの範囲を、このパソコンの全体に広げます。外への書き込みは許可しません。',
   describeWriteFiles: '作業フォルダにファイルを作り、書き換えます。',
-  describeWriteAnywhere:
-    'このパソコンのどこのファイルでも読み書きします。「コマンドを実行」も許せば、PATH などの Windows の設定も変えられます。ソフトのインストールや、ほかのフォルダにあるプロジェクトの作業に使います。',
+  describeWriteAnywhere: '書き込みの範囲を作業フォルダの外にも広げます。読み取りの範囲は読み取り設定で決まります。',
   describeRunCommands: '作業フォルダで npm や git などのコマンドを実行できるようにします。',
   describeSkills: '登録したスキル（手引き）を読んでから答えます。',
   warnWriteAnywhere:
-    'このパソコンのどのファイルでも書き換えや削除ができるようになります。Windows やほかのアプリの設定、このギルドのデータも例外ではないため、任せられる役割のエージェントにだけ許可してください。',
-  warnRunCommands:
-    'コマンドはこのパソコンの上で、あなたと同じ権限で動きます。ファイルの削除や外部への送信もできてしまうため、任せられる役割のエージェントにだけ許可してください。',
+    '作業フォルダの外のプロジェクトや設定ファイルを変更できるため、任せたいエージェントにだけ許可してください。',
+  warnRunCommands: 'コマンドで実行できる操作は、バックエンドの隔離方式と実効権限によって決まります。',
   // 自発活動
   autonomySection: '自発活動',
   autonomyLabel: '自分から動く',

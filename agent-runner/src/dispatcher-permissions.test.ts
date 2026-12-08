@@ -6,12 +6,11 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { codexAdapter } from './backends/codex.ts';
 import { museAdapter } from './backends/muse.ts';
-import { BackendRegistry } from './backends/registry.ts';
+import { pretendPlatform } from './backends/run.test-support.ts';
+import { setup, settle } from './dispatcher-permissions.test-support.ts';
 import { PLAIN } from './backends/descriptor.test-support.ts';
-import type { BackendAdapter, BackendDescriptor, RunRequest } from './backends/types.ts';
-import { Dispatcher } from './dispatcher.ts';
-import { parseLine } from './line-parser.ts';
-import type { Permissions, RunnerEvent } from './protocol.ts';
+import type { BackendDescriptor, RunRequest } from './backends/types.ts';
+import type { Permissions } from './protocol.ts';
 
 /** 専門家の権限（作業フォルダ内の読み書きとコマンド・スキル、外も読む。Web と外への書き込みはなし） */
 const EXPERT: Permissions = {
@@ -52,54 +51,9 @@ const DESCRIPTORS: readonly BackendDescriptor[] = [
   },
 ];
 
-function setup(descriptors = DESCRIPTORS) {
-  const seen = new Map<string, RunRequest>();
-  const adapters = descriptors.map((descriptor): BackendAdapter => ({
-    info: () => descriptor,
-    probe: () => Promise.resolve({ status: 'ready', statusMessage: '' }),
-    run(request) {
-      seen.set(descriptor.id, request);
-      return Promise.resolve('ok');
-    },
-  }));
-  const events: RunnerEvent[] = [];
-  const dispatcher = new Dispatcher({
-    registry: new BackendRegistry(adapters),
-    runnerVersion: '9.9.9',
-    send: (event) => events.push(event),
-    exit: () => {},
-  });
-  const run = (backend: string, permissions: Permissions, extra: Partial<RunRequest> = {}): void =>
-    dispatcher.receive(
-      parseLine(
-        JSON.stringify({
-          type: 'run',
-          id: `job-${backend}`,
-          backend,
-          dataRoot: '/',
-          workspace: '/ws',
-          stateDir: '/state',
-          readableDirs: [],
-          systemPrompt: '',
-          prompt: 'hello',
-          intent: '',
-          model: '',
-          permissions,
-          skills: [],
-          images: [],
-          options: {},
-          ...extra,
-        }),
-      ),
-    );
-  return { seen, events, run };
-}
-
-const settle = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
-
 describe('Dispatcher は役割の権限を、バックエンドが守れる操作に絞ってから渡す', () => {
   it('同じ権限を渡しても、アダプタが受け取るのは自分が守れる操作だけ（拒否はしない）', async () => {
-    const { seen, events, run } = setup();
+    const { seen, events, run } = setup(DESCRIPTORS);
     run('unsandboxed', EXPERT);
     run('sandboxed', EXPERT);
     await settle();
@@ -112,7 +66,7 @@ describe('Dispatcher は役割の権限を、バックエンドが守れる操�
   it('渡されていない操作は、バックエンドが持っていても足さない', async () => {
     const readOnly: Permissions = { ...EXPERT, writeFiles: false, runCommands: false, skills: false };
     for (const granted of [readOnly, ALL]) {
-      const { seen, run } = setup();
+      const { seen, run } = setup(DESCRIPTORS);
       run('unsandboxed', granted);
       await settle();
       expect(seen.get('unsandboxed')?.permissions).toEqual(granted);
@@ -121,6 +75,7 @@ describe('Dispatcher は役割の権限を、バックエンドが守れる操�
 });
 
 describe('バックエンドの制約がスイッチに反する場合', () => {
+  pretendPlatform('linux'); // This SDK transport still cannot turn off its built-ins.
   const limited: BackendDescriptor = {
     ...DESCRIPTORS[0]!,
     unrestricted: ['runCommands'],
@@ -201,5 +156,18 @@ describe('バックエンドの制約がスイッチに反する場合', () => {
     await settle();
     expect(seen.get(descriptor.id)?.permissions).toEqual(EXPERT);
     expect(events).toContainEqual(expect.objectContaining({ type: 'result' }));
+  });
+});
+
+describe('Mac の Codex と Muse の個別設定', () => {
+  pretendPlatform('darwin');
+  it.each([codexAdapter, museAdapter])('明示的な全オフのまま会話を開始する %#', async (adapter) => {
+    const descriptor = adapter.info();
+    const none = { ...ALL };
+    for (const key of Object.keys(none) as (keyof Permissions)[]) none[key] = false;
+    const { seen, run } = setup([descriptor]);
+    run(descriptor.id, none, { explicitPermissions: Object.keys(none) as (keyof Permissions)[] });
+    await settle();
+    expect(seen.get(descriptor.id)?.permissions).toEqual(none);
   });
 });

@@ -3,6 +3,8 @@ import type { ja } from './ja.ts';
 
 export const en: Messages<typeof ja> = {
   notFound: 'Codex needs to be set up. Continue from Settings → Backends → Codex in AI Guild.',
+  needsFileLogin:
+    'This Mac login uses the keychain. For isolated chat, choose API key authentication or sign in with the CLI file credential store.',
   needsLogin: 'To use Codex, sign in with your ChatGPT account.',
   needsLoginTerminal: 'Run `codex login` in a terminal or set the OPENAI_API_KEY environment variable.',
   loginLabel: 'Sign in with ChatGPT',
@@ -29,6 +31,7 @@ export const en: Messages<typeof ja> = {
   experimental: '{name} (experimental, not verified against the real API)',
   webSearch: 'web search',
   webAndXSearch: 'web search and X search',
+  providerModelMac: 'On macOS, web search uses Ollama Web Search. API usage fees apply.',
   providerModel: 'Via the Codex SDK. No {search}. API usage fees apply.',
   providerReady:
     'Experimental, not verified against the real API. "Ready" only means the API key and CLI were found, not that a connection succeeded.',

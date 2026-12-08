@@ -120,7 +120,9 @@ export async function toolChat(
       content:
         request.systemPrompt +
         '\n' +
-        request.skills.map((skill) => `スキル ${skill.name}: ${skill.description}`).join('\n'),
+        (request.permissions.skills
+          ? request.skills.map((skill) => `スキル ${skill.name}: ${skill.description}`).join('\n')
+          : ''),
     },
     { role: 'user', content: prompt, ...(images.length > 0 ? { images } : {}) },
   ];

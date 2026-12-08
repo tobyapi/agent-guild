@@ -1,14 +1,28 @@
 import { describe, expect, it } from 'vitest';
+import search from '../../../contracts/behavior/search-provider.json';
+import { backendInfo } from './backends.test-support';
 import snapshot from '../../../contracts/ipc/snapshot.json';
 import cases from '../../../contracts/behavior/role-permissions.json';
 import type { AgentTemplate, BackendInfo } from '@/shared/types/domain';
 import { leakRisk, permissionRuleProblem } from './permissions';
 import {
+  modelPermissions,
   rolePermissions,
   supportedPermissions,
   unrestrictedPermissions,
   unusablePermissions,
 } from './permissionPolicy';
+
+it('applies the saved search destination to the permission shown in the editor', () => {
+  const backend = backendInfo({ options: [{ ...search.option, type: 'select' }] });
+  for (const { choice, grant, usable } of search.cases) {
+    const permissions = { ...backend.capabilities, webSearch: grant };
+    const options = choice === null ? {} : { searchProvider: choice };
+    expect(modelPermissions(permissions, backend, '', options).webSearch).toBe(usable);
+    const reasons = unusablePermissions(permissions, backend, '', options);
+    expect(reasons.some(({ key }) => key === 'webSearch')).toBe(grant && !usable);
+  }
+});
 
 describe('役割で決まる権限と、バックエンドで使える操作（Rust・ランナーと共有の実例）', () => {
   const templates = snapshot.templates as AgentTemplate[];

@@ -1,4 +1,5 @@
 // Muse Spark uses the existing Codex tool executor with a per-run Meta provider.
+import { macSearchOptions, selectedSearch } from './api/search-provider.ts';
 import { apiKeyEnvironment } from '../credentials/store.ts';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -6,6 +7,8 @@ import { withoutSecrets } from './agent-env.ts';
 import { findCodex, codexNotFound } from './codex-runtime/executable.ts';
 import { LEAK_RISKS, PERMISSION_RULES, REQUIRED_PERMISSIONS, UNRESTRICTED } from './codex-runtime/options.ts';
 import { runCodex, type CodexProvider } from './codex-runtime.ts';
+import { macChatPermissions } from './codex-runtime/macos-chat.ts';
+import { incompatible, macCliAvailable } from './codex-runtime/macos-config.ts';
 import { t } from './codex-runtime/texts/index.ts';
 import {
   BackendError,
@@ -28,7 +31,8 @@ const catalog = (): ModelCatalog => ({
     {
       id: MODEL,
       label: t('experimental', { name: 'Muse Spark 1.3' }),
-      description: t('providerModel', { search: t('webSearch') }),
+      description:
+        process.platform === 'darwin' ? t('providerModelMac') : t('providerModel', { search: t('webSearch') }),
       efforts: [...EFFORTS],
       defaultEffort: 'high',
     },
@@ -39,7 +43,10 @@ const catalog = (): ModelCatalog => ({
 const API_KEY = { envVar: 'MODEL_API_KEY' };
 
 async function probe(): Promise<BackendProbe> {
-  if (findCodex() === null) return Promise.resolve({ status: 'unavailable', statusMessage: codexNotFound() });
+  const executable = findCodex();
+  if (executable === null) return { status: 'unavailable', statusMessage: codexNotFound() };
+  if (!(await macCliAvailable(executable.path)))
+    return { status: 'unavailable', statusMessage: incompatible().message };
   const env = await apiKeyEnvironment('muse', API_KEY.envVar);
   return Promise.resolve(
     env.MODEL_API_KEY?.trim()
@@ -97,7 +104,7 @@ function validate(request: RunRequest): void {
   if (request.model && request.model !== MODEL) {
     throw new BackendError('model_not_found', t('providerModelOnly', { name: NAME, model: MODEL }));
   }
-  if (request.permissions.webSearch) {
+  if (request.permissions.webSearch && !selectedSearch(request)) {
     throw new BackendError('unsupported_permission', t('providerNoWebSearch', { name: NAME, search: t('webSearch') }));
   }
   const effort = request.options.effort;
@@ -120,11 +127,12 @@ export const museAdapter: BackendAdapter = {
       runCommands: true,
       skills: true,
     },
-    options: [],
+    options: macSearchOptions(),
     permissionRules: [...PERMISSION_RULES],
     leakRisks: LEAK_RISKS.map((risk) => [...risk]),
     unrestricted: [...UNRESTRICTED],
     requiredPermissions: [...REQUIRED_PERMISSIONS],
+    ...macChatPermissions(false),
     midRunPost: 'text',
 
     toolsOption: null,
@@ -138,7 +146,7 @@ export const museAdapter: BackendAdapter = {
     context.signal.throwIfAborted();
     validate(request);
     const provider = museProvider(request.stateDir, await apiKeyEnvironment('muse', API_KEY.envVar));
-    await mkdir(provider.env.CODEX_HOME!, { recursive: true });
+    if (process.platform !== 'darwin') await mkdir(provider.env.CODEX_HOME!, { recursive: true });
     return runCodex(request, context, provider);
   },
 };

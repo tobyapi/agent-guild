@@ -36,3 +36,4 @@ mod role_permissions;
 mod role_skills;
 
 mod channel_workspace;
+mod private_search;

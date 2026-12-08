@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiKeyEnvironment } from '../../credentials/store.ts';
 import { createBuiltinRegistry } from '../registry.ts';
-import { runRequest, runContext } from '../run.test-support.ts';
+import { runRequest, runContext, pretendPlatform } from '../run.test-support.ts';
 import { setLanguage, LANGUAGES } from '../../i18n.ts';
-import { providers, mockFetch, requestBody } from './provider.test-support.ts';
+import { macToolSandboxReady } from './write.ts';
+import { providers, mockFetch, requestBody, events, callEvents } from './provider.test-support.ts';
 
 vi.mock('../../credentials/store.ts', () => ({ apiKeyEnvironment: vi.fn() }));
 beforeEach(() => {
@@ -18,15 +19,43 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   setLanguage('ja');
 });
 
 describe.each(providers)('$id adapter', ({ id, envVar, adapter }) => {
+  describe('Mac search during a model turn', () => {
+    pretendPlatform('darwin');
+    it('returns results to the originating model and sends only the query to Ollama Web Search', async () => {
+      const req = runRequest(id);
+      req.permissions.webSearch = true;
+      vi.stubEnv('OLLAMA_API_KEY', 'synthetic-search');
+      const fetcher = mockFetch(id)
+        .mockResolvedValueOnce(
+          events(callEvents(id, [{ id: 'search', name: 'search_web', args: '{"query":"fixture"}' }])),
+        )
+        .mockResolvedValueOnce(
+          Response.json({
+            results: [{ title: 'Example', url: 'https://example.org/', content: 'fixture excerpt' }],
+          }),
+        );
+      expect(await adapter.run(req, runContext())).toBe('hello back');
+      expect(fetcher.mock.calls[1]![0]).toBe('https://ollama.com/api/web_search');
+      expect(JSON.stringify(requestBody(fetcher, 1))).not.toContain(req.prompt);
+      expect(JSON.stringify(requestBody(fetcher, 2))).toContain('fixture excerpt');
+      expect(JSON.stringify(requestBody(fetcher, 0))).not.toContain('fetch_url');
+    });
+  });
+
   it('is registered and declares the API key, bounded capabilities and actual model efforts', async () => {
     expect(createBuiltinRegistry().find(id)).toBe(adapter);
     expect(adapter.info()).toMatchObject({
       setup: { apiKey: { envVar }, login: null },
-      capabilities: { webSearch: false, writeFiles: false, runCommands: false },
+      capabilities: {
+        webSearch: process.platform === 'darwin',
+        writeFiles: macToolSandboxReady(),
+        runCommands: macToolSandboxReady(),
+      },
       midRunPost: 'tool',
     });
     const catalog = await adapter.catalog!();

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import cases from '../../../../contracts/behavior/role-permissions.json' with { type: 'json' };
 import type { Permissions } from '../../protocol.ts';
-import { runRequest } from '../run.test-support.ts';
+import { pretendPlatform, runRequest } from '../run.test-support.ts';
 import type { CommandScope } from './policy.ts';
 
 const sandbox = vi.hoisted(() => ({ scopes: [] as CommandScope[], fail: false }));
@@ -33,6 +33,8 @@ vi.mock('./egress-proxy.ts', () => ({
 }));
 
 const { commandNetworkMode, runRoleCommand } = await import('./role-command.ts');
+
+pretendPlatform('win32');
 
 const ALL: Permissions = {
   webSearch: true,

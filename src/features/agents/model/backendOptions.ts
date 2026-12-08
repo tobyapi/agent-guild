@@ -1,6 +1,7 @@
 // バックエンド固有設定（BackendInfo.options の OptionSpec）を汎用フォームで扱う（docs/ui-design.md §5.10）。
 // 入力中の値は、boolean はそのまま、それ以外は文字列で持つ。値がない・空欄 = 既定値（キーを保存しない）。
 import type { OptionSpec, Permissions } from '@/shared/types/domain';
+import { migrateSearchProvider } from '@/shared/lib/permissionPolicy';
 import { tBrain } from '../i18n/brain';
 
 export type OptionValue = string | boolean;
@@ -29,7 +30,7 @@ export function optionValuesFrom(
   stored: Readonly<Record<string, unknown>>,
 ): OptionValues {
   const entries = specs.flatMap((spec): Array<[string, OptionValue]> => {
-    const value = stored[spec.key];
+    const value = spec.key === 'searchProvider' ? migrateSearchProvider(stored[spec.key]) : stored[spec.key];
     if (spec.type === 'boolean') return typeof value === 'boolean' ? [[spec.key, value]] : [];
     return typeof value === 'string' || typeof value === 'number' ? [[spec.key, String(value)]] : [];
   });

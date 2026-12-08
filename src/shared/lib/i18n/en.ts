@@ -44,6 +44,7 @@ export const en: Messages<typeof ja> = {
   leakBody:
     '{head} lets the agent read any file on this computer and send it elsewhere. Instructions hidden in web pages or similar content could be used to leak file contents. Leave work involving secrets to agents without this combination.',
   toolsFallback: 'Tool use',
+  unusableSearchProvider: 'Select Ollama Web Search in advanced settings',
   unusableNeedsTools: 'Available when you turn on {tools} and choose a model that supports tools',
   unusableNoTool: '{backend} has no tool for this action',
   unusableNeedsGrants: 'also requires {missing}',

@@ -8,7 +8,8 @@ import type { MockCore } from '../runtime';
 import { validateAgentInput } from './agentInput';
 import type { HandlerGroup } from './types';
 
-type AgentCommands = 'create_agent' | 'update_agent' | 'delete_agent' | 'run_autonomous' | 'open_agent_workspace';
+type AgentCommands =
+  'create_agent' | 'update_agent' | 'delete_agent' | 'run_autonomous' | 'open_agent_workspace' | 'private_search_panel';
 
 /** 自発活動の投稿先: 指定のチャンネル（メンバーなら）→ 参加している最初のチャンネル（design.md §10） */
 function autonomyChannel(core: MockCore, agent: Agent): Channel | undefined {
@@ -70,6 +71,10 @@ export const agentHandlers: HandlerGroup<AgentCommands> = {
     agent.lastAutonomousAt = runtime.env.now();
     runtime.conversation.queueAutonomous(agent.id, channel.id);
     return null;
+  },
+
+  private_search_panel() {
+    return fail('unavailable', 'Private Google search requires the macOS desktop app');
   },
 
   open_agent_workspace({ agentId }, runtime) {

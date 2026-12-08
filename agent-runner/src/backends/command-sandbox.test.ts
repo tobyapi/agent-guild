@@ -14,10 +14,10 @@ import {
 const available = await prepareCommandSandbox();
 
 describe('コマンドの隔離が使えるかの確認', () => {
-  it('確かめた結果を覚えていて、Windows 以外では使わない', async () => {
+  it('確かめた結果を覚えていて、対応 OS だけで使う', async () => {
     expect(commandSandboxReady()).toBe(available);
     expect(await prepareCommandSandbox()).toBe(available);
-    if (process.platform !== 'win32') expect(available).toBe(false);
+    if (process.platform !== 'win32' && process.platform !== 'darwin') expect(available).toBe(false);
   });
 
   it('実行ファイルは環境変数で差し替えられ、無ければ見つからない扱いにする', () => {
@@ -25,7 +25,7 @@ describe('コマンドの隔離が使えるかの確認', () => {
   });
 });
 
-describe.skipIf(!available)('隔離の中のコマンド（本物の MXC）', () => {
+describe.skipIf(!available || process.platform !== 'win32')('隔離の中のコマンド（本物の MXC）', () => {
   let root: string;
   let scope: CommandScope;
   let stateDir: string;

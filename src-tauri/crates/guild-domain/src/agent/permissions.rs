@@ -65,6 +65,11 @@ pub struct Permissions {
 }
 
 impl Permissions {
+    /// macOS では作業場所の MEMORY.md にも通常の読み取り権限を適用する。
+    pub fn can_read_memory(&self) -> bool {
+        self.read_files || !cfg!(target_os = "macos")
+    }
+
     pub fn get(&self, key: PermissionKey) -> bool {
         match key {
             PermissionKey::WebSearch => self.web_search,
@@ -121,12 +126,16 @@ pub fn effective_permissions(agent: &Agent, backend: Option<&BackendInfo>) -> Pe
     if backend.is_some_and(|info| !info.tools_enabled(&agent.backend_options, &agent.model)) {
         return Permissions::default();
     }
-    let granted = agent.behavior().permissions;
+    let mut granted = agent.behavior().permissions;
     if backend.is_some_and(|info| {
         info.required_permissions.iter().any(|&key| !granted.get(key))
             || info.unrestricted.iter().any(|key| agent.explicit_permissions.contains(key) && !granted.get(*key))
     }) {
         return Permissions::default();
+    }
+    if let Some(spec) = backend.and_then(|info| info.options.iter().find(|spec| spec.key == "searchProvider")) {
+        let selected = agent.backend_options.get(&spec.key).unwrap_or(&spec.default);
+        granted.web_search &= selected == "Ollama Web Search" || spec.uses_retired_search_provider(selected);
     }
     usable_permissions(granted, backend, agent.legacy_permissions)
 }

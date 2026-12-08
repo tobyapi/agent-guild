@@ -3,7 +3,7 @@ vi.mock('../credentials/store.ts', () => ({
   apiKeyEnvironment: vi.fn((_backend: string, _envVar: string, env = process.env) => Promise.resolve(env)),
 }));
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { runContext, runRequest } from './run.test-support.ts';
+import { pretendPlatform, runContext, runRequest } from './run.test-support.ts';
 import { join } from 'node:path';
 import { SECRET_ENV_GLOBS } from './agent-env.ts';
 
@@ -37,6 +37,8 @@ import { runCodex } from './codex-runtime.ts';
 
 const request = () => runRequest('muse');
 const context = runContext;
+// The SDK transport remains in use outside macOS.
+pretendPlatform('linux');
 
 beforeEach(() => {
   vi.clearAllMocks();

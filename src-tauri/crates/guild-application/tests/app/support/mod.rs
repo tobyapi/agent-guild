@@ -36,7 +36,7 @@ use system::{FakeClock, FakeControl, FakeExporter, FakeFolders, FakeIds, FakeSet
 
 pub const STARTED_AT: i64 = 1_000_000;
 /// 作業用フォルダの既定の置き場を決めるデータフォルダ
-pub const DATA_DIR: &str = "D:\\guild-data";
+pub const DATA_DIR: &str = if cfg!(windows) { r"D:\guild-data" } else { "/tmp/guild-data" };
 
 pub struct TestApp {
     pub services: AppServices,

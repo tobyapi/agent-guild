@@ -1,0 +1,16 @@
+{
+  "title": "Search privately with Google",
+  "notice": "Only this question is sent to Google. It stays out of the channel. API charges may apply. Google retains the question and output for 30 days.",
+  "question": "Question",
+  "send": "Send to Google",
+  "reset": "New question",
+  "close": "Close",
+  "loading": "Searching…",
+  "denied": "Check this member’s model, web search permission and search provider.",
+  "key": "Set GEMINI_API_KEY for the desktop app.",
+  "auth": "Check Google authentication and billing.",
+  "quota": "Google quota reached.",
+  "network": "Could not connect to Google.",
+  "invalid": "Could not display the Google-grounded response.",
+  "length": "Enter a question of 1–32768 UTF-8 bytes."
+}

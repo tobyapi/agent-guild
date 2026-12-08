@@ -55,6 +55,7 @@ export interface CommandMap extends MessageCommands {
   update_agent: { args: { id: string; input: AgentInput }; result: Agent };
   delete_agent: { args: { id: string }; result: null };
   run_autonomous: { args: { agentId: string }; result: null };
+  private_search_panel: { args: { agentId: string; channelId: string; open: boolean }; result: null };
   open_agent_workspace: { args: { agentId: string }; result: null };
   list_skills: { args: { agentId: string }; result: Skill[] };
   save_skill: { args: { input: SkillInput }; result: Skill };

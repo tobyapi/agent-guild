@@ -1,3 +1,4 @@
+import { pretendPlatform } from '../run.test-support.ts';
 import { mkdtempSync, mkdirSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -50,6 +51,7 @@ async function decide(permissions: Permissions, toolName: string, input: Record<
 }
 
 describe('fileAccessPolicy', () => {
+  pretendPlatform('linux');
   it('書き込みは作業場所の中だけ（相対パスは作業場所から）', async () => {
     expect(await decide(WORKER, 'Write', { file_path: join(WORK, 'report.md') })).toBe('allow');
     expect(await decide(WORKER, 'Edit', { file_path: 'notes/todo.md' })).toBe('allow');

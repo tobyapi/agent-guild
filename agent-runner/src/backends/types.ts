@@ -2,6 +2,7 @@
 // アダプタ（claude.ts・codex.ts とそのフォルダ）同士は import しない。共通にしたいものはここ・describe.ts・
 // environment.ts・executables.ts・skill-files.ts（と skill-files/）に置く。
 
+import { selectedSearch } from './api/search-provider.ts';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { t } from '../texts/index.ts';
 import type {
@@ -138,7 +139,10 @@ export function usablePermissions(
 
 /** 権限を、このバックエンドが使える操作に絞った依頼（アダプタにはこれを渡す。Dispatcher が呼ぶ） */
 export function usableRequest(request: RunRequest, info: BackendDescriptor): RunRequest {
-  return { ...request, permissions: usablePermissions(request.permissions, info, request.legacyPermissions) };
+  const permissions = usablePermissions(request.permissions, info, request.legacyPermissions);
+  if (info.options.some((option) => option.key === 'searchProvider') && !selectedSearch(request))
+    permissions.webSearch = false;
+  return { ...request, permissions };
 }
 
 /** オフを守れない構成は、モデルを起動する前に拒否する。 */
