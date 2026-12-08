@@ -1,11 +1,11 @@
 import { lstat, realpath } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { dirname } from 'node:path';
 import { macosProfile } from '../command-sandbox/macos-profile.ts';
 import { seatbeltAvailable } from '../command-sandbox/macos-seatbelt.ts';
 import { runSeatbeltProcess } from '../command-sandbox/macos-process.ts';
 import { SCOPED_FILE_SCRIPT } from '../command-sandbox/macos-file-script.ts';
 import { BackendError, isInside, type RunRequest } from '../types.ts';
-import { approved, excluded, noLinks, safeForm } from './read.ts';
+import { approved, excluded, noLinks, safeForm, workspaceTarget } from './read.ts';
 
 export function macToolSandboxReady(): boolean {
   return process.platform === 'darwin' && seatbeltAvailable();
@@ -23,10 +23,9 @@ export async function writeMacFile(
   if (!request.permissions.writeFiles || !macToolSandboxReady()) throw denied();
   if (Buffer.byteLength(content) > 32768) throw new BackendError('bad_request', 'File size limit exceeded.');
   safeForm(raw);
-  const workspace = await realpath(request.workspace);
-  const path = resolve(workspace, raw);
+  const { workspace, path, original } = await workspaceTarget(request.workspace, raw);
   if (!request.permissions.writeAnywhere && !isInside(path, workspace)) throw denied();
-  if (await excluded(path, request)) throw denied();
+  if (await excluded(path, request, original)) throw denied();
   await noLinks(dirname(path));
   const before = await lstat(path).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== 'ENOENT') throw error;
