@@ -18,6 +18,7 @@ const action = (value: object) =>
 
 beforeEach(async () => {
   http.mockReset();
+  vi.mocked(runLocalCommand).mockReset();
   root = await realpath(await mkdtemp(join(tmpdir(), 'ollama-worker-')));
   await mkdir(join(root, 'work'));
   response({ models: [{ model: 'deepseek-r1:8b', capabilities: ['completion', 'thinking'] }] });

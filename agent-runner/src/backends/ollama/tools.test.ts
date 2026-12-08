@@ -1,5 +1,5 @@
 import { RUN_SEATBELT_TESTS } from './seatbelt.test-support.ts';
-import { mkdtemp, mkdir, writeFile, readFile, symlink, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, realpath, symlink, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +11,7 @@ afterEach(async () => {
   for (const path of dirs.splice(0)) await rm(path, { recursive: true, force: true });
 });
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'ollama-tools-'));
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'ollama-tools-')));
   dirs.push(root);
   const workspace = join(root, 'work');
   const stateDir = join(root, 'state');
