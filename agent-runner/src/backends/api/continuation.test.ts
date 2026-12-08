@@ -69,7 +69,7 @@ describe.each(providers)('$id continuation', ({ id, adapter }) => {
     await adapter.run(request, noRead);
     expect(noRead.onSkillRead.mock.calls).toEqual([[null]]);
   });
-  it('never widens any of 256 grants and exposes only permitted read tools', () => {
+  it('never widens any of 256 grants and exposes only permitted tools', () => {
     const info = adapter.info();
     const keys = Object.keys(info.capabilities) as PermissionKey[];
     for (let mask = 0; mask < 256; mask++) {
@@ -78,13 +78,16 @@ describe.each(providers)('$id continuation', ({ id, adapter }) => {
       const effective = request.permissions;
       for (const key of keys) expect(effective[key] && !grants[key]).toBe(false);
       expect(effective).toMatchObject({
-        writeFiles: false,
-        writeAnywhere: false,
-        runCommands: false,
+        writeFiles: info.capabilities.writeFiles && grants.writeFiles,
+        writeAnywhere:
+          info.capabilities.writeAnywhere && grants.writeAnywhere && info.capabilities.writeFiles && grants.writeFiles,
+        runCommands: info.capabilities.runCommands && grants.runCommands,
         webSearch: process.platform === 'darwin' && grants.webSearch,
       });
       const names = tools(request).map((tool) => tool.name);
       expect(names.includes('read_file')).toBe(effective.readFiles);
+      expect(names.includes('write_file')).toBe(effective.writeFiles);
+      expect(names.includes('run_command')).toBe(effective.runCommands);
       expect(names.includes('read_skill')).toBe(effective.skills);
       expect(names.includes('search_web')).toBe(effective.webSearch);
       expect(names.includes('fetch_url')).toBe(effective.webFetch);
