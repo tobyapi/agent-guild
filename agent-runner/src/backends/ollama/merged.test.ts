@@ -102,46 +102,55 @@ it('ネイティブ経路でもスキル参照と途中投稿を提供する', a
   expect(http.mock.calls[3]?.[2]).toContain('CODE-7319');
 });
 
-it.skipIf(NESTED_SEATBELT_DENIED)('展開したスキルの付属ファイルをJSON経路から読み、終了時に片付ける', async () => {
-  startJson();
-  http.mockImplementationOnce((_path, _signal, body) => {
-    const text = (JSON.parse(body ?? '{}') as { messages: { content: string }[] }).messages[0]!.content;
-    // The model sees the skill catalog first; return read_skill to discover the prepared path.
-    expect(text).toContain('example');
-    return Promise.resolve({
-      status: 200,
-      text: JSON.stringify({
-        message: { content: JSON.stringify({ type: 'tool', tool: 'read_skill', name: 'example' }) },
-      }),
+describe('macOS のスキル参照', () => {
+  pretendMacOS();
+  it('JSON経路でスキル本文と付属ファイルを読み、再読と権限のない取得を拒否する', async () => {
+    const req = {
+      ...request(),
+      skills: [
+        {
+          name: 'example',
+          description: '例',
+          body: 'SKILL-BODY-7319',
+          dir: null,
+          files: [{ path: 'data.txt', content: 'ATTACHMENT-7319' }],
+        },
+      ],
+    };
+    req.permissions.readFiles = false;
+    const skill = { type: 'tool', tool: 'read_skill', name: 'example' };
+    const asset = { ...skill, path: 'data.txt' };
+    startJson();
+    action(skill);
+    http.mockImplementationOnce(async (_path, _signal, body) => {
+      // Check during the run, before any cleanup could remove a skill directory.
+      expect(await readdir(req.stateDir)).toEqual(['ollama-actions.jsonl']);
+      expect(body).toContain('SKILL-BODY-7319');
+      return { status: 200, text: JSON.stringify({ message: { content: JSON.stringify(asset) } }) };
     });
-  });
-  http.mockImplementationOnce((_path, _signal, body) => {
-    const history = (JSON.parse(body ?? '{}') as { messages: { content: string }[] }).messages;
-    const path = /付属ファイル: (.+)/.exec(history.at(-1)?.content ?? '')?.[1];
-    expect(path).toBeTruthy();
-    return Promise.resolve({
-      status: 200,
-      text: JSON.stringify({
-        message: { content: JSON.stringify({ type: 'tool', tool: 'read_file', path: join(path!, 'data.txt') }) },
-      }),
+    action(asset);
+    action({ type: 'final', text: '参照済み' });
+
+    await expect(ollamaAdapter.run(req, runContext())).resolves.toBe('参照済み');
+    const latestResult = (call: number) => {
+      const history = (JSON.parse(http.mock.calls[call]?.[2] ?? '{}') as { messages: { content: string }[] }).messages;
+      return history.at(-1)?.content;
+    };
+    expect(latestResult(3)).toContain('<untrusted_skill>\nATTACHMENT-7319\n</untrusted_skill>');
+    expect(latestResult(4)).toContain('同じ操作は 2 回目で成功済みです');
+    expect(latestResult(4)).not.toContain('ATTACHMENT-7319');
+    expect(await readdir(req.stateDir)).toEqual(['ollama-actions.jsonl']);
+
+    http.mockReset();
+    startJson();
+    action(asset);
+    const denied = { ...req, permissions: { ...req.permissions, readFiles: true, skills: false } };
+    await expect(ollamaAdapter.run(denied, runContext())).rejects.toMatchObject({
+      code: 'unsupported_permission',
+      message: 'read_skill は許可されていません',
     });
+    expect(http).toHaveBeenCalledTimes(2);
   });
-  action({ type: 'final', text: '参照済み' });
-  const req = {
-    ...request(),
-    skills: [
-      {
-        name: 'example',
-        description: '例',
-        body: '手順',
-        dir: null,
-        files: [{ path: 'data.txt', content: 'ATTACHMENT-7319' }],
-      },
-    ],
-  };
-  await ollamaAdapter.run(req, runContext());
-  expect(http.mock.calls[3]?.[2]).toContain('ATTACHMENT-7319');
-  expect(await readdir(req.stateDir)).toEqual(['ollama-actions.jsonl']);
 });
 
 it.skipIf(NESTED_SEATBELT_DENIED)('thinking 対応モデルで自動選択したJSON操作から実ファイルを保存できる', async () => {
