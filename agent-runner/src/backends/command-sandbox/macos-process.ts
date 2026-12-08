@@ -20,7 +20,7 @@ export function runSeatbeltProcess(
       detached: true,
       stdio: ['pipe', 'pipe', 'pipe'],
       // 親のトークン・プロキシ・シェル起動設定を渡さない。
-      env: seatbeltEnv(home),
+      env: { ...seatbeltEnv(home), PWD: workspace },
     });
     let output = Buffer.alloc(0);
     let failure: Error | undefined;

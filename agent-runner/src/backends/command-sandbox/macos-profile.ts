@@ -33,6 +33,7 @@ function parentsOf(paths: readonly string[]): Set<string> {
 export interface SeatbeltGrants {
   readable: readonly string[];
   writable: readonly string[];
+  workingDirectory?: string;
   /** Ollama の従来の広い書き込み許可から管理領域を除外する。 */
   protectedState?: string;
   denied?: readonly string[];
@@ -59,8 +60,9 @@ export function macosProfile(grants: SeatbeltGrants): string {
   ];
   if (grants.metadataEverywhere) rules.push('(allow file-read-metadata)');
   else {
-    const parents = parentsOf([...reads, ...grants.writable, '/dev/null']);
-    rules.push(`(allow file-read-metadata ${[...parents].map((p) => `(literal ${literal(p)})`).join(' ')})`);
+    const metadata = parentsOf([...reads, ...grants.writable, '/dev/null']);
+    if (grants.workingDirectory) metadata.add(grants.workingDirectory);
+    rules.push(`(allow file-read-metadata ${[...metadata].map((p) => `(literal ${literal(p)})`).join(' ')})`);
   }
   if (grants.writable.length) rules.push(`(allow file-write* ${subpaths(grants.writable)})`);
   rules.push(...protectedStateRules(grants.protectedState));

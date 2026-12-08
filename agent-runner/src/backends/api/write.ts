@@ -37,7 +37,8 @@ export async function writeMacFile(
   const profile = macosProfile({ readable: [node], writable: [path], metadataEverywhere: true });
   const result = await runSeatbeltProcess(
     profile,
-    workspace,
+    // The fixed helper only uses absolute paths. Node can start without access to the workspace directory.
+    '/',
     node,
     ['--no-addons', '--no-warnings', '--input-type=module', '-e', SCOPED_FILE_SCRIPT],
     '/var/empty',
@@ -57,7 +58,7 @@ export async function readMacFile(request: RunRequest, raw: string, signal: Abor
   const profile = macosProfile({ readable: [node, path], writable: [], metadataEverywhere: true });
   const result = await runSeatbeltProcess(
     profile,
-    request.workspace,
+    '/',
     node,
     ['--no-addons', '--no-warnings', '--input-type=module', '-e', SCOPED_FILE_SCRIPT],
     '/var/empty',

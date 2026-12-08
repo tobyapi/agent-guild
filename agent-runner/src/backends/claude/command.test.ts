@@ -103,7 +103,9 @@ describe.skipIf(!available)('隔離が使える PC での Claude の道具（本
 
   it.each(ALL_ROLES)('%s: Bash は渡さず、隔離の中のコマンドの道具を確認なしで使えるようにする', (name) => {
     const req = request(name);
-    expect(claudeAdapter.info().permissionRules.map((rule) => rule.when)).toEqual(process.platform === 'darwin' ? ['writeAnywhere', 'readAnywhere'] : ['writeAnywhere']);
+    expect(claudeAdapter.info().permissionRules.map((rule) => rule.when)).toEqual(
+      process.platform === 'darwin' ? ['writeAnywhere', 'readAnywhere'] : ['writeAnywhere'],
+    );
     expect(usablePermissions(req.permissions, claudeAdapter.info(), req.legacyPermissions)).toEqual(req.permissions);
     expect(toolsFor(req.permissions)).not.toContain('Bash');
     const options = claudeOptions(req, run());

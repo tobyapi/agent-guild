@@ -36,18 +36,15 @@ export async function runMacRoleCommand(
   // 管理領域内に毎回新しいディレクトリを作る。過去のコマンドが置いたリンクや設定を引き継がない。
   const home = await mkdtemp(join(options.stateDir, 'command-home-'));
   try {
+    const cwd = scope.writeOnly && !scope.writable.length ? home : scope.cwd;
     const profile = macosProfile({
       readable: [...scope.readable, ...(scope.writeOnly ? [] : scope.writable), home],
       writable: [...scope.writable, home],
       denied: scope.denied,
+      // sh は起動時に PWD と現在地が同じディレクトリかを照合する。
+      workingDirectory: cwd,
     });
-    return await runMacCommand(
-      profile,
-      scope.writeOnly && !scope.writable.length ? home : scope.cwd,
-      home,
-      command,
-      options,
-    );
+    return await runMacCommand(profile, cwd, home, command, options);
   } finally {
     await rm(home, { recursive: true, force: true });
   }
