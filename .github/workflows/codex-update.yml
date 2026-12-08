@@ -108,6 +108,7 @@ jobs:
           test_temp=$(mktemp -d "$RUNNER_TEMP/codex-tests.XXXXXX")
           test_temp=$(cd "$test_temp" && pwd -P)
           export TMPDIR="$test_temp"
+          node scripts/stage-node.mjs
           npm test
 
   push:

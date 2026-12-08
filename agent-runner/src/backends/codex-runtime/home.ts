@@ -131,14 +131,17 @@ async function writeBackRefreshedAuth(sourceHome: string, isolatedHome: string, 
 export async function withIsolatedCodexHome<T>(
   env: Readonly<Record<string, string>>,
   action: (isolatedEnv: IsolatedCodexEnvironment) => Promise<T>,
+  options: { root?: string; desktopAuth?: boolean } = {},
 ): Promise<T> {
   const sourceHome = configuredCodexHome(env);
-  sweepOnce();
-  const isolatedHome = await mkdtemp(join(tmpdir(), ISOLATED_HOME_PREFIX));
+  // The dispatcher removes the managed state directory before each run.
+  if (!options.root) sweepOnce();
+  const isolatedHome = await mkdtemp(join(options.root ?? tmpdir(), ISOLATED_HOME_PREFIX));
   let copied: Buffer | null = null;
   try {
     // API キー方式はファイルの認証を使わない。デスクトップ方式だけ既存のログインを引き継ぐ。
-    if (!env.OPENAI_API_KEY?.trim()) copied = await copyDesktopAuth(sourceHome, isolatedHome);
+    if (options.desktopAuth !== false && !env.OPENAI_API_KEY?.trim())
+      copied = await copyDesktopAuth(sourceHome, isolatedHome);
     return await action({ ...env, CODEX_HOME: isolatedHome });
   } finally {
     // 失敗した実行でもトークンは更新されていることがあるので、結果にかかわらず書き戻しを試す。

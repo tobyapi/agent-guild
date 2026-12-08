@@ -25,8 +25,12 @@ describe('Ollama tool loop', () => {
     reply({ models: [toolModel] });
     reply({ capabilities: toolModel.capabilities });
   }
-  it('エージェントの設定には道具に関する2項目を出す', () => {
-    expect(ollamaAdapter.info().options.map((option) => option.key)).toEqual(['enableTools', 'operationCheck']);
+  it('エージェントの設定には検索先と道具の設定を出す', () => {
+    expect(ollamaAdapter.info().options.map((option) => option.key)).toEqual([
+      'searchProvider',
+      'enableTools',
+      'operationCheck',
+    ]);
   });
   it('明示的に有効化しない既存エージェントには道具を渡さない', async () => {
     reply({ models: [{ model: 'thinking-chat:1b', capabilities: ['completion', 'thinking'] }] });

@@ -1,9 +1,10 @@
+import { NESTED_SEATBELT_DENIED, RUN_SEATBELT_TESTS } from './seatbelt.test-support.ts';
 import { mkdtemp, mkdir, readFile, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ollamaAdapter } from '../ollama.ts';
-import { pretendMacOS, REAL_MACOS, runContext, runRequest } from '../run.test-support.ts';
+import { pretendMacOS, runContext, runRequest } from '../run.test-support.ts';
 import { localHttp } from './http.ts';
 import { runLocalCommand } from './command.ts';
 
@@ -16,7 +17,8 @@ const action = (value: object) =>
   response({ message: { content: JSON.stringify(value) }, prompt_eval_count: 10, eval_count: 5 });
 
 beforeEach(async () => {
-  vi.clearAllMocks();
+  http.mockReset();
+  vi.mocked(runLocalCommand).mockReset();
   root = await realpath(await mkdtemp(join(tmpdir(), 'ollama-worker-')));
   await mkdir(join(root, 'work'));
   response({ models: [{ model: 'deepseek-r1:8b', capabilities: ['completion', 'thinking'] }] });
@@ -32,19 +34,22 @@ const request = () => ({
 });
 
 describe('Ollama worker', () => {
-  it('ネイティブツール非対応のDeepSeekでも実ファイルを変更し、結果を読んで回答する', async () => {
-    action({ type: 'tool', tool: 'write_file', path: 'result.txt', content: '実際の成果物' });
-    action({ type: 'tool', tool: 'read_file', path: 'result.txt' });
-    action({ type: 'final', text: '保存と確認が完了しました' });
-    const context = runContext();
-    await expect(ollamaAdapter.run(request(), context)).resolves.toBe('保存と確認が完了しました');
-    expect(await readFile(join(root, 'work/result.txt'), 'utf8')).toBe('実際の成果物');
-    const body = JSON.parse(http.mock.calls[3]?.[2] ?? '{}') as { messages: { content: string }[] };
-    expect(body.messages.at(-1)?.content).toContain('実際の成果物');
-    expect(context.onUsage).toHaveBeenCalledTimes(4);
-  });
+  it.skipIf(NESTED_SEATBELT_DENIED)(
+    'ネイティブツール非対応のDeepSeekでも実ファイルを変更し、結果を読んで回答する',
+    async () => {
+      action({ type: 'tool', tool: 'write_file', path: 'result.txt', content: '実際の成果物' });
+      action({ type: 'tool', tool: 'read_file', path: 'result.txt' });
+      action({ type: 'final', text: '保存と確認が完了しました' });
+      const context = runContext();
+      await expect(ollamaAdapter.run(request(), context)).resolves.toBe('保存と確認が完了しました');
+      expect(await readFile(join(root, 'work/result.txt'), 'utf8')).toBe('実際の成果物');
+      const body = JSON.parse(http.mock.calls[3]?.[2] ?? '{}') as { messages: { content: string }[] };
+      expect(body.messages.at(-1)?.content).toContain('実際の成果物');
+      expect(context.onUsage).toHaveBeenCalledTimes(4);
+    },
+  );
 
-  it('拒否した範囲外操作を成功として返さない', async () => {
+  it.skipIf(NESTED_SEATBELT_DENIED)('拒否した範囲外操作を成功として返さない', async () => {
     action({ type: 'tool', tool: 'write_file', path: '../outside.txt', content: '拒否' });
     await expect(ollamaAdapter.run(request(), runContext())).rejects.toHaveProperty('code', 'unsupported_permission');
     await expect(readFile(join(root, 'outside.txt'))).rejects.toHaveProperty('code', 'ENOENT');
@@ -52,7 +57,7 @@ describe('Ollama worker', () => {
   });
 
   // コマンドは隔離できる macOS だけで使う（途中投稿も本物の準備を通る）
-  it.skipIf(!REAL_MACOS)('コマンドの実行結果と途中投稿を往復させる', async () => {
+  it.skipIf(!RUN_SEATBELT_TESTS)('コマンドの実行結果と途中投稿を往復させる', async () => {
     vi.mocked(runLocalCommand).mockResolvedValueOnce('{"exitCode":0,"output":"ok"}');
     action({ type: 'tool', tool: 'post', text: '確認中です' });
     action({ type: 'tool', tool: 'run_command', command: 'git diff --stat' });

@@ -35,7 +35,8 @@ export const zhHant: Messages<typeof ja> = {
   permissionsPreventRun: '{backend} 無法執行這些限制，執行將會被阻擋。',
   permissionRunBlocked: '執行已阻擋',
   permissionDeniedByBackend: '設定已關閉 · {backend} 無法執行此限制，執行將會被阻擋',
-  permissionMemory: '代理人的筆記（MEMORY.md）會加入對話。部分後端在關閉檔案權限後仍能更新這個檔案。',
+  permissionMemory:
+    '在 macOS 上，檔案讀寫權限也適用於代理人的筆記（MEMORY.md）。在其他系統上，筆記會加入對話，部分後端在關閉寫入後仍能更新筆記。',
   noBackendYet: 'AI 準備就緒後，會確認可用的操作。',
   writeAnywhereNotice: '可以建立、修改及刪除工作區外的檔案。',
   notGranted: '關閉 · 不允許',
@@ -45,14 +46,11 @@ export const zhHant: Messages<typeof ja> = {
   describeReadFiles: '讀取工作區資料夾（以及諮詢方的工作區資料夾）中的檔案。',
   describeReadAnywhere: '將讀取範圍擴大到整台電腦。不允許寫入外部。',
   describeWriteFiles: '在工作區資料夾中建立與修改檔案。',
-  describeWriteAnywhere:
-    '讀寫這台電腦上任何位置的檔案。若同時允許「執行指令」，還能變更 PATH 等 Windows 設定。用於安裝軟體或處理其他資料夾中的專案。',
+  describeWriteAnywhere: '允許在工作資料夾以外寫入檔案。讀取範圍由讀取設定決定。',
   describeRunCommands: '允許在工作區資料夾中執行 npm、git 等指令。',
   describeSkills: '先閱讀已登錄的技能（指南）再回答。',
-  warnWriteAnywhere:
-    '將能修改或刪除這台電腦上的任何檔案，Windows 與其他應用程式的設定、本公會的資料也不例外。請只對可信任此角色的代理人允許。',
-  warnRunCommands:
-    '指令會以與你相同的權限在這台電腦上執行，也可能刪除檔案或向外部傳送資料。請只對可信任此角色的代理人允許。',
+  warnWriteAnywhere: '這項權限可能允許修改工作資料夾以外的專案和設定檔，請僅授權給你信任的代理人。',
+  warnRunCommands: '指令可以執行的操作取決於後端的沙箱和實際生效的權限。',
   autonomySection: '自主活動',
   autonomyLabel: '主動行動',
   autonomyHint: '每 {minutes} 分鐘主動進行研究或提出建議。',

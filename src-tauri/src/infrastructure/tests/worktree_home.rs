@@ -3,9 +3,9 @@ use crate::infrastructure::settings::SettingsFile;
 use guild_application::worktree_home::WorktreeHomeService;
 use std::{fs, path::Path, sync::Arc};
 
-const DATA_DIR: &str = r"D:\guild-data";
-const DEFAULT_HOME: &str = r"D:\guild-data\worktrees";
-const CHOSEN: &str = r"E:\wt";
+const DATA_DIR: &str = if cfg!(windows) { r"D:\guild-data" } else { "/tmp/guild-data" };
+const DEFAULT_HOME: &str = if cfg!(windows) { r"D:\guild-data\worktrees" } else { "/tmp/guild-data/worktrees" };
+const CHOSEN: &str = if cfg!(windows) { r"E:\wt" } else { "/tmp/guild-wt" };
 
 fn service(config: &Path) -> WorktreeHomeService {
     WorktreeHomeService::new(Arc::new(SettingsFile::in_dir(config)), Path::new(DATA_DIR))

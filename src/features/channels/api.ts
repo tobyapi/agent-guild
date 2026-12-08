@@ -1,6 +1,8 @@
 import { invoke } from '@/shared/api';
 
 export const channelsApi = {
+  privateSearchPanel: (agentId: string, channelId: string, open: boolean) =>
+    invoke('private_search_panel', { agentId, channelId, open }),
   statistics: (channelId: string) => invoke('get_channel_statistics', { channelId }),
   create: (name: string, topic: string, icon: string, memberIds: string[]) =>
     invoke('create_channel', { name, topic, icon, memberIds }),

@@ -36,6 +36,7 @@ export const en: Messages<typeof ja> = {
   aloneTitle: 'You are the only one in this channel',
   aloneText: 'Add agents, or mention one with @ to have them join.',
   addMembers: 'Add members',
+  privateSearch: 'Search privately with Google',
   editAgent: 'Edit {name}',
   removeMember: 'Remove {name} from the channel',
   pickerHelp: 'You are always included. You can also add agents later by mentioning them with @.',

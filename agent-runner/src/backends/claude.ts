@@ -14,6 +14,7 @@ import { consumeMessages } from './claude/messages.ts';
 import { claudeCatalog } from './claude/models.ts';
 import { claudeOptions } from './claude/options.ts';
 import { LEAK_RISKS, permissionRules, STRICT_PERMISSION_RULES, unenforceableReason } from './claude/rules.ts';
+import { requireMacCli } from './claude/mac-cli.ts';
 import { writeSkillPlugin } from './claude/plugin.ts';
 import { probeClaude } from './claude/probe.ts';
 import { t } from './claude/texts/index.ts';
@@ -61,15 +62,19 @@ const info = (): Omit<BackendDescriptor, 'permissionRules'> => ({
       choices: [],
       default: true,
     },
-    {
-      // 信頼モード（作業者の役割でだけ効く。判定は command-sandbox/role-command.ts）
-      key: COMMAND_NETWORK_OPTION,
-      label: t('commandNetworkLabel'),
-      description: t('commandNetworkDescription'),
-      type: 'select',
-      choices: [...COMMAND_NETWORK_CHOICES],
-      default: 'off',
-    },
+    ...(process.platform === 'darwin'
+      ? []
+      : [
+          {
+            // 信頼モード（作業者の役割でだけ効く。判定は command-sandbox/role-command.ts）
+            key: COMMAND_NETWORK_OPTION,
+            label: t('commandNetworkLabel'),
+            description: t('commandNetworkDescription'),
+            type: 'select' as const,
+            choices: [...COMMAND_NETWORK_CHOICES],
+            default: 'off',
+          },
+        ]),
   ],
   leakRisks: LEAK_RISKS.map((risk) => [...risk]),
   unrestricted: [],
@@ -95,17 +100,24 @@ const info = (): Omit<BackendDescriptor, 'permissionRules'> => ({
   },
 });
 
-async function run(request: RunRequest, { signal, onActivity, onPost, onUsage }: RunContext): Promise<string> {
+async function run(
+  request: RunRequest,
+  { signal, onActivity, onPost, onUsage, onSkillRead }: RunContext,
+): Promise<string> {
   await prepareCommandSandbox();
   rejectUnenforceable('Claude', unenforceableReason(request.permissions));
   const executable = findClaude();
   if (executable === null) throw new BackendError('internal', claudeNotFound());
+  await requireMacCli(executable);
   const abortController = new AbortController();
   if (signal.aborted) abortController.abort();
   else signal.addEventListener('abort', () => abortController.abort(), { once: true });
   try {
-    const pluginDir = request.permissions.skills ? await writeSkillPlugin(request.stateDir, request.skills) : null;
-    const options = claudeOptions(request, { abortController, pluginDir, onPost, onUsage, executable });
+    const pluginDir =
+      process.platform !== 'darwin' && request.permissions.skills
+        ? await writeSkillPlugin(request.stateDir, request.skills)
+        : null;
+    const options = claudeOptions(request, { abortController, pluginDir, onPost, onUsage, onSkillRead, executable });
     options.env = await claudeAuthEnvironment(options.env ?? {});
     const prompt = await claudePrompt(request.prompt, request.images);
     if (options.model) onUsage({ model: options.model });
@@ -134,9 +146,18 @@ export const claudeAdapter: BackendAdapter = {
     return {
       ...descriptor,
       capabilities: { ...descriptor.capabilities, runCommands: commandSandboxReady() },
-      permissionRules: permissionRules(),
-      strictPermissionRules: STRICT_PERMISSION_RULES,
-      legacyReadWithOutsideWrite: true,
+      permissionRules:
+        process.platform === 'darwin'
+          ? [
+              ...permissionRules(),
+              { when: 'readAnywhere', requires: ['readFiles'] },
+              ...(commandSandboxReady()
+                ? []
+                : STRICT_PERMISSION_RULES.filter((r) => r.when === 'writeFiles' || r.when === 'writeAnywhere')),
+            ]
+          : permissionRules(),
+      strictPermissionRules: process.platform === 'darwin' && commandSandboxReady() ? [] : STRICT_PERMISSION_RULES,
+      legacyReadWithOutsideWrite: process.platform !== 'darwin',
     };
   },
   // コマンドの隔離が使えるかを先に確かめる（info() の capabilities が、この結果を使う）

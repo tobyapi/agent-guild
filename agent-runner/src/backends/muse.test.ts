@@ -48,7 +48,7 @@ describe('Muse Spark provider', () => {
       id: 'muse',
 
       setup: { apiKey: { envVar: 'MODEL_API_KEY' } },
-      capabilities: { webSearch: false },
+      capabilities: { webSearch: process.platform === 'darwin' },
       midRunPost: 'text',
     });
     const catalog = await museAdapter.catalog!();

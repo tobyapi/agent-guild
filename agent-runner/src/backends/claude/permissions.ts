@@ -5,7 +5,7 @@ import { relative, resolve } from 'node:path';
 import type { CanUseTool, HookCallback, PermissionResult } from '@anthropic-ai/claude-agent-sdk';
 import { isJsonObject } from '../../line-parser.ts';
 import { insideRoots } from './writable-path.ts';
-import { registeredToolResult } from './tool-policy.ts';
+import { blindWrite, registeredToolResult } from './tool-policy.ts';
 import { expandedReadPolicy } from './secret-read.ts';
 import type { RunRequest } from '../types.ts';
 
@@ -58,12 +58,18 @@ function fileDecision(request: RunRequest): FileDecision {
   const anywhere = permissions.writeAnywhere;
   const readableRoots = [workspace, ...readableDirs];
   const memory = resolve(workspace, MEMORY_FILE);
-  const expandedRead = permissions.readAnywhere && !anywhere ? expandedReadPolicy(readableRoots) : null;
+  const explicitMac = process.platform === 'darwin';
+  const broadRead = permissions.readAnywhere || (!explicitMac && anywhere);
+  const expandedRead = explicitMac
+    ? expandedReadPolicy(readableRoots, request)
+    : permissions.readAnywhere && !anywhere
+      ? expandedReadPolicy(readableRoots)
+      : null;
   const readableByScope = async (toolName: string, target: string, isMemory: boolean): Promise<boolean> => {
     if (!READ_TOOLS.has(toolName)) return false;
     if (isMemory) return insideRoots(target, [workspace]);
     if (!permissions.readFiles) return false;
-    return permissions.readAnywhere || anywhere || insideRoots(target, readableRoots);
+    return broadRead || insideRoots(target, readableRoots);
   };
   const writableByScope = async (toolName: string, target: string, isMemory: boolean): Promise<boolean> =>
     WRITE_TOOLS.has(toolName) &&
@@ -73,19 +79,30 @@ function fileDecision(request: RunRequest): FileDecision {
     const registered = registeredToolResult(toolName, permissions, input);
     if (registered) return registered;
     const target = targetOf(toolName, input, workspace);
-    const formReason = formDenial(toolName, input, target, readableRoots, anywhere);
+    const formReason = formDenial(
+      toolName,
+      input,
+      target,
+      readableRoots,
+      explicitMac && READ_TOOLS.has(toolName) ? false : anywhere,
+    );
     if (formReason !== null) return { behavior: 'deny', message: denialMessage(toolName, target, formReason, true) };
-    const isMemory = relative(memory, target) === '';
-    const writable = await writableByScope(toolName, target, isMemory);
-    const inScope = await readableByScope(toolName, target, isMemory);
-    const reason = inScope && expandedRead !== null ? await expandedRead(toolName, target, input) : null;
-    const readable = inScope && reason === null;
-    const result: PermissionResult =
-      writable || readable
-        ? { behavior: 'allow', updatedInput: input }
-        : { behavior: 'deny', message: denialMessage(toolName, target, reason, false) };
-    return result;
+    return scopedDecision(toolName, target, input);
   };
+  async function scopedDecision(
+    tool: string,
+    target: string,
+    input: Record<string, unknown>,
+  ): Promise<PermissionResult> {
+    const isMemory = !explicitMac && relative(memory, target) === '';
+    const writable = !blindWrite(permissions) && (await writableByScope(tool, target, isMemory));
+    const readable = await readableByScope(tool, target, isMemory);
+    const inspect = readable || (explicitMac && writable);
+    const reason = inspect && expandedRead !== null ? await expandedRead(tool, target, input) : null;
+    return (writable || readable) && reason === null
+      ? { behavior: 'allow', updatedInput: input }
+      : { behavior: 'deny', message: denialMessage(tool, target, reason, false) };
+  }
 }
 
 /**

@@ -44,6 +44,7 @@ export const ko: Messages<typeof ja> = {
   leakBody:
     '{head} 이 컴퓨터의 모든 파일을 읽고 외부로 보낼 수 있는 상태가 됩니다. 웹 페이지 등에 숨겨진 지시로 파일 내용이 유출될 수 있습니다. 비밀을 다루는 작업은 이 조합이 없는 에이전트에게 맡기십시오.',
   toolsFallback: '도구 사용',
+  unusableSearchProvider: '고급 설정에서 Ollama Web Search를 선택하세요',
   unusableNeedsTools: '{tools}을(를) 켜고 도구를 지원하는 모델을 선택하면 사용할 수 있습니다',
   unusableNoTool: '{backend}에는 이 작업을 위한 도구가 없습니다',
   unusableNeedsGrants: '{missing} 허용도 필요합니다',

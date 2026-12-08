@@ -1,8 +1,20 @@
-# コマンドの隔離（Windows）
+# コマンドの隔離（macOS・Windows）
 
-役割がコマンドの実行を許していても、閉じ込められない PC ではコマンドを使わない（role-permissions.md）。Windows では、OS の隔離の中でコマンドを動かす共通の部品（`agent-runner/src/backends/command-sandbox.ts`）を持つ。これを使うのは、Ollama と Claude のコマンド。macOS の Ollama は従来どおり Seatbelt を使う。
+役割がコマンドの実行を許していても、閉じ込められない PC ではコマンドを使わない（role-permissions.md）。macOS と Windows では、OS の隔離の中でコマンドを動かす共通の部品（`agent-runner/src/backends/command-sandbox.ts`）を持つ。Mac ではアプリが提供するコマンドの実行に使い、Windows では Ollama と Claude のコマンドに使う。
 
-## 仕組み
+## macOS のコマンド
+
+Mac のアプリ提供コマンドは同じ実行処理（`command-sandbox/macos-command.ts`）から、macOS 標準の `/usr/bin/sandbox-exec` に権限を渡して `/bin/sh -c` を起動する。起動時に、通常のコマンドと同じ既定拒否のプロファイルでシェルが既知の文字列を出力できるか検査する。失敗した場合は能力一覧からコマンドを外し、直接要求されても実行しない。
+
+- 共通のコマンドは読み取り許可がある場合に作業場所・許可された共有先を読める。書き込み許可がある場合に作業場所へ書ける。ファイル読み取りをオフにしたコマンドに作業場所の内容を読む権限は渡さない。必要なシステムコマンドとライブラリは読める。標準のコマンド道具は実行ごとに専用の一時ホームを作り、終了時に消す。
+- Mac では作業場所と管理領域を実体パスで照合し、重なっていればコマンドの起動を拒否する。スキル用の追加読み取りは、管理領域の下に展開した元のディレクトリに限る。
+- Ollama も標準のコマンド道具を使い、作業場所の外への書き込み許可は指定された1ファイルを扱う道具にだけ渡す。いずれのコマンドも単一プロセスに限定し、子プロセス・パイプ・ネットワーク・利用者の認証環境を許可しない。Windows 用の開発プロキシ設定を保存済みでも、Mac には適用しない。`exec /bin/cat result.txt` のような単一コマンドを使える。
+- 固定依存の MXC 1.0.1 は Mac 用 CLI を arm64 向けに提供する。タイムアウト付きの CLI 実行では、実際のシェルが実行器と別のプロセスグループに入るため、実行器を止めてもシェルを直接停止できない。Mac は OS 標準の Seatbelt で単一の子を直接管理し、中断・時間切れ・出力超過でその子を止める。[MXC 1.0.1 の Seatbelt 実装](https://github.com/microsoft/mxc/blob/v1.0.1/src/mxc-sdk/src/backends/seatbelt/common/seatbelt_runner.rs#L323-L360)
+- ファイル道具は開いたファイルのハードリンクを検査する。上記のコマンドで許可した通常パスへの制限と、既存の別名から同じ実体を操作する場合は区別する。Mac の任意コマンドが既存の外部ハードリンクの内容まで保護できるかは未検証。
+
+Mac のビルドでは、実際の Seatbelt を必須にしたテストを実行する。単独で実行するには、リポジトリのルートで `GUILD_REQUIRE_MACOS_SEATBELT=1 npx vitest run agent-runner/src/backends/command-sandbox/macos-command.test.ts agent-runner/src/backends/ollama/tools.test.ts agent-runner/src/backends/ollama/files.test.ts agent-runner/src/backends/api/macos-tools.test.ts` を使う。隔離の多重起動が制限された Mac では、本番の能力判定は失敗し、この必須テストも失敗する。
+
+## Windows の仕組み
 
 - 隔離の実体は Windows 11 の **MXC（Microsoft eXecution Containers）** の `processcontainer`。Codex CLI が Windows で使っているのと同じ仕組みで、管理者の設定・専用のユーザー・ファイアウォールの規則・フォルダの権限（ACL）の書き換えは要らない。
 - 呼び出しには、Microsoft が MIT で公開している [MXC](https://github.com/microsoft/mxc) の実行ファイル `wxc-exec.exe`（Microsoft の署名つき）を使う。npm の `@microsoft/mxc-sdk`（版を固定）に入っているものを、設定の JSON を渡して子プロセスとして起動する。
@@ -85,7 +97,7 @@ cmd /c dir /AL .
 
 Codex・Grok・Muse の共通ランナーも、Windows で workspace-write を使う前に同じ MXC の能力検出を行う。使えなければ起動を拒否し、隔離のないコマンドには切り替えない。実行自体は Codex CLI の隔離を使い、起動設定で `windows.sandbox="mxc"` を明示する。専用 CODEX_HOME に Windows sandbox の設定がない場合、CLI 0.163.0 と 0.167.0 は `--sandbox workspace-write` があっても read-only に縮退したため。Windows 以外ではこの能力検出や Windows の設定を加えず、CLI の既存の隔離を使う。
 
-どちらも範囲の決め方は同じ（`command-sandbox/role-command.ts`）: 書けるのは作業場所（書き込みの権限がある役割）、読めるのは作業場所・readableDirs・道具のフォルダ。役割が PC 全体の読み取り（readAnywhere）を許していても、コマンドには広げない（秘密のファイル名の除外をコマンドでは守れないため。広く読むのは、秘密の場所を除けるファイル道具の役目）。
+Windows ではどちらも範囲の決め方は同じ（`command-sandbox/role-command.ts`）: 書けるのは作業場所（書き込みの権限がある役割）、読めるのは作業場所・readableDirs・道具のフォルダ。役割が PC 全体の読み取り（readAnywhere）を許していても、コマンドには広げない（秘密のファイル名の除外をコマンドでは守れないため。広く読むのは、秘密の場所を除けるファイル道具の役目）。
 
 | | 道具 | 時間切れ・出力の上限 | 補足 |
 |---|---|---|---|

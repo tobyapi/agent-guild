@@ -1,3 +1,4 @@
+import { pretendPlatform } from '../run.test-support.ts';
 import { describe, expect, it, vi } from 'vitest';
 import type { Permissions } from '../../protocol.ts';
 import type { RunRequest } from '../types.ts';
@@ -43,6 +44,7 @@ const run = (pluginDir: string | null = null): ClaudeRun => ({
 });
 
 describe('toolsFor', () => {
+  pretendPlatform('linux');
   it('権限ごとに使える組み込みツールを決め、認証環境を継ぐ Bash は渡さない', () => {
     expect(toolsFor(WORKER)).toEqual(['WebSearch', 'WebFetch', 'Read', 'Glob', 'Grep', 'Write', 'Edit', 'Skill']);
     expect(toolsFor(EXPERT)).toEqual(['WebSearch', 'WebFetch', 'Read', 'Glob', 'Grep', 'Skill', 'Write', 'Edit']);
@@ -57,6 +59,7 @@ describe('toolsFor', () => {
 });
 
 describe('claudeOptions', () => {
+  pretendPlatform('linux');
   it('作業場所の設定は読ませず、スキルはプラグインで渡し、ファイル操作は canUseTool に任せ、途中の投稿ツールは確認なしで許す', () => {
     const options = claudeOptions(request(WORKER), run('/data/a1/state/claude/guild-skills'));
     expect(options).toMatchObject({

@@ -1,7 +1,8 @@
 //! ランナーの起動方法の組み立て。配布版はアプリに同梱した runner（リソースの runner/agent-runner/src/main.js。
-//! scripts/stage-runner.mjs が作る）を同梱の Node.js で動かす。開発中は利用者の node で TypeScript を直接動かす。
+//! scripts/stage-runner.mjs が作る）を同梱の Node.js で動かす。開発中は公式 Node.js を使って TypeScript を直接動かす。
 //! Claude Code と Codex CLI は同梱しない（ランナーが利用者の環境のものを探す）。
 
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -71,8 +72,13 @@ pub fn development_config() -> RunnerConfig {
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
         .unwrap_or_else(|| root.join("agent-runner").join("src").join("main.ts"));
+    let requested = std::env::var_os("GUILD_NODE").map(PathBuf::from);
+    let launch = match development_node(&root, requested.as_deref()) {
+        Ok(node) => Launch::Node { node, script },
+        Err(message) => Launch::InvalidConfig { message },
+    };
     RunnerConfig {
-        launch: Launch::Node { node: PathBuf::from("node"), script },
+        launch,
         args: Vec::new(),
         env: Vec::new(),
         cwd: Some(root),
@@ -80,6 +86,50 @@ pub fn development_config() -> RunnerConfig {
         ready_timeout: READY_TIMEOUT,
         cancel_grace: CANCEL_GRACE,
     }
+}
+
+pub(super) fn development_node(root: &Path, requested: Option<&Path>) -> Result<PathBuf, String> {
+    if let Some(node) = requested {
+        if !node.is_absolute() {
+            return Err("GUILD_NODE には公式 Node.js 22 の実行ファイルの絶対パスを設定してください".to_owned());
+        }
+        return executable_node(node)
+            .map_err(|error| format!("GUILD_NODE の Node.js を実行できません（{}）: {error}", node.display()));
+    }
+
+    let staged = root.join("src-tauri").join("bundled-node").join(format!(
+        "guild-node-{}{}",
+        env!("GUILD_BUILD_TARGET"),
+        std::env::consts::EXE_SUFFIX
+    ));
+    match executable_node(&staged) {
+        Ok(node) => Ok(node),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            log::warn!(
+                "公式 Node.js が未配置のため PATH の node を使います。node scripts/stage-node.mjs を実行するか、GUILD_NODE を設定してください"
+            );
+            Ok(PathBuf::from("node"))
+        }
+        Err(error) => Err(format!(
+            "配置済みの Node.js を実行できません（{}）: {error}。node scripts/stage-node.mjs を実行してください",
+            staged.display()
+        )),
+    }
+}
+
+fn executable_node(node: &Path) -> std::io::Result<PathBuf> {
+    let metadata = fs::metadata(node)?;
+    if !metadata.is_file() {
+        return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "実行ファイルを指定してください"));
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if metadata.permissions().mode() & 0o111 == 0 {
+            return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, "実行権限がありません"));
+        }
+    }
+    Ok(plain_path(node))
 }
 
 fn project_root() -> PathBuf {

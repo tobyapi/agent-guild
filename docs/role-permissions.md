@@ -12,11 +12,11 @@
 
 依存関係を解決するときは、前提を満たさない操作を取り除く。追加のスイッチは自動でオンにしない。
 
-個別設定でオフにした操作をバックエンドが制限できない場合、起動を拒む。Codex と Muse では、ファイル読み取り、作業フォルダ外の読み取り、作業フォルダへの書き込み、コマンド、スキルの利用が該当する。Web 閲覧をオフにすると、作業フォルダ外への書き込みは使わず、ネットワークを閉じるワークスペース隔離で起動する。Web 検索はバックエンドの検索ツールの設定。閲覧を許可した場合、検索サイトをページとして開けることがある。
+個別設定でオフにした操作をバックエンドが制限できない場合、起動を拒む。Windows・Linux の Codex と Muse では、ファイル読み取り、作業フォルダ外の読み取り、作業フォルダへの書き込み、コマンド、スキルの利用が該当する。Web 閲覧をオフにすると、作業フォルダ外への書き込みは使わず、ネットワークを閉じるワークスペース隔離で起動する。Web 検索はバックエンドの検索ツールの設定。閲覧を許可した場合、検索サイトをページとして開けることがある。
 
 旧データは同じバックエンドと権限で互換実行を続ける。役割の初期値と旧データの値は未操作として扱う。制限できない操作は画面に表示する。利用者が操作してオフにした項目は実効権限の計算前に検査する。必要権限がオフのときに拒否する従来の条件も維持する。
 
-Claude のコマンドは作業場所を読めるため、個別設定ではファイル読み取りの許可が必要。外への書き込みにも外の読み取りが必要。Ollama の macOS 版は、個別設定では外への書き込みを許しても読み取りを作業場所と追加の読み取り先に絞る。Ollama には外の読み取りを広く許す専用機能がない。会話に入る専用メモ（MEMORY.md）と、バックエンドによるその更新は専用メモの例外に従う。
+macOS では、作業場所の外を読むには読み取りと外部読み取り、外に書くには書き込みと外部書き込みの両方が必要。専用メモ（`MEMORY.md`）にも実効権限を適用する。読み取りオフならアプリはメモを開かず、書き込みオフなら更新を許可しない。設定を変更すると次の発言から反映する。会話履歴と利用者が添付した画像は引き続き会話の入力になる。画像以外の添付は、内容を開くのに読み取り権限が必要。
 
 同じ規則を3か所で使い、旧設定の共有実例（`contracts/behavior/role-permissions.json`）で一致を検査する: Rust（`usable_permissions`）・ランナー（`usablePermissions`。Dispatcher がアダプタに渡す前に絞る）・TypeScript（`supportedPermissions`）。ランナーは Rust の計算を信用せず、自分でも絞る。256通りの権限すべてについて、絞った結果が渡された権限を超えないことと、各アダプタが守れる組み合わせになることをテストしている（`agent-runner/src/backends/usable-permissions.test.ts`）。
 
@@ -37,13 +37,36 @@ Claude のコマンドは作業場所を読めるため、個別設定ではフ�
 
 Claude のコマンドは役割を問わず「作業フォルダへの書き込みだけ・ネットワークなし」に閉じ込められるときにだけ使う。閉じ込められない PC では使わない。
 
-## バックエンドごとの守り方
+## macOS の通常の会話
+
+| バックエンド | 権限を適用する場所 |
+|---|---|
+| Claude | Claude Code 2.1.248 以降を使う。通常のファイル操作は SDK の実行前フックで対象を検査する。読み取りより広い範囲に書くときは専用の書き込み道具を使い、コマンドとともに Seatbelt で隔離する。スキルはアプリが登録した本文・付属ファイルを取得する。 |
+| Ollama | 「道具の利用を有効にする」をオンにしたローカルモデルで、通常のツール呼び出しと JSON 操作に同じ権限を適用する。ファイルとコマンドには Seatbelt が必要。閲覧は公開 URL を開く専用ツールを使う。 |
+| Grok・DeepSeek・Gemini | アプリが権限に応じて個々の道具を登録し、呼び出されたときも検査する。ファイル読み取りと公開 URL 閲覧は単独で使用できる。書き込みとコマンドは Seatbelt が必要。Grok の提供元による Web/X 検索には Web 検索・閲覧の両方が必要。 |
+| Codex・Muse | 対応する Codex CLI の app-server を使い、通常の会話では内蔵の実行環境を接続しない。アプリが登録した個別の道具に権限を適用する。書き込みとコマンドには Seatbelt が必要。Codex の公式検索には検索・閲覧の両方が必要。Muse は Ollama Web Search を使う。 |
+
+コマンドは単一プロセスに限定し、通信と利用者の認証環境を遮断する。標準のコマンド道具での書き込みは作業場所と専用の一時ホーム内に絞る。Ollama も同じ範囲を使う。作業場所の外への書き込みは専用のファイル操作で行う。公開 URL の閲覧と、範囲を広げたファイル読み取りには個別の専用ツールがある。隔離の起動に失敗した場合、設定画面の「使用可能な操作」にはその制限が反映される。[コマンドの隔離](command-sandbox.md)
+
+各エージェントと一時作業の管理フォルダ（`agents/<id>/state`、`tools/<id>/state`）は、通常のファイル道具では読み書きできない。API のファイル読取と専用の書き込み道具は、開いたファイルの実体とリンク数を検査する。Claude の組み込みファイル道具は SDK の事前確認を使うため、確認と操作の間の他プロセスによる差し替えは防げない。
+
+### Mac の Web 検索先
+
+Claude・Codex・Grok は各バックエンドの公式検索を使う。Codex と Grok は Web 閲覧の許可も必要。
+
+Muse・Ollama・DeepSeek・Gemini の既定の検索先は Ollama Web Search。旧 Brave 設定も Ollama に引き継ぐ。「AI と権限」の Web 検索を許可すると使える。詳細設定で送り先を明示的に Off にしている場合は検索しない。Ollama バックエンドは「道具の利用を有効にする」もオンにする。変更は次の発言から反映する。
+
+Mac アプリの起動環境に `OLLAMA_API_KEY` が必要。検索道具は `https://ollama.com/api/web_search` に検索語を1件送り、タイトル・URL・抜粋を最大5件返す。キーがない場合や検索に失敗した場合はそこで終了する。検索結果のページを開くには Web 閲覧を別に許可する。[Ollama 公式仕様](https://docs.ollama.com/capabilities/web-search)
+
+Gemini の「Grounding with Google Search」には、検索結果と検索候補を元の利用者に一緒に表示する要件がある。現在のチャンネルは会話履歴をほかのエージェントにも渡すため、この経路には接続していない。[Google の表示・利用条件](https://ai.google.dev/gemini-api/terms#grounding-with-google-search)
+
+## Windows・Linux のバックエンドごとの守り方
 
 | | 読み取りの範囲 | 書き込みの範囲 | ネットワーク | コマンド |
 |---|---|---|---|---|
-| Claude | パスの判定で守る（canUseTool と PreToolUse。秘密の場所は除く） | パスの判定で守る | 道具の有無で守る | 認証環境を継ぐ内蔵 Bash は渡さない。すべての役割に、共通の隔離（MXC。command-sandbox.md）が使える Windows 11 でだけ、隔離の中で動くコマンドの道具を渡す。使えない PC では使わない |
+| Claude | パスの判定で守る（canUseTool と PreToolUse。秘密の場所は除く） | パスの判定で守る | 道具の有無で守る | 認証環境を継ぐ内蔵 Bash は渡さない。すべての役割に、共通の隔離（command-sandbox.md。Windows 11 は MXC）が使える PC でだけ、隔離の中で動くコマンドの道具を渡す。使えない PC では使わない |
 | Codex・Muse | SDK 経路では作業フォルダ外も読める。秘密の場所も読める | 外への書き込みを許可しないときは作業フォルダに絞る。%TEMP% も除く | Web 閲覧オフではワークスペース隔離でコマンドの通信を閉じる。Windows では MXC を使う | 止められない（シェルが作業の手段） |
-| Ollama | 道具の実装で守る（macOS は Seatbelt の中、ほかの OS はパスの判定。作業場所と readableDirs だけ） | 同左（作業場所だけ。PC 全体への書き込みは macOS だけ） | Web の道具がない。コマンドのネットワークも禁止 | OS の隔離の中でだけ使う: macOS は Seatbelt の中の単一プロセス、Windows 11 は MXC の中の PowerShell（command-sandbox.md）。隔離が使えない PC では使わない |
+| Ollama | 作業場所と readableDirs をパスで検査する | 作業場所だけ | Web の道具はない。コマンドの通信も禁止 | Windows 11 の MXC が使える場合に隔離した PowerShell を使う |
 
 ### Windows の Codex・Muse の現行経路
 
@@ -83,10 +106,10 @@ Windows 11 ビルド 26300.9974、Codex CLI 0.169.1、Codex SDK 0.172.0 で、�
 
 ## 残る差を縮めるには（未実装）
 
-1. **Codex 系の読み取りを絞る**。現行の MXC 経路に権限プロファイルを適用し、読み取り先を作業フォルダと `readableDirs` に絞る。専門家・マネージャーで広い読み取りを許す場合は、秘密の場所を除く。この PC の CLI 単体ではプロファイルによる読み取り制限を確認済み。SDK 経路で適用するには、`sandbox_mode` から `default_permissions` と `[permissions.<name>.filesystem]` への切り替えと、実行時の検証が必要。
+1. **Windows の Codex 系の読み取りを絞る**。現行の MXC 経路に権限プロファイルを適用し、読み取り先を作業フォルダと `readableDirs` に絞る。専門家・マネージャーで広い読み取りを許す場合は、秘密の場所を除く。この PC の CLI 単体ではプロファイルによる読み取り制限を確認済み。SDK 経路で適用するには、`sandbox_mode` から `default_permissions` と `[permissions.<name>.filesystem]` への切り替えと、実行時の検証が必要。
 2. **Ollama の作業フォルダの外への書き込みを Windows でも使う**: ファイル操作を共通の隔離の中で行えば、macOS の Seatbelt と同じく OS が範囲を守る形にできる。
-3. **macOS・Linux でも共通の隔離を使う**（Claude のコマンドは、macOS・Linux では使えないまま）: MXC は macOS（Seatbelt）と Linux（bubblewrap）にも対応しているが、試していない。macOS の Ollama は自前の Seatbelt の設定を使い続けている。
+3. **Linux でも共通の隔離を使う**: bubblewrap は未実装。macOS では共通コマンド実行部から OS 標準の Seatbelt を使う。詳細と実機テストは [コマンドの隔離](command-sandbox.md) を参照。
 
-Grok: direct search/read-only runner on all OSes. Known-secret exclusions and single-link file checks apply. Writes, commands and MEMORY updates have no exception. Existing agents are restricted at execution time; saved role grants remain unchanged. See [grok.md](grok.md).
+Grok on Windows and Linux: direct search/read-only runner. Known-secret exclusions and single-link file checks apply. Writes, commands and MEMORY updates have no exception. Existing agents are restricted at execution time; saved role grants remain unchanged. See [grok.md](grok.md).
 
-DeepSeek / Gemini (Developer API): 共通の読取専用ツールで役割の権限を守る。ファイルの読取範囲・秘密の場所・リンクと公開 URL の検査は Grok と共有する。検索・書込・コマンド・MEMORY.md 更新は提供しない。保存済みの権限は変えず、実行時に対応範囲へ絞る。詳しくは [deepseek-gemini.md](deepseek-gemini.md)。
+Windows・Linux の DeepSeek / Gemini (Developer API): 共通の読取専用ツールで役割の権限を守る。ファイルの読取範囲・秘密の場所・リンクと公開 URL の検査は Grok と共有する。検索・書込・コマンド・MEMORY.md 更新は提供しない。保存済みの権限は変えず、実行時に対応範囲へ絞る。詳しくは [deepseek-gemini.md](deepseek-gemini.md)。

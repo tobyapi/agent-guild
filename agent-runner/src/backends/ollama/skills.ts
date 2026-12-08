@@ -7,6 +7,7 @@ export async function prepareSkills(
   request: RunRequest,
 ): Promise<{ request: RunRequest; cleanup: () => Promise<void> }> {
   if (!request.permissions.skills || request.skills.length === 0) return { request, cleanup: () => Promise.resolve() };
+  if (process.platform === 'darwin') return { request, cleanup: () => Promise.resolve() };
   await mkdir(request.stateDir, { recursive: true });
   const root = await mkdtemp(join(request.stateDir, 'ollama-skills-'));
   const dir = join(root, 'skills');

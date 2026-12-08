@@ -42,6 +42,7 @@ export const ja = {
   leakBody:
     '{head}、このパソコンのどのファイルでも読めて、外へも送れる状態になります。Web ページなどに紛れた指示で、ファイルの中身を持ち出されるおそれがあります。秘密を扱う仕事は、この組み合わせのないエージェントに任せてください。',
   toolsFallback: '道具の利用',
+  unusableSearchProvider: '詳細設定で Ollama Web Search を選ぶと使えます',
   unusableNeedsTools: '{tools}をオンにして、道具に対応したモデルを選ぶと使えます',
   unusableNoTool: '{backend}には、この操作の道具がありません',
   unusableNeedsGrants: '{missing}の許可も必要です',

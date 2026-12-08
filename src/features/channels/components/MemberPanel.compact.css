@@ -35,6 +35,11 @@
     border-block-start: 1px solid var(--border-subtle);
   }
 
+  .row:has(.privateSearch) {
+    flex-direction: column;
+    gap: 0;
+  }
+
   .panel .compactAvatar,
   .panel .compactAdd {
     display: inline-grid;

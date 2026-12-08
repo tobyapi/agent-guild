@@ -1,6 +1,8 @@
 // Codex と、Codex の実行の仕組みを使うバックエンド（Grok・Muse Spark）の、画面に出る文字列。日本語の表が正（キーの一覧）。
 export const ja = {
   notFound: 'Codex のセットアップが必要です。AIギルドの「設定 → バックエンド → Codex」から進めてください。',
+  needsFileLogin:
+    'この Mac のログインはキーチェーン式です。隔離した会話には API キー方式を選ぶか、Codex CLI でファイル式のログイン情報を用意してください。',
   needsLogin: 'Codex を使うには、ChatGPT アカウントでログインしてください。',
   needsLoginTerminal: 'ターミナルで `codex login` を実行するか、環境変数 OPENAI_API_KEY を設定してください。',
   loginLabel: 'ChatGPT でログイン',
@@ -27,6 +29,7 @@ export const ja = {
   experimental: '{name}（実験対応・実API未検証）',
   webSearch: 'Web検索',
   webAndXSearch: 'Web検索・X検索',
+  providerModelMac: 'Mac では Web 検索に Ollama Web Search を使います。API 利用料が発生します。',
   providerModel: 'Codex SDK経由。{search}は未対応。API利用料が発生する。',
   providerReady: '実験対応・実API未検証。readyはAPIキーとCLIの存在確認のみで、接続成功を意味しない。',
   providerNeedsKey:

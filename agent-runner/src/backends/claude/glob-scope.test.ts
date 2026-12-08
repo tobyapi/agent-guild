@@ -1,3 +1,4 @@
+import { pretendPlatform } from '../run.test-support.ts';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { checkedPolicy } from './check.ts';
@@ -12,6 +13,7 @@ function scopedRequest(role: string) {
 }
 
 describe('writeAnywhere のない Claude の Glob 起点', () => {
+  pretendPlatform('linux');
   it.each(['省略', '作業場所'])('path が%sでも絶対 pattern を拒否し、直し方を返す', async (kind) => {
     const input = { pattern: join(home, '.ssh/*'), ...(kind === '作業場所' ? { path: workspace } : {}) };
     for (const role of ['発案者', '作業者']) {

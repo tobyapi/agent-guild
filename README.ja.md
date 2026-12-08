@@ -56,8 +56,11 @@ Claude と Codex の利用料は、それぞれのサービスのアカウント
 
 ```bash
 npm install
+node scripts/stage-node.mjs
 npm run app
 ```
+
+開発モードのランナーと `npm test` は、`GUILD_NODE` に指定した絶対パス、`node scripts/stage-node.mjs` で配置した公式 Node.js v22.23.4、PATH の `node` の順に使います。PATH を使うときは警告を出します。macOS の Seatbelt でファイル操作を実行するには公式 Node を使ってください。
 
 初めて起動すると、あなたの名前、スキルのフォルダ、データの保存先を決めるダイアログが出ます（どれもあとから設定で変えられます）。ロビーには作業者の「ミナト」が1人います。「設定 → バックエンド」で Codex を準備すると、話しかけられます。
 

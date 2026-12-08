@@ -1,6 +1,7 @@
 import { constants, type BigIntStats } from 'node:fs';
 import { lstat, open, realpath } from 'node:fs/promises';
-import { dirname, resolve, sep } from 'node:path';
+import { dirname, relative, resolve, sep } from 'node:path';
+import { managedMacPath } from '../secret-roots/macos-managed.ts';
 import { secretRoots } from '../secret-roots.ts';
 import { BackendError, isInside, type RunRequest } from '../types.ts';
 import { controls } from './characters.ts';
@@ -14,7 +15,7 @@ function normalized(path: string): string {
 }
 const inside = (path: string, root: string) => isInside(normalized(path), normalized(root));
 
-function safeForm(path: string): void {
+export function safeForm(path: string): void {
   if (
     !path ||
     path.trim() !== path ||
@@ -35,21 +36,30 @@ function secretName(path: string): boolean {
     );
 }
 
-async function noLinks(path: string): Promise<void> {
+export async function noLinks(path: string): Promise<void> {
   for (let current = path; ; current = dirname(current)) {
     if ((await lstat(current)).isSymbolicLink()) throw denied();
     if (dirname(current) === current) break;
   }
 }
 
-async function excluded(path: string, request: RunRequest): Promise<boolean> {
-  if (secretName(path)) return true;
+export async function workspaceTarget(root: string, raw: string) {
+  const workspace = await realpath(root);
+  const original = resolve(root, raw);
+  // Only the registered root may be an alias. Leave the suffix for the link checks.
+  const path = isInside(original, root) ? resolve(workspace, relative(root, original)) : resolve(workspace, raw);
+  return { workspace, path, original };
+}
+
+async function excludedPath(path: string, request: RunRequest): Promise<boolean> {
+  if (secretName(path) || (process.platform === 'darwin' && managedMacPath(request, path))) return true;
   const roots = [request.stateDir, ...secretRoots()];
   for (const root of roots) {
     if (inside(path, root)) return true;
     const actual = await realpath(root).catch(() => root);
     if (inside(path, actual)) return true;
   }
+  if (process.platform === 'darwin') return false;
   // All sibling agent state directories belong to the management area.
   const agentRoot = dirname(request.workspace);
   const relative = normalized(path)
@@ -58,18 +68,23 @@ async function excluded(path: string, request: RunRequest): Promise<boolean> {
   return inside(path, dirname(agentRoot)) && relative.includes('state');
 }
 
-async function approved(request: RunRequest, raw: string): Promise<{ path: string; before: BigIntStats }> {
+export async function excluded(path: string, request: RunRequest, original = path): Promise<boolean> {
+  return (original !== path && (await excludedPath(original, request))) || excludedPath(path, request);
+}
+
+export async function approved(request: RunRequest, raw: string): Promise<{ path: string; before: BigIntStats }> {
   if (!request.permissions.readFiles) throw denied();
   safeForm(raw);
-  const path = resolve(request.workspace, raw);
+  const { workspace, path, original } = await workspaceTarget(request.workspace, raw);
+  if (await excluded(path, request, original)) throw denied();
   await noLinks(path);
   const before = await lstat(path, { bigint: true });
-  if (!before.isFile() || before.nlink !== 1n || (await excluded(path, request))) throw denied();
+  if (!before.isFile() || before.nlink !== 1n) throw denied();
   const actual = await realpath(path);
   if (normalized(actual) !== normalized(path) || (await excluded(actual, request))) throw denied();
   if (!request.permissions.readAnywhere) {
-    const roots = await Promise.all([request.workspace, ...request.readableDirs].map((root) => realpath(root)));
-    if (!roots.some((root) => inside(actual, root))) throw denied();
+    const readable = await Promise.all(request.readableDirs.map((root) => realpath(root)));
+    if (![workspace, ...readable].some((root) => isInside(actual, root))) throw denied();
   }
   return { path: actual, before };
 }

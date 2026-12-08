@@ -1,5 +1,4 @@
-// 信頼モード（commandNetwork = dev）を本物の隔離（MXC）とプロキシで確かめる（docs/command-sandbox.md「信頼モード」）。
-// 外への通信と利用者の Rust の toolchain が要るので、MXC がある PC で GUILD_TRUST_MODE_TEST=1 のときだけ動く（CI では飛ばす）。
+// Windows の信頼モードを実際の MXC・プロキシ・Rust toolchain で確かめる（GUILD_TRUST_MODE_TEST=1 のときだけ）。
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
@@ -13,7 +12,8 @@ import { prepareCommandSandbox } from './command-sandbox.ts';
 import { runRoleCommand } from './command-sandbox/role-command.ts';
 import { runRequest } from './run.test-support.ts';
 
-const available = (await prepareCommandSandbox()) && process.env.GUILD_TRUST_MODE_TEST === '1';
+const available =
+  process.platform === 'win32' && (await prepareCommandSandbox()) && process.env.GUILD_TRUST_MODE_TEST === '1';
 const role = (name: string): Permissions => cases.find((row) => row.name === `${name} / claude`)!.permissions;
 const DEV = { commandNetwork: 'dev' };
 const MARK = `GUILD-MARK-${process.pid}`;

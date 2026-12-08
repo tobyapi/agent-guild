@@ -99,23 +99,23 @@ describe('containerConfig（信頼モード = プロキシ）', () => {
 });
 
 describe('devToolPaths', () => {
+  const profile = join(root, 'Users', 'me');
   it('toolchain は利用者のもの、CARGO_HOME は作業場所の中、資格情報は利用者の cargo の2つ', () => {
-    const paths = devToolPaths({ USERPROFILE: 'C:\\Users\\me' }, work);
-    expect(paths.rustupHome).toBe(join('C:\\Users\\me', '.rustup'));
+    const paths = devToolPaths({ USERPROFILE: profile }, work);
+    expect(paths.rustupHome).toBe(join(profile, '.rustup'));
     expect(paths.cargoHome).toBe(join(work, '.cargo-home'));
     expect(paths.cargoCredentials).toEqual([
-      join('C:\\Users\\me', '.cargo', 'credentials.toml'),
-      join('C:\\Users\\me', '.cargo', 'credentials'),
+      join(profile, '.cargo', 'credentials.toml'),
+      join(profile, '.cargo', 'credentials'),
     ]);
   });
 
   it('ランナーの環境に RUSTUP_HOME・CARGO_HOME があればそれを使う（大文字小文字は問わない）', () => {
-    const paths = devToolPaths(
-      { UserProfile: 'C:\\Users\\me', rustup_home: 'D:\\rustup', CARGO_HOME: 'D:\\cargo' },
-      work,
-    );
-    expect(paths.rustupHome).toBe(join('D:\\rustup'));
-    expect(paths.cargoCredentials[0]).toBe(join('D:\\cargo', 'credentials.toml'));
+    const rustupHome = join(root, 'rustup');
+    const cargoHome = join(root, 'cargo');
+    const paths = devToolPaths({ UserProfile: profile, rustup_home: rustupHome, CARGO_HOME: cargoHome }, work);
+    expect(paths.rustupHome).toBe(rustupHome);
+    expect(paths.cargoCredentials[0]).toBe(join(cargoHome, 'credentials.toml'));
     expect(paths.cargoHome).toBe(join(work, '.cargo-home'));
   });
 });

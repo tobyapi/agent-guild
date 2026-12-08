@@ -2,6 +2,14 @@
 
 **実験対応・実API未検証。** readyはAPIキーとCLIの存在確認であり、接続成功を意味しない。
 
+## Mac の Codex・Muse の会話とログイン
+
+通常の会話は Codex CLI 0.167.0 と 0.172.0 で検証した。互換性を確認した版だけを起動する。毎回新しい一時ホームと会話を作り、権限スイッチに応じて AI ギルドの道具を登録する。Codex の公式 Web 検索はページを開く機能も含むため、検索と閲覧を両方許可したときに提供する。Muse は Web 閲覧と、Ollama Web Searchに対応する。ファイルの書き込みとコマンド実行は macOS の Seatbelt が起動する場合に利用できる。[各ツールの権限](role-permissions.md#macos-の通常の会話)
+
+- **Codex デスクトップ方式**では、CLI のファイル式ログイン（通常は `~/.codex/auth.json`）を引き継ぐ。アプリの「ChatGPT でログイン」は通常の `codex login` を使うため、保存先は CLI 側の設定に従う。キーチェーンだけにログインを保存している場合は設定画面に案内が出る。設定で API キー方式を選ぶか、ファイルにもログインを保存する場合はターミナルから `codex -c 'cli_auth_credentials_store="file"' login` でログインする。
+- **Codex API キー方式**ではアプリの起動環境に `OPENAI_API_KEY` を設定する。**Muse** では同じ起動環境に `MODEL_API_KEY` を設定する。
+- 両版の実 CLI とローカルの模擬 Responses サーバーで、全オフ、読み取りのみ、スキルのみ、閲覧のみ、全オフへの再変更を確認した。読み取りでは作業フォルダの試験ファイルの内容を返した。Codex は検索と閲覧の両方がオンのときに公式検索ツールを宣言した。これらの試験は合成したログイン情報を使用した。OpenAI・Meta の実アカウントでの会話、検索結果、添付画像、認証の更新はこの試験の対象外。
+
 ## ローカルHTTP検証（2026-11-09）
 
 ```powershell
@@ -30,7 +38,7 @@ CLIはモデルメタデータが見つからずfallbackを使う。追加送信
 
 以下のSDKモックに関する説明に加えて、上記のローカルHTTP検証を実施済みだ。
 
-Muse Sparkは既存のCodex SDK実行器からMetaのResponses APIへ接続する。
+Muse Spark は Codex CLI を通して Meta の Responses API へ接続する。macOS の通常の会話に適用する権限は [バックエンド別の権限](role-permissions.md#macos-の通常の会話) を参照。以下の SDK 経路の説明は Windows・Linux に適用する。
 バックエンドIDは`muse`。Codex CLIと、アプリ起動環境の`MODEL_API_KEY`が必要だ。
 APIキーは設定ファイルやbackendOptionsに保存せず、実行時の環境変数で渡す。
 他社のキーはプロセス環境から除外し、子シェルには秘密変数を渡さない。
@@ -48,7 +56,7 @@ Responsesの送受信、tool_choice:auto、ツール引数の処理、暗号化�
 readFilesやskillsを無効にした実行は拒否する。writeFilesにはrunCommands、
 writeAnywhereにはwriteFilesとwebFetchが必要だ。MEMORY.md以外への書き込み制限など、
 Codexのsandboxだけでは強制できない既存の限界も引き継ぐ。
-Web検索は未対応として実行前に拒否する。Web閲覧はネットワークを許可したシェル経由だ。
+Windows・Linux では Web 検索は未対応として実行前に拒否する。Web閲覧はネットワークを許可したシェル経由だ。
 
 SDKをモック化したテストで設定、権限制御、キー分離、会話、中断、エラー秘匿を検証する。
 実APIへのリクエストは行っていない。実際のHTTP形式、ツールdelta結合、call_idの対応、

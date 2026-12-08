@@ -38,6 +38,19 @@ describe('shownOptionSpecs', () => {
 });
 
 describe('optionValuesFrom', () => {
+  it('opens and saves an agent with the retired search provider using the Ollama default', () => {
+    const search = spec({
+      key: 'searchProvider',
+      type: 'select',
+      choices: ['Ollama Web Search', 'Off'],
+      default: 'Ollama Web Search',
+    });
+    const values = optionValuesFrom([search], { searchProvider: 'Brave Search' });
+    expect(values.searchProvider).toBe('Ollama Web Search');
+    expect(parseOptionValues([search], values)).toEqual({ options: {}, errors: {} });
+    expect(parseOptionValues([search], { searchProvider: 'Off' }).options).toEqual({ searchProvider: 'Off' });
+  });
+
   it('スキーマにあるキーだけを入力値にする（数値は文字列に）', () => {
     expect(optionValuesFrom(specs, { maxTurns: 10, thinking: true, unknown: 1, effort: 3 })).toEqual({
       maxTurns: '10',

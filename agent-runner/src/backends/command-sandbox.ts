@@ -1,7 +1,7 @@
-// コマンドを OS の隔離の中で動かす共通の部品（Windows）。許可した場所だけが見え、通信はできない。
-// 隔離の実体は Windows 11 の MXC（Microsoft eXecution Containers）で、npm の @microsoft/mxc-sdk に入っている
+// コマンドを OS の隔離の中で動かす共通の部品（macOS・Windows）。許可した場所だけが見え、通信はできない。
+// macOS では OS 標準の Seatbelt（macos-command.ts）、Windows では Windows 11 の MXC（Microsoft eXecution Containers）で、npm の @microsoft/mxc-sdk に入っている
 // 実行ファイル wxc-exec.exe を子プロセスとして呼ぶ（SDK 本体は読み込まないので、Node の版に左右されない）。
-// 使えない PC（古い Windows・ほかの OS）では available が false のままで、呼び出し側はコマンドを使わない。
+// 使えない PCでは available が false のままで、呼び出し側はコマンドを使わない。
 // 設定の組み立ては command-sandbox/policy.ts。考え方と確かめたことは docs/command-sandbox.md。
 
 import { spawn } from 'node:child_process';
@@ -12,6 +12,8 @@ import { dirname, join } from 'node:path';
 import { isJsonObject } from '../line-parser.ts';
 import { errorMessage, logInfo } from '../log.ts';
 import { containerConfig, homeDirs, powershellCommandLine, type CommandScope } from './command-sandbox/policy.ts';
+import { runMacRoleCommand } from './command-sandbox/macos-command.ts';
+import { seatbeltAvailable } from './command-sandbox/macos-seatbelt.ts';
 import { isFile } from './executables.ts';
 import { BackendError } from './types.ts';
 
@@ -92,6 +94,7 @@ function supported(probe: unknown): boolean {
 }
 
 async function probe(): Promise<boolean> {
+  if (process.platform === 'darwin') return seatbeltAvailable();
   if (process.platform !== 'win32') return false;
   const exe = sandboxExecutable();
   if (exe === null) return false;
@@ -118,7 +121,7 @@ export function prepareCommandSandbox(): Promise<boolean> {
 
 /** 隔離が使えると確かめ済みか（確かめる前は false = コマンドを使わない） */
 export function commandSandboxReady(): boolean {
-  return ready;
+  return process.platform === 'darwin' ? seatbeltAvailable() : ready;
 }
 
 /**
@@ -126,6 +129,7 @@ export function commandSandboxReady(): boolean {
  * 隔離を用意できなければ実行しない（通常のシェルへは切り替えない）。戻り値は `exit=<終了コード>\n<出力>`
  */
 export async function runInSandbox(scope: CommandScope, command: string, options: SandboxRunOptions): Promise<string> {
+  if (process.platform === 'darwin') return runMacRoleCommand(scope, command, options);
   // 長すぎるコマンドは、ここで失敗として返す（async なので、呼び出し側は拒否された Promise として受け取る）
   return runCommandLineInSandbox(scope, powershellCommandLine(command, process.env), options);
 }
@@ -136,7 +140,7 @@ export async function runCommandLineInSandbox(
   commandLine: string,
   options: SandboxRunOptions,
 ): Promise<string> {
-  const exe = (await prepareCommandSandbox()) ? sandboxExecutable() : null;
+  const exe = process.platform === 'win32' && (await prepareCommandSandbox()) ? sandboxExecutable() : null;
   if (exe === null) throw new BackendError('unsupported_permission', 'この PC では OS の隔離を使えません');
   const config = containerConfig(scope, commandLine, process.env, options.timeoutMs);
   const configDir = join(options.stateDir, 'command-sandbox');

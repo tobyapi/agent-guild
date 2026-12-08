@@ -44,6 +44,7 @@ export const zhHans: Messages<typeof ja> = {
   leakBody:
     '{head}，智能体将能读取这台电脑上的任意文件，并能发送到外部。网页等内容中夹带的指令可能导致文件内容外泄。涉及机密的工作，请交给没有这种组合的智能体。',
   toolsFallback: '使用工具',
+  unusableSearchProvider: '请在高级设置中选择 Ollama Web Search',
   unusableNeedsTools: '开启{tools}并选择支持工具的模型后即可使用',
   unusableNoTool: '{backend}没有执行此操作的工具',
   unusableNeedsGrants: '还需要允许 {missing}',

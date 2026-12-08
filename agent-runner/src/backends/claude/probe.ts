@@ -7,6 +7,7 @@ import { definedEnv, fileExists } from '../environment.ts';
 import type { BackendProbe } from '../types.ts';
 import { claudeNotFound, findClaude } from './executable.ts';
 import { CAN_LOGIN, claudeLoginStatus } from './login.ts';
+import { requireMacCli, MAC_CLI_REQUIREMENT } from './mac-cli.ts';
 import { t } from './texts/index.ts';
 import { backendAuthMode } from '../auth-mode.ts';
 import { apiKeyEnvironment } from '../../credentials/store.ts';
@@ -26,6 +27,15 @@ const READY: BackendProbe = { status: 'ready', statusMessage: '' };
 export async function probeClaude(): Promise<BackendProbe> {
   const executable = findClaude();
   if (executable === null) return { status: 'unavailable', statusMessage: claudeNotFound() };
+  try {
+    await requireMacCli(executable);
+  } catch {
+    return { status: 'unavailable', statusMessage: MAC_CLI_REQUIREMENT };
+  }
+  return probeCredentials(executable);
+}
+
+async function probeCredentials(executable: string): Promise<BackendProbe> {
   if (backendAuthMode('claude') === 'api') {
     const env = await apiKeyEnvironment('claude', 'ANTHROPIC_API_KEY');
     return env.ANTHROPIC_API_KEY?.trim() ? READY : { status: 'needs_auth', statusMessage: t('needsLoginTerminal') };

@@ -6,7 +6,7 @@ use std::path::Path;
 use guild_domain::locale::Language;
 use runner_client::Launch;
 
-use super::launch::{runner_config, BUNDLED_DIR};
+use super::launch::{development_node, runner_config, BUNDLED_DIR};
 use super::user_path::{merge_paths, parse_marked};
 use crate::infrastructure::plain_path::plain_path;
 use crate::infrastructure::tests::TempDir;
@@ -53,6 +53,60 @@ fn without_the_bundled_runner_the_development_script_is_used() {
     let development = Path::new("agent-runner").join("src").join("main.ts");
     for config in [runner_config(Some(&resources.0), Language::Ja), runner_config(None, Language::Ja)] {
         assert!(matches!(&config.launch, Launch::Node { script, .. } if script.ends_with(&development)));
+    }
+}
+
+#[test]
+fn development_node_prefers_the_absolute_override_then_the_staged_node_then_path() {
+    let root = TempDir::new("development-node");
+    let staged = root.0.join("src-tauri").join("bundled-node").join(format!(
+        "guild-node-{}{}",
+        env!("GUILD_BUILD_TARGET"),
+        std::env::consts::EXE_SUFFIX
+    ));
+    assert_eq!(development_node(&root.0, None).unwrap(), Path::new("node"));
+
+    fs::create_dir_all(staged.parent().unwrap()).unwrap();
+    write_executable(&staged);
+    assert_eq!(development_node(&root.0, None).unwrap(), plain_path(&staged));
+
+    let explicit = root.0.join(format!("custom-node{}", std::env::consts::EXE_SUFFIX));
+    write_executable(&explicit);
+    assert_eq!(development_node(&root.0, Some(&explicit)).unwrap(), plain_path(&explicit));
+
+    let missing = root.0.join("missing-node");
+    let message = development_node(&root.0, Some(&missing)).unwrap_err();
+    assert!(message.contains("GUILD_NODE") && message.contains("missing-node"));
+}
+
+#[test]
+fn development_node_rejects_relative_paths_and_directories() {
+    let root = TempDir::new("invalid-development-node");
+    let message = development_node(&root.0, Some(Path::new("node"))).unwrap_err();
+    assert!(message.contains("GUILD_NODE") && message.contains("絶対パス"));
+
+    let message = development_node(&root.0, Some(&root.0)).unwrap_err();
+    assert!(message.contains("GUILD_NODE") && message.contains("実行ファイル"));
+}
+
+#[cfg(unix)]
+#[test]
+fn development_node_rejects_a_node_without_execute_permission() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = TempDir::new("non-executable-node");
+    let node = root.0.join("node");
+    fs::write(&node, "").unwrap();
+    fs::set_permissions(&node, fs::Permissions::from_mode(0o644)).unwrap();
+    let message = development_node(&root.0, Some(&node)).unwrap_err();
+    assert!(message.contains("GUILD_NODE") && message.contains("実行権限"));
+}
+
+fn write_executable(path: &Path) {
+    fs::write(path, "").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
     }
 }
 

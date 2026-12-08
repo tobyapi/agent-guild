@@ -50,9 +50,7 @@ export function PermissionFields({
         </p>
       )}
       {!backend && <p className={styles.description}>{tBrain('noBackendYet')}</p>}
-      {(!permissions.readFiles || !permissions.writeFiles) && (
-        <p className={styles.description}>{tBrain('permissionMemory')}</p>
-      )}
+      {(!usable.readFiles || !usable.writeFiles) && <p className={styles.description}>{tBrain('permissionMemory')}</p>}
       {usable.writeAnywhere && backend && (
         <p className={styles.notice} role="note">
           <Icon name="alert" className={styles.warningIcon} />

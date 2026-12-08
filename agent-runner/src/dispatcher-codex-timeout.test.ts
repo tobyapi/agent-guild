@@ -4,11 +4,12 @@ import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 import { codexAdapter } from './backends/codex.ts';
 import { BackendRegistry } from './backends/registry.ts';
-import { runRequest } from './backends/run.test-support.ts';
+import { pretendPlatform, runRequest } from './backends/run.test-support.ts';
 import { Dispatcher } from './dispatcher.ts';
 import type { RunnerEvent } from './protocol.ts';
 
 const startThread = vi.hoisted(() => vi.fn(() => ({ runStreamed: () => ({ events: [] }) })));
+pretendPlatform('linux'); // SDK skill installation and cleanup on the legacy transport.
 vi.mock('@openai/codex-sdk', () => ({
   Codex: class {
     startThread = startThread;

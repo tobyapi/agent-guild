@@ -36,7 +36,7 @@ export const en: Messages<typeof ja> = {
   permissionRunBlocked: 'Run blocked',
   permissionDeniedByBackend: 'Off in settings · {backend} blocks the run because it cannot enforce this restriction',
   permissionMemory:
-    'The agent’s notes (MEMORY.md) are included in conversations. Some backends can update this file with file permissions off.',
+    'On macOS, file permissions also control reading and writing the agent’s notes (MEMORY.md). On other systems, conversations include the notes and some backends can update them with writing off.',
   noBackendYet: 'Usable operations are checked once the AI is ready.',
   writeAnywhereNotice: 'The agent can create, change, and delete files outside the workspace.',
   notGranted: 'Off · Not allowed',
@@ -47,13 +47,12 @@ export const en: Messages<typeof ja> = {
   describeReadAnywhere: 'Extends reading to the whole computer. Writing outside is not allowed.',
   describeWriteFiles: 'Creates and edits files in the workspace folder.',
   describeWriteAnywhere:
-    'Reads and writes files anywhere on this computer. If "Run commands" is also allowed, it can change Windows settings such as PATH. Used for installing software or working on projects in other folders.',
+    'Allows writing outside the workspace. Read permissions control which files the agent can read.',
   describeRunCommands: 'Lets it run commands such as npm and git in the workspace folder.',
   describeSkills: 'Reads registered skills (guides) before answering.',
   warnWriteAnywhere:
-    "It will be able to change or delete any file on this computer, including Windows and other app settings and this guild's data. Allow this only for agents whose role you trust with it.",
-  warnRunCommands:
-    'Commands run on this computer with the same rights as you. They can delete files or send data out, so allow this only for agents whose role you trust with it.',
+    'This can allow changes to projects and settings outside the workspace. Grant it only to agents you trust with those files.',
+  warnRunCommands: 'The backend’s sandbox and effective permissions determine what its commands can do.',
   autonomySection: 'Autonomous activity',
   autonomyLabel: 'Act on its own',
   autonomyHint: 'Every {minutes} minutes, it looks into things or makes suggestions on its own.',

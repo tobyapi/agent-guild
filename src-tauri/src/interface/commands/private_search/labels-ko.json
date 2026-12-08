@@ -1,0 +1,16 @@
+{
+  "title": "Google로 비공개 검색",
+  "notice": "이 질문만 Google에 전송하며 채널에 게시하지 않습니다. API 요금이 부과될 수 있습니다. Google은 질문과 출력을 30일 동안 보관합니다.",
+  "question": "질문",
+  "send": "Google에 전송",
+  "reset": "새 질문",
+  "close": "닫기",
+  "loading": "검색 중…",
+  "denied": "멤버의 모델, 검색 권한 및 검색 서비스 설정을 확인하세요.",
+  "key": "앱에 GEMINI_API_KEY를 설정하세요.",
+  "auth": "Google 인증 및 결제 설정을 확인하세요.",
+  "quota": "Google 할당량을 소진했습니다.",
+  "network": "Google에 연결할 수 없습니다.",
+  "invalid": "Google 검색 답변을 표시할 수 없습니다.",
+  "length": "질문은 UTF-8 기준 1~32768바이트로 입력하세요."
+}

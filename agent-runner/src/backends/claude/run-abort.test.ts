@@ -8,6 +8,7 @@ import { BackendRegistry } from '../registry.ts';
 import { runRequest } from '../run.test-support.ts';
 
 const mocked = vi.hoisted(() => ({ query: vi.fn() }));
+vi.mock('./mac-cli.ts', () => ({ requireMacCli: () => Promise.resolve(), MAC_CLI_REQUIREMENT: 'version' }));
 vi.mock('@anthropic-ai/claude-agent-sdk', async (original) => ({
   ...(await original<object>()),
   query: mocked.query,

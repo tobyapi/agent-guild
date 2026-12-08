@@ -1,5 +1,6 @@
 // アダプタの run のテストで使う、依頼（RunRequest）と実行の文脈（RunContext）の組み立て。
-import { afterAll, beforeAll, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, vi } from 'vitest';
+import * as seatbelt from './command-sandbox/macos-seatbelt.ts';
 import type { RunContext, RunRequest } from './types.ts';
 
 /** 本物の macOS で動いているか（Seatbelt を実際に動かすテストはこれで絞る。pretendMacOS で変わる前の値） */
@@ -11,6 +12,10 @@ export const REAL_MACOS = process.platform === 'darwin';
  */
 export function pretendMacOS(): void {
   pretendPlatform('darwin');
+  beforeEach(() => {
+    const probe = vi.spyOn(seatbelt, 'seatbeltAvailable').mockReturnValue(true);
+    return () => probe.mockRestore();
+  });
 }
 
 /** そのファイル（または describe）のテストの間、OS を platform と申告する */

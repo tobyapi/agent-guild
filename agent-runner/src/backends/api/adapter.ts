@@ -1,3 +1,5 @@
+import { macSearchOptions, macSearchRisks } from './search-provider.ts';
+import { macToolSandboxReady } from './write.ts';
 import { apiKeyEnvironment } from '../../credentials/store.ts';
 import { BackendError, NO_SETUP, usableRequest, type BackendAdapter, type ModelCatalog } from '../types.ts';
 import type { Codec } from './codec.ts';
@@ -27,21 +29,21 @@ export function createApiAdapter(provider: Provider): BackendAdapter {
       id: provider.id,
       label: provider.label,
       capabilities: {
-        webSearch: false,
+        webSearch: process.platform === 'darwin',
         webFetch: true,
         readFiles: true,
         readAnywhere: true,
-        writeFiles: false,
-        writeAnywhere: false,
-        runCommands: false,
+        writeFiles: macToolSandboxReady(),
+        writeAnywhere: macToolSandboxReady(),
+        runCommands: macToolSandboxReady(),
         skills: true,
       },
-      options: [],
-      permissionRules: [{ when: 'readAnywhere', requires: ['readFiles'] }],
-      leakRisks: [
-        ['readFiles', 'webFetch'],
-        ['readAnywhere', 'webFetch'],
+      options: macSearchOptions(),
+      permissionRules: [
+        { when: 'readAnywhere', requires: ['readFiles'] },
+        { when: 'writeAnywhere', requires: ['writeFiles'] },
       ],
+      leakRisks: [...macSearchRisks(), ['readFiles', 'webFetch'], ['readAnywhere', 'webFetch']],
       unrestricted: [],
       midRunPost: 'tool',
       toolsOption: null,

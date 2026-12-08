@@ -15,6 +15,7 @@ use parking_lot::Mutex;
 pub struct FakeWorkspace {
     pub removed: Mutex<Vec<AgentId>>,
     pub memory: Mutex<String>,
+    pub memory_reads: AtomicUsize,
 }
 
 impl Workspace for FakeWorkspace {
@@ -38,6 +39,7 @@ impl Workspace for FakeWorkspace {
         PathBuf::from("/ws").join(agent.as_str()).join("work")
     }
     fn read_memory(&self, _agent: &AgentId) -> AppResult<String> {
+        self.memory_reads.fetch_add(1, Ordering::Relaxed);
         Ok(self.memory.lock().clone())
     }
     fn remove(&self, agent: &AgentId) -> AppResult<()> {

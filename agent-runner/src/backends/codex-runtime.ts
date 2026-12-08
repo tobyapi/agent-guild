@@ -3,6 +3,7 @@ import { errorMessage } from '../log.ts';
 import { codexError, EventReader } from './codex-runtime/events.ts';
 import { codexNotFound, findCodex } from './codex-runtime/executable.ts';
 import { withIsolatedCodexHome } from './codex-runtime/home.ts';
+import { runMacChat } from './codex-runtime/macos-chat.ts';
 import { codexCatalog } from './codex-runtime/models.ts';
 import { installCodexSkills } from './codex-runtime/skills.ts';
 import { t } from './codex-runtime/texts/index.ts';
@@ -43,23 +44,30 @@ async function requireWindowsSandbox(mode: ThreadOptions['sandboxMode']): Promis
   }
 }
 
-export async function runCodex(
-  request: RunRequest,
-  { signal, onActivity, onPost, onUsage }: RunContext,
-  provider = defaultProvider(),
-): Promise<string> {
+async function authenticatedProvider(provider: CodexProvider): Promise<CodexProvider> {
+  if (provider.home === 'provider' && process.platform === 'darwin') return provider;
   try {
-    provider = { ...provider, env: await codexAuthEnvironment(provider.env) };
+    return { ...provider, env: await codexAuthEnvironment(provider.env) };
   } catch {
     throw new BackendError('auth', t('needsLoginTerminal'));
   }
-  rejectUnenforceable(provider.label, unenforceableReason(request.permissions));
+}
+
+export async function runCodex(
+  request: RunRequest,
+  context: RunContext,
+  provider = defaultProvider(),
+): Promise<string> {
+  const { signal, onActivity, onPost, onUsage } = context;
+  provider = await authenticatedProvider(provider);
+  if (process.platform !== 'darwin') rejectUnenforceable(provider.label, unenforceableReason(request.permissions));
   if (request.systemPrompt.length > MAX_SYSTEM_PROMPT_LENGTH) {
     throw new BackendError('bad_request', t('systemPromptTooLong', { max: MAX_SYSTEM_PROMPT_LENGTH }));
   }
   signal.throwIfAborted();
   const executable = findCodex();
   if (executable === null) throw new BackendError('internal', codexNotFound());
+  if (process.platform === 'darwin') return runMacChat(request, context, provider, executable);
   const options = threadOptions(request, provider.catalog);
   await requireWindowsSandbox(options.sandboxMode);
   signal.throwIfAborted();

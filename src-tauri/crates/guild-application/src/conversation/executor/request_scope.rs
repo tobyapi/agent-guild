@@ -32,9 +32,13 @@ pub(super) fn prepare(ports: &Ports, agent: &Agent, backend: Option<&BackendInfo
     let permissions = agent.behavior().permissions;
     let usable = effective_permissions(agent, backend);
     let paths = ports.workspace.run_paths(&agent.id, &agent.backend);
-    let memory = ports.workspace.read_memory(&agent.id).unwrap_or_else(|error| {
-        log::warn!("{} の MEMORY.md を読めませんでした: {error}", agent.name);
+    let memory = if usable.can_read_memory() {
+        ports.workspace.read_memory(&agent.id).unwrap_or_else(|error| {
+            log::warn!("{} の MEMORY.md を読めませんでした: {error}", agent.name);
+            String::new()
+        })
+    } else {
         String::new()
-    });
+    };
     RunScope { permissions, usable, paths, memory }
 }

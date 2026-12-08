@@ -1,7 +1,8 @@
 //! IPC のコマンド登録表。宣言の一覧とハンドラの構築を分ける。
 use super::{
     agents, approvals, backgrounds, boot, channels, frames, global_instructions, guild, language, links, local_files,
-    messages, notifications, profile, run_limits, skills, snapshot, storage, themes, update, worktree_home,
+    messages, notifications, private_search, profile, run_limits, skills, snapshot, storage, themes, update,
+    worktree_home,
 };
 
 macro_rules! commands {
@@ -32,6 +33,7 @@ macro_rules! commands {
             agents::delete_agent,
             agents::run_autonomous,
             agents::open_agent_workspace,
+            private_search::private_search_panel,
             skills::list_skills,
             skills::save_skill,
             skills::delete_skill,

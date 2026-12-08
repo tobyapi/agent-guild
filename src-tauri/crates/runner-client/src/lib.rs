@@ -35,11 +35,12 @@ pub use protocol::{
 /// プロトコルの版。ランナーの `ready.protocolVersion` と完全に一致しなければ、そのランナーは使わない。
 pub const PROTOCOL_VERSION: u32 = 8;
 
-/// ランナーの起動方法。開発中は Node でスクリプトを直接、配布時は Tauri sidecar として同梱した単一バイナリ。
+/// ランナーの起動方法。配布時はアプリに同梱した Node とスクリプトを使う。
 #[derive(Debug, Clone)]
 pub enum Launch {
     Node { node: PathBuf, script: PathBuf },
     Binary { path: PathBuf },
+    InvalidConfig { message: String },
 }
 
 #[derive(Debug, Clone)]

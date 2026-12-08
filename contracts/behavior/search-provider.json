@@ -1,0 +1,55 @@
+{
+  "option": {
+    "key": "searchProvider",
+    "label": "Web search provider",
+    "description": "",
+    "type": "select",
+    "choices": [
+      "Ollama Web Search",
+      "Off"
+    ],
+    "default": "Ollama Web Search"
+  },
+  "cases": [
+    {
+      "choice": null,
+      "grant": true,
+      "usable": true
+    },
+    {
+      "choice": "Off",
+      "grant": true,
+      "usable": false
+    },
+    {
+      "choice": "Unlisted",
+      "grant": true,
+      "usable": false
+    },
+    {
+      "choice": "Brave Search",
+      "grant": false,
+      "usable": false
+    },
+    {
+      "choice": "Brave Search",
+      "grant": true,
+      "usable": true
+    },
+    {
+      "choice": "Ollama Web Search",
+      "grant": true,
+      "usable": true
+    },
+    {
+      "choice": null,
+      "grant": false,
+      "usable": false
+    },
+    {
+      "choice": "Ollama Web Search",
+      "grant": false,
+      "usable": false
+    }
+  ]
+}

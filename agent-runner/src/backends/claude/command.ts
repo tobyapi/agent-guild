@@ -27,7 +27,9 @@ const NETWORK_DEV =
   '認証は渡していないので push はできません）。CARGO_HOME は作業フォルダの .cargo-home で、Rust の toolchain は読み取りだけです。';
 
 const description = (network: string): string =>
-  'Windows PowerShell のコマンドを、作業フォルダで実行します（例: git status、npm test、node script.js、Get-ChildItem）。' +
+  (process.platform === 'darwin'
+    ? 'macOS の /bin/sh で単一のコマンドを実行します（例: exec /bin/cat result.txt）。パイプと子プロセスは使えません。'
+    : 'Windows PowerShell のコマンドを、作業フォルダで実行します（例: git status、npm test、node script.js、Get-ChildItem）。') +
   network +
   '書き込めるのは作業フォルダの中だけで、読めるのは作業フォルダと、' +
   '相談元などの読み取りフォルダだけです（そのほかの場所のファイルは Read・Grep・Glob で読んでください）。' +
@@ -36,6 +38,13 @@ const description = (network: string): string =>
 
 /** この依頼で渡す道具の説明（通信の有無で変える） */
 export function commandDescription(request: Pick<RunRequest, 'permissions' | 'options'>): string {
+  if (process.platform === 'darwin' && !request.permissions.readFiles) {
+    return (
+      'macOS の単一コマンドを実行します。作業場所と共有ファイルの内容は読めません。' +
+      (request.permissions.writeFiles ? '作業場所への書き込みは許可されています。' : '空の一時フォルダで実行します。') +
+      NETWORK_OFF
+    );
+  }
   return description(commandNetworkMode(request) === 'dev' ? NETWORK_DEV : NETWORK_OFF);
 }
 
@@ -65,7 +74,13 @@ export async function handleCommand(request: RunRequest, command: string, signal
 
 /** guild サーバーに足す道具の定義 */
 export function commandTool(request: RunRequest, signal: AbortSignal) {
-  const schema = { command: z.string().describe('実行する Windows PowerShell のコマンド') };
+  const schema = {
+    command: z
+      .string()
+      .describe(
+        process.platform === 'darwin' ? '実行する /bin/sh の単一コマンド' : '実行する Windows PowerShell のコマンド',
+      ),
+  };
   return tool('run_command', commandDescription(request), schema, ({ command }) =>
     handleCommand(request, command, signal),
   );

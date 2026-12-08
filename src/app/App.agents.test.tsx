@@ -37,14 +37,12 @@ it('名前が空か、ほかのエージェントと同じなら、作成せず�
 });
 
 it('キャラ図鑑から全15種の顔を読み込み、選んだ顔をアバターにする', async () => {
-  const fetchImage = vi
-    .fn<typeof fetch>()
-    .mockImplementation(() => Promise.resolve(new Response('image', { headers: { 'content-type': 'image/webp' } })));
+  const headers = { 'content-type': 'image/webp' };
+  const fetchImage = vi.fn<typeof fetch>(() => Promise.resolve(new Response('image', { headers })));
   vi.stubGlobal('fetch', fetchImage);
   vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width: 900, height: 1600, close: vi.fn() }));
-  const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-    drawImage: vi.fn(),
-  } as unknown as CanvasRenderingContext2D);
+  const context = { drawImage: vi.fn() } as unknown as CanvasRenderingContext2D;
+  const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context);
   const encode = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(presetAvatar);
   try {
     fireEvent.click(within(openDialog()).getByRole('button', { name: 'キャラ図鑑' }));
@@ -53,7 +51,9 @@ it('キャラ図鑑から全15種の顔を読み込み、選んだ顔をアバ�
     expect(gallery.getByRole('button', { name: '図鑑を開く' })).toBeTruthy();
     expect(gallery.getByText('利用条件は 設定 → アプリ → ライセンス表記')).toBeTruthy();
     expect(gallery.getAllByRole('listitem')).toHaveLength(15);
-    expect(new Set(fetchImage.mock.calls.map(([url]) => url)).size).toBe(15);
+    const cdn = 'https://media.genderswapai.com/public-media/v1/';
+    const urls = fetchImage.mock.calls.map(([url]) => url);
+    expect(new Set(urls.filter((url) => typeof url === 'string' && url.startsWith(cdn))).size).toBe(15);
     fireEvent.click(gallery.getByRole('button', { name: 'JEV' }));
     expect(screen.queryByRole('dialog', { name: 'キャラクターアイコン' })).toBeNull();
     expect(within(openDialog()).getByLabelText('アバター').getAttribute('placeholder')).toBe('画像');

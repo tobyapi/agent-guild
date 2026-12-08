@@ -13,6 +13,8 @@ const PERMISSION_TOOLS: readonly (readonly [keyof Permissions, readonly string[]
   ['skills', ['Skill']],
 ];
 const MEMORY_TOOLS = ['Read', 'Write', 'Edit'];
+export const READ_SKILL_TOOL = `mcp__${POST_SERVER}__read_skill`;
+export const WRITE_FILE_TOOL = `mcp__${POST_SERVER}__write_file`;
 const REGISTERED_TOOLS = new Set([
   ...PERMISSION_TOOLS.flatMap(([, tools]) => tools),
   // 旧 SDK のファイル道具も従来のパス判定を維持する。通常の tools には追加しない。
@@ -21,17 +23,26 @@ const REGISTERED_TOOLS = new Set([
   'NotebookEdit',
   POST_TOOL,
   COMMAND_TOOL,
+  WRITE_FILE_TOOL,
+  READ_SKILL_TOOL,
 ]);
 
 /** guild サーバー（アプリが作るプロセス内の MCP）の道具。同じ名前でも、出自が違えば使わせない */
-const GUILD_TOOLS = new Set([POST_TOOL, COMMAND_TOOL]);
+const GUILD_TOOLS = new Set([POST_TOOL, COMMAND_TOOL, WRITE_FILE_TOOL, READ_SKILL_TOOL]);
 
 /**
  * 渡す組み込みツール。コマンドは認証環境を継承する組み込み Bash にはせず、options.ts が guild サーバーに足す。
  */
 export function toolsFor(permissions: Permissions): string[] {
   const granted = PERMISSION_TOOLS.flatMap(([permission, tools]) => (permissions[permission] ? [...tools] : []));
+  if (process.platform === 'darwin')
+    return granted.filter((tool) => tool !== 'Skill' && !(blindWrite(permissions) && ['Write', 'Edit'].includes(tool)));
   return [...granted, ...MEMORY_TOOLS.filter((tool) => !granted.includes(tool))];
+}
+
+/** A built-in edit can reveal the prior contents. Use a write-only broker for asymmetric grants. */
+export function blindWrite(p: Permissions): boolean {
+  return process.platform === 'darwin' && p.writeFiles && (!p.readFiles || (p.writeAnywhere && !p.readAnywhere));
 }
 
 /** 名前を完全一致で判定する。MCP サーバー名の接頭辞だけでは許可しない。 */
@@ -51,9 +62,10 @@ export function registeredToolResult(
   if (denied) return denied;
   const allowed =
     toolName === POST_TOOL ||
+    (toolName === WRITE_FILE_TOOL && blindWrite(permissions)) ||
     (toolName === COMMAND_TOOL && commandMode(permissions) === 'sandbox') ||
     (toolName === 'WebSearch' && permissions.webSearch) ||
-    (toolName === 'Skill' && permissions.skills);
+    (permissions.skills && toolName === (process.platform === 'darwin' ? READ_SKILL_TOOL : 'Skill'));
   return allowed ? { behavior: 'allow', updatedInput: input } : null;
 }
 
@@ -80,9 +92,12 @@ export function registeredToolsHook(tools: readonly string[]): HookCallback {
 export function isolatedToolOptions(
   tools: readonly string[],
   extraHooks: readonly HookCallback[] = [],
-): Pick<Options, 'strictMcpConfig' | 'hooks'> {
+): Pick<Options, 'strictMcpConfig' | 'hooks' | 'settings' | 'skills' | 'verbatimPrompts'> {
   return {
     strictMcpConfig: true,
+    ...(process.platform === 'darwin'
+      ? { verbatimPrompts: true, skills: [], settings: { disableSkillShellExecution: true, autoMemoryEnabled: false } }
+      : {}),
     hooks: {
       PreToolUse: [
         {

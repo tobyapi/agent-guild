@@ -53,6 +53,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify macOS file, command and native chat permissions on the host
+        if: runner.os == 'macOS'
+        env:
+          GUILD_REQUIRE_MACOS_SEATBELT: '1'
+          GUILD_REQUIRE_MAC_CHAT_CLI: '1'
+        run: |
+          node scripts/stage-node.mjs
+          npm test -- \
+            agent-runner/src/backends/codex-runtime/macos-chat.integration.test.ts \
+            agent-runner/src/backends/command-sandbox/macos-command.test.ts \
+            agent-runner/src/backends/ollama/tools.test.ts \
+            agent-runner/src/backends/ollama/files.test.ts \
+            agent-runner/src/backends/api/macos-tools.test.ts
+
+      - name: Verify the private Gemini search sheet and permission gates
+        if: runner.os == 'macOS'
+        run: |
+          cargo test --locked --manifest-path src-tauri/Cargo.toml -p agent-guild -p guild-application private_search
+          sh scripts/check-macos-private-search.sh
+
       # 画面のビルド → agent-runner をまとめる（scripts/stage-runner.mjs）→ アプリとインストーラー
       - name: Build the app and the installer
         run: npm run bundle -- --bundles ${{ matrix.bundles }}

@@ -1,4 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import type { CanUseTool, HookCallback, PreToolUseHookInput } from '@anthropic-ai/claude-agent-sdk';
 import cases from '../../../../contracts/behavior/role-permissions.json' with { type: 'json' };
 import type { Permissions } from '../../protocol.ts';
@@ -9,6 +12,8 @@ import { claudeOptions } from './options.ts';
 import { POST_TOOL } from './post.ts';
 import { isolatedToolOptions, registeredToolsHook, toolsFor } from './tool-policy.ts';
 
+const workspace = realpathSync(mkdtempSync(join(tmpdir(), 'connector-work-')));
+afterAll(() => rmSync(workspace, { recursive: true, force: true }));
 const EXTERNAL = [
   'mcp__claude_ai_Gmail__send_message',
   'mcp__claude_ai_Slack__send_message',
@@ -25,7 +30,7 @@ const request = (permissions: Permissions, options: Record<string, unknown> = {}
   id: 'synthetic',
   backend: 'claude',
   dataRoot: '/',
-  workspace: '/synthetic/work',
+  workspace,
   stateDir: '/synthetic/state',
   readableDirs: [],
   systemPrompt: '',
@@ -59,7 +64,7 @@ describe('登録されていない道具の拒否（実際の連携・SDK query 
       const req = request(permissions);
       for (const policy of [fileAccessPolicy(req), checkedPolicy(req, judge, vi.fn())]) {
         for (const tool of EXTERNAL) expect(await call(policy, tool)).toMatchObject({ behavior: 'deny' });
-        expect(await call(policy, 'Read', { file_path: '/synthetic/work/MEMORY.md' })).toMatchObject({
+        expect(await call(policy, 'Read', { file_path: join(workspace, 'MEMORY.md') })).toMatchObject({
           behavior: 'allow',
         });
         expect(await call(policy, 'Glob', { pattern: '*.md' })).toMatchObject({ behavior: 'allow' });
@@ -96,7 +101,9 @@ describe('登録されていない道具の拒否（実際の連携・SDK query 
       for (const tool of EXTERNAL) expect(await call(sdk.canUseTool!, tool)).toMatchObject({ behavior: 'deny' });
       const hook = sdk.hooks!.PreToolUse![0]!.hooks[0]!;
       expect(await hookCall(hook, EXTERNAL[0]!)).toMatchObject({ hookSpecificOutput: { permissionDecision: 'deny' } });
-      expect(await hookCall(hook, 'Read')).toEqual({});
+      if (process.platform === 'darwin' && !permissions.readFiles)
+        expect(await hookCall(hook, 'Read')).toMatchObject({ hookSpecificOutput: { permissionDecision: 'deny' } });
+      else expect(await hookCall(hook, 'Read')).toEqual({});
       expect(await hookCall(hook, POST_TOOL, 'sdk')).toEqual({});
       expect(sdk.allowedTools).toContain(POST_TOOL);
     }

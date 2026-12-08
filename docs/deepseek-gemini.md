@@ -18,7 +18,9 @@ DeepSeek は固定の `https://api.deepseek.com/chat/completions` に Bearer ヘ
 
 ## 道具と履歴
 
-文章、権限内の `read_file`、`read_skill`、`fetch_url`、途中投稿の `post` を接続する。画像、ネイティブ検索、グラウンディング、書込、コマンド実行、MEMORY.md 更新、画像生成は非対応。モデル自体の能力と、このアダプタが提供する能力は異なる。画像・検索・書込の設定は対応済みとして申告しない。
+文章、権限内の `read_file`、`read_skill`、`fetch_url`、途中投稿の `post` を接続する。Mac は Web 検索を許可すると、既定で Ollama Web Search 用の `search_web` を提供する。[検索先と必要なキー](role-permissions.md#mac-の-web-検索先)
+
+Mac では Seatbelt の起動を確認できた場合に `write_file` と `run_command` も提供する。ファイルの読み取りと書き込みは別々の許可に従い、専用メモにも適用する。Windows・Linux には書き込みとコマンドを提供しない。画像入力・画像生成は非対応。
 
 Dispatcher とアダプタで元の権限を絞り、道具の宣言と実行時の両方で検査する。読取範囲、秘密の場所、リンクの検査と URL の公開アドレス検査は Grok と同じ共通部品を使う。利用可能なスキル本文・資産の読取だけを許す。SKILL.md 本文の読取成功は観測として報告し、本文中の使用申告とは分離する。資産だけの読取は SKILL.md 読込として数えない。
 
@@ -29,6 +31,10 @@ DeepSeek の `reasoning_content` と Gemini の opaque な `thoughtSignature` �
 ストリームの正常終端と完了した引数を確認してから、バッチ全体を検査し逐次実行する。同じ call ID の再利用は拒否する。DeepSeek の `[DONE]` と正常 finish reason、Gemini の STOP と正常なストリーム終了を要求する。打切り・ブロック・不完全な SSE は成功として扱わない。取消は HTTP 受信を中断し、道具の前後とコールバック前に検査して後続の投稿や要求を止める。
 
 実行時間の上限は AI 設定で選べます。既定は制限なしです。その他の上限は10要求、1バッチ20呼出し・合計40呼出し、引数32768文字、1要求/道具結果2 MiB、1応答4 MiB、1 SSE イベント1 Mi文字、出力指定16384トークン。キーは実行ごとに再読込する。モデル処理用の子プロセス・シェルは作らず、資格情報ストアの補助プロセスからも秘密名の環境変数を除外する。
+
+## Mac の本人専用 Google 検索
+
+チャンネルのメンバー一覧で Gemini の目のボタンを押し、専用画面に質問を入力して「Google に送信」を押す。Web 検索の許可と有効な検索先、アプリの環境に `GEMINI_API_KEY` が必要。閉じると質問と結果は破棄される。共有チャンネルの検索先は Ollama Web Search。[表示条件と Mac での検証方法](design/gemini-private-google-search.md)
 
 ## 検証範囲
 

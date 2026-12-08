@@ -3,6 +3,7 @@ import type { ja } from './ja.ts';
 
 export const zhHant: Messages<typeof ja> = {
   notFound: '需要設定 Codex。請在 AI 公會的「設定 → 後端 → Codex」中進行。',
+  needsFileLogin: '此 Mac 使用鑰匙圈登入。隔離聊天需要選擇 API 金鑰驗證，或使用 Codex CLI 設定檔案登入。',
   needsLogin: '要使用 Codex，請使用 ChatGPT 帳戶登入。',
   needsLoginTerminal: '請在終端機中執行 `codex login`，或設定環境變數 OPENAI_API_KEY。',
   loginLabel: '使用 ChatGPT 登入',
@@ -26,6 +27,7 @@ export const zhHant: Messages<typeof ja> = {
   experimental: '{name}（實驗性支援・未經真實 API 驗證）',
   webSearch: '網頁搜尋',
   webAndXSearch: '網頁搜尋・X 搜尋',
+  providerModelMac: '在 macOS 上，網路搜尋使用 Ollama Web Search。使用 API 會產生費用。',
   providerModel: '透過 Codex SDK。不支援{search}。會產生 API 使用費。',
   providerReady: '實驗性支援・未經真實 API 驗證。ready 僅表示已找到 API 金鑰與 CLI，不代表連線成功。',
   providerNeedsKey:

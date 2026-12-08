@@ -35,9 +35,11 @@ export function supportedPermissions(
   permissions: Permissions,
   backend: BackendInfo | undefined,
   legacy = false,
+  options: Readonly<Record<string, unknown>> = {},
 ): Permissions {
   const effective = effectivePermissions(permissions, backend?.capabilities);
   if (!backend) return effective;
+  if (needsSearchProvider(backend, options)) effective.webSearch = false;
   const rules = legacy
     ? backend.permissionRules
     : [...backend.permissionRules, ...(backend.strictPermissionRules ?? [])];
@@ -52,6 +54,18 @@ export function supportedPermissions(
     }
   }
   return effective;
+}
+
+// The previous Mac search menu stored the provider's display name.
+export function migrateSearchProvider(value: unknown): unknown {
+  return value === 'Brave Search' ? 'Ollama Web Search' : value;
+}
+
+function needsSearchProvider(backend: BackendInfo, options: Readonly<Record<string, unknown>>): boolean {
+  const spec = backend.options.find((option) => option.key === 'searchProvider');
+  if (!spec) return false;
+  const selected = options.searchProvider === undefined ? spec.default : migrateSearchProvider(options.searchProvider);
+  return selected !== 'Ollama Web Search';
 }
 
 /** 道具の利用を切り替える設定（BackendInfo.toolsOption）を、利用者が有効にしているか（切り替えのないバックエンドでは false） */
@@ -85,7 +99,7 @@ export function modelPermissions(
   ) {
     return Object.fromEntries(PERMISSION_ORDER.map((key) => [key, false])) as Permissions;
   }
-  return supportedPermissions(permissions, backend, legacy);
+  return supportedPermissions(permissions, backend, legacy, options);
 }
 
 export function missingRequiredPermissions(
@@ -121,10 +135,12 @@ export function unusablePermissions(
   legacy = false,
 ): UnusablePermission[] {
   if (!backend) return [];
-  const withTools = supportedPermissions(permissions, backend, legacy);
+  const withTools = supportedPermissions(permissions, backend, legacy, options);
   const enabled = toolsEnabled(backend, model, options);
   const toolsLabel = backend.options.find((option) => option.key === backend.toolsOption)?.label ?? t('toolsFallback');
   return PERMISSION_ORDER.filter((key) => permissions[key] && (!withTools[key] || !enabled)).map((key) => {
+    if (key === 'webSearch' && enabled && needsSearchProvider(backend, options))
+      return { key, reason: t('unusableSearchProvider') };
     if (withTools[key]) {
       return { key, reason: t('unusableNeedsTools', { tools: t('quote', { text: toolsLabel }) }) };
     }

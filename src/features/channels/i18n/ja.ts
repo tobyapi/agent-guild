@@ -34,6 +34,7 @@ export const ja = {
   aloneTitle: 'このチャンネルにはまだあなただけです',
   aloneText: 'エージェントを追加するか、@ で呼びかけると参加します。',
   addMembers: 'メンバーを追加',
+  privateSearch: 'Google で自分だけ検索',
   editAgent: '{name} を編集',
   removeMember: '{name} をチャンネルから外す',
   pickerHelp: 'あなたは必ず入ります。あとから @ で呼びかけて加えることもできます。',

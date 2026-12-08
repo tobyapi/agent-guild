@@ -26,6 +26,38 @@ fn contains(outer: Permissions, inner: Permissions) -> bool {
 }
 
 #[test]
+fn ollama_search_uses_the_default_or_migrated_destination_only_when_permitted() {
+    #[derive(Deserialize)]
+    struct SearchCase {
+        choice: Option<String>,
+        grant: bool,
+        usable: bool,
+    }
+    #[derive(Deserialize)]
+    struct Fixture {
+        option: guild_domain::backend::OptionSpec,
+        cases: Vec<SearchCase>,
+    }
+    let fixture: Fixture =
+        serde_json::from_str(include_str!("../../../../../contracts/behavior/search-provider.json")).unwrap();
+    let mut info = backend("deepseek");
+    info.options.push(fixture.option);
+    let mut saved = input("worker", "Search");
+    saved.backend_options.insert("searchProvider".into(), "Brave Search".into());
+    let migrated = normalize_agent_input(saved, Some(&info)).unwrap();
+    assert!(!migrated.backend_options.contains_key("searchProvider"));
+    let mut agent = agent("search", "worker", "Search");
+    for case in fixture.cases {
+        agent.permissions.web_search = case.grant;
+        agent.backend_options.clear();
+        if let Some(choice) = case.choice {
+            agent.backend_options.insert("searchProvider".into(), serde_json::Value::from(choice));
+        }
+        assert_eq!(effective_permissions(&agent, Some(&info)).web_search, case.usable);
+    }
+}
+
+#[test]
 fn role_permissions_follow_the_shared_examples() {
     let cases = cases();
     let snapshot: serde_json::Value =

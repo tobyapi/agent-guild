@@ -51,6 +51,7 @@ export const RESULT_VALIDATORS: { readonly [C in CommandName]: Validator } = {
   update_agent: agent,
   delete_agent: nullValue,
   run_autonomous: nullValue,
+  private_search_panel: nullValue,
   open_agent_workspace: nullValue,
   list_skills: arrayOf(skill),
   save_skill: skill,

@@ -1,0 +1,16 @@
+{
+  "title": "使用 Google 私密搜尋",
+  "notice": "只將這個問題傳送給 Google，不會發佈到頻道。API 可能收費。Google 會將問題和輸出保留 30 天。",
+  "question": "問題",
+  "send": "傳送給 Google",
+  "reset": "新問題",
+  "close": "關閉",
+  "loading": "搜尋中…",
+  "denied": "請檢查成員的模型、搜尋權限及搜尋服務設定。",
+  "key": "請為此應用程式設定 GEMINI_API_KEY。",
+  "auth": "請檢查 Google 驗證與帳單設定。",
+  "quota": "Google 配額已用盡。",
+  "network": "無法連線至 Google。",
+  "invalid": "無法顯示含 Google 搜尋的回答。",
+  "length": "請輸入 1 到 32768 個 UTF-8 位元組的問題。"
+}

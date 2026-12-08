@@ -32,8 +32,10 @@ fn reply(ctx: &PromptContext<'_>, job: &JobSpec, sources: &[ConsultSource]) -> S
         "\nこれは {} からの相談です。あなたの返答は自動で相手に届くので、返事のためのメンションは要りません。",
         callers.join("・")
     ));
-    for source in sources {
-        text.push_str(&format!("\n{} の作業場所（読み取りのみ）: {}", source.name, source.path));
+    if ctx.permissions.read_files {
+        for source in sources {
+            text.push_str(&format!("\n{} の作業場所（読み取りのみ）: {}", source.name, source.path));
+        }
     }
     text
 }

@@ -70,8 +70,8 @@ describe('Codex Windows sandbox startup', () => {
     expect(mock.skills).not.toHaveBeenCalled();
   });
 
-  it.each(['linux', 'darwin'] as const)('keeps native sandbox behavior on %s', async (platform) => {
-    vi.spyOn(process, 'platform', 'get').mockReturnValue(platform);
+  it('keeps the SDK sandbox on Linux', async () => {
+    vi.spyOn(process, 'platform', 'get').mockReturnValue('linux');
     await runCodex(runRequest('codex'), runContext(), { ...provider, config: {} });
     expect(mock.prepare).not.toHaveBeenCalled();
     expect(mock.construct.mock.calls[0]?.[0].config).not.toHaveProperty('windows');

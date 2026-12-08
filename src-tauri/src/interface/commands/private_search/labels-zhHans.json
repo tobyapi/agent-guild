@@ -1,0 +1,16 @@
+{
+  "title": "使用 Google 私密搜索",
+  "notice": "只将这个问题发送给 Google，不会发布到频道。API 可能收费。Google 会将问题和输出保留 30 天。",
+  "question": "问题",
+  "send": "发送给 Google",
+  "reset": "新问题",
+  "close": "关闭",
+  "loading": "搜索中…",
+  "denied": "请检查成员的模型、搜索权限和搜索服务设置。",
+  "key": "请为此应用设置 GEMINI_API_KEY。",
+  "auth": "请检查 Google 身份验证和结算设置。",
+  "quota": "Google 配额已用尽。",
+  "network": "无法连接到 Google。",
+  "invalid": "无法显示带 Google 搜索的回答。",
+  "length": "请输入 1 至 32768 个 UTF-8 字节的问题。"
+}

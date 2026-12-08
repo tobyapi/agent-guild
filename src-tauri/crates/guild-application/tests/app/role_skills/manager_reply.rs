@@ -94,7 +94,7 @@ async fn existing_manager_with_only_pre_eli5_links_gets_reply_guidance_after_res
 }
 
 #[tokio::test]
-async fn manager_without_file_tools_receives_reply_guidance_and_only_the_visible_memory_tail() {
+async fn manager_without_file_tools_receives_guidance_and_only_permitted_memory() {
     let app = TestApp::new();
     let manager = app.agent("manager", "進行役");
     let channel = app.channel("相談", &[&manager]);
@@ -106,5 +106,9 @@ async fn manager_without_file_tools_receives_reply_guidance_and_only_the_visible
     assert!(request.skills.is_empty());
     assert_eq!(request.system_prompt.matches(GUIDANCE.trim_end()).count(), 1);
     assert!(!request.system_prompt.contains(earlier));
-    assert!(request.system_prompt.contains(latest));
+    assert_eq!(request.system_prompt.contains(latest), !cfg!(target_os = "macos"));
+    assert_eq!(
+        app.workspace.memory_reads.load(std::sync::atomic::Ordering::Relaxed),
+        usize::from(!cfg!(target_os = "macos"))
+    );
 }

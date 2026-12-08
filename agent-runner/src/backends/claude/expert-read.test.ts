@@ -1,3 +1,4 @@
+import { pretendPlatform } from '../run.test-support.ts';
 import { mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -55,6 +56,8 @@ async function decision(role: string, tool: string, path: string) {
     },
   );
 }
+pretendPlatform('linux');
+
 describe.each(['専門家', 'マネージャー'])('%s の独立した読み取り範囲', (role) => {
   it('相談元以外のファイルを読めて、作業場所内に結果を作れる', async () => {
     expect(await decision(role, 'Read', join(outside, 'source.txt'))).toMatchObject({ behavior: 'allow' });

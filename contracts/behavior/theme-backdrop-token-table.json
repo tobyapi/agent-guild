@@ -998,12 +998,12 @@
     },
     {
       "file": "src/features/channels/components/MemberPanel.tsx",
-      "line": 32,
+      "line": 33,
       "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
     },
     {
       "file": "src/features/channels/components/MemberPanel.tsx",
-      "line": 76,
+      "line": 99,
       "expression": "color={agent.color}"
     },
     {
@@ -17709,7 +17709,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:32",
+          "name": "src/features/channels/components/MemberPanel.tsx:33",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -17719,14 +17719,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 32,
+              "line": 33,
               "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:76",
+          "name": "src/features/channels/components/MemberPanel.tsx:99",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -17736,7 +17736,7 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 76,
+              "line": 99,
               "expression": "color={agent.color}"
             }
           ],
@@ -33868,7 +33868,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:32",
+          "name": "src/features/channels/components/MemberPanel.tsx:33",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -33878,14 +33878,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 32,
+              "line": 33,
               "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:76",
+          "name": "src/features/channels/components/MemberPanel.tsx:99",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -33895,7 +33895,7 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 76,
+              "line": 99,
               "expression": "color={agent.color}"
             }
           ],
@@ -48627,7 +48627,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:32",
+          "name": "src/features/channels/components/MemberPanel.tsx:33",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -48637,14 +48637,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 32,
+              "line": 33,
               "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:76",
+          "name": "src/features/channels/components/MemberPanel.tsx:99",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -48654,7 +48654,7 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 76,
+              "line": 99,
               "expression": "color={agent.color}"
             }
           ],
@@ -63386,7 +63386,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:32",
+          "name": "src/features/channels/components/MemberPanel.tsx:33",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -63396,14 +63396,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 32,
+              "line": 33,
               "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:76",
+          "name": "src/features/channels/components/MemberPanel.tsx:99",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -63413,7 +63413,7 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 76,
+              "line": 99,
               "expression": "color={agent.color}"
             }
           ],
@@ -79545,7 +79545,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:32",
+          "name": "src/features/channels/components/MemberPanel.tsx:33",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -79555,14 +79555,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 32,
+              "line": 33,
               "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:76",
+          "name": "src/features/channels/components/MemberPanel.tsx:99",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -79572,7 +79572,7 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 76,
+              "line": 99,
               "expression": "color={agent.color}"
             }
           ],
@@ -94304,7 +94304,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:32",
+          "name": "src/features/channels/components/MemberPanel.tsx:33",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -94314,14 +94314,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 32,
+              "line": 33,
               "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:76",
+          "name": "src/features/channels/components/MemberPanel.tsx:99",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -94331,7 +94331,7 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 76,
+              "line": 99,
               "expression": "color={agent.color}"
             }
           ],

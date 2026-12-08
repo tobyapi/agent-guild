@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccentMark, HUMAN_ACCENT, openAgentEditor, useActiveAgents, useTemplates } from '@/features/agents';
 import { useProfile } from '@/features/profile';
 import { BackendTag, useAgentActivity, useBackend } from '@/features/runtime';
@@ -10,6 +10,7 @@ import { MEMBER_PANEL_ID } from '../model/ids';
 import { removeChannelMember } from '../store';
 import { AddMembersDialog } from './AddMembersDialog';
 import { t } from '../i18n';
+import { channelsApi } from '../api';
 import styles from './MemberPanel.module.css';
 
 /** 右のメンバーパネル: あなた・先頭のタグごとのエージェント・メンバーの追加 */
@@ -66,6 +67,28 @@ export function MemberPanel({ channel }: { channel: Channel }) {
   );
 }
 
+function PrivateSearchButton({ agentId, channelId }: { agentId: string; channelId: string }) {
+  const opened = useRef(false);
+  useEffect(
+    () => () => {
+      if (opened.current) void channelsApi.privateSearchPanel(agentId, channelId, false).catch(reportError);
+    },
+    [agentId, channelId],
+  );
+  return (
+    <IconButton
+      className={styles.privateSearch}
+      label={t('privateSearch')}
+      onClick={() => {
+        opened.current = true;
+        void channelsApi.privateSearchPanel(agentId, channelId, true).catch(reportError);
+      }}
+    >
+      <Icon name="eye" />
+    </IconButton>
+  );
+}
+
 function MemberRow({ agent, channelId }: { agent: Agent; channelId: string }) {
   const activity = useAgentActivity(agent.id);
   const backend = useBackend(agent.backend);
@@ -98,6 +121,9 @@ function MemberRow({ agent, channelId }: { agent: Agent; channelId: string }) {
           {agent.role && <span className={styles.role}>{agent.role}</span>}
         </span>
       </div>
+      {backend?.id === 'gemini' && /Macintosh/.test(navigator.userAgent) && '__TAURI_INTERNALS__' in window && (
+        <PrivateSearchButton key={channelId} agentId={agent.id} channelId={channelId} />
+      )}
       <div className={styles.rowActions}>
         <IconButton label={t('editAgent', { name: agent.name })} onClick={() => openAgentEditor(agent.id)}>
           <Icon name="edit" />

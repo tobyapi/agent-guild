@@ -63,7 +63,9 @@ describe('コマンドの渡し方（隔離の有無を引数で指定）', () =
 
   it('道具の説明は、作業者が信頼モード（dev）のときだけ通信できる先を書き、ほかは「ネットワークは使えません」', () => {
     const dev = { commandNetwork: 'dev' };
-    expect(commandDescription({ permissions: role('作業者'), options: dev })).toContain('開発用のサイト');
+    expect(commandDescription({ permissions: role('作業者'), options: dev })).toContain(
+      process.platform === 'darwin' ? 'ネットワークは使えません' : '開発用のサイト',
+    );
     expect(commandDescription({ permissions: role('作業者'), options: {} })).toContain('ネットワークは使えません');
     for (const name of ROLES)
       expect(commandDescription({ permissions: role(name), options: dev }), name).toContain('ネットワークは使えません');
@@ -101,7 +103,9 @@ describe.skipIf(!available)('隔離が使える PC での Claude の道具（本
 
   it.each(ALL_ROLES)('%s: Bash は渡さず、隔離の中のコマンドの道具を確認なしで使えるようにする', (name) => {
     const req = request(name);
-    expect(claudeAdapter.info().permissionRules.map((rule) => rule.when)).toEqual(['writeAnywhere']);
+    expect(claudeAdapter.info().permissionRules.map((rule) => rule.when)).toEqual(
+      process.platform === 'darwin' ? ['writeAnywhere', 'readAnywhere'] : ['writeAnywhere'],
+    );
     expect(usablePermissions(req.permissions, claudeAdapter.info(), req.legacyPermissions)).toEqual(req.permissions);
     expect(toolsFor(req.permissions)).not.toContain('Bash');
     const options = claudeOptions(req, run());
@@ -130,35 +134,47 @@ describe.skipIf(!available)('隔離が使える PC での Claude の道具（本
     }
   });
 
-  it('専門家のコマンドは作業フォルダに書け、相談元は読めるだけ、範囲の外と通信は使えない', async () => {
-    const outside = join(root, 'outside');
-    const result = await handleCommand(
-      request('専門家'),
-      [
-        'Set-Content result.txt done; Get-Content result.txt',
-        `Get-Content "${join(root, 'peer', 'artifact.txt')}"`,
-        `try { Get-Content "${join(outside, 'secret.txt')}" -ErrorAction Stop; 'outside read: allowed' } catch { 'outside read: denied' }`,
-        `try { Set-Content "${join(outside, 'x.txt')}" x -ErrorAction Stop; 'outside write: allowed' } catch { 'outside write: denied' }`,
-        `try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('example.com', 443); 'network: allowed' } catch { 'network: blocked' }`,
-      ].join('\n'),
-      new AbortController().signal,
-    );
-    expect(result.isError).toBeUndefined();
-    expect(text(result).split(/\r?\n/).filter(Boolean)).toEqual([
-      '終了コード: 0',
-      'done',
-      'shared artifact',
-      'outside read: denied',
-      'outside write: denied',
-      'network: blocked',
-    ]);
-    expect((await readFile(join(root, 'work', 'result.txt'), 'utf8')).slice(1).trim()).toBe('done');
-    await expect(readFile(join(outside, 'x.txt'))).rejects.toHaveProperty('code', 'ENOENT');
-  }, 60_000);
+  it.skipIf(process.platform !== 'win32')(
+    '専門家のコマンドは作業フォルダに書け、相談元は読めるだけ、範囲の外と通信は使えない',
+    async () => {
+      const outside = join(root, 'outside');
+      const result = await handleCommand(
+        request('専門家'),
+        [
+          'Set-Content result.txt done; Get-Content result.txt',
+          `Get-Content "${join(root, 'peer', 'artifact.txt')}"`,
+          `try { Get-Content "${join(outside, 'secret.txt')}" -ErrorAction Stop; 'outside read: allowed' } catch { 'outside read: denied' }`,
+          `try { Set-Content "${join(outside, 'x.txt')}" x -ErrorAction Stop; 'outside write: allowed' } catch { 'outside write: denied' }`,
+          `try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('example.com', 443); 'network: allowed' } catch { 'network: blocked' }`,
+        ].join('\n'),
+        new AbortController().signal,
+      );
+      expect(result.isError).toBeUndefined();
+      expect(text(result).split(/\r?\n/).filter(Boolean)).toEqual([
+        '終了コード: 0',
+        'done',
+        'shared artifact',
+        'outside read: denied',
+        'outside write: denied',
+        'network: blocked',
+      ]);
+      expect((await readFile(join(root, 'work', 'result.txt'), 'utf8')).slice(1).trim()).toBe('done');
+      await expect(readFile(join(outside, 'x.txt'))).rejects.toHaveProperty('code', 'ENOENT');
+    },
+    60_000,
+  );
 
   it('終了コードをそのまま返し、空のコマンドと動かせなかった場合はエラーとして返す', async () => {
     const signal = new AbortController().signal;
-    expect(text(await handleCommand(request('発案者'), 'cmd.exe /d /c exit 4', signal))).toContain('終了コード: 4');
+    expect(
+      text(
+        await handleCommand(
+          request('発案者'),
+          process.platform === 'darwin' ? 'exit 4' : 'cmd.exe /d /c exit 4',
+          signal,
+        ),
+      ),
+    ).toContain('終了コード: 4');
     expect(await handleCommand(request('発案者'), '  ', signal)).toMatchObject({ isError: true });
     const tooLong = await handleCommand(request('発案者'), 'x'.repeat(9000), signal);
     expect(tooLong).toMatchObject({ isError: true });

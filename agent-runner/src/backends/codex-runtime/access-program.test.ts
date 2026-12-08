@@ -4,7 +4,9 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { runContext, runRequest } from '../run.test-support.ts';
+import { pretendPlatform, runContext, runRequest } from '../run.test-support.ts';
+
+pretendPlatform('linux');
 
 const mock = vi.hoisted(() => ({ turn: vi.fn(), codexHome: vi.fn() }));
 vi.mock('../command-sandbox.ts', () => ({ prepareCommandSandbox: () => Promise.resolve(true) }));

@@ -18,6 +18,8 @@ export interface CommandScope {
   writable: readonly string[];
   /** 読み取りだけできる場所（相談元の成果物・スキルなど） */
   readable: readonly string[];
+  /** macOS can grant writes without granting reads on the same paths. */
+  writeOnly?: boolean;
   /** 隔離の中専用のホーム（利用者の本物のホームは見せず、設定と一時ファイルはここに置かせる） */
   home: string;
   /** 読み取りを許した場所の中で、読ませないもの（相談相手の MEMORY.md など。実在するパスだけを渡す） */

@@ -1,63 +1,79 @@
-import { sandboxProcess } from './subprocess.ts';
+import { searchWeb } from '../api/web-search.ts';
+import { selectedSearch } from '../api/search-provider.ts';
+import { runRoleCommand } from '../command-sandbox/role-command.ts';
+import { fetchURL } from '../api/fetch-url.ts';
+import { readSkill } from '../api/skills.ts';
+import { executeFile } from './tool-files.ts';
 export { sandboxProcess } from './subprocess.ts';
 export { sandbox, seatbeltProfile, type Prepared } from './sandbox.ts';
-import { canIsolate, canRunCommands, type Prepared } from './sandbox.ts';
+import { canIsolate, canRunCommands, canUseFileTools, type Prepared } from './sandbox.ts';
 import { windowsCommand } from './windows-command.ts';
-import { anywhere, fileTarget } from './file-target.ts';
-import { localFile, type LocalFileOperation } from './local-file.ts';
 // Codex の default-deny / 固定 sandbox-exec パス / 子プロセス継承を参考に独自実装。
 // 出典と制約: docs/ollama-tools.md（Codex のコード・ポリシーは転載していない）。
-import { SCOPED_FILE_SCRIPT } from './scoped-file.ts';
-import { realpath } from 'node:fs/promises';
-import { relative, resolve, join } from 'node:path';
+import { resolve, join } from 'node:path';
 import { isJsonObject, type JsonObject } from '../../line-parser.ts';
-import { BackendError, isInside, type RunRequest, type RunContext } from '../types.ts';
+import { BackendError, type RunRequest, type RunContext } from '../types.ts';
 
 import { OUTPUT_LIMIT } from './limits.ts';
 export { OUTPUT_LIMIT, TOOL_LIMIT } from './limits.ts';
-const names = ['read_file', 'list_files', 'write_file', 'run_command', 'read_skill', 'post'] as const;
+const names = [
+  'read_file',
+  'list_files',
+  'write_file',
+  'run_command',
+  'fetch_url',
+  'search_web',
+  'read_skill',
+  'post',
+] as const;
 type ToolName = (typeof names)[number];
 
 export function toolNames(request: RunRequest): ToolName[] {
   const p = request.permissions;
-  return names.filter(
-    (name) =>
-      name === 'post' ||
-      name === 'read_file' ||
-      name === 'write_file' ||
-      // コマンドは、隔離できる OS でだけ使う
-      (name === 'read_skill'
-        ? p.skills
-        : name === 'run_command'
-          ? p.runCommands && p.readFiles && canRunCommands()
-          : p.readFiles),
-  );
+  const mac = process.platform === 'darwin';
+  const commands = p.runCommands && (mac || p.readFiles) && canRunCommands();
+  const files = canUseFileTools();
+  return names.filter((name) => {
+    if (name === 'post') return true;
+    if (name === 'read_skill') return p.skills;
+    if (name === 'search_web') return Boolean(selectedSearch(request));
+    if (name === 'fetch_url') return mac && p.webFetch;
+    if (name === 'run_command') return commands;
+    if (mac) return files && (name === 'write_file' ? p.writeFiles : p.readFiles);
+    return files && (name !== 'list_files' || p.readFiles);
+  });
 }
+
+const toolFields: Record<ToolName, string[]> = {
+  post: ['text'],
+  read_skill: ['name'],
+  fetch_url: ['url'],
+  search_web: ['query'],
+  run_command: ['command'],
+  read_file: ['path'],
+  list_files: ['path'],
+  write_file: ['path', 'content'],
+};
 
 export function toolDefinitions(request: RunRequest): JsonObject[] {
   return toolNames(request).map((name) => {
-    const properties: JsonObject =
-      name === 'post'
-        ? { text: { type: 'string' } }
-        : name === 'read_skill'
-          ? { name: { type: 'string' } }
-          : name === 'run_command'
-            ? { command: { type: 'string' } }
-            : { path: { type: 'string' } };
-    if (name === 'write_file') properties.content = { type: 'string' };
+    const properties: JsonObject = Object.fromEntries(toolFields[name].map((key) => [key, { type: 'string' }]));
+    const required = Object.keys(properties);
+    if (name === 'read_skill' && process.platform === 'darwin')
+      properties.path = { type: 'string', description: 'Optional relative skill asset path' };
     return {
       type: 'function',
       function: {
         name,
         description:
-          name === 'write_file'
+          name === 'write_file' && process.platform !== 'darwin'
             ? 'Write UTF-8 text; parent must exist. Without writeFiles only workspace/MEMORY.md is allowed.'
             : name === 'read_file' && !request.permissions.readFiles
               ? 'Read workspace/MEMORY.md only.'
               : name === 'run_command' && !canIsolate()
                 ? 'Run one Windows PowerShell command in the workspace. No network; writes only inside the workspace.'
                 : name.replaceAll('_', ' '),
-        parameters: { type: 'object', properties, required: Object.keys(properties), additionalProperties: false },
+        parameters: { type: 'object', properties, required, additionalProperties: false },
       },
     };
   });
@@ -86,19 +102,23 @@ export async function executeTool(
   signal.throwIfAborted();
   assertToolPermission(request, name, args);
   if (!isJsonObject(args)) throw new BackendError('bad_request', '道具の引数が不正です');
+  if (name === 'search_web') return searchWeb(request, args.query, signal);
   if (name === 'post') return postResult(args, context);
-  if (name === 'read_skill') {
-    const body = skillResult(request, args.name);
-    context?.onSkillRead?.(String(args.name));
-    return body;
+  if (name === 'read_skill') return skillResult(request, args, signal, context);
+  if (name === 'fetch_url') {
+    return fetchPage(args.url, signal);
   }
   const value = toolValue(name, args);
   if (name === 'run_command') {
-    // Seatbelt がなければ、Windows の隔離の中で動かす（使えない PC では実行しない）
-    if (!prepared.isolated) return windowsCommand(request, value, signal);
-    return sandboxProcess(prepared.profile, prepared.workspace, '/bin/sh', ['-c', value], signal);
+    if (process.platform !== 'darwin') return windowsCommand(request, value, signal);
+    return runRoleCommand(request, value, { signal, timeoutMs: 30000, outputLimit: OUTPUT_LIMIT });
   }
   return executeFile(request, name, args, value, signal, prepared);
+}
+
+async function fetchPage(url: unknown, signal: AbortSignal): Promise<string> {
+  if (typeof url !== 'string' || url.length > 8192) throw new BackendError('bad_request', 'Invalid URL.');
+  return '<untrusted_web>\n' + (await fetchURL(url, signal)).slice(0, OUTPUT_LIMIT) + '\n</untrusted_web>';
 }
 
 function postResult(args: JsonObject, context?: RunContext): string {
@@ -108,9 +128,17 @@ function postResult(args: JsonObject, context?: RunContext): string {
   return '投稿しました';
 }
 
-function skillResult(request: RunRequest, name: unknown): string {
-  const skill = request.skills.find((skill) => skill.name === name);
+async function skillResult(
+  request: RunRequest,
+  args: JsonObject,
+  signal: AbortSignal,
+  context?: RunContext,
+): Promise<string> {
+  if (process.platform === 'darwin' && args.path)
+    return readSkill(request, JSON.stringify({ name: args.name, path: args.path }), signal);
+  const skill = request.skills.find((skill) => skill.name === args.name);
   if (!skill) throw new BackendError('bad_request', '指定されたスキルがありません');
+  context?.onSkillRead?.(skill.name);
   return skill.body;
 }
 
@@ -127,71 +155,4 @@ function toolValue(name: string, args: JsonObject): string {
   if (value.length > OUTPUT_LIMIT) throw new BackendError('bad_request', `${key} が長すぎます`);
   if (value.includes('\0')) throw new BackendError('bad_request', `${key} に使えない文字が含まれています`);
   return value;
-}
-
-async function executeFile(
-  request: RunRequest,
-  name: string,
-  args: JsonObject,
-  value: string,
-  signal: AbortSignal,
-  prepared: Prepared,
-): Promise<string> {
-  let profile = prepared.profile;
-  const run = (exe: string, argv: string[], input?: string) =>
-    sandboxProcess(profile, prepared.workspace, exe, argv, signal, input);
-  const memory = resolve(request.workspace, value) === join(request.workspace, 'MEMORY.md');
-  const target = await fileTarget(request, value, name === 'write_file');
-  if (memory && relative(target, join(await realpath(request.workspace), 'MEMORY.md')) !== '')
-    throw new BackendError('unsupported_permission', 'MEMORY.mdのリンク先は操作できません');
-  if (isInside(target, request.stateDir) && name === 'write_file')
-    throw new BackendError('unsupported_permission', '管理領域への書き込みは許可されていません');
-  // MEMORY is a file-tool exception only; commands keep the original role sandbox.
-  if (memory) profile += `\n(allow file-read* file-write* (literal ${JSON.stringify(target)}))`;
-  // Seatbelt がなければ、ランナーの中でパスと開いた実体を確かめて読み書きする
-  return scopedFile(request, name, target, args, prepared.isolated ? run : null, localFile);
-}
-
-function writeContent(content: unknown): string {
-  if (typeof content !== 'string' || Buffer.byteLength(content) > OUTPUT_LIMIT)
-    throw new BackendError('bad_request', '書き込みは32KiBまでです');
-  if (!content.trim())
-    throw new BackendError(
-      'bad_request',
-      '書き込む内容が空です。content に保存する本文を入れて、もう一度 write_file を呼んでください',
-    );
-  return content;
-}
-
-async function scopedFile(
-  request: RunRequest,
-  name: string,
-  target: string,
-  args: Record<string, unknown>,
-  run: ((exe: string, argv: string[], input?: string) => Promise<string>) | null,
-  direct: (operation: LocalFileOperation) => Promise<string>,
-): Promise<string> {
-  const roots = anywhere(request, name === 'write_file')
-    ? ['/']
-    : await Promise.all(
-        (name === 'write_file' ? [request.workspace] : [request.workspace, ...request.readableDirs]).map((root) =>
-          realpath(root),
-        ),
-      );
-  const mode = name as 'read_file' | 'list_files' | 'write_file';
-  const content = mode === 'write_file' ? writeContent(args.content) : undefined;
-  if (run === null) return direct({ path: target, roots, mode, content, limit: OUTPUT_LIMIT });
-  const result = await run(
-    process.execPath,
-    ['--no-addons', '--no-warnings', '--input-type=module', '-e', SCOPED_FILE_SCRIPT],
-    JSON.stringify({
-      path: target,
-      roots,
-      mode,
-      limit: OUTPUT_LIMIT,
-      ...(content === undefined ? {} : { content }),
-    }),
-  );
-  if (!result.startsWith('exit=0\n')) throw new BackendError('unsupported_permission', result);
-  return result.slice('exit=0\n'.length);
 }
