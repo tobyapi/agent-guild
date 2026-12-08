@@ -1,9 +1,12 @@
 // ビルドマシン固有のライブラリに依存しないよう、Node.js の公式配布物から実行ファイルとライセンスを取り出す。
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+export const BUNDLED_NODE_DIR = fileURLToPath(new URL('../src-tauri/bundled-node', import.meta.url));
 
 // Node.js 22 の公式バイナリは Apple Silicon の macOS 11 でも動く。
 const VERSION = 'v22.23.4';
@@ -27,6 +30,17 @@ export function buildTarget() {
   );
 }
 
+/** ローカルで動かす Node.js の対象。配布ビルド用の TAURI_ENV_TARGET_TRIPLE とは独立している。 */
+export function hostTarget() {
+  const arch = { arm64: 'aarch64', x64: 'x86_64' }[process.arch];
+  const system = { darwin: 'apple-darwin', linux: 'unknown-linux-gnu', win32: 'pc-windows-msvc' }[process.platform];
+  return arch && system ? `${arch}-${system}` : undefined;
+}
+
+export function stagedNodePath(bin, target) {
+  return join(bin, `guild-node-${target}${target.endsWith('-windows-msvc') ? '.exe' : ''}`);
+}
+
 /** 配布元への接続は一時的に失敗することがあるので、間を空けてやり直す */
 async function download(url, attempts = 4) {
   for (let attempt = 1; ; attempt += 1) {
@@ -44,8 +58,7 @@ async function download(url, attempts = 4) {
   }
 }
 
-export async function stageNode(out) {
-  const target = buildTarget();
+export async function stageNode(out, target = buildTarget()) {
   if (!Object.hasOwn(RELEASES, target)) throw new Error(`Node.js の同梱に対応していないビルド対象です: ${target}`);
   const [asset, sha256] = RELEASES[target];
   const filename = `node-${VERSION}-${asset}`;
@@ -66,9 +79,24 @@ export async function stageNode(out) {
     execFileSync('tar', ['-xf', archive, '-C', temp, node, license], { stdio: 'inherit' });
     const bin = join(dirname(out), 'bundled-node');
     mkdirSync(bin, { recursive: true });
-    copyFileSync(join(temp, node), join(bin, `guild-node-${target}${windows ? '.exe' : ''}`));
     copyFileSync(join(temp, license), join(out, 'LICENSE.node.txt'));
+    // 同じディレクトリ内で置き換え、ランナーやテストにコピー途中の実行ファイルを見せない。
+    const pending = mkdtempSync(join(bin, '.stage-'));
+    try {
+      const executable = join(pending, 'node');
+      copyFileSync(join(temp, node), executable);
+      renameSync(executable, stagedNodePath(bin, target));
+    } finally {
+      rmSync(pending, { recursive: true, force: true });
+    }
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const target = hostTarget();
+  if (!target) throw new Error(`Node.js の配置に対応していない環境です: ${process.platform}/${process.arch}`);
+  await stageNode(BUNDLED_NODE_DIR, target);
+  console.log(`Node.js ${VERSION} を配置しました: ${stagedNodePath(BUNDLED_NODE_DIR, target)}`);
 }

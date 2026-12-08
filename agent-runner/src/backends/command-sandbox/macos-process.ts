@@ -9,7 +9,7 @@ export function runSeatbeltProcess(
   executable: string,
   args: string[],
   home: string,
-  options: Pick<SandboxRunOptions, 'signal' | 'timeoutMs' | 'outputLimit'>,
+  options: Pick<SandboxRunOptions, 'signal' | 'timeoutMs' | 'outputLimit'> & { node?: boolean },
   input = '',
 ): Promise<string> {
   const { signal, timeoutMs, outputLimit } = options;
@@ -49,11 +49,19 @@ export function runSeatbeltProcess(
     child.on('error', (error) => {
       failure = error;
     });
-    child.on('close', (code) => {
+    child.on('close', (code, killedBy) => {
       clearTimeout(timer);
       signal.removeEventListener('abort', abort);
+      const text = output.toString('utf8');
       if (failure) reject(failure);
-      else resolveResult(`exit=${code}\n${output.toString('utf8')}`);
+      else if (options.node && killedBy === 'SIGABRT' && /^dyld(?:\[\d+\])?: Library not loaded:/m.test(text))
+        reject(
+          new BackendError(
+            'internal',
+            'Node.js could not load a dynamic library inside macOS Seatbelt. Use official Node.js 22. Run node scripts/stage-node.mjs or set GUILD_NODE to the absolute path to official Node.js 22.',
+          ),
+        );
+      else resolveResult(`exit=${code}\n${text}`);
     });
     child.stdin.end(input);
     if (signal.aborted) abort();

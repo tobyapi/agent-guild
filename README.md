@@ -56,8 +56,11 @@ Building requires Node.js 24, [Rust](https://www.rust-lang.org/) (1.89 or later)
 
 ```bash
 npm install
+node scripts/stage-node.mjs
 npm run app
 ```
+
+The development runner and `npm test` use `GUILD_NODE` when set to an absolute Node executable path, then the official Node.js v22.23.4 installed by `node scripts/stage-node.mjs`. Without either, they warn and use `node` from PATH. On macOS, use an official Node binary so Seatbelt can start the file helper.
 
 On first launch, enter your name, choose your skill folders, and pick a location for your data. You can change these in Settings. The lobby ("ロビー") starts with one worker, ミナト. Set up Codex in Settings → Backends to talk to ミナト.
 

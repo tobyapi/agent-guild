@@ -1,5 +1,6 @@
 //! 起動方法（`Launch`）と追加の引数・環境変数から、子プロセスのコマンドを組み立てる。
 
+use std::io;
 use std::process::Stdio;
 
 use tokio::process::Command;
@@ -15,7 +16,7 @@ const LANGUAGE_ENV: &str = "GUILD_LANGUAGE";
 
 /// stdin・stdout・stderr をすべてパイプにしたコマンド。`Child` が捨てられたら子も止める。
 /// language（いまの言語。空なら渡さない）は環境変数 `GUILD_LANGUAGE` で渡す
-pub(crate) fn command(config: &RunnerConfig, language: &str) -> Command {
+pub(crate) fn command(config: &RunnerConfig, language: &str) -> io::Result<Command> {
     let mut command = match &config.launch {
         Launch::Node { node, script } => {
             let mut command = Command::new(node);
@@ -23,6 +24,9 @@ pub(crate) fn command(config: &RunnerConfig, language: &str) -> Command {
             command
         }
         Launch::Binary { path } => Command::new(path),
+        Launch::InvalidConfig { message } => {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, message.clone()));
+        }
     };
     command
         .args(&config.args)
@@ -37,5 +41,5 @@ pub(crate) fn command(config: &RunnerConfig, language: &str) -> Command {
     }
     #[cfg(windows)]
     command.creation_flags(CREATE_NO_WINDOW);
-    command
+    Ok(command)
 }

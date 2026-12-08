@@ -41,7 +41,7 @@ export async function writeMacFile(
     node,
     ['--no-addons', '--no-warnings', '--input-type=module', '-e', SCOPED_FILE_SCRIPT],
     '/var/empty',
-    { signal, timeoutMs: 30000, outputLimit: 32768 },
+    { signal, timeoutMs: 30000, outputLimit: 32768, node: true },
     JSON.stringify({ path, roots: [path], mode: 'write_file', content, limit: 32768 }),
   );
   if (result !== 'exit=0\nwritten') throw denied();
@@ -61,7 +61,7 @@ export async function readMacFile(request: RunRequest, raw: string, signal: Abor
     node,
     ['--no-addons', '--no-warnings', '--input-type=module', '-e', SCOPED_FILE_SCRIPT],
     '/var/empty',
-    { signal, timeoutMs: 30000, outputLimit: 32768 },
+    { signal, timeoutMs: 30000, outputLimit: 32768, node: true },
     JSON.stringify({ path, roots: [path], mode: 'read_file', limit: 32768 }),
   );
   if (!result.startsWith('exit=0\n')) throw new BackendError('unsupported_permission', 'File read denied.');

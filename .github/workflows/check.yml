@@ -45,5 +45,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Stage the Node.js test runtime
+        run: node scripts/stage-node.mjs
+
       - name: Check
         run: npm run check

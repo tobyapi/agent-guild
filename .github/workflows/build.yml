@@ -58,13 +58,14 @@ jobs:
         env:
           GUILD_REQUIRE_MACOS_SEATBELT: '1'
           GUILD_REQUIRE_MAC_CHAT_CLI: '1'
-        run: >-
-          npx vitest run
-          agent-runner/src/backends/codex-runtime/macos-chat.integration.test.ts
-          agent-runner/src/backends/command-sandbox/macos-command.test.ts
-          agent-runner/src/backends/ollama/tools.test.ts
-          agent-runner/src/backends/ollama/files.test.ts
-          agent-runner/src/backends/api/macos-tools.test.ts
+        run: |
+          node scripts/stage-node.mjs
+          npm test -- \
+            agent-runner/src/backends/codex-runtime/macos-chat.integration.test.ts \
+            agent-runner/src/backends/command-sandbox/macos-command.test.ts \
+            agent-runner/src/backends/ollama/tools.test.ts \
+            agent-runner/src/backends/ollama/files.test.ts \
+            agent-runner/src/backends/api/macos-tools.test.ts
 
       - name: Verify the private Gemini search sheet and permission gates
         if: runner.os == 'macOS'

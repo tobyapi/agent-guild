@@ -15,7 +15,7 @@ export function sandboxProcess(
     executable,
     args,
     workspace,
-    { signal, timeoutMs: 30_000, outputLimit: OUTPUT_LIMIT },
+    { signal, timeoutMs: 30_000, outputLimit: OUTPUT_LIMIT, node: executable === process.execPath },
     input,
   );
 }
