@@ -2,16 +2,96 @@ name: Antigravity authentication smoke check
 
 on:
   workflow_dispatch:
+  schedule:
+    # Every day at 03:17 UTC (12:17 JST).
+    - cron: '17 3 * * *'
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: agy-authentication-smoke-check
   cancel-in-progress: false
 
 jobs:
+  latest_version:
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      is_new: ${{ steps.version_state.outputs.is_new }}
+      version: ${{ steps.current_version.outputs.version }}
+    env:
+      NO_COLOR: '1'
+    steps:
+      - name: Get the current Antigravity CLI version
+        id: current_version
+        shell: bash
+        env:
+          HOME: ${{ runner.temp }}/agy-version-home
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 3 \
+            https://antigravity.google/cli/install.sh \
+            -o "$RUNNER_TEMP/install-agy.sh"
+          bash "$RUNNER_TEMP/install-agy.sh" \
+            --dir "$RUNNER_TEMP/agy-version-bin"
+
+          version=$("$RUNNER_TEMP/agy-version-bin/agy" --version)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.+-][0-9A-Za-z.-]+)?$ ]]; then
+            echo '::error::agy --version did not return a supported version string'
+            exit 1
+          fi
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Look for a check marker for this version
+        id: restore_version_marker
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/agy-checked-version
+          key: agy-authentication-smoke-check-${{ runner.os }}-${{ steps.current_version.outputs.version }}
+
+      - name: Prepare a marker for a new version
+        id: version_state
+        shell: bash
+        env:
+          CACHE_HIT: ${{ steps.restore_version_marker.outputs.cache-hit }}
+          VERSION: ${{ steps.current_version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$CACHE_HIT" == 'true' ]]; then
+            echo 'is_new=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          install -d "$RUNNER_TEMP/agy-checked-version"
+          printf '%s\n' "$VERSION" \
+            > "$RUNNER_TEMP/agy-checked-version/version.txt"
+          echo 'is_new=true' >> "$GITHUB_OUTPUT"
+
+      - name: Mark the new version as checked before the round trip
+        if: ${{ steps.version_state.outputs.is_new == 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/agy-checked-version
+          key: ${{ steps.restore_version_marker.outputs.cache-primary-key }}
+
+      - name: Confirm the new-version marker was saved
+        if: ${{ steps.version_state.outputs.is_new == 'true' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/agy-checked-version
+          key: ${{ steps.restore_version_marker.outputs.cache-primary-key }}
+          lookup-only: true
+          fail-on-cache-miss: true
+
   gemini-api-key:
+    needs: latest_version
+    if: >-
+      ${{ always() &&
+          (github.event_name == 'workflow_dispatch' ||
+           (needs.latest_version.result == 'success' &&
+            needs.latest_version.outputs.is_new == 'true')) }}
     runs-on: macos-latest
     timeout-minutes: 10
     env:
