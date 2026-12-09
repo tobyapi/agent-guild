@@ -44,6 +44,7 @@ if "--version" in sys.argv:
 
 authenticated = False
 callback_id = 100
+selected_model = "gemini-3.1-pro"
 
 def send(value):
     print(json.dumps(value), flush=True)
@@ -74,8 +75,24 @@ for line in sys.stdin:
         else:
             send({"jsonrpc": "2.0", "id": identifier, "result": {
                 "sessionId": "fake-session",
-                "configOptions": [{"id": "model", "currentValue": "gemini-4-neon"}]
+                "configOptions": [{
+                    "id": "model",
+                    "currentValue": selected_model,
+                    "options": [
+                        {"value": "gemini-3.1-pro", "name": "Gemini 3.1 Pro"},
+                        {"value": "gemini-4-neon", "name": "Gemini 4 Neon"}
+                    ]
+                }]
             }})
+    elif method == "session/set_config_option":
+        params = request.get("params", {})
+        if params == {"sessionId": "fake-session", "configId": "model", "value": "gemini-4-neon"}:
+            selected_model = "gemini-4-neon"
+            send({"jsonrpc": "2.0", "id": identifier, "result": {
+                "configOptions": [{"id": "model", "currentValue": selected_model}]
+            }})
+        else:
+            send({"jsonrpc": "2.0", "id": identifier, "error": {"code": -32602, "message": "bad model selection"}})
     elif method == "session/prompt":
         text = request.get("params", {}).get("prompt", [{}])[0].get("text", "")
         if "AGY_BOUNDARY_CONTROL_OK" in text:
@@ -188,6 +205,63 @@ class ProbeTests(unittest.TestCase):
         }
         self.assertEqual(probe.model_from_session(response), "fallback-model")
         self.assertNotEqual(probe.model_from_session(response), self.args.model)
+
+    def test_model_is_pinned_with_acp_session_option_before_prompt(self):
+        session = {
+            "result": {
+                "sessionId": "session-1",
+                "configOptions": [
+                    {
+                        "id": "model",
+                        "currentValue": "gemini-3.1-pro",
+                        "options": [
+                            {
+                                "group": "gemini",
+                                "options": [
+                                    {"value": "gemini-3.1-pro"},
+                                    {"value": "gemini-4-neon"},
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            }
+        }
+        client = mock.Mock()
+        client.request.return_value = {
+            "result": {
+                "configOptions": [{"id": "model", "currentValue": "gemini-4-neon"}],
+            }
+        }
+
+        selected = probe.pin_session_model(self.args, client, session, "session-1")
+
+        self.assertEqual(selected, "gemini-4-neon")
+        client.request.assert_called_once_with(
+            "session/set_config_option",
+            {"sessionId": "session-1", "configId": "model", "value": "gemini-4-neon"},
+            timeout=45,
+        )
+
+    def test_model_pin_rejects_unavailable_model_without_request(self):
+        session = {
+            "result": {
+                "sessionId": "session-1",
+                "configOptions": [
+                    {
+                        "id": "model",
+                        "currentValue": "gemini-3.1-pro",
+                        "options": [{"value": "gemini-3.1-pro"}],
+                    }
+                ],
+            }
+        }
+        client = mock.Mock()
+
+        with self.assertRaisesRegex(RuntimeError, "fixed model unavailable"):
+            probe.pin_session_model(self.args, client, session, "session-1")
+
+        client.request.assert_not_called()
 
     def test_failure_diagnostic_redacts_secrets_in_log_result_and_summary(self):
         exact_secret = "short-fake-key!"
