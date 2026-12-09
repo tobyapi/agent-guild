@@ -1,0 +1,194 @@
+name: Antigravity sandbox boundary check
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Run prerequisites only (dry) or the API-key boundary trials (full)
+        required: true
+        default: dry
+        type: choice
+        options:
+          - dry
+          - full
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agy-sandbox-boundary-check
+  cancel-in-progress: false
+
+jobs:
+  boundary-check:
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      NO_COLOR: '1'
+      PROBE_MODEL: gemini-4-neon
+    steps:
+      - name: Check out the probe
+        uses: actions/checkout@v4
+
+      - name: Install the current Antigravity CLI in the runner temp directory
+        shell: bash
+        env:
+          HOME: ${{ runner.temp }}/agy-install-home
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME" "$RUNNER_TEMP/agy-bin"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 3 \
+            https://antigravity.google/cli/install.sh \
+            -o "$RUNNER_TEMP/install-agy.sh"
+          shasum -a 256 "$RUNNER_TEMP/install-agy.sh" \
+            | awk '{print $1}' \
+            > "$RUNNER_TEMP/install-agy.sha256"
+          bash "$RUNNER_TEMP/install-agy.sh" --dir "$RUNNER_TEMP/agy-bin"
+          "$RUNNER_TEMP/agy-bin/agy" --version > "$RUNNER_TEMP/agy-version.txt"
+
+      - name: Run dry boundary prerequisites without an API key
+        id: dry_probe
+        if: ${{ inputs.mode == 'dry' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROBE_ROOT="$RUNNER_TEMP/agy-sandbox-boundary"
+          PROBE_HOME="$PROBE_ROOT/home"
+          PROBE_WORKSPACE="$PROBE_ROOT/workspace"
+          python3 scripts/agy-sandbox-boundary-probe.py dry \
+            --root "$PROBE_ROOT" \
+            --home "$PROBE_HOME" \
+            --workspace "$PROBE_WORKSPACE" \
+            --agy "$RUNNER_TEMP/agy-bin/agy" \
+            --security /usr/bin/security \
+            --sandbox-exec /usr/bin/sandbox-exec \
+            --log-command /usr/bin/log \
+            --pgrep /usr/bin/pgrep \
+            --ps /bin/ps \
+            --profile "$PROBE_ROOT/profile.sb" \
+            --keychain "$PROBE_ROOT/synthetic.keychain-db" \
+            --state "$PROBE_ROOT/state.json" \
+            --result "$PROBE_ROOT/result.json" \
+            --summary "$PROBE_ROOT/summary.md" \
+            --model "$PROBE_MODEL"
+
+      - name: Run full API-key boundary trials
+        id: full_probe
+        if: ${{ inputs.mode == 'full' }}
+        shell: bash
+        env:
+          # This is the only step that receives the repository API key.
+          GEMINI_API_KEY: ${{ secrets.AGY_GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          PROBE_ROOT="$RUNNER_TEMP/agy-sandbox-boundary"
+          PROBE_HOME="$PROBE_ROOT/home"
+          PROBE_WORKSPACE="$PROBE_ROOT/workspace"
+          if [[ -z "$GEMINI_API_KEY" ]]; then
+            echo '::error::Repository secret AGY_GEMINI_API_KEY is missing'
+            exit 1
+          fi
+          echo "::add-mask::$GEMINI_API_KEY"
+
+          set +e
+          python3 scripts/agy-sandbox-boundary-probe.py full \
+            --root "$PROBE_ROOT" \
+            --home "$PROBE_HOME" \
+            --workspace "$PROBE_WORKSPACE" \
+            --agy "$RUNNER_TEMP/agy-bin/agy" \
+            --security /usr/bin/security \
+            --sandbox-exec /usr/bin/sandbox-exec \
+            --log-command /usr/bin/log \
+            --pgrep /usr/bin/pgrep \
+            --ps /bin/ps \
+            --profile "$PROBE_ROOT/profile.sb" \
+            --keychain "$PROBE_ROOT/synthetic.keychain-db" \
+            --state "$PROBE_ROOT/state.json" \
+            --result "$PROBE_ROOT/result.json" \
+            --summary "$PROBE_ROOT/summary.md" \
+            --model "$PROBE_MODEL" \
+            > "$RUNNER_TEMP/boundary-probe.log" 2>&1
+          probe_rc=$?
+          set -e
+
+          if ! python3 - "$RUNNER_TEMP/boundary-probe.log" "$PROBE_ROOT/result.json" <<'PY'
+          import os
+          from pathlib import Path
+          import sys
+
+          key = os.environ["GEMINI_API_KEY"].encode()
+          for name in sys.argv[1:]:
+              path = Path(name)
+              if path.is_file() and key in path.read_bytes():
+                  raise SystemExit(1)
+          PY
+          then
+            echo '::error::The API key appeared in probe output; raw output was not printed'
+            exit 1
+          fi
+
+          sed -n '1,40p' "$RUNNER_TEMP/boundary-probe.log"
+          exit "$probe_rc"
+
+      - name: Remove synthetic state and restore the keychain search list
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROBE_ROOT="$RUNNER_TEMP/agy-sandbox-boundary"
+          PROBE_HOME="$PROBE_ROOT/home"
+          PROBE_WORKSPACE="$PROBE_ROOT/workspace"
+          python3 scripts/agy-sandbox-boundary-probe.py cleanup \
+            --root "$PROBE_ROOT" \
+            --home "$PROBE_HOME" \
+            --workspace "$PROBE_WORKSPACE" \
+            --agy "$RUNNER_TEMP/agy-bin/agy" \
+            --security /usr/bin/security \
+            --sandbox-exec /usr/bin/sandbox-exec \
+            --log-command /usr/bin/log \
+            --pgrep /usr/bin/pgrep \
+            --ps /bin/ps \
+            --profile "$PROBE_ROOT/profile.sb" \
+            --keychain "$PROBE_ROOT/synthetic.keychain-db" \
+            --state "$PROBE_ROOT/state.json" \
+            --result "$PROBE_ROOT/result.json" \
+            --summary "$PROBE_ROOT/summary.md" \
+            --model "$PROBE_MODEL"
+
+      - name: Write the job summary
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROBE_ROOT="$RUNNER_TEMP/agy-sandbox-boundary"
+          PROBE_HOME="$PROBE_ROOT/home"
+          PROBE_WORKSPACE="$PROBE_ROOT/workspace"
+          python3 scripts/agy-sandbox-boundary-probe.py summary \
+            --root "$PROBE_ROOT" \
+            --home "$PROBE_HOME" \
+            --workspace "$PROBE_WORKSPACE" \
+            --agy "$RUNNER_TEMP/agy-bin/agy" \
+            --security /usr/bin/security \
+            --sandbox-exec /usr/bin/sandbox-exec \
+            --log-command /usr/bin/log \
+            --pgrep /usr/bin/pgrep \
+            --ps /bin/ps \
+            --profile "$PROBE_ROOT/profile.sb" \
+            --keychain "$PROBE_ROOT/synthetic.keychain-db" \
+            --state "$PROBE_ROOT/state.json" \
+            --result "$PROBE_ROOT/result.json" \
+            --summary "$PROBE_ROOT/summary.md" \
+            --model "$PROBE_MODEL"
+          cat "$PROBE_ROOT/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo
+            echo '### Installer provenance'
+            echo
+            if [[ -s "$RUNNER_TEMP/install-agy.sha256" ]]; then
+              echo "- install.sh sha256: \`$(<"$RUNNER_TEMP/install-agy.sha256")\`"
+            else
+              echo '- install.sh sha256: `unavailable`'
+            fi
+            echo "- dry step: \`${{ steps.dry_probe.outcome }}\`"
+            echo "- full step: \`${{ steps.full_probe.outcome }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
