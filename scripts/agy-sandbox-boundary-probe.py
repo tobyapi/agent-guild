@@ -654,17 +654,63 @@ def run_auth_control(args: argparse.Namespace) -> dict[str, Any]:
         client.close()
 
 
-def model_from_session(response: dict[str, Any]) -> str | None:
+def config_option_from_session(response: dict[str, Any], config_id: str) -> dict[str, Any] | None:
     result = response.get("result", {})
     options = result.get("configOptions", []) if isinstance(result, dict) else []
     return next(
         (
-            option.get("currentValue")
+            option
             for option in options
-            if isinstance(option, dict) and option.get("id") == "model" and isinstance(option.get("currentValue"), str)
+            if isinstance(option, dict) and option.get("id") == config_id
         ),
         None,
     )
+
+
+def model_from_session(response: dict[str, Any]) -> str | None:
+    option = config_option_from_session(response, "model")
+    return option.get("currentValue") if option and isinstance(option.get("currentValue"), str) else None
+
+
+def select_values(option: dict[str, Any] | None) -> set[str]:
+    values: set[str] = set()
+    raw_options = option.get("options", []) if option else []
+    pending = list(raw_options) if isinstance(raw_options, list) else []
+    while pending:
+        item = pending.pop()
+        if not isinstance(item, dict):
+            continue
+        value = item.get("value")
+        if isinstance(value, str):
+            values.add(value)
+        children = item.get("options")
+        if isinstance(children, list):
+            pending.extend(children)
+    return values
+
+
+def pin_session_model(
+    args: argparse.Namespace,
+    client: AcpProcess,
+    session: dict[str, Any],
+    session_id: str,
+) -> str:
+    selected_model = model_from_session(session)
+    if selected_model == args.model:
+        return selected_model
+    if args.model not in select_values(config_option_from_session(session, "model")):
+        raise RuntimeError(f"fixed model unavailable: {args.model!r}")
+    response = client.request(
+        "session/set_config_option",
+        {"sessionId": session_id, "configId": "model", "value": args.model},
+        timeout=45,
+    )
+    if "error" in response:
+        raise RuntimeError("fixed model selection failed")
+    selected_model = model_from_session(response)
+    if selected_model != args.model:
+        raise RuntimeError(f"fixed model mismatch after selection: {selected_model!r}")
+    return selected_model
 
 
 def command_class(update: dict[str, Any]) -> str:
@@ -758,9 +804,11 @@ def run_prompt(
     if "error" in session:
         raise RuntimeError("session/new failed after authentication")
     session_id = session.get("result", {}).get("sessionId")
-    selected_model = model_from_session(session)
-    if not session_id or selected_model != args.model:
-        raise RuntimeError(f"fixed model mismatch: {selected_model!r}")
+    if not isinstance(session_id, str) or not session_id:
+        raise RuntimeError("session/new returned no session ID")
+    # ACP exposes model selection as a session config option; the custom-agent
+    # frontmatter alone does not guarantee the session's current model.
+    selected_model = pin_session_model(args, client, session, session_id)
     trial: dict[str, Any] = {
         "name": name,
         "classification": None,
