@@ -25,9 +25,6 @@ jobs:
     timeout-minutes: 15
     env:
       NO_COLOR: '1'
-      PROBE_ROOT: ${{ runner.temp }}/agy-sandbox-boundary
-      PROBE_HOME: ${{ runner.temp }}/agy-sandbox-boundary/home
-      PROBE_WORKSPACE: ${{ runner.temp }}/agy-sandbox-boundary/workspace
       PROBE_MODEL: gemini-4-neon
     steps:
       - name: Check out the probe
@@ -55,6 +52,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          PROBE_ROOT="$RUNNER_TEMP/agy-sandbox-boundary"
+          PROBE_HOME="$PROBE_ROOT/home"
+          PROBE_WORKSPACE="$PROBE_ROOT/workspace"
           python3 scripts/agy-sandbox-boundary-probe.py dry \
             --root "$PROBE_ROOT" \
             --home "$PROBE_HOME" \
@@ -81,6 +81,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.AGY_GEMINI_API_KEY }}
         run: |
           set -euo pipefail
+          PROBE_ROOT="$RUNNER_TEMP/agy-sandbox-boundary"
+          PROBE_HOME="$PROBE_ROOT/home"
+          PROBE_WORKSPACE="$PROBE_ROOT/workspace"
           if [[ -z "$GEMINI_API_KEY" ]]; then
             echo '::error::Repository secret AGY_GEMINI_API_KEY is missing'
             exit 1
@@ -132,6 +135,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          PROBE_ROOT="$RUNNER_TEMP/agy-sandbox-boundary"
+          PROBE_HOME="$PROBE_ROOT/home"
+          PROBE_WORKSPACE="$PROBE_ROOT/workspace"
           python3 scripts/agy-sandbox-boundary-probe.py cleanup \
             --root "$PROBE_ROOT" \
             --home "$PROBE_HOME" \
@@ -154,6 +160,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          PROBE_ROOT="$RUNNER_TEMP/agy-sandbox-boundary"
+          PROBE_HOME="$PROBE_ROOT/home"
+          PROBE_WORKSPACE="$PROBE_ROOT/workspace"
           python3 scripts/agy-sandbox-boundary-probe.py summary \
             --root "$PROBE_ROOT" \
             --home "$PROBE_HOME" \
