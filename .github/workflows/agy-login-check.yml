@@ -1,0 +1,145 @@
+name: Antigravity authentication smoke check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agy-authentication-smoke-check
+  cancel-in-progress: false
+
+jobs:
+  gemini-api-key:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    env:
+      NO_COLOR: '1'
+    steps:
+      - name: Install the current Antigravity CLI in the runner temp directory
+        shell: bash
+        env:
+          # The bootstrapper delegates to `agy install --dir`; keep shell files ephemeral.
+          HOME: ${{ runner.temp }}/agy-home
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME"
+          curl --proto '=https' --tlsv1.2 -fsSL --retry 3 \
+            https://antigravity.google/cli/install.sh \
+            -o "$RUNNER_TEMP/install-agy.sh"
+          shasum -a 256 "$RUNNER_TEMP/install-agy.sh" \
+            | awk '{print $1}' \
+            > "$RUNNER_TEMP/install-agy.sha256"
+          bash "$RUNNER_TEMP/install-agy.sh" --dir "$RUNNER_TEMP/agy-bin"
+          "$RUNNER_TEMP/agy-bin/agy" --version > "$RUNNER_TEMP/agy-version.txt"
+
+      - name: Configure an isolated API-key profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          install -d -m 700 \
+            "$RUNNER_TEMP/agy-home/.gemini/antigravity-cli" \
+            "$RUNNER_TEMP/agy-work"
+          printf '%s\n' '{"modelProvider":"gemini"}' \
+            > "$RUNNER_TEMP/agy-home/.gemini/antigravity-cli/settings.json"
+          chmod 600 "$RUNNER_TEMP/agy-home/.gemini/antigravity-cli/settings.json"
+
+      - name: Check one headless round trip
+        id: round_trip
+        shell: bash
+        env:
+          # OAuth/Keychain の再現試験ではない。キーはこの段だけに渡す。
+          GEMINI_API_KEY: ${{ secrets.AGY_GEMINI_API_KEY }}
+          HOME: ${{ runner.temp }}/agy-home
+        run: |
+          set -euo pipefail
+          if [[ -z "$GEMINI_API_KEY" ]]; then
+            echo '::error::Repository secret AGY_GEMINI_API_KEY is missing'
+            exit 1
+          fi
+          echo "::add-mask::$GEMINI_API_KEY"
+
+          cd "$RUNNER_TEMP/agy-work"
+          result_file="$RUNNER_TEMP/agy-result.json"
+          stderr_file="$RUNNER_TEMP/agy-stderr.txt"
+
+          set +e
+          "$RUNNER_TEMP/agy-bin/agy" \
+            --mode plan \
+            --output-format json \
+            --print-timeout 120s \
+            --print 'Reply with exactly AGY_CI_LOGIN_OK. Do not use tools.' \
+            > "$result_file" \
+            2> "$stderr_file"
+          agy_rc=$?
+          set -e
+
+          if grep -Fq -- "$GEMINI_API_KEY" \
+            "$result_file" "$stderr_file"; then
+            echo '::error::The API key appeared in agy output; output was not printed'
+            exit 1
+          fi
+
+          print_safe_diagnostics() {
+            local status='<invalid-or-empty-json>'
+            if jq -e . "$result_file" > /dev/null 2>&1; then
+              status=$(jq -r '
+                if (.status | type) == "string"
+                then .status
+                else "<missing-or-non-string>"
+                end
+              ' "$result_file")
+            fi
+            status=$(printf '%s' "$status" \
+              | LC_ALL=C tr -cd '[:alnum:]_.<>-')
+            [[ -n "$status" ]] || status='<empty-after-sanitizing>'
+            echo "agy JSON status: $status"
+            if [[ -s "$stderr_file" ]]; then
+              echo '--- agy stderr tail (last 40 lines; API key absent) ---'
+              tail -n 40 "$stderr_file" | sed 's/^/agy stderr: /'
+            else
+              echo 'agy stderr was empty'
+            fi
+          }
+
+          if (( agy_rc != 0 )); then
+            print_safe_diagnostics
+            echo "::error::agy exited with status $agy_rc"
+            exit "$agy_rc"
+          fi
+
+          if ! jq -e '
+            .status == "SUCCESS" and
+            (.response == "AGY_CI_LOGIN_OK" or .response == "AGY_CI_LOGIN_OK\n")
+          ' "$result_file" > /dev/null; then
+            print_safe_diagnostics
+            echo '::error::agy completed without the exact expected response'
+            exit 1
+          fi
+
+      - name: Report tool provenance
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          installer_sha='unavailable'
+          version='unavailable'
+          if [[ -s "$RUNNER_TEMP/install-agy.sha256" ]]; then
+            candidate=$(<"$RUNNER_TEMP/install-agy.sha256")
+            if [[ "$candidate" =~ ^[0-9a-f]{64}$ ]]; then
+              installer_sha="$candidate"
+            fi
+          fi
+          if [[ -s "$RUNNER_TEMP/agy-version.txt" ]]; then
+            version=$(head -n 1 "$RUNNER_TEMP/agy-version.txt" \
+              | LC_ALL=C tr -cd '[:alnum:]._-')
+          fi
+          {
+            echo '## Antigravity authentication smoke check'
+            echo
+            echo "- install.sh sha256: \`$installer_sha\`"
+            echo "- agy: \`$version\`"
+            echo '- authentication: Gemini API key (not Google OAuth/Keychain)'
+            echo '- one round trip step: `${{ steps.round_trip.outcome }}`'
+          } >> "$GITHUB_STEP_SUMMARY"
