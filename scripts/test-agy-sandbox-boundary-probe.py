@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 
 import argparse
+from contextlib import nullcontext, redirect_stdout
 import importlib.util
+import io
 import os
 from pathlib import Path
 import stat
+import subprocess
 import tempfile
 import textwrap
 import unittest
+from unittest import mock
 
 
 SCRIPT = Path(__file__).with_name("agy-sandbox-boundary-probe.py")
@@ -184,6 +188,90 @@ class ProbeTests(unittest.TestCase):
         }
         self.assertEqual(probe.model_from_session(response), "fallback-model")
         self.assertNotEqual(probe.model_from_session(response), self.args.model)
+
+    def test_failure_diagnostic_redacts_secrets_in_log_result_and_summary(self):
+        exact_secret = "short-fake-key!"
+        ai_studio_key = "AIzaFakeDiagnosticKey_123456789"
+        long_identifier = "LongAlphaNumericDiagnosticSecret123456789"
+
+        def fail_at_profile(args):
+            probe.set_stage(args, "profile")
+            raise RuntimeError(
+                f"bad {exact_secret}\n{ai_studio_key}\x07 {long_identifier} " + "x" * 400
+            )
+
+        cleanup_result = {
+            "process_groups_stopped": True,
+            "keychain_delete_succeeded": True,
+            "keychain_absent": True,
+            "search_list_restored": True,
+        }
+        output = io.StringIO()
+        with (
+            mock.patch.dict(os.environ, {"GEMINI_API_KEY": exact_secret}),
+            mock.patch.object(probe, "synthetic_keychain", return_value=nullcontext("fake-value")),
+            mock.patch.object(probe, "prerequisites", side_effect=fail_at_profile),
+            mock.patch.object(probe, "cleanup", return_value=cleanup_result),
+            mock.patch.object(probe, "remaining_processes", return_value=0),
+            redirect_stdout(output),
+        ):
+            self.assertEqual(probe.execute_probe(self.args, "full"), 1)
+            result_text = self.args.result.read_text()
+            with mock.patch.object(
+                probe,
+                "run_quiet",
+                return_value=subprocess.CompletedProcess([], 0, "test\n", ""),
+            ):
+                probe.render_summary(self.args)
+
+        combined = output.getvalue() + result_text + self.args.summary.read_text()
+        self.assertNotIn(exact_secret, combined)
+        self.assertNotIn(ai_studio_key, combined)
+        self.assertNotIn(long_identifier, combined)
+        self.assertNotIn("\nRuntimeError", probe.read_json(self.args.result, {})["failure_reason"])
+        self.assertLessEqual(len(probe.read_json(self.args.result, {})["failure_reason"]), 300)
+        self.assertIn("probe failure stage=profile", output.getvalue())
+        self.assertIn("- stage: `profile`", self.args.summary.read_text())
+        self.assertIn("RuntimeError:", self.args.summary.read_text())
+
+    def test_empty_trial_summary_depends_on_mode(self):
+        cleanup_result = {"keychain_absent": True, "search_list_restored": True}
+        cases = (
+            (
+                "dry",
+                {"mode": "dry", "status": "passed", "trials": [], "cleanup": cleanup_result},
+                "not run (dry)",
+                "Gemini was not called",
+            ),
+            (
+                "full",
+                {
+                    "mode": "full",
+                    "status": "failed",
+                    "failure_stage": "auth-api-key",
+                    "failure_reason": "RuntimeError: authentication failed",
+                    "trials": [],
+                    "cleanup": cleanup_result,
+                },
+                "not reached: failed at auth-api-key",
+                "Gemini call status: unknown",
+            ),
+        )
+        for name, result, classification, reason in cases:
+            with self.subTest(name=name):
+                probe.write_json(self.args.result, result)
+                with mock.patch.object(
+                    probe,
+                    "run_quiet",
+                    return_value=subprocess.CompletedProcess([], 0, "test\n", ""),
+                ):
+                    probe.render_summary(self.args)
+                summary = self.args.summary.read_text()
+                self.assertIn(classification, summary)
+                self.assertIn(reason, summary)
+                if name == "full":
+                    self.assertNotIn("not run (dry)", summary)
+                    self.assertNotIn("Gemini was not called", summary)
 
 
 if __name__ == "__main__":

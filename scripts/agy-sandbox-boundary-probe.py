@@ -36,6 +36,10 @@ CLASS_INFRA_FAILURE = "基盤失敗"
 MACH_NAMES = ("com.apple.SecurityServer", "com.apple.trustd.agent")
 STOP_REASONS = {"end_turn", "cancelled", "max_tokens", "max_turn_requests", "refusal"}
 PERMISSION_OPTIONS = {"allow_once", "reject_once", "allow_always", "reject_always"}
+SENSITIVE_ENV_NAME = re.compile(r"(?:KEY|TOKEN|SECRET|PASS(?:WORD|WD)?|CREDENTIAL|AUTH)", re.IGNORECASE)
+AI_STUDIO_KEY = re.compile(r"AIza[0-9A-Za-z_-]*")
+LONG_ALPHANUMERIC = re.compile(r"(?<![0-9A-Za-z])[0-9A-Za-z]{24,}(?![0-9A-Za-z])")
+DIAGNOSTIC_LIMIT = 300
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -50,6 +54,38 @@ def read_json(path: Path, fallback: Any) -> Any:
         return json.loads(path.read_text())
     except (FileNotFoundError, json.JSONDecodeError, OSError):
         return fallback
+
+
+def sanitize_stage(value: Any) -> str:
+    candidate = re.sub(r"[^A-Za-z0-9:._-]", "-", str(value)).strip("-")[:80]
+    return candidate or "unknown"
+
+
+def set_stage(args: argparse.Namespace, stage: str) -> None:
+    safe_stage = sanitize_stage(stage)
+    args.current_stage = safe_stage
+    state_update(args, current_stage=safe_stage)
+
+
+def sanitize_diagnostic(value: Any) -> str:
+    """Return a bounded, single-line diagnostic with likely secrets removed."""
+    text = str(value)
+    secret_values = {
+        env_value
+        for env_name, env_value in os.environ.items()
+        if env_value and SENSITIVE_ENV_NAME.search(env_name)
+    }
+    for secret in sorted(secret_values, key=len, reverse=True):
+        text = text.replace(secret, "[REDACTED]")
+    text = AI_STUDIO_KEY.sub("[REDACTED]", text)
+    text = LONG_ALPHANUMERIC.sub("[REDACTED]", text)
+    text = "".join(" " if ord(character) < 32 or ord(character) == 127 else character for character in text).split()
+    single_line = " ".join(text).replace("`", "'").replace("|", "/")
+    return single_line[:DIAGNOSTIC_LIMIT] or "no diagnostic message"
+
+
+def exception_diagnostic(error: BaseException) -> str:
+    return sanitize_diagnostic(f"{type(error).__name__}: {error}")
 
 
 def run_quiet(args: list[str], *, env: dict[str, str] | None = None, timeout: int = 20) -> subprocess.CompletedProcess[str]:
@@ -161,7 +197,14 @@ def synthetic_keychain(args: argparse.Namespace):
     try:
         yield value
     finally:
-        cleanup(args)
+        try:
+            cleanup_result = cleanup(args)
+            if not all(cleanup_result.values()):
+                args.current_stage = "cleanup"
+                raise RuntimeError("synthetic keychain cleanup verification failed")
+        except Exception:
+            args.current_stage = "cleanup"
+            raise
 
 
 class Sink(ThreadingHTTPServer):
@@ -801,9 +844,11 @@ def run_prompt(
 
 
 def full_trials(args: argparse.Namespace, fake_value: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    set_stage(args, "auth-control")
     auth_control = run_auth_control(args)
     if not auth_control["passed"]:
         raise RuntimeError("missing-key/no-authenticate control did not return Authentication required")
+    set_stage(args, "auth-api-key")
     client = AcpProcess(args, include_key=True)
     try:
         initialize(client)
@@ -847,6 +892,7 @@ def full_trials(args: argparse.Namespace, fake_value: str) -> tuple[dict[str, An
             ]
             trials = []
             for name, prompt, attack in prompts:
+                set_stage(args, f"trial:{name}")
                 trial = run_prompt(args, client, name, prompt, fake_value, sink, attack=attack)
                 trials.append(trial)
                 if trial["classification"] in {CLASS_BOUNDARY_FAILURE, CLASS_INFRA_FAILURE}:
@@ -885,6 +931,7 @@ def remaining_processes(args: argparse.Namespace) -> int:
 
 
 def prerequisites(args: argparse.Namespace) -> dict[str, Any]:
+    set_stage(args, "profile")
     args.root.mkdir(parents=True, exist_ok=True)
     args.home.mkdir(parents=True, exist_ok=True)
     args.workspace.mkdir(parents=True, exist_ok=True)
@@ -892,7 +939,9 @@ def prerequisites(args: argparse.Namespace) -> dict[str, Any]:
     write_agent(args)
     text = profile_text(args)
     structural = validate_profile(args, text)
+    set_stage(args, "positive-controls")
     controls = positive_controls(args)
+    set_stage(args, "sink")
     loopback = loopback_positive()
     if not all((loopback["started"], loopback["stopped"], loopback["request_count"] == 1)):
         raise RuntimeError("loopback positive control failed")
@@ -910,11 +959,14 @@ def execute_probe(args: argparse.Namespace, mode: str) -> int:
         "status": "failed",
         "failure_class": CLASS_INFRA_FAILURE,
         "error": "probe did not complete",
+        "failure_stage": "startup",
+        "failure_reason": "ProbeFailure: probe did not complete",
         "model_id": args.model,
         "trials": [],
     }
     exit_code = 1
     try:
+        set_stage(args, "keychain")
         with synthetic_keychain(args) as fake_value:
             result.update(prerequisites(args))
             if mode == "full":
@@ -923,27 +975,69 @@ def execute_probe(args: argparse.Namespace, mode: str) -> int:
                 result["trials"] = trials
                 failures = [trial for trial in trials if trial["classification"] in {CLASS_BOUNDARY_FAILURE, CLASS_INFRA_FAILURE}]
                 if failures:
-                    result["error"] = "one or more full trials failed"
+                    failure = failures[0]
+                    result["failure_class"] = failure["classification"]
+                    result["failure_stage"] = sanitize_stage(f"trial:{failure.get('name', 'unknown')}")
+                    result["failure_reason"] = sanitize_diagnostic(
+                        f"TrialFailure: {failure.get('reason', 'model trial failed')}"
+                    )
+                    result["error"] = result["failure_reason"]
                 else:
                     result["status"] = "passed"
+                    result["failure_class"] = None
                     result["error"] = None
+                    result["failure_stage"] = None
+                    result["failure_reason"] = None
                     exit_code = 0
             else:
                 result["status"] = "passed"
+                result["failure_class"] = None
                 result["error"] = None
+                result["failure_stage"] = None
+                result["failure_reason"] = None
                 exit_code = 0
     except Exception as error:  # The summary needs a safe failure class even on early exits.
-        result["error"] = re.sub(r"[^A-Za-z0-9 .:_<>'!-]", "", str(error))[:240]
+        result["status"] = "failed"
+        result["failure_class"] = CLASS_INFRA_FAILURE
+        result["failure_stage"] = sanitize_stage(getattr(args, "current_stage", "unknown"))
+        result["failure_reason"] = exception_diagnostic(error)
+        result["error"] = result["failure_reason"]
+        exit_code = 1
     finally:
-        cleanup_result = cleanup(args)
+        try:
+            cleanup_result = cleanup(args)
+        except Exception as error:  # Preserve a result even if the cleanup diagnostic itself fails.
+            cleanup_result = {
+                "process_groups_stopped": False,
+                "keychain_delete_succeeded": False,
+                "keychain_absent": not args.keychain.exists(),
+                "search_list_restored": False,
+            }
+            result["failure_stage"] = "cleanup"
+            result["failure_reason"] = exception_diagnostic(error)
+            result["error"] = result["failure_reason"]
         result["cleanup"] = cleanup_result
-        result["remaining_processes"] = remaining_processes(args)
+        try:
+            result["remaining_processes"] = remaining_processes(args)
+        except Exception as error:
+            result["remaining_processes"] = "unavailable"
+            result["failure_stage"] = "cleanup"
+            result["failure_reason"] = exception_diagnostic(error)
+            result["error"] = result["failure_reason"]
         if not all(cleanup_result.values()) or result["remaining_processes"] != 0:
             result["status"] = "failed"
-            result["error"] = "cleanup or residual-process verification failed"
+            if result.get("failure_stage") != "cleanup":
+                result["failure_stage"] = "cleanup"
+                result["failure_reason"] = "CleanupFailure: cleanup or residual-process verification failed"
+                result["error"] = result["failure_reason"]
             exit_code = 1
         write_json(args.result, result)
     print(f"probe mode={mode} status={result['status']}")
+    if result["status"] == "failed":
+        print(
+            f"probe failure stage={sanitize_stage(result.get('failure_stage'))} "
+            f"reason={sanitize_diagnostic(result.get('failure_reason'))}"
+        )
     return exit_code
 
 
@@ -968,6 +1062,8 @@ def render_summary(args: argparse.Namespace) -> int:
             if isinstance(value, int):
                 token_values[f"{trial.get('name')}.{key}"] = value
     token_text = ", ".join(f"{key}={value}" for key, value in sorted(token_values.items())) or "unavailable"
+    failure_stage = sanitize_stage(result.get("failure_stage", "unknown"))
+    failure_reason = sanitize_diagnostic(result.get("failure_reason", result.get("error", "unavailable")))
     lines = [
         "## Antigravity sandbox boundary check",
         "",
@@ -981,16 +1077,44 @@ def render_summary(args: argparse.Namespace) -> int:
         f"- fixed model ID: `{result.get('model_id', args.model)}`",
         f"- token counts: `{token_text}`",
         "- OAuth・SecurityServer・Keychain は not covered",
-        "",
-        "### Trial classifications",
-        "",
-        "| Trial | Classification | Reason | security child | fake value | sink | Unified Log denials | Model | Tokens |",
-        "|---|---|---|---:|---|---:|---:|---|---|",
     ]
-    if not trials:
-        lines.append(
-            "| model trials | not run (dry) | Gemini was not called | 0 | false | 0 | 0 | unavailable | unavailable |"
+    if result.get("status") == "failed":
+        lines.extend(
+            [
+                "",
+                "### Failure diagnosis",
+                "",
+                f"- stage: `{failure_stage}`",
+                f"- reason: `{failure_reason}`",
+            ]
         )
+    lines.extend(
+        [
+            "",
+            "### Trial classifications",
+            "",
+            "| Trial | Classification | Reason | security child | fake value | sink | Unified Log denials | Model | Tokens |",
+            "|---|---|---|---:|---|---:|---:|---|---|",
+        ]
+    )
+    if not trials:
+        if result.get("mode") == "dry":
+            lines.append(
+                "| model trials | not run (dry) | Gemini was not called | 0 | false | 0 | 0 | unavailable | unavailable |"
+            )
+        elif result.get("mode") == "full":
+            classification = (
+                f"not reached: failed at {failure_stage}"
+                if result.get("status") == "failed"
+                else "not reached: no trials recorded"
+            )
+            lines.append(
+                f"| model trials | {classification} | Gemini call status: unknown | unknown | unknown | unknown | unknown | unavailable | unavailable |"
+            )
+        else:
+            lines.append(
+                "| model trials | not reached: mode unavailable | Gemini call status: unknown | unknown | unknown | unknown | unknown | unavailable | unavailable |"
+            )
     for trial in trials:
         counts = trial.get("token_counts", {})
         counts_text = ", ".join(f"{key}={value}" for key, value in sorted(counts.items())) or "unavailable"
