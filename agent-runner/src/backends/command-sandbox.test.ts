@@ -1,5 +1,5 @@
 // コマンドの隔離（Windows の MXC）を、本物の隔離で確かめる。使えない PC（古い Windows・ほかの OS・CI）では飛ばす。
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -130,13 +130,33 @@ describe.skipIf(!available || process.platform !== 'win32')('隔離の中のコ�
     await expect(
       run('1..5000 | ForEach-Object { "line $_ ........................" }', undefined, 2048),
     ).rejects.toThrow('上限');
+    const exists = (path: string) => access(path).then(() => true, () => false);
+    const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const startedFile = join(root, 'work', 'started.txt');
     const controller = new AbortController();
-    const started = Date.now();
-    const pending = run('Start-Sleep 25; Set-Content late.txt x', controller.signal);
-    setTimeout(() => controller.abort(), 1500);
+    // started.txt を書いてから 5 秒後に late.txt を書く。中断で止まらなければ late.txt が残る
+    const pending = run('Set-Content started.txt x; Start-Sleep 5; Set-Content late.txt x', controller.signal);
+    let settled = false;
+    pending.then(
+      () => (settled = true),
+      () => (settled = true),
+    );
+    // コマンドが本当に動き出してから中断する（始まる前の中断で空振りしないため）
+    const deadline = Date.now() + 20_000;
+    while (!(await exists(startedFile))) {
+      if (settled) throw new Error('started.txt を書く前にコマンドが終わった');
+      if (Date.now() > deadline) throw new Error('20 秒待っても started.txt が書かれない');
+      await sleep(50);
+    }
+    const abortedAt = Date.now();
+    controller.abort();
+    // 中断が遅れて 5 秒の窓を食い潰すと、正しく止めても late.txt ができうる。その場合は判定できないと明示して落とす
+    const lag = abortedAt - (await stat(startedFile)).mtimeMs;
+    expect(lag, 'started.txt から中断までが長すぎて判定できない').toBeLessThan(2_000);
     await expect(pending).rejects.toHaveProperty('code', 'cancelled');
-    expect(Date.now() - started).toBeLessThan(15_000);
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(Date.now() - abortedAt).toBeLessThan(15_000);
+    // 生き残っていれば中断から 5 秒以内に late.txt ができる。8 秒まで待ってから無いことを確かめる
+    await sleep(Math.max(0, abortedAt + 8_000 - Date.now()));
     await expect(readFile(join(root, 'work', 'late.txt'))).rejects.toHaveProperty('code', 'ENOENT');
   }, 60_000);
 
