@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { applyLanguage, currentLanguage } from '@/shared/i18n';
 import type { Agent } from '@/shared/types/domain';
 import { activityPhrase, describeActivity, splitVisible } from './activity';
 import { createAuthorResolver } from './authors';
@@ -59,12 +60,46 @@ describe('createAuthorResolver', () => {
     },
     { id: 'sora', name: 'ソラ', avatar: '🛠️', color: '#22b5e1', tags: ['作業者'], backend: 'codex', deletedAt: 1 },
   ] as Agent[];
-  const resolve = createAuthorResolver(agents, { name: 'あなた', avatar: '🙂', color: '#f0ba5f', frame: '' });
+  const me = { name: 'あなた', avatar: '🙂', color: '#f0ba5f', frame: '' };
+  const resolve = createAuthorResolver(agents, me);
 
   it('人間・エージェント・削除済み・不明を見分ける', () => {
     expect(resolve('me')).toMatchObject({ name: 'あなた', tag: null, human: true });
     expect(resolve('hal')).toMatchObject({ name: 'ハル', tag: '作業者', backend: 'claude', deleted: false });
     expect(resolve('sora')).toMatchObject({ name: 'ソラ', tag: null, backend: null, deleted: true });
     expect(resolve('ghost')).toMatchObject({ deleted: true, tag: null });
+  });
+
+  it('同じ resolver 内では発言者 ID ごとに表示を再利用する', () => {
+    const ids = ['me', 'hal', 'sora', 'ghost', 'other'];
+    const views = ids.map(resolve);
+    expect(new Set(views).size).toBe(ids.length);
+    ids.forEach((id, index) => expect(resolve(id)).toBe(views[index]));
+  });
+
+  it('新しい resolver は改名・画像変更・削除を反映し、前の表示を引き継がない', () => {
+    const updated = agents.map((agent) => ({ ...agent, name: '秋', avatar: '🍂', deletedAt: 2 }));
+    const next = createAuthorResolver(updated, { ...me, name: '私' });
+    for (const id of ['me', 'hal', 'sora', 'ghost']) expect(next(id)).not.toBe(resolve(id));
+    expect(next('me').name).toBe('私');
+    expect(next('hal')).toMatchObject({ name: '秋', avatar: '🍂', deleted: true, tag: null, backend: null, frame: '' });
+    expect(resolve('hal').name).toBe('ハル');
+  });
+
+  it('同じ resolver でも言語を切り替えると不明の表示が変わる', () => {
+    const previous = currentLanguage();
+    try {
+      applyLanguage('ja');
+      const ja = resolve('ghost');
+      applyLanguage('en');
+      const en = resolve('ghost');
+      expect(ja.name).toBe('（不明なメンバー）');
+      expect(en.name).toBe('(Unknown member)');
+      expect(resolve('ghost')).toBe(en);
+      applyLanguage('ja');
+      expect(resolve('ghost').name).toBe(ja.name);
+    } finally {
+      applyLanguage(previous);
+    }
   });
 });
