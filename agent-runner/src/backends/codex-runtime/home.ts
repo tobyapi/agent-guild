@@ -3,12 +3,13 @@
 // 実行中に Codex がトークンを更新したら、終わったときに元の auth.json へ書き戻す（ほかの更新があれば上書きしない）。
 
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, open, readFile, rename, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { logError } from '../../log.ts';
+import { AUTH_FILE, markOwner, removeIsolatedHome, startHomeSweeps } from './home-cleanup.ts';
+export { sweepStaleIsolatedHomes } from './home-cleanup.ts';
 
-const AUTH_FILE = 'auth.json';
 /** 書き戻しの間だけ元のホームに置くロックファイル（同じアプリのほかの実行どうしの排他） */
 const LOCK_FILE = 'auth.json.agent-guild.lock';
 const LOCK_ATTEMPTS = 40;
@@ -17,11 +18,6 @@ const LOCK_INTERVAL_MS = 50;
 const STALE_LOCK_MS = 30_000;
 /** 実行ごとの一時ホームの名前の頭（tmpdir の下に mkdtemp で作る） */
 const ISOLATED_HOME_PREFIX = 'agent-guild-codex-';
-/** 一時ホームを消すときの再試行（Node の rm は EBUSY・EPERM などで retryDelay × 回数ずつ待つ。合計およそ 1.5 秒） */
-const CLEANUP_RETRIES = 5;
-const CLEANUP_RETRY_DELAY_MS = 100;
-/** これより古い一時ホームは、消せずに残った前の実行の残りとみなして消す */
-const STALE_HOME_MS = 24 * 60 * 60 * 1000;
 
 export type IsolatedCodexEnvironment = Record<string, string> & { CODEX_HOME: string };
 
@@ -36,13 +32,6 @@ async function readIfExists(path: string): Promise<Buffer | null> {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw error;
   }
-}
-
-/** 写した内容を返す（元が無ければ null）。書き戻すときの比較の基準にする。 */
-async function copyDesktopAuth(sourceHome: string, isolatedHome: string): Promise<Buffer | null> {
-  const auth = await readIfExists(join(sourceHome, AUTH_FILE));
-  if (auth !== null) await writeFile(join(isolatedHome, AUTH_FILE), auth, { mode: 0o600 });
-  return auth;
 }
 
 async function acquireLock(sourceHome: string): Promise<(() => Promise<void>) | null> {
@@ -93,11 +82,7 @@ function refusalReason(refreshed: Buffer, copied: Buffer): string | null {
   return null;
 }
 
-/**
- * 一時ホームの auth.json が写したときから変わっていれば、元へ書き戻す。
- * 元の auth.json が写したときのままのときだけ置き換える（別の実行や Codex 本体の更新を上書きしない）。
- * 置き換えは同じフォルダの一時ファイルからの rename で、途中の状態を読ませない。
- */
+/** コピー後に元が変わっていない場合だけ、更新された auth.json を同じフォルダからの rename で戻す。 */
 async function writeBackRefreshedAuth(sourceHome: string, isolatedHome: string, copied: Buffer): Promise<void> {
   const refreshed = await readIfExists(join(isolatedHome, AUTH_FILE));
   if (refreshed === null || refreshed.equals(copied)) return;
@@ -127,7 +112,21 @@ async function writeBackRefreshedAuth(sourceHome: string, isolatedHome: string, 
   }
 }
 
-/** action の間だけ、利用者の設定から隔離した CODEX_HOME を使う。終わり方にかかわらず残りを消す。 */
+async function registerHome(path: string, needsCopy: boolean): Promise<string | undefined> {
+  try {
+    return await markOwner(path);
+  } catch (error) {
+    if (needsCopy) {
+      // 認証を写す前に中止する。作りかけの空ディレクトリだけ片付ける。
+      await rmdir(path).catch(() => undefined);
+      throw error;
+    }
+    logError('警告: 所有印を作れないため Codex の一時ホームは終了時だけ片付けます: ' + path, error);
+    return undefined;
+  }
+}
+
+/** action の間だけ、利用者の設定から隔離した CODEX_HOME を使い、実行後に片付ける。 */
 export async function withIsolatedCodexHome<T>(
   env: Readonly<Record<string, string>>,
   action: (isolatedEnv: IsolatedCodexEnvironment) => Promise<T>,
@@ -135,13 +134,17 @@ export async function withIsolatedCodexHome<T>(
 ): Promise<T> {
   const sourceHome = configuredCodexHome(env);
   // The dispatcher removes the managed state directory before each run.
-  if (!options.root) sweepOnce();
+  if (!options.root) startHomeSweeps();
+  const desktop = options.desktopAuth !== false && !env.OPENAI_API_KEY?.trim();
+  const auth = desktop ? await readIfExists(join(sourceHome, AUTH_FILE)) : null;
   const isolatedHome = await mkdtemp(join(options.root ?? tmpdir(), ISOLATED_HOME_PREFIX));
+  const ownerKey = options.root ? undefined : await registerHome(isolatedHome, auth !== null);
   let copied: Buffer | null = null;
   try {
-    // API キー方式はファイルの認証を使わない。デスクトップ方式だけ既存のログインを引き継ぐ。
-    if (options.desktopAuth !== false && !env.OPENAI_API_KEY?.trim())
-      copied = await copyDesktopAuth(sourceHome, isolatedHome);
+    if (auth !== null) {
+      await writeFile(join(isolatedHome, AUTH_FILE), auth, { mode: 0o600 });
+      copied = auth;
+    }
     return await action({ ...env, CODEX_HOME: isolatedHome });
   } finally {
     // 失敗した実行でもトークンは更新されていることがあるので、結果にかかわらず書き戻しを試す。
@@ -150,47 +153,7 @@ export async function withIsolatedCodexHome<T>(
         logError('Codex のログイン情報を書き戻せませんでした', error),
       );
     }
-    await removeIsolatedHome(isolatedHome);
+    // 印がなくても自分で作ったホームはここで片付ける。失敗しても印なしのまま点検対象にしない。
+    await removeIsolatedHome(isolatedHome, ownerKey);
   }
-}
-
-/**
- * 一時ホームを消す。Windows では Codex が閉じきる前の sqlite（goals_1.sqlite など）が EBUSY / EPERM で消せないことがある。
- * 少し待って数回試し、それでも消せなければ警告だけ出して続ける（片付けの失敗で実行の結果を失敗にしない）。
- * 残った一時ホームは、次に起動したときの sweepStaleIsolatedHomes で消す。
- */
-async function removeIsolatedHome(isolatedHome: string): Promise<void> {
-  try {
-    await rm(isolatedHome, {
-      recursive: true,
-      force: true,
-      maxRetries: CLEANUP_RETRIES,
-      retryDelay: CLEANUP_RETRY_DELAY_MS,
-    });
-  } catch (error) {
-    logError(`警告: Codex の一時ホームを消せませんでした（次の起動のときに消します）: ${isolatedHome}`, error);
-  }
-}
-
-let sweptStaleHomes = false;
-
-/**
- * 前の実行で消せずに残った一時ホームのうち、十分に古いものを消す。プロセスごとに1回だけ。
- * ほかの実行がまだ使っているものに触れないよう、更新から STALE_HOME_MS たったものだけにする。失敗は無視する。
- */
-export async function sweepStaleIsolatedHomes(root: string = tmpdir(), now: number = Date.now()): Promise<void> {
-  const names = await readdir(root).catch(() => [] as string[]);
-  for (const name of names) {
-    if (!name.startsWith(ISOLATED_HOME_PREFIX)) continue;
-    const path = join(root, name);
-    const info = await stat(path).catch(() => null);
-    if (info === null || !info.isDirectory() || now - info.mtimeMs < STALE_HOME_MS) continue;
-    await rm(path, { recursive: true, force: true }).catch(() => undefined);
-  }
-}
-
-function sweepOnce(): void {
-  if (sweptStaleHomes) return;
-  sweptStaleHomes = true;
-  void sweepStaleIsolatedHomes().catch(() => undefined);
 }
