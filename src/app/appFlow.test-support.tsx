@@ -6,6 +6,10 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import { App } from './App';
 
+// デモ会話の図は jsdom で描けず、実物の読み込みだけで各ファイルの起動が重くなる。
+// 画面操作のテストではソース表示に固定し、描画の成否は MessageBody.test.tsx で確かめる。
+vi.mock('mermaid', () => ({ default: { initialize: vi.fn(), parse: vi.fn().mockResolvedValue(false) } }));
+
 /** 偽のタイマーを ms だけ進め、そのあいだの画面の更新を反映する */
 export const advance = (ms: number) =>
   act(async () => {
