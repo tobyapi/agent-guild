@@ -19,13 +19,36 @@ import styles from './AppShell.module.css';
 import { ChannelMascot } from './ChannelMascot';
 import { AppearanceBackdrop } from './AppearanceBackdrop';
 
+/** 一覧を再描画せず、裏に回った窓のマスコットと作業灯だけをその場で止める。 */
+function watchMotion(shell: HTMLDivElement) {
+  const sync = () => {
+    if (document.visibilityState === 'visible' && document.hasFocus()) {
+      shell.style.removeProperty('--mascot-play-state');
+      shell.style.removeProperty('--animation-lamp');
+    } else {
+      const lamp = getComputedStyle(document.documentElement).getPropertyValue('--animation-lamp');
+      shell.style.setProperty('--mascot-play-state', 'paused');
+      shell.style.setProperty('--animation-lamp', `${lamp} paused`);
+    }
+  };
+  sync();
+  window.addEventListener('focus', sync);
+  window.addEventListener('blur', sync);
+  document.addEventListener('visibilitychange', sync);
+  return () => {
+    window.removeEventListener('focus', sync);
+    window.removeEventListener('blur', sync);
+    document.removeEventListener('visibilitychange', sync);
+  };
+}
+
 /** 骨組み: ［ランナーの帯］の下に サイドバー | チャンネル | メンバー の3列（docs/ui-design.md §5.1） */
 export function AppShell() {
   const channel = useActiveChannel();
   const membersOpen = useMemberPanelOpen();
   useUpdateNotice();
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} ref={watchMotion}>
       <AppearanceBackdrop />
       <RuntimeBanner />
       <div className={styles.columns} data-members={channel && membersOpen ? '' : undefined}>

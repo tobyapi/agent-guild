@@ -2,7 +2,7 @@
   position: absolute;
   inset: 0;
   z-index: var(--z-backdrop);
-  overflow: hidden;
+  visibility: hidden;
   pointer-events: none;
   background-position: center;
   background-size: cover;
@@ -10,7 +10,8 @@
 
 @supports (backdrop-filter: blur(1px)) {
   :global(:root[data-background='active'][data-glass='frosted']) .backdrop {
-    filter: blur(var(--glass-background-blur));
+    /* 全画面のぼかしは AppShell のガラス面だけで行う。 */
+    visibility: visible;
   }
 }
 
