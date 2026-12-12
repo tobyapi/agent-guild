@@ -7,6 +7,7 @@ import { useChannelDelegations } from '../hooks/useChannelDelegations';
 import { useChannelLog } from '../hooks/useChannelLog';
 import { useMessageRenderer } from '../hooks/useMessageRenderer';
 import { useMessageScroll } from '../hooks/useMessageScroll';
+import { isWindowBlur } from '../hooks/windowBlur';
 import { useToday } from '../hooks/useToday';
 import { useQueuedJump } from '../jump';
 import { useChoiceViews } from '../hooks/useChoiceViews';
@@ -153,7 +154,9 @@ function WindowRow({ index, row, seen, liveAfterSeq, setFocus, renderRow }: Wind
       data-row={index}
       aria-live={live ? undefined : 'off'}
       onFocusCapture={() => setFocus(row.key)}
-      onBlurCapture={() => setFocus(undefined)}
+      onBlurCapture={(event) => {
+        if (!isWindowBlur(event.nativeEvent)) setFocus(undefined);
+      }}
     >
       {renderRow(row, live)}
     </div>

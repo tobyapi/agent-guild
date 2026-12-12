@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from 'react';
 import { loadAttachment, type ImageResult } from '../attachmentStore';
+import { isWindowBlur } from './windowBlur';
 
 type Read = (signal: AbortSignal) => Promise<ImageResult | undefined>;
 
@@ -12,7 +13,9 @@ function useNearby<T extends HTMLElement>() {
     let observing = true;
     let outside = false;
     // PageUp で画面外に出たボタンは、次のキーも一覧に届くようフォーカスが外れるまで残す。
-    const onFocusOut = ({ relatedTarget }: FocusEvent) => {
+    const onFocusOut = (event: FocusEvent) => {
+      if (isWindowBlur(event)) return;
+      const { relatedTarget } = event;
       if (relatedTarget instanceof Node && node.contains(relatedTarget)) return;
       if (outside) setNear(false);
     };
