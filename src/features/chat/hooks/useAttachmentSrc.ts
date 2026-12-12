@@ -1,35 +1,79 @@
-import { useEffect, useState } from 'react';
-import { cachedAttachment, loadAttachment } from '../attachmentStore';
+import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from 'react';
+import { loadAttachment, type ImageResult } from '../attachmentStore';
 
-export interface AttachmentSrc {
-  /** 取得できた data URL（取得中・失敗は null） */
-  src: string | null;
-  failed: boolean;
+type Read = (signal: AbortSignal) => Promise<ImageResult | undefined>;
+
+function useNearby<T extends HTMLElement>() {
+  const [near, setNear] = useState(typeof IntersectionObserver === 'undefined');
+  const ref = useCallback((node: T | null) => {
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    // 画面全体を基準にすると、一覧の overflow で先読み用の余白が切れる。
+    const root = node.closest('[role="log"]')?.parentElement ?? null;
+    const observer = new IntersectionObserver((entries) => setNear(entries.at(-1)!.isIntersecting), {
+      root,
+      rootMargin: '256px 0px',
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return { ref, near };
 }
 
-/** 発言に貼られた画像の data URL。取得済みならすぐ返し、なければ取りに行く */
-export function useAttachmentSrc(messageId: string, attachmentId: string): AttachmentSrc {
-  const [state, setState] = useState<AttachmentSrc>(() => ({
-    src: cachedAttachment(attachmentId) ?? null,
-    failed: false,
-  }));
-  const needsLoad = state.src === null && !state.failed;
+export function useImageSrc<T extends HTMLElement>(read: Read, onError?: (error: unknown) => void, revision?: string) {
+  const { ref, near } = useNearby<T>();
+  const [retry, setRetry] = useState(0);
+  const source = useMemo(() => ({ read, revision, retry }), [read, revision, retry]);
+  const [expanded, setExpanded] = useState<typeof source | null>(null);
+  const open = expanded === source;
+  const active = near || open;
+  // 再訪でも前回の解放済み URL を一瞬表示しないように、表示のたびに区別する。
+  const visit = useMemo(() => (active ? { source } : null), [active, source]);
+  const [state, setState] = useState<{ visit: typeof visit; src: string | null; status: ImageResult['status'] }>();
+  const [size, setSize] = useState<{ width: number; height: number }>();
 
   useEffect(() => {
-    if (!needsLoad) return undefined;
-    let alive = true;
-    loadAttachment(messageId, attachmentId).then(
-      (src) => {
-        if (alive) setState({ src, failed: false });
+    if (!visit) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let release: (() => void) | undefined;
+    void visit.source.read(signal).then(
+      (image) => {
+        if (!image) return;
+        if (image.status === 'ok') release = image.release;
+        if (signal.aborted) release?.();
+        else setState({ visit, src: image.status === 'ok' ? image.src : null, status: image.status });
       },
-      () => {
-        if (alive) setState({ src: null, failed: true });
+      (error: unknown) => {
+        if (signal.aborted) return;
+        setState({ visit, src: null, status: 'unsupported' });
+        onError?.(error);
       },
     );
     return () => {
-      alive = false;
+      controller.abort();
+      release?.();
     };
-  }, [messageId, attachmentId, needsLoad]);
+  }, [visit, onError]);
 
-  return state;
+  const current = state?.visit === visit ? state : undefined;
+  return {
+    ref,
+    src: current?.src ?? null,
+    status: current?.status,
+    open,
+    expand: () => setExpanded(source),
+    close: () => setExpanded(null),
+    retry: () => setRetry((count) => count + 1),
+    // 画面外で画像を外しても行の高さや折り返しを保つ。
+    size,
+    measure: ({ currentTarget: { width, height } }: SyntheticEvent<HTMLImageElement>) => setSize({ width, height }),
+  };
+}
+
+export function useAttachmentSrc(messageId: string, attachmentId: string) {
+  const read = useCallback(
+    (signal: AbortSignal) => loadAttachment(messageId, attachmentId, signal),
+    [messageId, attachmentId],
+  );
+  return useImageSrc<HTMLButtonElement>(read);
 }

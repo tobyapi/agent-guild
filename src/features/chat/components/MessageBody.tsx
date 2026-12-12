@@ -69,7 +69,7 @@ export function MessageBody({ content, render, agentId = null }: MessageBodyProp
       {localImages.length > 0 && (
         <div className={styles.localImages}>
           {localImages.map((image) => (
-            <LocalImageView key={image.path} image={image} agentId={agentId} />
+            <LocalImageView key={image.path} image={image} agentId={agentId} revision={content} />
           ))}
         </div>
       )}

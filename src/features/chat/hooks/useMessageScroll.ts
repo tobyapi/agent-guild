@@ -47,12 +47,13 @@ function ownMessage(last: Message | undefined, seen: number) {
 }
 
 function resized(before: Layout | null, current: Layout) {
-  return (
-    !before ||
-    before.rows !== current.rows ||
-    before.viewport !== current.viewport ||
-    before.offsets.at(-1) !== current.offsets.at(-1)
-  );
+  if (!before || before.rows !== current.rows || before.viewport !== current.viewport) return true;
+  return before.offsets.at(-1) !== current.offsets.at(-1);
+}
+
+function followBottom(scroller: HTMLElement) {
+  scroller.scrollTop = scroller.scrollHeight;
+  return scroller.scrollTop;
 }
 
 function nextRange({ rows, offsets, viewport }: Layout, y: number, current: Range | undefined) {
@@ -123,6 +124,7 @@ function createLayout() {
 /** チャンネルごとに実測値を持つ。末尾・自分の新着では追従し、遡り時は読んでいた位置を保つ。 */
 export function useMessageScroll({ scrollerRef, contentRef, rows, messages, canLoadOlder, onLoadOlder }: Options) {
   const stick = useRef(true);
+  const autoBottom = useRef<number | null>(null);
   const anchor = useRef<{ firstId: string | undefined; fromBottom: number } | null>(null);
   const lastSeen = useRef(0);
   const last = messages.at(-1);
@@ -134,15 +136,15 @@ export function useMessageScroll({ scrollerRef, contentRef, rows, messages, canL
   const [measure] = useState(createLayout);
   function update(y: number) {
     const next = layout.current && nextRange(layout.current, y, range);
-    if (next && (next.first !== range?.first || next.count !== range?.count)) {
-      setRange(next);
-    }
+    if (next && (next.first !== range?.first || next.count !== range?.count)) setRange(next);
   }
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     const content = contentRef.current;
     if (!scroller || !content) return;
     const sync = () => {
+      // 高さの縮小でブラウザが scrollTop を丸める前の座標を基準にする。
+      const top = scroller.scrollTop;
       const before = layout.current;
       const current = measure(rows, content, scroller);
       preserveHeight(content, scroller);
@@ -155,15 +157,15 @@ export function useMessageScroll({ scrollerRef, contentRef, rows, messages, canL
         anchor.current = null;
       } else if (own) {
         cancelJump(scroller);
-        scroller.scrollTop = scroller.scrollHeight;
+        autoBottom.current = followBottom(scroller);
       } else if (isJumping(scroller)) {
         // 移動中に scrollTop を書くと滑らかなスクロールが中断される。
         return update(scroller.scrollTop);
       } else if (stick.current) {
-        if (resized(before, current)) scroller.scrollTop = scroller.scrollHeight;
+        if (resized(before, current)) autoBottom.current = followBottom(scroller);
       } else if (before) {
-        const shift = correction(before, current, scroller.scrollTop);
-        if (shift) scroller.scrollTop += shift;
+        const shift = correction(before, current, top);
+        if (shift) scroller.scrollTop = top + shift;
       }
       update(scroller.scrollTop);
     };
@@ -183,7 +185,11 @@ export function useMessageScroll({ scrollerRef, contentRef, rows, messages, canL
   function onScroll() {
     const scroller = scrollerRef.current;
     if (!scroller) return;
-    const bottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < STICK_PX;
+    // 自動移動の通知までに後着画像が伸びても、手動の遡りと取り違えない。
+    const bottom =
+      autoBottom.current === scroller.scrollTop ||
+      scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < STICK_PX;
+    autoBottom.current = null;
     stick.current = bottom;
     setAtBottom(bottom);
     if (bottom) setSeenSeq(lastSeq);

@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback } from 'react';
 import { Dialog, Icon, reportError } from '@/shared/ui';
-import { chatApi, type LocalImage } from '../api';
+import { chatApi } from '../api';
+import { loadLocalImage } from '../attachmentStore';
+import { useImageSrc } from '../hooks/useAttachmentSrc';
 import type { LocalImagePath } from '../model/localImagePaths';
 import { t } from '../i18n';
 import styles from './LocalImageView.module.css';
@@ -8,6 +10,7 @@ import styles from './LocalImageView.module.css';
 export interface LocalImageViewProps {
   image: LocalImagePath;
   agentId: string | null;
+  revision?: string;
 }
 
 function pathName(path: string): string {
@@ -15,30 +18,13 @@ function pathName(path: string): string {
 }
 
 /** 本文に書かれたローカル画像。パスの札、検査結果、サムネイルを一組で表示する。 */
-export function LocalImageView({ image, agentId }: LocalImageViewProps) {
-  const [result, setResult] = useState<LocalImage | null>(null);
-  const [open, setOpen] = useState(false);
+export function LocalImageView({ image, agentId, revision }: LocalImageViewProps) {
+  const read = useCallback((signal: AbortSignal) => loadLocalImage(image.path, agentId, signal), [image.path, agentId]);
+  const view = useImageSrc<HTMLDivElement>(read, reportError, revision);
+  const { src, status, open, ref } = view;
   const label = image.alt || pathName(image.path);
-  const src = useMemo(() => (result?.status === 'ok' ? `data:${result.mime};base64,${result.base64}` : null), [result]);
-
-  useEffect(() => {
-    let active = true;
-    void chatApi
-      .localImage(image.path, agentId)
-      .then((next) => {
-        if (active) setResult(next);
-      })
-      .catch((error: unknown) => {
-        if (active) setResult({ status: 'unsupported' });
-        reportError(error);
-      });
-    return () => {
-      active = false;
-    };
-  }, [image.path, agentId]);
-
   return (
-    <div className={styles.item}>
+    <div ref={ref} className={styles.item}>
       <button
         type="button"
         className={styles.path}
@@ -48,22 +34,29 @@ export function LocalImageView({ image, agentId }: LocalImageViewProps) {
         <Icon name="image" className={styles.icon} />
         <span>{image.path}</span>
       </button>
-      {result === null && <span className={styles.status}>{t('localImageLoading')}</span>}
-      {result?.status === 'notFound' && <span className={styles.status}>{t('localImageNotFound')}</span>}
-      {result?.status === 'unsupported' && <span className={styles.status}>{t('localImageUnsupported')}</span>}
+      {!status && <span className={styles.status}>{t('localImageLoading')}</span>}
+      {status && status !== 'ok' && (
+        <button type="button" className={styles.status} onClick={view.retry}>
+          <span>{status === 'notFound' ? t('localImageNotFound') : t('localImageUnsupported')}</span> ·{' '}
+          {t('queueRetry')}
+        </button>
+      )}
+      {!status && view.size && (
+        <span className={styles.thumb} aria-hidden="true" style={{ height: view.size.height + 2 }} />
+      )}
       {src && (
         <button
           type="button"
           className={styles.thumb}
-          onClick={() => setOpen(true)}
+          onClick={view.expand}
           aria-label={t('viewLarger', { name: label })}
           title={label}
         >
-          <img src={src} alt={label} className={styles.image} />
+          <img src={src} alt={label} className={styles.image} onLoad={view.measure} />
         </button>
       )}
       {open && src && (
-        <Dialog title={label} onClose={() => setOpen(false)} size="lg">
+        <Dialog title={label} onClose={view.close} size="lg">
           <img src={src} alt={label} className={styles.full} />
         </Dialog>
       )}
