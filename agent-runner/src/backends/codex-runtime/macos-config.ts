@@ -10,12 +10,16 @@ import { CODEX_EFFORTS, parseModels } from './models.ts';
 export const incompatible = () =>
   new BackendError(
     'unsupported_permission',
-    'Mac permission isolation requires verified Codex CLI 0.167.0 or 0.172.0.',
+    'Mac permission isolation requires verified Codex CLI 0.167.0, 0.172.0, or 0.177.0 or later.',
   );
 
 const VERIFIED_VERSIONS = new Set(['0.167.0', '0.172.0']);
+/** 0.177.0 以降は、正式版（プレリリースを除く）ならどの版も受け付ける。 */
+const FLOATING_FROM_MINOR = 177;
 export function verifiedVersion(version: string): boolean {
-  return VERIFIED_VERSIONS.has(version);
+  if (VERIFIED_VERSIONS.has(version)) return true;
+  const match = /^(\d+)\.(\d+)\.\d+$/.exec(version);
+  return match !== null && (Number(match[1]) > 0 || Number(match[2]) >= FLOATING_FROM_MINOR);
 }
 
 export async function macCliAvailable(executable: string): Promise<boolean> {
