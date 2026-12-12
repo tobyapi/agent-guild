@@ -9,12 +9,18 @@ function useNearby<T extends HTMLElement>() {
     if (!node || typeof IntersectionObserver === 'undefined') return;
     // 画面全体を基準にすると、一覧の overflow で先読み用の余白が切れる。
     const root = node.closest('[role="log"]')?.parentElement ?? null;
-    const observer = new IntersectionObserver((entries) => setNear(entries.at(-1)!.isIntersecting), {
-      root,
-      rootMargin: '256px 0px',
-    });
+    let observing = true;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (observing) setNear(entries.at(-1)!.isIntersecting);
+      },
+      { root, rootMargin: '256px 0px' },
+    );
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      observing = false;
+      observer.disconnect();
+    };
   }, []);
   return { ref, near };
 }
@@ -57,7 +63,9 @@ export function useImageSrc<T extends HTMLElement>(read: Read, onError?: (error:
 
   const current = state?.visit === visit ? state : undefined;
   return {
-    ref,
+    // 拡大中は監視を止め、Dialog がフォーカスを戻すまで元のボタンを残す。
+    // 閉じて監視を再開すると、復帰先の位置で表示範囲を判定し直す。
+    ref: open ? undefined : ref,
     src: current?.src ?? null,
     status: current?.status,
     open,

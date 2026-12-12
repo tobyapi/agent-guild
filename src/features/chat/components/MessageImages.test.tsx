@@ -104,11 +104,38 @@ it('一覧から離れている間は取得せず、拡大中は画面外でも�
   expect(revoke).not.toHaveBeenCalledWith(src);
   expect(view.container.querySelector('dialog img')?.getAttribute('src')).toBe(src);
   fireEvent(view.container.querySelector('dialog')!, new Event('cancel'));
+  // フォーカスが戻らず、再観測でも画面外だった場合は解放する。
+  await nearby(false);
   expect(revoke).toHaveBeenCalledWith(src);
   await nearby(true);
   expect(screen.getByAltText('first.png').getAttribute('src')).not.toBe(src);
   expect(chatApi.attachment).toHaveBeenCalledTimes(1);
   expect(chatApi.localImage).toHaveBeenCalledTimes(2);
+});
+
+it.each(['添付', 'ローカル'])('拡大中に元の行が画面外へ出ても、Esc で元の画像ボタンに戻る（%s）', async (kind) => {
+  const view = render(kind === '添付' ? attachment('esc') : <LocalImageView image={file} agentId="a" />);
+  await nearby(true);
+  const image = await screen.findByAltText(kind === '添付' ? 'esc.png' : '絵');
+  const thumb = image.closest('button')!;
+  const queued = [...observed.values()][0]!;
+  thumb.focus();
+  fireEvent.click(thumb);
+  const dialog = view.container.querySelector('dialog')!;
+  // jsdom では showModal と Esc による cancel を補う。
+  dialog.querySelector('button')!.focus();
+  act(() => queued(false));
+  await nearby(false);
+  expect(dialog.contains(document.activeElement)).toBe(true);
+  fireEvent(dialog, new Event('cancel', { cancelable: true }));
+  expect(dialog.isConnected).toBe(false);
+  expect(document.activeElement).toBe(thumb);
+  await nearby(true);
+  expect(document.activeElement).toBe(thumb);
+  expect(revoke).not.toHaveBeenCalled();
+  thumb.blur();
+  await nearby(false);
+  expect(revoke).toHaveBeenCalledTimes(1);
 });
 
 it('失敗時は明示的に再試行できる', async () => {
