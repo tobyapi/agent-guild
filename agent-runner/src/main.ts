@@ -2,6 +2,7 @@
 // 開発時は `node agent-runner/src/main.ts`（Node の型ストリップ）で動く。
 
 import packageJson from '../../package.json' with { type: 'json' };
+import { startHomeSweeps } from './backends/codex-runtime/home-cleanup.ts';
 import { createBuiltinRegistry } from './backends/registry.ts';
 import { Dispatcher } from './dispatcher.ts';
 import { LineSplitter, parseLine, serializeEvent } from './line-parser.ts';
@@ -12,6 +13,7 @@ import type { RunnerEvent } from './protocol.ts';
 const EXIT_GRACE_MS = 2000;
 
 redirectConsoleToStderr();
+startHomeSweeps();
 
 function send(event: RunnerEvent): void {
   process.stdout.write(serializeEvent(event));

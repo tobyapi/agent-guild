@@ -3,12 +3,18 @@
 // node:fs/promises の rm だけを差し替え、一時ホーム（agent-guild-codex-）の再帰削除で EBUSY を返す。
 
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readdir, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const fsState = vi.hoisted(() => ({ root: '', busy: false, calls: [] as { path: string; options: unknown }[] }));
+const fsState = vi.hoisted(() => ({
+  root: '',
+  busy: false,
+  authBusy: false,
+  order: [] as string[],
+  calls: [] as { path: string; options: unknown }[],
+}));
 
 vi.mock('node:os', async (original) => {
   const os = await original<typeof import('node:os')>();
@@ -19,7 +25,12 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:fs/promises')>();
   const rm: typeof actual.rm = async (path, options) => {
     const target = String(path);
+    if (basename(target) === 'auth.json') {
+      fsState.order.push(target);
+      if (fsState.authBusy) throw Object.assign(new Error('auth busy'), { code: 'EBUSY' });
+    }
     if (basename(target).startsWith('agent-guild-codex-') && options?.recursive) {
+      fsState.order.push(target);
       fsState.calls.push({ path: target, options });
       if (fsState.busy) {
         throw Object.assign(new Error(`EBUSY: resource busy or locked, unlink '${join(target, 'goals_1.sqlite')}'`), {
@@ -42,6 +53,8 @@ describe('isolated Codex home cleanup', () => {
 
   beforeEach(async () => {
     fsState.busy = false;
+    fsState.authBusy = false;
+    fsState.order.length = 0;
     fsState.calls.length = 0;
     stderrText = '';
     root = await mkdtemp(join(tmpdir(), 'agent-guild-home-cleanup-test-'));
@@ -104,6 +117,34 @@ describe('isolated Codex home cleanup', () => {
 
   const day = 24 * 60 * 60_000;
   const env = { OPENAI_API_KEY: 'dummy' };
+
+  it('書き戻し後、再帰削除より先に一時 auth.json を消す。EBUSY でも元の更新は残る', async () => {
+    const ambient = join(root, 'ambient');
+    const auth = join(ambient, 'auth.json');
+    const data = (id: string) => JSON.stringify({ tokens: { account_id: 'dummy', refresh_token: id } });
+    await mkdir(ambient);
+    await writeFile(auth, data('before'));
+    fsState.busy = true;
+    const path = await withIsolatedCodexHome({ CODEX_HOME: ambient }, async ({ CODEX_HOME }) => {
+      await writeFile(join(CODEX_HOME, 'auth.json'), data('after'));
+      return CODEX_HOME;
+    });
+    expect(fsState.order).toEqual([join(path, 'auth.json'), path]);
+    expect(existsSync(path)).toBe(true);
+    expect(existsSync(join(path, 'auth.json'))).toBe(false);
+    expect(await readFile(auth, 'utf8')).toBe(data('after'));
+    expect((await readdir(root)).filter((name) => name.endsWith('.owner'))).toEqual([]);
+  });
+
+  it('auth.json 単体の削除に失敗しても再帰削除を試し、実行結果を返す', async () => {
+    fsState.authBusy = true;
+    const path = await withIsolatedCodexHome(env, async ({ CODEX_HOME }) => {
+      await writeFile(join(CODEX_HOME, 'auth.json'), 'dummy');
+      return CODEX_HOME;
+    });
+    expect(fsState.order).toEqual([join(path, 'auth.json'), path]);
+    expect(await readdir(root)).toEqual([]);
+  });
 
   async function leftover() {
     fsState.busy = true;
