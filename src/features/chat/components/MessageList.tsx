@@ -63,6 +63,9 @@ export function MessageList({ channel, backdrop }: { channel: Channel; backdrop?
 
 function ChannelList({ channel, backdrop }: { channel: Channel; backdrop?: ReactNode }) {
   const log = useChannelLog(channel.id);
+  // 初回取得の履歴に加え、別のチャンネルを見ている間に届いていた発言も新着から除く。
+  const [lastSeqOnEntry] = useState(() => log.messages.at(-1)?.seq ?? 0);
+  const liveAfterSeq = Math.max(log.liveAfterSeq, lastSeqOnEntry);
   const [seen] = useState(() => new Set<string>());
   const [focus, setFocus] = useState<string>();
   const delegations = useChannelDelegations(channel.id);
@@ -109,7 +112,7 @@ function ChannelList({ channel, backdrop }: { channel: Channel; backdrop?: React
                 index={index}
                 row={row}
                 seen={seen}
-                liveAfterSeq={log.liveAfterSeq}
+                liveAfterSeq={liveAfterSeq}
                 setFocus={setFocus}
                 renderRow={renderRow}
               />
