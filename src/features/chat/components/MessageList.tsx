@@ -10,12 +10,26 @@ import { useMessageScroll } from '../hooks/useMessageScroll';
 import { useToday } from '../hooks/useToday';
 import { useJumpStore, useQueuedJump } from '../jump';
 import { useChoiceViews } from '../hooks/useChoiceViews';
-import { mentionsHuman } from '../model/messages';
+import { createMentionResolver } from '../model/messages';
 import { buildTimeline } from '../model/timeline';
 import { MessageItem } from './MessageItem';
 import { DaySeparator, LogStart, SystemNotice } from './TimelineParts';
 import { t } from '../i18n';
 import styles from './MessageList.module.css';
+
+function useMentionsMe(memberIds: readonly string[], resolveAuthor: ReturnType<typeof useAuthorResolver>) {
+  const me = useProfile();
+  // 同内容のスナップショットでも配列は新しくなる。画像を含めず、参加者の ID・名前・削除状態を比べる。
+  const members = useMemo(() => {
+    const entries = memberIds.map((id) => {
+      const { name, deleted } = resolveAuthor(id);
+      return [id, name, deleted];
+    });
+    return JSON.stringify(entries);
+  }, [memberIds, resolveAuthor]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- 参加者の変更時にも判定を作り直す
+  return useMemo(() => createMentionResolver(me.name), [me.name, members]);
+}
 
 /** メッセージ一覧（日付の区切り・システム発言・同じ人の連続投稿のまとまり） */
 export function MessageList({ channel, backdrop }: { channel: Channel; backdrop?: ReactNode }) {
@@ -41,7 +55,7 @@ export function MessageList({ channel, backdrop }: { channel: Channel; backdrop?
   const resolveAuthor = useAuthorResolver();
   const choiceFor = useChoiceViews(log.messages, resolveAuthor, channel);
   const names = useKnownNames();
-  const me = useProfile();
+  const mentionsMe = useMentionsMe(channel.memberIds, resolveAuthor);
   const highlight = useJumpStore((state) => state.highlight);
   useQueuedJump(channel.id);
 
@@ -73,7 +87,7 @@ export function MessageList({ channel, backdrop }: { channel: Channel; backdrop?
                 author={author}
                 head={index === 0}
                 live={message.seq > log.liveAfterSeq}
-                mentionsMe={mentionsHuman(message, me.name)}
+                mentionsMe={mentionsMe(message)}
                 renderBody={renderBody}
                 delegation={message.delegationId === null ? undefined : delegations.byId[message.delegationId]}
                 taskLink={delegations.links.get(message.id)}
