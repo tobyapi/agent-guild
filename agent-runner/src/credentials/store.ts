@@ -10,20 +10,26 @@ import { WINDOWS_CREDENTIAL_SCRIPT } from './windows-script.ts';
 export type KeyAction = 'status' | 'set' | 'delete';
 /** 資格情報の名前に使えるバックエンド ID の形（windows-script.ts も同じ形だけを受け付ける） */
 const BACKEND_ID = /^[a-z][a-z0-9-]{0,31}$/;
-const pending = new Map<string, Promise<unknown>>();
+const pending = new Map<string, { operation: Promise<string | null>; read: boolean }>();
+
+export function resetCredentialStoreForTests(): void {
+  pending.clear();
+}
 
 // No plaintext fallback. A failed read must never silently select a different credential.
 export function credentialStore(
   backend: string,
   action: 'get' | 'set' | 'delete',
   key?: string,
+  options: { fresh?: boolean } = {},
 ): Promise<string | null> {
-  const operation = (pending.get(backend) ?? Promise.resolve())
-    .catch(() => {})
-    .then(() => operate(backend, action, key));
-  pending.set(backend, operation);
+  // 列の末尾が読み取りの間だけ共有する。書き込みを予約した時点で、以降の読み取りはその後に並ぶ。
+  const last = pending.get(backend);
+  if (action === 'get' && !options.fresh && last?.read) return last.operation;
+  const operation = (last?.operation ?? Promise.resolve()).catch(() => {}).then(() => operate(backend, action, key));
+  pending.set(backend, { operation, read: action === 'get' });
   const clear = (): void => {
-    if (pending.get(backend) === operation) pending.delete(backend);
+    if (pending.get(backend)?.operation === operation) pending.delete(backend);
   };
   void operation.then(clear, clear);
   return operation;
@@ -105,7 +111,7 @@ export async function manageApiKey(backend: string, envVar: string, action: KeyA
     }
     await credentialStore(backend, 'set', key.trim());
   } else if (action === 'delete') await credentialStore(backend, 'delete');
-  const saved = await credentialStore(backend, 'get');
+  const saved = await credentialStore(backend, 'get', undefined, { fresh: true });
   const source = saved !== null ? 'saved' : process.env[envVar]?.trim() ? 'environment' : 'unset';
   return JSON.stringify({ source, supported: process.platform === 'win32' });
 }
