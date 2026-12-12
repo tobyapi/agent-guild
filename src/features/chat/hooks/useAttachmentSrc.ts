@@ -10,15 +10,26 @@ function useNearby<T extends HTMLElement>() {
     // 画面全体を基準にすると、一覧の overflow で先読み用の余白が切れる。
     const root = node.closest('[role="log"]')?.parentElement ?? null;
     let observing = true;
+    let outside = false;
+    // PageUp で画面外に出たボタンは、次のキーも一覧に届くようフォーカスが外れるまで残す。
+    const onFocusOut = ({ relatedTarget }: FocusEvent) => {
+      if (relatedTarget instanceof Node && node.contains(relatedTarget)) return;
+      if (outside) setNear(false);
+    };
     const observer = new IntersectionObserver(
       (entries) => {
-        if (observing) setNear(entries.at(-1)!.isIntersecting);
+        if (!observing) return;
+        outside = !entries.at(-1)!.isIntersecting;
+        if (outside && node.contains(document.activeElement)) return;
+        setNear(!outside);
       },
       { root, rootMargin: '256px 0px' },
     );
+    node.addEventListener('focusout', onFocusOut);
     observer.observe(node);
     return () => {
       observing = false;
+      node.removeEventListener('focusout', onFocusOut);
       observer.disconnect();
     };
   }, []);

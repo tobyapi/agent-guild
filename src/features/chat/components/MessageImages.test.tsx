@@ -7,6 +7,14 @@ import { message } from '../model/choiceFixtures.test-support';
 import { MessageAttachments } from './MessageAttachments';
 import { LocalImageView } from './LocalImageView';
 import { MessageBody } from './MessageBody';
+import {
+  create,
+  expectImagesReleased,
+  nearby,
+  observed,
+  revoke,
+  stubImageEnvironment,
+} from './MessageImages.test-support';
 
 vi.mock('../api', () => ({ chatApi: { attachment: vi.fn(), localImage: vi.fn() } }));
 
@@ -22,25 +30,6 @@ vi.mock('../model/imageCache', async (importOriginal) => {
   };
 });
 
-const observed = new Map<Element, (near: boolean) => void>();
-class Observer {
-  constructor(
-    private notify: (entries: { isIntersecting: boolean }[]) => void,
-    readonly options: IntersectionObserverInit,
-  ) {}
-  observe(node: Element) {
-    expect(this.options.rootMargin).toBe('256px 0px');
-    observed.set(node, (near) => this.notify([{ isIntersecting: near }]));
-    this.disconnect = () => {
-      observed.delete(node);
-    };
-  }
-  disconnect() {}
-}
-
-let serial = 0;
-const create = vi.fn((blob: Blob) => 'blob:' + blob.size + '-' + ++serial);
-const revoke = vi.fn<(url: string) => void>();
 const file = { path: 'work/same.png', alt: '絵' };
 const ok = { status: 'ok', mime: 'image/png', base64: 'YQ==' } as const;
 
@@ -49,22 +38,8 @@ function attachment(id: string) {
   return <MessageAttachments message={message({ id: 'm', attachments: [image] })} />;
 }
 
-async function nearby(near: boolean) {
-  await act(async () => {
-    for (const emit of observed.values()) emit(near);
-    await Promise.resolve();
-  });
-}
-
 beforeEach(() => {
-  vi.stubGlobal('IntersectionObserver', Observer);
-  vi.stubGlobal(
-    'URL',
-    class extends URL {
-      static createObjectURL = create;
-      static revokeObjectURL = revoke;
-    },
-  );
+  stubImageEnvironment();
   Object.assign(HTMLDialogElement.prototype, { showModal: vi.fn() });
   vi.mocked(chatApi.attachment).mockResolvedValue('data:image/png;base64,YQ==');
   vi.mocked(chatApi.localImage).mockResolvedValue(ok);
@@ -72,10 +47,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
-  expect(observed.size).toBe(0);
-  expect(revoke.mock.calls.map(([url]) => url).sort()).toEqual(
-    create.mock.results.map(({ value }) => String(value)).sort(),
-  );
+  expectImagesReleased();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.clearAllMocks();
@@ -134,6 +106,45 @@ it.each(['添付', 'ローカル'])('拡大中に元の行が画面外へ出て�
   expect(document.activeElement).toBe(thumb);
   expect(revoke).not.toHaveBeenCalled();
   thumb.blur();
+  await nearby(false);
+  expect(revoke).toHaveBeenCalledTimes(1);
+});
+
+it.each(['添付', 'ローカル'])('画面外に出た画像はフォーカスが移るまで元のボタンと URL を保つ（%s）', async (kind) => {
+  render(
+    <>
+      {kind === '添付' ? attachment('scroll') : <LocalImageView image={file} agentId="a" />}
+      <button type="button">次へ</button>
+    </>,
+  );
+  await nearby(true);
+  const image = await screen.findByAltText(kind === '添付' ? 'scroll.png' : '絵');
+  const thumb = image.closest('button')!;
+  const src = image.getAttribute('src');
+  act(() => thumb.focus());
+  await nearby(false);
+  expect(document.activeElement).toBe(thumb);
+  expect(thumb.disabled).toBe(false);
+  expect(thumb.querySelector('img')?.getAttribute('src')).toBe(src);
+  expect(revoke).not.toHaveBeenCalled();
+
+  const next = screen.getByRole('button', { name: '次へ' });
+  act(() => next.focus());
+  expect(document.activeElement).toBe(next);
+  expect(revoke).toHaveBeenCalledWith(src);
+});
+
+it('ローカル画像内の移動と、画面内へ戻ってからのフォーカス移動では画像を手放さない', async () => {
+  render(<LocalImageView image={file} agentId="a" />);
+  await nearby(true);
+  const thumb = (await screen.findByAltText('絵')).closest('button')!;
+  act(() => screen.getByText(file.path).closest('button')!.focus());
+  await nearby(false);
+  act(() => thumb.focus());
+  expect(document.activeElement).toBe(thumb);
+  await nearby(true);
+  act(() => thumb.blur());
+  expect(revoke).not.toHaveBeenCalled();
   await nearby(false);
   expect(revoke).toHaveBeenCalledTimes(1);
 });
