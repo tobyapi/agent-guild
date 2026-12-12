@@ -3,7 +3,7 @@
 // 実行中に Codex がトークンを更新したら、終わったときに元の auth.json へ書き戻す（ほかの更新があれば上書きしない）。
 
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { lstat, mkdtemp, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { logError } from '../../log.ts';
@@ -93,11 +93,7 @@ function refusalReason(refreshed: Buffer, copied: Buffer): string | null {
   return null;
 }
 
-/**
- * 一時ホームの auth.json が写したときから変わっていれば、元へ書き戻す。
- * 元の auth.json が写したときのままのときだけ置き換える（別の実行や Codex 本体の更新を上書きしない）。
- * 置き換えは同じフォルダの一時ファイルからの rename で、途中の状態を読ませない。
- */
+/** コピー後に元が変わっていない場合だけ、更新された auth.json を同じフォルダからの rename で戻す。 */
 async function writeBackRefreshedAuth(sourceHome: string, isolatedHome: string, copied: Buffer): Promise<void> {
   const refreshed = await readIfExists(join(isolatedHome, AUTH_FILE));
   if (refreshed === null || refreshed.equals(copied)) return;
@@ -135,7 +131,7 @@ export async function withIsolatedCodexHome<T>(
 ): Promise<T> {
   const sourceHome = configuredCodexHome(env);
   // The dispatcher removes the managed state directory before each run.
-  if (!options.root) sweepOnce();
+  if (!options.root) startSweeps();
   const isolatedHome = await mkdtemp(join(options.root ?? tmpdir(), ISOLATED_HOME_PREFIX));
   let copied: Buffer | null = null;
   try {
@@ -150,47 +146,68 @@ export async function withIsolatedCodexHome<T>(
         logError('Codex のログイン情報を書き戻せませんでした', error),
       );
     }
-    await removeIsolatedHome(isolatedHome);
+    await removeIsolatedHome(isolatedHome, !options.root);
   }
 }
 
-/**
- * 一時ホームを消す。Windows では Codex が閉じきる前の sqlite（goals_1.sqlite など）が EBUSY / EPERM で消せないことがある。
- * 少し待って数回試し、それでも消せなければ警告だけ出して続ける（片付けの失敗で実行の結果を失敗にしない）。
- * 残った一時ホームは、次に起動したときの sweepStaleIsolatedHomes で消す。
- */
-async function removeIsolatedHome(isolatedHome: string): Promise<void> {
+// 終了時に削除できなかったホームだけを再試行する。名前の再利用に備え、実体の識別子を含める。
+async function ticketFor(path: string, now = Infinity): Promise<string | null> {
+  const info = await lstat(path, { bigint: true });
+  if (!info.isDirectory() || !info.ino || !(now - Number(info.mtimeMs) >= STALE_HOME_MS)) return null;
+  return `${path}.${info.ino}.${info.birthtimeNs}.done`;
+}
+
+async function markFinished(path: string): Promise<void> {
+  const ticket = await ticketFor(path);
+  if (ticket) await writeFile(ticket, '', { flag: 'wx', mode: 0o600 });
+}
+
+// Windows の sqlite などが閉じきらなくても実行結果は維持する。管理下の root は次回初期化に任せる。
+async function removeIsolatedHome(path: string, unmanaged: boolean): Promise<void> {
   try {
-    await rm(isolatedHome, {
-      recursive: true,
-      force: true,
-      maxRetries: CLEANUP_RETRIES,
-      retryDelay: CLEANUP_RETRY_DELAY_MS,
-    });
+    await rm(path, { recursive: true, force: true, maxRetries: CLEANUP_RETRIES, retryDelay: CLEANUP_RETRY_DELAY_MS });
   } catch (error) {
-    logError(`警告: Codex の一時ホームを消せませんでした（次の起動のときに消します）: ${isolatedHome}`, error);
+    if (unmanaged) await markFinished(path).catch(() => undefined);
+    logError(`警告: Codex の一時ホームを消せませんでした: ${path}`, error);
   }
 }
 
-let sweptStaleHomes = false;
-
-/**
- * 前の実行で消せずに残った一時ホームのうち、十分に古いものを消す。プロセスごとに1回だけ。
- * ほかの実行がまだ使っているものに触れないよう、更新から STALE_HOME_MS たったものだけにする。失敗は無視する。
- */
 export async function sweepStaleIsolatedHomes(root: string = tmpdir(), now: number = Date.now()): Promise<void> {
-  const names = await readdir(root).catch(() => [] as string[]);
-  for (const name of names) {
-    if (!name.startsWith(ISOLATED_HOME_PREFIX)) continue;
-    const path = join(root, name);
-    const info = await stat(path).catch(() => null);
-    if (info === null || !info.isDirectory() || now - info.mtimeMs < STALE_HOME_MS) continue;
-    await rm(path, { recursive: true, force: true }).catch(() => undefined);
+  for (const name of await readdir(root).catch(() => [] as string[])) {
+    const match = /^(agent-guild-codex-[a-zA-Z0-9]{6})\.\d+\.\d+\.done$/.exec(name);
+    if (!match?.[1]) continue;
+    const path = join(root, match[1]);
+    try {
+      const ticket = await ticketFor(path, now);
+      if (ticket !== join(root, name)) continue;
+      // 複数プロセスからの点検を排他する。取得できなければ何もしない。
+      const lock = ticket + '.lock';
+      await writeFile(lock, '', { flag: 'wx', mode: 0o600 });
+      try {
+        const marker = await lstat(ticket);
+        if (!marker.isFile() || marker.size !== 0 || now - marker.mtimeMs < STALE_HOME_MS) continue;
+        if ((await ticketFor(path, now)) !== ticket) continue;
+        await rm(path, { recursive: true, force: true });
+        await rm(ticket);
+      } finally {
+        await rm(lock, { force: true });
+      }
+    } catch {
+      // 読み取り不能、他の掃除との競合などはスキップする。
+    }
   }
 }
 
-function sweepOnce(): void {
-  if (sweptStaleHomes) return;
-  sweptStaleHomes = true;
-  void sweepStaleIsolatedHomes().catch(() => undefined);
+let timer: NodeJS.Timeout | undefined;
+function startSweeps(): void {
+  if (timer) return;
+  let running = false;
+  const tick = async () => {
+    if (running) return;
+    running = true;
+    await sweepStaleIsolatedHomes().catch(() => undefined);
+    running = false;
+  };
+  timer = setInterval(() => void tick(), 30 * 60_000).unref();
+  void tick();
 }

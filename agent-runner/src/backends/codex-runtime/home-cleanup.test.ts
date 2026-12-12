@@ -8,7 +8,12 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const fsState = vi.hoisted(() => ({ busy: false, calls: [] as { path: string; options: unknown }[] }));
+const fsState = vi.hoisted(() => ({ root: '', busy: false, calls: [] as { path: string; options: unknown }[] }));
+
+vi.mock('node:os', async (original) => {
+  const os = await original<typeof import('node:os')>();
+  return { ...os, tmpdir: () => fsState.root || os.tmpdir() };
+});
 
 vi.mock('node:fs/promises', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:fs/promises')>();
@@ -40,6 +45,7 @@ describe('isolated Codex home cleanup', () => {
     fsState.calls.length = 0;
     stderrText = '';
     root = await mkdtemp(join(tmpdir(), 'agent-guild-home-cleanup-test-'));
+    fsState.root = root;
     vi.spyOn(process.stderr, 'write').mockImplementation((chunk: string | Uint8Array) => {
       stderrText += String(chunk);
       return true;
@@ -48,6 +54,8 @@ describe('isolated Codex home cleanup', () => {
 
   afterEach(async () => {
     vi.restoreAllMocks();
+    vi.useRealTimers();
+    fsState.root = '';
     fsState.busy = false;
     // 消すときの rm も calls に積まれるので、先に写してから回す
     const leftovers = fsState.calls.map((call) => call.path);
@@ -94,19 +102,74 @@ describe('isolated Codex home cleanup', () => {
     expect(stderrText).not.toContain('Codex の一時ホームを消せませんでした');
   });
 
-  it('前の実行の残りは、1日より古いものだけ消し、新しいものと関係ないフォルダは残す', async () => {
-    const now = Date.now();
-    const old = new Date(now - 25 * 60 * 60 * 1000);
-    const stale = join(root, 'agent-guild-codex-stale');
-    const fresh = join(root, 'agent-guild-codex-fresh');
-    const other = join(root, 'other-old');
-    for (const dir of [stale, fresh, other]) {
-      await mkdir(dir);
-      await writeFile(join(dir, 'goals_1.sqlite'), 'db');
-    }
-    await utimes(stale, old, old);
-    await utimes(other, old, old);
+  const day = 24 * 60 * 60_000;
+  const env = { OPENAI_API_KEY: 'dummy' };
+
+  async function leftover() {
+    fsState.busy = true;
+    const home = await withIsolatedCodexHome(env, (e) => Promise.resolve(e.CODEX_HOME));
+    fsState.busy = false;
+    const ticket = (await readdir(root)).find(
+      (name) => name.startsWith(basename(home) + '.') && name.endsWith('.done'),
+    );
+    expect(ticket).toBeDefined();
+    const time = new Date('2025-01-01T00:00:00Z');
+    for (const path of [home, join(root, String(ticket))]) await utimes(path, time, time);
+    return { home, ticket: join(root, String(ticket)), now: time.getTime() + day };
+  }
+
+  it('24時間ちょうどから対象にし、並行する掃除は一方だけが消す', async () => {
+    const { home, now } = await leftover();
+    await sweepStaleIsolatedHomes(root, now - 1);
+    expect(existsSync(home)).toBe(true);
+    await Promise.all([sweepStaleIsolatedHomes(root, now), sweepStaleIsolatedHomes(root, now)]);
+    expect(await readdir(root)).toEqual([]);
+    expect(fsState.calls.filter((c) => c.path === home)).toHaveLength(2);
+  });
+
+  it('別プロセスが点検中ならスキップし、排他解除後に再試行する', async () => {
+    const { home, ticket, now } = await leftover();
+    await writeFile(ticket + '.lock', '');
     await sweepStaleIsolatedHomes(root, now);
-    expect((await readdir(root)).sort()).toEqual(['agent-guild-codex-fresh', 'other-old']);
+    expect(existsSync(home)).toBe(true);
+    await rm(ticket + '.lock');
+    await sweepStaleIsolatedHomes(root, now + 30 * 60_000);
+    expect(await readdir(root)).toEqual([]);
+  });
+
+  it('古くても実行中、所有不明、印の合わないものは残す', async () => {
+    const old = new Date(0);
+    const unknown = join(root, 'agent-guild-codex-ABCxyz');
+    await mkdir(unknown);
+    await writeFile(unknown + '.123.456.done', '');
+    await withIsolatedCodexHome(env, async ({ CODEX_HOME }) => {
+      for (const path of [CODEX_HOME, unknown]) await utimes(path, old, old);
+      await sweepStaleIsolatedHomes(root, Date.now() + 2 * day);
+      expect([CODEX_HOME, unknown].every((path) => existsSync(path))).toBe(true);
+    });
+  });
+
+  it('30分ごとのタイマーは一つで終了を妨げず、ロック解除後の周期に消す', async () => {
+    vi.resetModules();
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    const intervals = vi.spyOn(globalThis, 'setInterval');
+    const fresh = await import('./home.ts');
+    await fresh.withIsolatedCodexHome(env, () => Promise.resolve());
+    await fresh.withIsolatedCodexHome(env, () => Promise.resolve());
+    expect(intervals).toHaveBeenCalledTimes(1);
+    expect(intervals.mock.calls[0]?.[1]).toBe(30 * 60_000);
+    expect((intervals.mock.results[0]?.value as NodeJS.Timeout).hasRef()).toBe(false);
+    const { home, now } = await leftover();
+    vi.setSystemTime(now - 30 * 60_000);
+    fsState.busy = true;
+    await vi.advanceTimersByTimeAsync(30 * 60_000);
+    await vi.waitFor(async () => {
+      expect(fsState.calls.filter((c) => c.path === home)).toHaveLength(2);
+      expect(await readdir(root)).toHaveLength(2);
+    });
+    expect(existsSync(home)).toBe(true);
+    fsState.busy = false;
+    await vi.advanceTimersByTimeAsync(30 * 60_000);
+    await vi.waitFor(async () => expect(await readdir(root)).toEqual([]));
   });
 });
