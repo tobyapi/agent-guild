@@ -121,12 +121,12 @@ async function registerHome(path: string, needsCopy: boolean): Promise<string | 
       await rmdir(path).catch(() => undefined);
       throw error;
     }
-    logError('警告: 所有印を作れないため Codex の一時ホームを残します: ' + path, error);
+    logError('警告: 所有印を作れないため Codex の一時ホームは終了時だけ片付けます: ' + path, error);
     return undefined;
   }
 }
 
-/** action の間だけ、利用者の設定から隔離した CODEX_HOME を使う。管理できるホームは実行後に片付ける。 */
+/** action の間だけ、利用者の設定から隔離した CODEX_HOME を使い、実行後に片付ける。 */
 export async function withIsolatedCodexHome<T>(
   env: Readonly<Record<string, string>>,
   action: (isolatedEnv: IsolatedCodexEnvironment) => Promise<T>,
@@ -153,7 +153,7 @@ export async function withIsolatedCodexHome<T>(
         logError('Codex のログイン情報を書き戻せませんでした', error),
       );
     }
-    // 管理下の root 以外で所有印を作れなかったホームには終了印も付けない。
-    if (options.root || ownerKey) await removeIsolatedHome(isolatedHome, ownerKey);
+    // 印がなくても自分で作ったホームはここで片付ける。失敗しても印なしのまま点検対象にしない。
+    await removeIsolatedHome(isolatedHome, ownerKey);
   }
 }

@@ -1,9 +1,16 @@
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { markOwner, removeIsolatedHome, sweepStaleIsolatedHomes } from './home-cleanup.ts';
+import * as cleanup from './home-cleanup.ts';
+import { withIsolatedCodexHome } from './home.ts';
+
+const temp = vi.hoisted(() => ({ path: '' }));
+vi.mock('node:os', async (original) => {
+  const os = await original<typeof import('node:os')>();
+  return { ...os, tmpdir: () => temp.path || os.tmpdir() };
+});
 
 const busy = vi.hoisted(() => new Set<string>());
 vi.mock('node:fs/promises', async (original) => {
@@ -15,6 +22,7 @@ vi.mock('node:fs/promises', async (original) => {
   return { ...fs, rm: remove };
 });
 
+const { markOwner, removeIsolatedHome, sweepStaleIsolatedHomes } = cleanup;
 const tick = 30 * 60_000;
 const day = 48 * tick;
 
@@ -38,9 +46,26 @@ describe('終了した一時ホームの認証コピーの再削除', () => {
   });
 
   afterEach(async () => {
+    temp.path = '';
     busy.clear();
     vi.restoreAllMocks();
     await rm(root, { recursive: true, force: true });
+  });
+
+  it('所有印なしの終了時に EBUSY なら結果を返し、印を足さず次の点検でも残す', async () => {
+    temp.path = await mkdtemp(join(root, 'unmarked-'));
+    const stderr = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    vi.spyOn(cleanup, 'markOwner').mockRejectedValueOnce(new Error('owner unavailable'));
+    const path = await withIsolatedCodexHome({ OPENAI_API_KEY: 'dummy' }, async ({ CODEX_HOME }) => {
+      await writeFile(join(CODEX_HOME, 'goals_1.sqlite'), 'locked');
+      busy.add(CODEX_HOME);
+      return CODEX_HOME;
+    });
+    expect(stderr).toHaveBeenCalledWith(expect.stringContaining('一時ホームを消せませんでした: ' + path));
+    expect(await readdir(temp.path)).toEqual([basename(path)]);
+    busy.clear();
+    await sweepStaleIsolatedHomes(temp.path, now + 2 * day);
+    expect(await readFile(join(path, 'goals_1.sqlite'), 'utf8')).toBe('locked');
   });
 
   it('ロック中は次の点検に持ち越し、解除後は24時間を待たず認証だけを消す', async () => {

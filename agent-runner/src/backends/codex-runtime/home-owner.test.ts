@@ -90,22 +90,35 @@ describe('一時ホームの所有印', () => {
     { mode: 'API キー', key: 'dummy', desktopAuth: true, source: true },
     { mode: '引き継ぎ無効', key: '', desktopAuth: false, source: true },
     { mode: '元のファイルなし', key: '', desktopAuth: true, source: false },
-  ])('$mode では印が作れなくても続行し、終了時も点検時もホームを残す', async ({ key, desktopAuth, source }) => {
+  ])('$mode では印が作れなくても続行し、作ったホームだけを終了時に消す', async ({ key, desktopAuth, source }) => {
     if (source) await writeFile(join(temp.path, 'auth.json'), 'fixture');
     const mark = vi.spyOn(cleanup, 'markOwner').mockRejectedValueOnce(new Error('owner unavailable'));
+    const other = await mkdtemp(join(temp.path, 'agent-guild-codex-'));
     const path = await withIsolatedCodexHome(
       { CODEX_HOME: temp.path, OPENAI_API_KEY: key },
       async ({ CODEX_HOME }) => {
         expect(await readdir(CODEX_HOME)).toEqual([]);
-        await writeFile(join(CODEX_HOME, 'keep'), 'untouched');
+        await writeFile(join(CODEX_HOME, 'run.log'), 'test');
+        await sweepStaleIsolatedHomes(temp.path, Date.now() + 2 * day);
+        expect(await readFile(join(CODEX_HOME, 'run.log'), 'utf8')).toBe('test');
         return CODEX_HOME;
       },
       { desktopAuth },
     );
     expect(mark).toHaveBeenCalledWith(path);
+    expect(existsSync(path)).toBe(false);
+    expect(existsSync(other)).toBe(true);
+    if (source) expect(await readFile(join(temp.path, 'auth.json'), 'utf8')).toBe('fixture');
     expect((await readdir(temp.path)).filter((n) => /\.(owner|done)$/.test(n))).toEqual([]);
-    await sweepStaleIsolatedHomes(temp.path, Date.now() + 2 * day);
-    expect(await readFile(join(path, 'keep'), 'utf8')).toBe('untouched');
+  });
+
+  it('印なしで実行が失敗しても自分のホームを消し、元の失敗を返す', async () => {
+    vi.spyOn(cleanup, 'markOwner').mockRejectedValueOnce(new Error('owner unavailable'));
+    const failure = new Error('run failed');
+    await expect(withIsolatedCodexHome({ OPENAI_API_KEY: 'dummy' }, () => Promise.reject(failure))).rejects.toBe(
+      failure,
+    );
+    expect(await readdir(temp.path)).toEqual([]);
   });
 
   it('所有者がいなくてもフォルダの更新から24時間未満なら端数を切り捨てない', async () => {
