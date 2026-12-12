@@ -8,9 +8,6 @@ import { t } from './i18n';
 interface RuntimeStoreState {
   runtime: RuntimeStatus;
   backends: BackendInfo[];
-  activity: ActivityState;
-  /** activity-changed を受け取るたびに増える（取得中に届いた新しい状態を古いスナップショットで上書きしないため） */
-  activityRevision: number;
   /** 「再確認」の結果を取得するまで */
   checkingBackends: boolean;
   /** 起動を待っているバックエンド（［起動］を押してから、使えるようになるまで） */
@@ -22,15 +19,25 @@ interface RuntimeStoreState {
 export const useRuntimeStore = create<RuntimeStoreState>()(() => ({
   runtime: { state: 'starting', message: '' },
   backends: [],
-  activity: { activities: [], queues: [] },
-  activityRevision: 0,
   checkingBackends: false,
   startingBackend: null,
   loggingIn: null,
 }));
 
+interface ActivityStoreState {
+  activity: ActivityState;
+  /** activity-changed を受け取るたびに増える。スナップショットの反映では増やさない。 */
+  activityRevision: number;
+}
+
+// 頻繁な活動の更新で、発言の見出しごとにバックエンドを検索し直さないよう購読を分ける。
+export const useActivityStore = create<ActivityStoreState>()(() => ({
+  activity: { activities: [], queues: [] },
+  activityRevision: 0,
+}));
+
 export function currentActivityRevision(): number {
-  return useRuntimeStore.getState().activityRevision;
+  return useActivityStore.getState().activityRevision;
 }
 
 /**
@@ -42,18 +49,20 @@ export function applyRuntimeSnapshot(
   activityRevision: number,
 ): void {
   const previous = useRuntimeStore.getState();
-  useRuntimeStore.setState({
-    runtime: snapshot.runtime,
-    backends: snapshot.backends,
-    activity: previous.activityRevision === activityRevision ? snapshot.activity : previous.activity,
-  });
+  if (previous.runtime !== snapshot.runtime || previous.backends !== snapshot.backends) {
+    useRuntimeStore.setState({ runtime: snapshot.runtime, backends: snapshot.backends });
+  }
+  const current = useActivityStore.getState();
+  if (current.activityRevision === activityRevision && current.activity !== snapshot.activity) {
+    useActivityStore.setState({ activity: snapshot.activity });
+  }
   if (previous.runtime.state === 'unavailable' && snapshot.runtime.state === 'ready') {
     notifyInfo(t('runtimeReady'));
   }
 }
 
 export function setActivity(activity: ActivityState): void {
-  useRuntimeStore.setState((state) => ({ activity, activityRevision: state.activityRevision + 1 }));
+  useActivityStore.setState((state) => ({ activity, activityRevision: state.activityRevision + 1 }));
 }
 
 export async function refreshBackends(): Promise<void> {
