@@ -117,3 +117,41 @@ fn listing_returns_the_newest_in_creation_order_and_unfinished_ones_are_cancelle
     assert!(repository.list(&ChannelId::new("c1"), 200).unwrap().is_empty(), "チャンネルと一緒に消える");
     assert_eq!(repository.get(&DelegationId::new("d1")).unwrap(), None);
 }
+
+fn populated(count: usize) -> (std::sync::Arc<super::Database>, Vec<Delegation>) {
+    let db = memory();
+    for id in ["kaname", "haru", "sora"] {
+        super::saved_agent(&db, id, id, 0);
+    }
+    SqliteChannelRepository::new(db.clone()).insert(&channel("c1")).unwrap();
+    let repository = SqliteDelegationRepository::new(db.clone());
+    let mut expected = Vec::new();
+    for n in 0..count {
+        // ID と作成順を逆にし、同時刻の親は挿入順で区別する。
+        let mut item = delegation(&format!("d{:04}", count - n), "c1", (n / 3) as i64);
+        add_messages(&db, "c1", &[item.message_id.as_str()]);
+        item.subtasks.reverse();
+        if n % 7 == 0 {
+            item.subtasks.clear();
+        } else if n % 5 == 0 {
+            item.subtasks[0].status = SubtaskStatus::Failed;
+            item.subtasks[0].note = Some(format!("失敗 {n}"));
+            item.subtasks[1].status = SubtaskStatus::Done;
+            item.subtasks[1].result_message_id = Some(item.message_id.clone());
+        }
+        repository.insert(&item).unwrap();
+        expected.push(item);
+    }
+    (db, expected)
+}
+
+#[test]
+fn listing_keeps_parent_and_subtask_order_across_batch_boundaries() {
+    let (db, expected) = populated(1025);
+    let repository = SqliteDelegationRepository::new(db);
+    let room = ChannelId::new("c1");
+    for limit in [0, 1, 2, 3, 127, 128, 129, 199, 200, 201, 511, 512, 513, 1024, 1025, usize::MAX, 1, 200] {
+        let actual = repository.list(&room, limit).unwrap();
+        assert_eq!(actual, expected[expected.len().saturating_sub(limit)..], "limit={limit}");
+    }
+}

@@ -10,7 +10,7 @@ use rusqlite::{params, OptionalExtension};
 
 use super::codec::storage;
 use super::database::Database;
-use super::delegation_rows::{insert_rows, read_delegation, subtasks_of, update_rows, COLUMNS};
+use super::delegation_rows::{fill_subtasks, insert_rows, read_delegation, update_rows, COLUMNS};
 
 pub struct SqliteDelegationRepository {
     db: Arc<Database>,
@@ -47,10 +47,12 @@ impl DelegationRepository for SqliteDelegationRepository {
         self.db
             .with(|conn| {
                 let sql = format!("SELECT {COLUMNS} FROM delegations WHERE id = ?1");
-                let Some(mut delegation) = conn.query_row(&sql, [id.as_str()], read_delegation).optional()? else {
+                let Some(mut delegation) =
+                    conn.prepare_cached(&sql)?.query_row([id.as_str()], read_delegation).optional()?
+                else {
                     return Ok(None);
                 };
-                delegation.subtasks = subtasks_of(conn, &delegation.id)?;
+                fill_subtasks(conn, std::slice::from_mut(&mut delegation))?;
                 Ok(Some(delegation))
             })
             .map_err(storage)
@@ -64,13 +66,11 @@ impl DelegationRepository for SqliteDelegationRepository {
                     "SELECT {COLUMNS} FROM delegations WHERE channel_id = ?1 ORDER BY created_at DESC, rowid DESC LIMIT ?2"
                 );
                 let mut delegations: Vec<Delegation> = conn
-                    .prepare(&sql)?
+                    .prepare_cached(&sql)?
                     .query_map(params![channel.as_str(), limit], read_delegation)?
                     .collect::<rusqlite::Result<_>>()?;
                 delegations.reverse();
-                for delegation in &mut delegations {
-                    delegation.subtasks = subtasks_of(conn, &delegation.id)?;
-                }
+                fill_subtasks(conn, &mut delegations)?;
                 Ok(delegations)
             })
             .map_err(storage)
