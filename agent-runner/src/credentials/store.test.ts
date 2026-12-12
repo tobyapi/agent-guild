@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { PassThrough, Writable } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { apiKeyEnvironment, credentialStore, manageApiKey } from './store.ts';
+import { apiKeyEnvironment, credentialStore, manageApiKey, resetCredentialStoreForTests } from './store.ts';
 
 const { spawn, saved, requests, control } = vi.hoisted(() => ({
   spawn: vi.fn(),
@@ -12,6 +12,7 @@ const { spawn, saved, requests, control } = vi.hoisted(() => ({
 vi.mock('node:child_process', () => ({ spawn }));
 
 beforeEach(() => {
+  resetCredentialStoreForTests();
   vi.stubGlobal(
     'process',
     Object.defineProperty(Object.create(process) as NodeJS.Process, 'platform', { value: 'win32' }),
@@ -52,6 +53,60 @@ afterEach(() => {
 });
 
 describe('OS credential settings', () => {
+  it('shares only overlapping reads of the same backend', async () => {
+    saved.set('grok', 'one');
+    const reads = Array.from({ length: 5 }, () => credentialStore('grok', 'get'));
+    expect(await Promise.all(reads)).toEqual(Array(5).fill('one'));
+    expect(spawn).toHaveBeenCalledTimes(1);
+    saved.set('grok', 'two');
+    expect(await credentialStore('grok', 'get')).toBe('two');
+    expect(spawn).toHaveBeenCalledTimes(2);
+  });
+  it('keeps simultaneous backend reads independent', async () => {
+    saved.set('muse', 'other');
+    const reads = ['grok', 'muse', 'grok', 'muse'].map((backend) => credentialStore(backend, 'get'));
+    expect(await Promise.all(reads)).toEqual([null, 'other', null, 'other']);
+    expect(spawn).toHaveBeenCalledTimes(2);
+  });
+  it('shares one failure and retries the next read', async () => {
+    control.fail = true;
+    const reads = Array.from({ length: 3 }, () => credentialStore('grok', 'get'));
+    const results = await Promise.allSettled(reads);
+    expect(spawn).toHaveBeenCalledTimes(1);
+    const [first] = results;
+    if (first?.status !== 'rejected') throw new Error('expected a failed read');
+    for (const result of results) {
+      expect(result.status).toBe('rejected');
+      if (result.status === 'rejected') expect(result.reason).toBe(first.reason);
+    }
+    control.fail = false;
+    expect(await credentialStore('grok', 'get')).toBeNull();
+    expect(spawn).toHaveBeenCalledTimes(2);
+  });
+  it.each(['set', 'delete'] as const)(
+    'queues a new read after %s even while the first read is pending',
+    async (action) => {
+      saved.set('grok', 'old');
+      const before = credentialStore('grok', 'get');
+      const change = credentialStore('grok', action, action === 'set' ? 'new' : undefined);
+      const after = credentialStore('grok', 'get');
+      expect(await before).toBe('old');
+      // 古い読み取りの完了処理が、新しい読み取りの登録を消していないことも確認する。
+      const joined = credentialStore('grok', 'get');
+      await change;
+      const expected = action === 'set' ? 'new' : null;
+      expect(await Promise.all([after, joined])).toEqual([expected, expected]);
+      expect(requests.map((request) => request.action)).toEqual(['get', action, 'get']);
+    },
+  );
+  it('always issues a fresh read for each explicit status check', async () => {
+    saved.set('grok', 'dummy');
+    const get = credentialStore('grok', 'get');
+    const status = () => manageApiKey('grok', 'XAI_API_KEY', 'status');
+    const result = '{"source":"saved","supported":true}';
+    expect(await Promise.all([get, status(), status()])).toEqual(['dummy', result, result]);
+    expect(spawn).toHaveBeenCalledTimes(3);
+  });
   it('isolates DeepSeek/Gemini save/update/delete, restores only their declared environment and strips helper secrets', async () => {
     vi.stubEnv('DEEPSEEK_API_KEY', 'deepseek-env');
     vi.stubEnv('GEMINI_API_KEY', 'gemini-env');
