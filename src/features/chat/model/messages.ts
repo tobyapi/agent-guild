@@ -21,3 +21,16 @@ export function mentionsHuman(message: Message, myName: string): boolean {
   if (message.authorId === HUMAN_ID || myName === '') return false;
   return parseMentions(message.content, [{ id: HUMAN_ID, name: myName }]).length > 0;
 }
+
+/** 一覧ごとに自分宛ての判定だけを覚える。履歴から外れた発言は引き留めない。 */
+export function createMentionResolver(myName: string): (message: Message) => boolean {
+  const cache = new WeakMap<Message, { content: string; authorId: string; result: boolean }>();
+  return (message) => {
+    const { content, authorId } = message;
+    const cached = cache.get(message);
+    if (cached && cached.content === content && cached.authorId === authorId) return cached.result;
+    const result = mentionsHuman(message, myName);
+    cache.set(message, { content, authorId, result });
+    return result;
+  };
+}

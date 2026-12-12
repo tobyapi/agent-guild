@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import type { Delegation } from '@/shared/types/domain';
 import { loadDelegations, useDelegationStore } from '../delegationStore';
 import { taskLinkIndex } from '../model/delegations';
@@ -9,13 +10,17 @@ export function useChannelDelegations(channelId: string): {
   byId: Record<string, Delegation>;
   links: Map<string, TaskLink>;
 } {
-  const byId = useDelegationStore((state) => state.byId);
+  const delegations = useDelegationStore(
+    useShallow((state) => Object.values(state.byId).filter((delegation) => delegation.channelId === channelId)),
+  );
   useEffect(() => {
     void loadDelegations(channelId);
   }, [channelId]);
-  const links = useMemo(
-    () => taskLinkIndex(Object.values(byId).filter((delegation) => delegation.channelId === channelId)),
-    [byId, channelId],
+  return useMemo(
+    () => ({
+      byId: Object.fromEntries(delegations.map((delegation) => [delegation.id, delegation])),
+      links: taskLinkIndex(delegations),
+    }),
+    [delegations],
   );
-  return { byId, links };
 }

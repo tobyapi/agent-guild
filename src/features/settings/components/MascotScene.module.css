@@ -63,7 +63,6 @@
   line-height: 1;
   font-size: 0.8em;
   transform-origin: center 85%;
-  animation: mascot-idle 7s ease-in-out infinite;
 }
 .float img {
   display: block;
@@ -76,6 +75,7 @@
 }
 .scene[data-mascot-state='working'] .float {
   animation: mascot-working 1.15s ease-in-out infinite;
+  animation-play-state: var(--mascot-play-state, running);
 }
 .cardSlot {
   --item-width: min(100%, max(8rem, min(calc(var(--item-scale) * 11rem), 62cqw)));
@@ -154,25 +154,10 @@
 .scene[data-preview] :is(.mascot, .cardSlot):active {
   cursor: grabbing;
 }
-@keyframes mascot-idle {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  28% {
-    transform: scale(1.02, 1.04);
-  }
-  49% {
-    transform: scale(1.02, 0.93);
-  }
-  52% {
-    transform: scale(1);
-  }
-  79% {
-    transform: translateY(-8%) rotate(-3deg);
-  }
-  87% {
-    transform: scale(1.03, 0.97);
+@media (prefers-reduced-motion: no-preference) {
+  /* Edge で作業完了時に背後の発言の文字描画が切り替わらないよう、静止中も同じ層を保つ。 */
+  .scene[data-mascot-state='idle'] .float {
+    transform: translateZ(0);
   }
 }
 @keyframes mascot-working {

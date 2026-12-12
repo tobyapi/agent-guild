@@ -1,9 +1,10 @@
 // チャンネルごとの発言（開いたチャンネルの分だけ取得し、message-created を id で冪等に足す）。
 import { create } from 'zustand';
+import { useChannelsStore } from '@/features/channels';
 import { errorCode, errorMessage } from '@/shared/lib/errors';
 import { MESSAGE_PAGE_SIZE } from '@/shared/lib/limits';
 import { notifyError, reportError } from '@/shared/ui';
-import type { Message } from '@/shared/types/domain';
+import type { Channel, Message } from '@/shared/types/domain';
 import { chatApi } from './api';
 import { indexChoiceMessage } from './choiceQueueStore';
 import { primeAttachment } from './attachmentStore';
@@ -16,6 +17,8 @@ export interface ChannelLog {
   messages: Message[];
   /** さらに古い発言があるか */
   hasMore: boolean;
+  /** 離脱時に古い側を外した。外した範囲は再配送でなく beforeSeq で連続して戻す。 */
+  trimmed?: boolean;
   status: 'loading' | 'ready' | 'error';
   loadingOlder: boolean;
   /** 最初の読み込みで届いた最後の seq。これより新しい発言はライブで届いたもの（登場の動きをつける） */
@@ -30,49 +33,109 @@ const EMPTY_LOG: ChannelLog = { messages: [], hasMore: false, status: 'loading',
 
 export const useChatStore = create<ChatStoreState>()(() => ({ logs: {} }));
 
+const INACTIVE_LIMIT = 150;
+const pending = new Map<string, AbortController>();
+
+function retainLatest(log: ChannelLog): ChannelLog {
+  if (log.messages.length <= INACTIVE_LIMIT) return log;
+  return { ...log, messages: log.messages.slice(-INACTIVE_LIMIT), hasMore: true, trimmed: true };
+}
+
+function cancelRead(id: string): void {
+  pending.get(id)?.abort();
+  pending.delete(id);
+}
+
+function removeMissingLogs(channels: readonly Channel[]): void {
+  const { logs } = useChatStore.getState();
+  const keep = new Set(channels.map((channel) => channel.id));
+  const removed = Object.keys(logs).filter((id) => !keep.has(id));
+  if (!removed.length) return;
+  const next = { ...logs };
+  for (const id of removed) {
+    cancelRead(id);
+    delete next[id];
+  }
+  useChatStore.setState({ logs: next });
+}
+
+useChannelsStore.subscribe?.(({ channels, activeId }, previous) => {
+  if (channels !== previous.channels) removeMissingLogs(channels);
+  const id = previous.activeId;
+  if (id === null || id === activeId) return;
+  const log = useChatStore.getState().logs[id];
+  if (!log || (!log.loadingOlder && log.messages.length <= INACTIVE_LIMIT)) return;
+  // 離脱前の beforeSeq で取ったページは、切り詰めた履歴とつながらないことがある。
+  if (log.loadingOlder) cancelRead(id);
+  patch(id, () => ({ loadingOlder: false }));
+});
+
+function inactive(id: string): boolean {
+  const { activeId } = useChannelsStore.getState();
+  return activeId !== null && id !== activeId;
+}
+
 function patch(channelId: string, update: (log: ChannelLog) => Partial<ChannelLog>): void {
   useChatStore.setState((state) => {
     const log = state.logs[channelId] ?? EMPTY_LOG;
-    return { logs: { ...state.logs, [channelId]: { ...log, ...update(log) } } };
+    const next = { ...log, ...update(log) };
+    return { logs: { ...state.logs, [channelId]: inactive(channelId) ? retainLatest(next) : next } };
   });
+}
+
+function retainedStart(log: ChannelLog): number {
+  return log.trimmed && log.hasMore ? (log.messages[0]?.seq ?? 0) : 0;
+}
+
+// 初回取得中に離脱して新着だけで上限を超えた場合、古い応答で遡りの起点を飛び越さない。
+function mergePage(log: ChannelLog, page: Message[], initial: boolean): Message[] {
+  const start = initial ? retainedStart(log) : 0;
+  const incoming = start ? page.filter((message) => message.seq >= start) : page;
+  return mergeMessages(log.messages, incoming);
+}
+
+// IPC 自体は止められない。削除時に待機を解き、同じ ID で開き直しても前の応答は使わない。
+async function readPage(channelId: string, beforeSeq: number | null): Promise<void> {
+  const initial = beforeSeq === null;
+  const request = new AbortController();
+  pending.set(channelId, request);
+  const cancelled = new Promise<null>((resolve) => {
+    request.signal.onabort = () => resolve(null);
+  });
+  patch(channelId, () => (initial ? { status: 'loading' } : { loadingOlder: true }));
+  try {
+    const page = await Promise.race([chatApi.list(channelId, beforeSeq, MESSAGE_PAGE_SIZE), cancelled]);
+    if (!page || request.signal.aborted) return;
+    patch(channelId, (log) => ({
+      messages: mergePage(log, page, initial),
+      hasMore: (initial && log.hasMore) || page.length === MESSAGE_PAGE_SIZE,
+      status: 'ready',
+      loadingOlder: false,
+      liveAfterSeq: initial ? (page.at(-1)?.seq ?? 0) : log.liveAfterSeq,
+    }));
+  } catch (error) {
+    if (request.signal.aborted) return;
+    patch(channelId, () => (initial ? { status: 'error' } : { loadingOlder: false }));
+    reportError(error);
+  } finally {
+    if (pending.get(channelId) === request) pending.delete(channelId);
+  }
 }
 
 /** 最新のページを読む（読み込み済みなら何もしない。届いたイベントで最新に保たれている） */
 export async function loadLatest(channelId: string): Promise<void> {
   const current = useChatStore.getState().logs[channelId];
   if (current && current.status !== 'error') return;
-  patch(channelId, () => ({ status: 'loading' }));
-  try {
-    const page = await chatApi.list(channelId, null, MESSAGE_PAGE_SIZE);
-    patch(channelId, (log) => ({
-      messages: mergeMessages(log.messages, page),
-      hasMore: page.length === MESSAGE_PAGE_SIZE,
-      status: 'ready',
-      liveAfterSeq: page.at(-1)?.seq ?? 0,
-    }));
-  } catch (error) {
-    patch(channelId, () => ({ status: 'error' }));
-    reportError(error);
-  }
+  if (!useChannelsStore.getState().channels.some((channel) => channel.id === channelId)) return;
+  return readPage(channelId, null);
 }
 
 /** 過去のページを読む（beforeSeq = いま持っているいちばん古い発言） */
 export async function loadOlder(channelId: string): Promise<void> {
   const log = useChatStore.getState().logs[channelId];
   const oldest = log?.messages[0];
-  if (!log || !oldest || log.loadingOlder || !log.hasMore) return;
-  patch(channelId, () => ({ loadingOlder: true }));
-  try {
-    const page = await chatApi.list(channelId, oldest.seq, MESSAGE_PAGE_SIZE);
-    patch(channelId, (current) => ({
-      messages: mergeMessages(current.messages, page),
-      hasMore: page.length === MESSAGE_PAGE_SIZE,
-      loadingOlder: false,
-    }));
-  } catch (error) {
-    patch(channelId, () => ({ loadingOlder: false }));
-    reportError(error);
-  }
+  if (!oldest || log?.status !== 'ready' || log.loadingOlder || !log.hasMore || inactive(channelId)) return;
+  return readPage(channelId, oldest.seq);
 }
 
 function waitForLogLoad(channelId: string): Promise<void> {
@@ -104,7 +167,7 @@ export async function loadThroughMessage(
     if (!log.hasMore) return false;
     await loadOlder(channelId);
     const after = useChatStore.getState().logs[channelId];
-    if (after?.messages[0] === log.messages[0]) return false;
+    if (!after || after.messages[0]?.seq === log.messages[0]?.seq) return false;
   }
   return false;
 }
@@ -112,7 +175,8 @@ export async function loadThroughMessage(
 /** message-created: 読み込み中か読み込み済みのチャンネルにだけ足す（ほかは開いたときに読む） */
 export function receiveMessage(message: Message): void {
   indexChoiceMessage(message);
-  if (!(message.channelId in useChatStore.getState().logs)) return;
+  const current = useChatStore.getState().logs[message.channelId];
+  if (!current || message.seq < retainedStart(current)) return;
   patch(message.channelId, (log) => ({ messages: mergeMessages(log.messages, [message]) }));
 }
 

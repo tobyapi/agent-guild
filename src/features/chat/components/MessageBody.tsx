@@ -3,9 +3,10 @@ import { createPortal } from 'react-dom';
 import { cx } from '@/shared/lib/cx';
 import { Dialog } from '@/shared/ui';
 import { handleLinkClick } from '../hooks/linkClicks';
+import { createRenderCache } from '../hooks/useMessageRenderer';
 import { findEmbeds } from '../model/embeds';
 import type { Embed } from '../model/embeds';
-import { findLocalImagePaths } from '../model/localImagePaths';
+import { findLocalImagePaths, type LocalImagePath } from '../model/localImagePaths';
 import { BodyMediaView } from './BodyMediaView';
 import { CodeCopyButton } from './CodeCopyButton';
 import { LocalImageView } from './LocalImageView';
@@ -15,6 +16,17 @@ import codeStyles from './MarkdownCode.module.css';
 import styles from './BodyEmbeds.module.css';
 
 const NO_EMBEDS: Embed[] = [];
+
+// パスと代替テキストだけを保持。画像本体・差し込み先は表示ごとに取得する。
+const cachedPaths = createRenderCache<LocalImagePath[]>(1024 * 1024, (images) =>
+  images.reduce((sum, image) => sum + image.path.length + image.alt.length + 32, 0),
+);
+
+function imagePaths(content: string, agentId: string | null) {
+  // 起点なしと任意の ID を区別し、ID 中の区切り文字が本文と混ざらないよう長さを付ける。
+  const origin = agentId === null ? '-' : `${agentId.length}:${agentId}`;
+  return cachedPaths(origin + content, () => findLocalImagePaths(content, agentId));
+}
 
 interface Viewing {
   src: string;
@@ -34,7 +46,7 @@ export interface MessageBodyProps {
  */
 export function MessageBody({ content, render, agentId = null }: MessageBodyProps) {
   const html = useMemo(() => render(content), [render, content]);
-  const localImages = useMemo(() => findLocalImagePaths(content, agentId), [content, agentId]);
+  const localImages = useMemo(() => imagePaths(content, agentId), [content, agentId]);
   const [embeds, setEmbeds] = useState(NO_EMBEDS);
   const [viewing, setViewing] = useState<Viewing | null>(null);
   // HTML が変わると key で要素ごと作り直すので、そのたびに差し込み口を読み直す
@@ -57,7 +69,7 @@ export function MessageBody({ content, render, agentId = null }: MessageBodyProp
       {localImages.length > 0 && (
         <div className={styles.localImages}>
           {localImages.map((image) => (
-            <LocalImageView key={image.path} image={image} agentId={agentId} />
+            <LocalImageView key={image.path} image={image} agentId={agentId} revision={content} />
           ))}
         </div>
       )}

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Dialog, Icon, reportError } from '@/shared/ui';
 import type { Attachment, Message } from '@/shared/types/domain';
 import { revealAttachment } from '../attachmentStore';
@@ -48,23 +47,34 @@ export function MessageAttachments({ message }: { message: Message }) {
 }
 
 function MessageImage({ messageId, attachment }: { messageId: string; attachment: Attachment }) {
-  const { src, failed } = useAttachmentSrc(messageId, attachment.id);
-  const [open, setOpen] = useState(false);
-  if (failed) return <span className={styles.failed}>{t('imageLoadFailed', { name: attachment.name })}</span>;
+  const image = useAttachmentSrc(messageId, attachment.id);
+  const { src, open, ref } = image;
+  if (image.status === 'unsupported') {
+    return (
+      <button ref={ref} type="button" className={styles.failed} onClick={image.retry}>
+        {t('imageLoadFailed', { name: attachment.name })} · {t('queueRetry')}
+      </button>
+    );
+  }
   return (
     <>
       <button
+        ref={ref}
         type="button"
         className={styles.thumb}
-        onClick={() => setOpen(true)}
+        onClick={image.expand}
         disabled={src === null}
         aria-label={t('viewLarger', { name: attachment.name })}
         title={attachment.name}
       >
-        {src ? <img src={src} alt={attachment.name} className={styles.image} /> : <span className={styles.loading} />}
+        {src ? (
+          <img src={src} alt={attachment.name} className={styles.image} onLoad={image.measure} />
+        ) : (
+          <span className={styles.loading} style={image.size} />
+        )}
       </button>
       {open && src && (
-        <Dialog title={attachment.name} onClose={() => setOpen(false)} size="lg">
+        <Dialog title={attachment.name} onClose={image.close} size="lg">
           <img src={src} alt={attachment.name} className={styles.full} />
         </Dialog>
       )}

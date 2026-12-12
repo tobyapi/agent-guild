@@ -13,8 +13,8 @@
   flex-direction: column;
   min-block-size: 0;
   overflow-y: auto;
+  overflow-anchor: none;
 }
-
 .content {
   margin-block-start: auto;
   padding: var(--space-1) 0 var(--space-4);
@@ -152,4 +152,9 @@
     border-color: var(--border-subtle);
     box-shadow: var(--shadow-md);
   }
+}
+
+/* 見出しと区切りの上余白も行の実測値に含める。 */
+.row {
+  display: flow-root;
 }

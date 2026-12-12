@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Message } from '@/shared/types/domain';
-import { mentionsHuman, mergeMessages } from './messages';
+import { createMentionResolver, mentionsHuman, mergeMessages } from './messages';
 
 const message = (seq: number, overrides: Partial<Message> = {}): Message => ({
   id: `m${seq}`,
@@ -43,5 +43,30 @@ describe('mentionsHuman', () => {
     expect(mentionsHuman(message(1, { content: '@あなた 確認お願いします' }), 'あなた')).toBe(true);
     expect(mentionsHuman(message(1, { content: 'あなた へ' }), 'あなた')).toBe(false);
     expect(mentionsHuman(message(1, { authorId: 'me', content: '@あなた' }), 'あなた')).toBe(false);
+  });
+});
+
+describe('createMentionResolver', () => {
+  it('同じ本文でも作者を区別し、同じ発言の差し替えや変更も反映する', () => {
+    const check = createMentionResolver('ハル');
+    const item = message(1, { content: '＠ﾊﾙ へ' });
+    expect(check(item)).toBe(true);
+    expect(check({ ...item, authorId: 'me' })).toBe(false);
+    expect(check({ ...item, content: 'ハル へ' })).toBe(false);
+    item.authorId = 'me';
+    expect(check(item)).toBe(false);
+    item.authorId = 'hal';
+    expect(check(item)).toBe(true);
+    item.content = '```\n@ハル\n```';
+    expect(check(item)).toBe(false);
+  });
+
+  it('改名前の結果を引き継がず、空の名前では呼ばれない', () => {
+    const item = message(1, { content: '@ハルカ' });
+    const before = createMentionResolver('ハル');
+    expect(before(item)).toBe(true);
+    expect(createMentionResolver('ソラ')(item)).toBe(false);
+    expect(createMentionResolver('')(item)).toBe(false);
+    expect(before(item)).toBe(true);
   });
 });

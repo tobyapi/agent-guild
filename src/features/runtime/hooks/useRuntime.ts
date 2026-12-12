@@ -1,7 +1,7 @@
 // 実行環境の状態を読むフック。配列を新しく作るものは useShallow で再描画を抑える。
 import { useShallow } from 'zustand/react/shallow';
 import type { AgentActivity, BackendInfo, ChannelQueue, RuntimeStatus } from '@/shared/types/domain';
-import { useRuntimeStore } from '../store';
+import { useActivityStore, useRuntimeStore } from '../store';
 
 export function useRuntimeStatus(): RuntimeStatus {
   return useRuntimeStore((state) => state.runtime);
@@ -31,19 +31,19 @@ export function useLoggingIn(): string | null {
 
 /** ギルドのどこかで誰かが動いているか（紋の灯） */
 export function useAnyoneWorking(): boolean {
-  return useRuntimeStore((state) => state.activity.activities.length > 0);
+  return useActivityStore((state) => state.activity.activities.length > 0);
 }
 
 export function useChannelActivities(channelId: string): AgentActivity[] {
-  return useRuntimeStore(
+  return useActivityStore(
     useShallow((state) => state.activity.activities.filter((item) => item.channelId === channelId)),
   );
 }
 
 export function useChannelQueue(channelId: string): ChannelQueue | undefined {
-  return useRuntimeStore((state) => state.activity.queues.find((queue) => queue.channelId === channelId));
+  return useActivityStore((state) => state.activity.queues.find((queue) => queue.channelId === channelId));
 }
 
 export function useAgentActivity(agentId: string): AgentActivity | undefined {
-  return useRuntimeStore((state) => state.activity.activities.find((item) => item.agentId === agentId));
+  return useActivityStore((state) => state.activity.activities.find((item) => item.agentId === agentId));
 }

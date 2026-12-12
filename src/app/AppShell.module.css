@@ -80,7 +80,7 @@
     content: '';
     --glass-ink-weight: 100%;
     background: var(--glass-veil);
-    backdrop-filter: var(--glass-pane-filter);
+    backdrop-filter: var(--glass-pane-filter) blur(var(--glass-background-blur));
   }
 }
 
