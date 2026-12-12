@@ -130,7 +130,11 @@ describe.skipIf(!available || process.platform !== 'win32')('隔離の中のコ�
     await expect(
       run('1..5000 | ForEach-Object { "line $_ ........................" }', undefined, 2048),
     ).rejects.toThrow('上限');
-    const exists = (path: string) => access(path).then(() => true, () => false);
+    const exists = (path: string) =>
+      access(path).then(
+        () => true,
+        () => false,
+      );
     const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
     const startedFile = join(root, 'work', 'started.txt');
     const controller = new AbortController();
