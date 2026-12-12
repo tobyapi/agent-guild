@@ -112,13 +112,9 @@ it('画面外の発言に移り、操作中の行はスクロール後も元の�
   expect(articles().at(-1)).toBe(row(200));
   act(() => button.blur());
   expect(row(200)).toBeNull();
-  act(() => {
-    vi.advanceTimersByTime(700);
-  });
+  act(() => void vi.advanceTimersByTime(700));
   expect(row(10)?.dataset.highlight).toBe('fade');
-  act(() => {
-    vi.advanceTimersByTime(700);
-  });
+  act(() => void vi.advanceTimersByTime(700));
   expect(row(10)?.dataset.highlight).toBeUndefined();
 });
 
@@ -140,6 +136,20 @@ it('読み込んでいない発言への移動で別の行を光らせない', (
   act(() => jumpToMessage('missing'));
   expect(intoView).not.toHaveBeenCalled();
   expect(useJumpStore.getState().highlight).toBeNull();
+});
+
+it.each(['chat', 'system'] as const)('窓を出た新着を戻しても登場と通知を繰り返さない（%s）', (kind) => {
+  const sc = show();
+  const ariaLive = () => screen.getByText('発言201').closest('[data-row]')!.getAttribute('aria-live');
+  move(sc, 64 * 90);
+  act(() => receiveMessage({ ...make(201), kind }));
+  expect(ariaLive()).toBeNull();
+  if (kind === 'chat') expect(row(201)!.hasAttribute('data-live')).toBe(true);
+  act(() => receiveMessage(make(202)));
+  expect(screen.queryByText('発言201')).toBeNull();
+  move(sc, sc.scrollHeight - sc.clientHeight);
+  expect(ariaLive()).toBe('off');
+  if (kind === 'chat') expect(row(201)!.hasAttribute('data-live')).toBe(false);
 });
 
 it.each([47, 48])('末尾から%dpxでの新着追従と自分の発言による復帰', (gap) => {

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useProfile } from '@/features/profile';
 import { Icon } from '@/shared/ui';
 import type { Channel, Message } from '@/shared/types/domain';
@@ -63,6 +63,7 @@ export function MessageList({ channel, backdrop }: { channel: Channel; backdrop?
 
 function ChannelList({ channel, backdrop }: { channel: Channel; backdrop?: ReactNode }) {
   const log = useChannelLog(channel.id);
+  const [seen] = useState(() => new Set<string>());
   const [focus, setFocus] = useState<string>();
   const delegations = useChannelDelegations(channel.id);
   const rows = useMemo(
@@ -103,16 +104,15 @@ function ChannelList({ channel, backdrop }: { channel: Channel; backdrop?: React
           {indices.map((index) => {
             const row = rows[index]!;
             return (
-              <div
-                className={styles.row}
-                data-row={index}
-                aria-live={row.type === 'day' || row.message.seq <= log.liveAfterSeq ? 'off' : undefined}
+              <WindowRow
                 key={row.key}
-                onFocusCapture={() => setFocus(row.key)}
-                onBlurCapture={() => setFocus(undefined)}
-              >
-                {renderRow(row)}
-              </div>
+                index={index}
+                row={row}
+                seen={seen}
+                liveAfterSeq={log.liveAfterSeq}
+                setFocus={setFocus}
+                renderRow={renderRow}
+              />
             );
           })}
           <div aria-hidden="true" />
@@ -124,6 +124,35 @@ function ChannelList({ channel, backdrop }: { channel: Channel; backdrop?: React
           <Icon name="arrowDown" />
         </button>
       )}
+    </div>
+  );
+}
+
+interface WindowRowProps {
+  index: number;
+  row: Row;
+  seen: Set<string>;
+  liveAfterSeq: number;
+  setFocus: (key: string | undefined) => void;
+  renderRow: ReturnType<typeof useRenderRow>;
+}
+
+function WindowRow({ index, row, seen, liveAfterSeq, setFocus, renderRow }: WindowRowProps) {
+  // 表示中の再描画でフェードを止めない。実際に取り付けた新着の ID だけを、このチャンネルの間覚える。
+  const [first] = useState(() => !seen.has(row.key));
+  const live = first && row.type !== 'day' && row.message.seq > liveAfterSeq;
+  useLayoutEffect(() => {
+    if (live) seen.add(row.key);
+  }, [live, row.key, seen]);
+  return (
+    <div
+      className={styles.row}
+      data-row={index}
+      aria-live={live ? undefined : 'off'}
+      onFocusCapture={() => setFocus(row.key)}
+      onBlurCapture={() => setFocus(undefined)}
+    >
+      {renderRow(row, live)}
     </div>
   );
 }
@@ -140,7 +169,7 @@ function useRenderRow(
   const choiceFor = useChoiceViews(log.messages, resolveAuthor, channel);
   const names = useKnownNames();
   const mentionsMe = useMentionsMe(channel.memberIds, resolveAuthor);
-  return function renderRow(item: Row) {
+  return function renderRow(item: Row, live: boolean) {
     if (item.type === 'day') return <DaySeparator at={item.at} today={today} />;
     if (item.type === 'system') return <SystemNotice message={item.message} names={names} />;
     const { message } = item;
@@ -150,7 +179,7 @@ function useRenderRow(
         message={message}
         author={author}
         head={item.type === 'head'}
-        live={message.seq > log.liveAfterSeq}
+        live={live}
         mentionsMe={mentionsMe(message)}
         renderBody={renderBody}
         delegation={message.delegationId === null ? undefined : delegations.byId[message.delegationId]}
