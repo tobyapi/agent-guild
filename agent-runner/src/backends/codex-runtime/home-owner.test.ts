@@ -75,12 +75,37 @@ describe('一時ホームの所有印', () => {
     expect(await readdir(temp.path)).toEqual([]);
   });
 
-  it('所有印を作れなければ実行せず、作りかけのホームを片付ける', async () => {
+  it('認証を写すときは所有印を作れなければ実行せず、空のホームを片付ける', async () => {
+    const auth = join(temp.path, 'auth.json');
+    await writeFile(auth, 'fixture');
     vi.spyOn(cleanup, 'markOwner').mockRejectedValueOnce(new Error('owner unavailable'));
     const action = vi.fn(() => Promise.resolve());
     await expect(withIsolatedCodexHome({ CODEX_HOME: temp.path }, action)).rejects.toThrow('owner unavailable');
     expect(action).not.toHaveBeenCalled();
-    expect(await readdir(temp.path)).toEqual([]);
+    expect(await readdir(temp.path)).toEqual(['auth.json']);
+    expect(await readFile(auth, 'utf8')).toBe('fixture');
+  });
+
+  it.each([
+    { mode: 'API キー', key: 'dummy', desktopAuth: true, source: true },
+    { mode: '引き継ぎ無効', key: '', desktopAuth: false, source: true },
+    { mode: '元のファイルなし', key: '', desktopAuth: true, source: false },
+  ])('$mode では印が作れなくても続行し、終了時も点検時もホームを残す', async ({ key, desktopAuth, source }) => {
+    if (source) await writeFile(join(temp.path, 'auth.json'), 'fixture');
+    const mark = vi.spyOn(cleanup, 'markOwner').mockRejectedValueOnce(new Error('owner unavailable'));
+    const path = await withIsolatedCodexHome(
+      { CODEX_HOME: temp.path, OPENAI_API_KEY: key },
+      async ({ CODEX_HOME }) => {
+        expect(await readdir(CODEX_HOME)).toEqual([]);
+        await writeFile(join(CODEX_HOME, 'keep'), 'untouched');
+        return CODEX_HOME;
+      },
+      { desktopAuth },
+    );
+    expect(mark).toHaveBeenCalledWith(path);
+    expect((await readdir(temp.path)).filter((n) => /\.(owner|done)$/.test(n))).toEqual([]);
+    await sweepStaleIsolatedHomes(temp.path, Date.now() + 2 * day);
+    expect(await readFile(join(path, 'keep'), 'utf8')).toBe('untouched');
   });
 
   it('所有者がいなくてもフォルダの更新から24時間未満なら端数を切り捨てない', async () => {

@@ -3,7 +3,7 @@
 // 実行中に Codex がトークンを更新したら、終わったときに元の auth.json へ書き戻す（ほかの更新があれば上書きしない）。
 
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, open, readFile, rename, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { logError } from '../../log.ts';
@@ -32,13 +32,6 @@ async function readIfExists(path: string): Promise<Buffer | null> {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw error;
   }
-}
-
-/** 写した内容を返す（元が無ければ null）。書き戻すときの比較の基準にする。 */
-async function copyDesktopAuth(sourceHome: string, isolatedHome: string): Promise<Buffer | null> {
-  const auth = await readIfExists(join(sourceHome, AUTH_FILE));
-  if (auth !== null) await writeFile(join(isolatedHome, AUTH_FILE), auth, { mode: 0o600 });
-  return auth;
 }
 
 async function acquireLock(sourceHome: string): Promise<(() => Promise<void>) | null> {
@@ -119,7 +112,21 @@ async function writeBackRefreshedAuth(sourceHome: string, isolatedHome: string, 
   }
 }
 
-/** action の間だけ、利用者の設定から隔離した CODEX_HOME を使う。終わり方にかかわらず残りを消す。 */
+async function registerHome(path: string, needsCopy: boolean): Promise<string | undefined> {
+  try {
+    return await markOwner(path);
+  } catch (error) {
+    if (needsCopy) {
+      // 認証を写す前に中止する。作りかけの空ディレクトリだけ片付ける。
+      await rmdir(path).catch(() => undefined);
+      throw error;
+    }
+    logError('警告: 所有印を作れないため Codex の一時ホームを残します: ' + path, error);
+    return undefined;
+  }
+}
+
+/** action の間だけ、利用者の設定から隔離した CODEX_HOME を使う。管理できるホームは実行後に片付ける。 */
 export async function withIsolatedCodexHome<T>(
   env: Readonly<Record<string, string>>,
   action: (isolatedEnv: IsolatedCodexEnvironment) => Promise<T>,
@@ -128,14 +135,16 @@ export async function withIsolatedCodexHome<T>(
   const sourceHome = configuredCodexHome(env);
   // The dispatcher removes the managed state directory before each run.
   if (!options.root) startHomeSweeps();
+  const desktop = options.desktopAuth !== false && !env.OPENAI_API_KEY?.trim();
+  const auth = desktop ? await readIfExists(join(sourceHome, AUTH_FILE)) : null;
   const isolatedHome = await mkdtemp(join(options.root ?? tmpdir(), ISOLATED_HOME_PREFIX));
-  let ownerKey: string | undefined;
+  const ownerKey = options.root ? undefined : await registerHome(isolatedHome, auth !== null);
   let copied: Buffer | null = null;
   try {
-    if (!options.root) ownerKey = await markOwner(isolatedHome);
-    // API キー方式はファイルの認証を使わない。デスクトップ方式だけ既存のログインを引き継ぐ。
-    if (options.desktopAuth !== false && !env.OPENAI_API_KEY?.trim())
-      copied = await copyDesktopAuth(sourceHome, isolatedHome);
+    if (auth !== null) {
+      await writeFile(join(isolatedHome, AUTH_FILE), auth, { mode: 0o600 });
+      copied = auth;
+    }
     return await action({ ...env, CODEX_HOME: isolatedHome });
   } finally {
     // 失敗した実行でもトークンは更新されていることがあるので、結果にかかわらず書き戻しを試す。
@@ -144,6 +153,7 @@ export async function withIsolatedCodexHome<T>(
         logError('Codex のログイン情報を書き戻せませんでした', error),
       );
     }
-    await removeIsolatedHome(isolatedHome, ownerKey);
+    // 管理下の root 以外で所有印を作れなかったホームには終了印も付けない。
+    if (options.root || ownerKey) await removeIsolatedHome(isolatedHome, ownerKey);
   }
 }
