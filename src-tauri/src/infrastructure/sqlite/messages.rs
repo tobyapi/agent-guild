@@ -53,12 +53,9 @@ impl MessageRepository for SqliteMessageRepository {
     fn get(&self, id: &MessageId) -> AppResult<Option<Message>> {
         self.db
             .with(|conn| {
-                conn.query_row(
-                    &format!("SELECT {COLUMNS} FROM messages WHERE id = ?1"),
-                    params![id.as_str()],
-                    read_message,
-                )
-                .optional()
+                conn.prepare_cached(&format!("SELECT {COLUMNS} FROM messages WHERE id = ?1"))?
+                    .query_row(params![id.as_str()], read_message)
+                    .optional()
             })
             .map_err(storage)
     }
@@ -78,7 +75,7 @@ impl MessageRepository for SqliteMessageRepository {
         let mut messages: Vec<Message> = self
             .db
             .with(|conn| {
-                conn.prepare(&sql)?
+                conn.prepare_cached(&sql)?
                     .query_map(params![channel.as_str(), before_seq.unwrap_or(i64::MAX), limit], read_message)?
                     .collect()
             })
