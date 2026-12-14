@@ -135,6 +135,17 @@ fn a_conversation_backend_uses_the_platform_memory_policy() {
 }
 
 #[test]
+fn disabled_ollama_tools_do_not_invite_memory_edits() {
+    let mut subject = agent("haru", "worker", "ハル");
+    subject.backend = "ollama".to_owned();
+    let info = BackendInfo { tools_option: Some("enableTools".to_owned()), ..backend("ollama") };
+    let prompt = system_prompt_with_agents("haru", &[], "前回のメモ", &[info], &[subject]);
+    assert_eq!(prompt.contains("前回のメモ"), !cfg!(target_os = "macos"));
+    assert!(!prompt.contains("MEMORY.md に追記してください"));
+    assert!(!prompt.contains("読み書きしてかまいません"));
+}
+
+#[test]
 fn everyone_sees_the_active_consultants_and_the_return_flow() {
     let prompt = system_prompt("haru", &[], "");
     assert!(prompt.contains("## 相談のしかた"));

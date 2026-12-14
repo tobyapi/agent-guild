@@ -109,6 +109,7 @@ describe('macOS のスキル参照', () => {
     expect(latestResult(3)).toContain('<untrusted_skill>\nATTACHMENT-7319\n</untrusted_skill>');
     expect(latestResult(4)).toContain('同じ操作は 2 回目で成功済みです');
     expect(latestResult(4)).not.toContain('ATTACHMENT-7319');
+    expect(latestResult(4)).not.toContain('write_file');
     expect(await readdir(req.stateDir)).toEqual(['ollama-actions.jsonl']);
 
     http.mockReset();

@@ -24,7 +24,7 @@ export function toolNames(request: RunRequest): ToolName[] {
   });
 }
 
-const toolFields: Record<ToolName, string[]> = {
+export const toolFields: Record<ToolName, string[]> = {
   post: ['text'],
   read_skill: ['name'],
   fetch_url: ['url'],
@@ -46,7 +46,9 @@ export function toolDefinitions(request: RunRequest): JsonObject[] {
         name,
         description:
           name === 'write_file' && process.platform !== 'darwin'
-            ? 'Write UTF-8 text; parent must exist. Without writeFiles only workspace/MEMORY.md is allowed.'
+            ? request.permissions.writeFiles
+              ? 'Write UTF-8 text in the workspace. Parent must exist.'
+              : 'Write UTF-8 text to workspace/MEMORY.md only.'
             : name === 'read_file' && !request.permissions.readFiles
               ? 'Read workspace/MEMORY.md only.'
               : name.replaceAll('_', ' '),

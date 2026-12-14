@@ -40,7 +40,7 @@
 
 发行版内置了供运行器使用的 Node.js。请根据所用的后端做好准备。
 
-DeepSeek 和 Gemini 需要在“设置 → 后端”中保存 API 密钥，然后在智能体中选择模型。Gemini 支持 Developer API。这两个后端的工具都是只读的，不支持图像、搜索、写入和命令执行。支持范围以及连接检查的含义请参阅 [DeepSeek / Gemini](docs/deepseek-gemini.md)（日语）。
+DeepSeek 和 Gemini 需要在“设置 → 后端”中保存 API 密钥，然后在智能体中选择模型。Gemini 支持 Developer API。这两个后端都可以在获得许可后读取文件和网页。在 macOS 上，允许网络搜索并完成相关设置后，还可以使用 Ollama Web Search。两者均不支持图像、写入文件或执行命令。支持范围以及连接检查的含义请参阅 [DeepSeek / Gemini](docs/deepseek-gemini.md)（日语）。
 
 - Claude：[Claude Code](https://code.claude.com/docs/zh-CN/quickstart)。在 macOS 上可通过“设置 → 后端 → Claude”完成设置，必要时可在 Claude Code 打开的浏览器中登录。
 - Codex：[Codex CLI](https://learn.chatgpt.com/docs/codex/cli#install-codex)。在 macOS 上可通过“设置 → 后端 → Codex”完成设置，必要时可在浏览器中登录 ChatGPT。在其他操作系统上，可在同一界面打开操作步骤。
@@ -79,7 +79,7 @@ npm run app
 
 智能体在你的电脑上以与你相同的权限运行。请只授予所委托工作必需的权限。
 
-- 权限按后端以能够可靠执行的方式实现（无法保证的组合不能保存）。
+- 即使后端不支持某种权限组合，也可以保存该设置。运行时，应用会限制可用的操作。如果无法落实你单独指定的限制，应用会拒绝启动智能体。
 - “运行命令”“写入工作区以外的位置”是也能删除文件、向外部发送数据的强权限。编辑界面会给出提示。
 - 为防范混在网页或文件中的指令（提示注入），会告诉智能体如何对待资料，并对可能读取文件后向外发送的权限组合发出警告。名称看起来像机密的环境变量不会传给命令。Claude 智能体无法执行命令。默认情况下，在打开网页或写入工作区之外的文件之前，会用小模型确认是否符合请求，可疑时会停止。
 - 这些机制用于减少损害，并不能完全防止。处理重要数据或机密时，请使用权限受限的智能体。
@@ -106,7 +106,7 @@ Windows 安装程序的代码签名正在申请 [SignPath Foundation](https://si
 除用户主动要求外，本应用不会向网络上的其他系统发送信息。例外如下（英语全文见 [Code signing policy](CODE_SIGNING_POLICY.md#privacy-policy)）。
 
 - **检查更新**：启动时、返回应用或恢复连接时，以及每 5 分钟，从 GitHub 的 Releases（`https://github.com/tobyapi/agent-guild/releases/latest/download/latest.json`）确认是否有新版本。只发送普通的 HTTPS 请求，不会发送对话或文件的内容。在“设置 → 应用更新”中关闭“自动检查新版本”后，只在按下［检查更新］时才确认。
-- **AI 后端**：向智能体发送消息时，会把对话交给为该智能体设置的后端（Claude Code、Codex CLI、Ollama 等）。发送目标和数据处理遵循各服务的隐私政策。Ollama（本机）不会发送到设备之外。
+- **AI 后端**：向智能体发送消息时，会把对话交给为该智能体设置的后端（Claude Code、Codex CLI、Ollama 等）。发送目标和数据处理遵循各服务的隐私政策。Ollama（本机）在本地运行模型进行推理。在 macOS 上启用工具并允许网络搜索后，每次搜索都会将搜索词发送给外部服务 Ollama Web Search（ollama.com）。允许读取网页后，打开网页时会连接到相应的网站。
 - **角色图鉴**：只有在打开图鉴的选择界面时，才会从图鉴的网站获取图片。
 
 ## 许可证

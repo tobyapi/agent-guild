@@ -40,7 +40,7 @@
 
 發行版內建了執行器使用的 Node.js。請依所用的後端做好準備。
 
-DeepSeek 與 Gemini 需要在「設定 → 後端」中儲存 API 金鑰，再於代理人中選擇模型。Gemini 支援 Developer API。這兩個後端的工具都是唯讀的，不支援圖片、搜尋、寫入與命令執行。支援範圍與連線檢查的意義請參閱 [DeepSeek / Gemini](docs/deepseek-gemini.md)（日文）。
+DeepSeek 與 Gemini 需要在「設定 → 後端」中儲存 API 金鑰，再於代理人中選擇模型。Gemini 支援 Developer API。這兩個後端在獲得許可後都能讀取檔案和網頁。在 macOS 上，允許網路搜尋並完成相關設定後，還能使用 Ollama Web Search。兩者均不支援圖片、寫入檔案或執行命令。支援範圍與連線檢查的意義請參閱 [DeepSeek / Gemini](docs/deepseek-gemini.md)（日文）。
 
 - Claude：[Claude Code](https://code.claude.com/docs/zh-TW/quickstart)。在 macOS 上可透過「設定 → 後端 → Claude」完成設定，必要時可在 Claude Code 開啟的瀏覽器中登入。
 - Codex：[Codex CLI](https://learn.chatgpt.com/docs/codex/cli#install-codex)。在 macOS 上可透過「設定 → 後端 → Codex」完成設定，必要時可在瀏覽器中登入 ChatGPT。在其他作業系統上，可在同一個畫面開啟操作步驟。
@@ -79,7 +79,7 @@ npm run app
 
 代理人在你的電腦上以和你相同的權限執行。請只授予所委託工作需要的權限。
 
-- 權限依後端以能確實遵守的方式實作（無法保證的組合無法儲存）。
+- 即使後端不支援某種權限組合，也能儲存設定。執行時，應用程式會限制可用的操作。如果無法套用你個別指定的限制，應用程式會拒絕啟動代理人。
 - 「執行命令」「寫入工作區以外的位置」是也能刪除檔案、向外部傳送資料的強大權限。編輯畫面會顯示提醒。
 - 為了防範混在網頁或檔案中的指令（提示詞注入），會告訴代理人如何處理資料，並對可能讀取檔案後向外傳送的權限組合發出警告。名稱看似機密的環境變數不會傳給命令。Claude 代理人無法執行命令。預設會在開啟網頁或寫入工作區以外的檔案之前，會用小型模型確認是否符合委託，可疑時就會停止。
 - 這些機制是用來減少損害，無法完全防止。處理重要資料或機密時，請使用權限受限的代理人。
@@ -106,7 +106,7 @@ Windows 安裝程式的程式碼簽署，正在申請 [SignPath Foundation](http
 除了使用者要求時以外，本應用程式不會將資訊傳送到網路上的其他系統。例外如下（英文全文見 [Code signing policy](CODE_SIGNING_POLICY.md#privacy-policy)）。
 
 - **檢查更新**：啟動時、返回應用程式或恢復連線時，以及每 5 分鐘，會從 GitHub 的 Releases（`https://github.com/tobyapi/agent-guild/releases/latest/download/latest.json`）確認是否有新版本。只傳送一般的 HTTPS 請求，不會傳送對話或檔案的內容。在「設定 → 應用程式更新」中關閉「自動檢查新版本」後，只會在按下［檢查更新］時確認。
-- **AI 後端**：對代理人說話時，會把對話交給該代理人設定的後端（Claude Code、Codex CLI、Ollama 等）。傳送對象與資料的處理方式依各服務的隱私權政策。Ollama（本機）不會傳送到裝置之外。
+- **AI 後端**：對代理人說話時，會把對話交給該代理人設定的後端（Claude Code、Codex CLI、Ollama 等）。傳送對象與資料的處理方式依各服務的隱私權政策。Ollama（本機）在本機執行模型推論。在 macOS 上啟用工具並允許網路搜尋後，每次搜尋都會將搜尋詞傳送給外部服務 Ollama Web Search（ollama.com）。允許讀取網頁後，開啟網頁時會連線到該網站。
 - **角色圖鑑**：只有在開啟圖鑑的選擇畫面時，才會從圖鑑的網站取得圖片。
 
 ## 授權

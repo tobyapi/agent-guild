@@ -39,7 +39,7 @@ async function runTool(
     const key = readKey(action);
     const previousTurn = key ? successfulReads.get(key) : undefined;
     if (previousTurn !== undefined)
-      return `失敗: 同じ操作は ${previousTurn} 回目で成功済みです。結果は前の履歴にあります。同じ操作を繰り返さず、次の手順（write_file など）か final に進んでください`;
+      return `失敗: 同じ操作は ${previousTurn} 回目で成功済みです。結果は前の履歴にあります。同じ操作を繰り返さず、許可された次の操作か final に進んでください`;
     const result = await executeAction(action, request, context);
     if (!result.startsWith('失敗:')) {
       if (key) successfulReads.set(key, turn);

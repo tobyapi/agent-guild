@@ -3,7 +3,7 @@
 Grok は xAI Responses API に直接接続する、検索と読み取りの担当です。Codex CLI は不要です。
 既存の Grok エージェントにもこの制限を適用します。保存された役割の権限は変更せず、実行時に能力で絞ります。
 
-どの OS でも書き込みとコマンドは無効です。Mac の MEMORY.md も読み取り権限に従います。
+どの OS でも書き込みとコマンドは無効です。Windows・Linux では、ファイルの読み取りがオフでも、アプリが作業場所の `MEMORY.md` の末尾（最大4,000文字）を会話に含めます。macOS では実効権限でファイルの読み取りが許可された場合だけ含めます。
 Web/X 検索には webSearch と webFetch の両方、URL 取得には webFetch、ローカル読取には readFiles が必要です。
 readAnywhere がない場合は作業場所と readableDirs に限定します。秘密の既知の場所・管理用 state・秘密ファイル名を除外し、
 複数のハードリンクを持つファイルと symlink/junction を拒否します。読取ハンドルの同一性も検査します。
@@ -21,7 +21,7 @@ probe はキーの有無だけを確認し、通信成功を保証しません�
 
 継続は store=false、stream=false とし、暗号化推論状態と対応する関数結果をジョブ内メモリーで再送します。
 previous_response_id は使用せず、状態をディスクへ保存しません。暗号化状態が欠ければ停止します。
-登録するローカル道具は read_file、fetch_url、read_skill、post と、対応する Mac での write_file、run_command です。権限がない道具は登録せず、実行直前にも拒否します。
+登録するローカル道具は、どの OS でも `read_file`、`fetch_url`、`read_skill`、`post` です。権限がない道具は登録せず、実行直前にも拒否します。
 同じ call_id の同じ呼出しは結果を再利用し、異なる内容への使い回しは拒否します。
 
 fetch_url は HTTP(S) の公開 IP だけに接続します。DNS 応答を検査して接続先を固定し、転送先も再検査します。

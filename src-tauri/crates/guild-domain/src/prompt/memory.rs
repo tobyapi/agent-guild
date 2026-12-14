@@ -16,11 +16,9 @@ MEMORY.md 以外のファイルは、「できること」にあるとおりに�
 
 pub(super) fn section(ctx: &PromptContext<'_>) -> String {
     let permissions = &ctx.permissions;
-    let can_write = ctx
-        .backends
-        .iter()
-        .find(|backend| backend.id == ctx.agent.backend)
-        .is_none_or(|backend| backend.capabilities.write_files);
+    let can_write = ctx.backends.iter().find(|backend| backend.id == ctx.agent.backend).is_none_or(|backend| {
+        backend.capabilities.write_files && backend.tools_enabled(&ctx.agent.backend_options, &ctx.agent.model)
+    });
     let mut text = if permissions.write_files {
         workspace_note(permissions) + &super::worktree::note(permissions, ctx.worktree_home)
     } else if !cfg!(target_os = "macos") && can_write {

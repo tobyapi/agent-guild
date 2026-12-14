@@ -40,7 +40,7 @@ Use a size of 0.5–5, an angle of -360 to 360, and a per-character offset of -2
 
 The packaged app includes Node.js for the runner. Follow the setup instructions for the backend you want to use.
 
-For DeepSeek or Gemini, save your API key in Settings → Backends and choose a model for your agent. Gemini uses the Developer API. Both backends offer read-only tools. Neither supports images, search, writing, or running commands. For supported features and what the connection check tests, see [DeepSeek / Gemini](docs/deepseek-gemini.md) (Japanese).
+For DeepSeek or Gemini, save your API key in Settings → Backends and choose a model for your agent. Gemini uses the Developer API. Both backends can read files and web pages with permission. On macOS, they also support web search via Ollama Web Search when permitted and configured. Neither supports images, file writes, or commands. For supported features and what the connection check tests, see [DeepSeek / Gemini](docs/deepseek-gemini.md) (Japanese).
 
 - Claude: [Claude Code](https://code.claude.com/docs/en/quickstart). On macOS, set it up in Settings → Backends → Claude, and if needed, sign in through the browser that Claude Code opens.
 - Codex: [Codex CLI](https://learn.chatgpt.com/docs/codex/cli#install-codex). On macOS, set it up in Settings → Backends → Codex, and if needed, sign in to ChatGPT in the browser. On other OSes, the same screen opens the instructions.
@@ -82,7 +82,7 @@ On your machine, run the tests, type checks, and lint checks that cover your cha
 
 Agents run on your PC with the same permissions as you. Grant only the permissions needed for the work you hand over.
 
-- Each backend enforces its own permission rules. You can save only combinations it can enforce.
+- You can save permissions even if the backend cannot support every combination. At runtime, the app limits the available actions or refuses to start the agent if it cannot enforce a restriction you explicitly set.
 - "Run commands" and "Write outside the workspace" can allow an agent to delete files or send data off your machine. The editor warns you about these permissions.
 - To guard against instructions hidden in web pages or files (prompt injection), the app tells agents how to handle source material. It warns you about permission combinations that let an agent read files and send their contents out. It also keeps environment variables with secret-looking names out of commands. Claude agents cannot run commands. By default, before opening a web page or writing outside the workspace, they use a small model to check the action against your request. They stop if the action looks suspicious.
 - These safeguards can reduce the damage, but some risk remains. Use agents with limited permissions when working with important data or secrets.
@@ -109,7 +109,7 @@ We applied to the [SignPath Foundation](https://signpath.org/) free code signing
 Apart from the cases below, the app sends information to other systems over the network only at your request. The [Code signing policy](CODE_SIGNING_POLICY.md#privacy-policy) has the full privacy policy in English.
 
 - **Update checks**: On startup, when you return to the app or reconnect, and every five minutes, the app checks GitHub Releases (`https://github.com/tobyapi/agent-guild/releases/latest/download/latest.json`) for a new version. It sends only a normal HTTPS request and never sends the contents of conversations or files. If you turn off "Check for new versions automatically" in Settings → App updates, it checks only when you press [Check for updates].
-- **AI backends.** When you talk to an agent, the app passes the conversation to the backend you chose for that agent (Claude Code, Codex CLI, Ollama, etc.). Each service’s privacy policy covers where the data goes and how the service handles it. Ollama (this PC) keeps all data on your device.
+- **AI backends.** When you talk to an agent, the app passes the conversation to the backend you chose for that agent (Claude Code, Codex CLI, Ollama, etc.). Each service’s privacy policy covers where the data goes and how the service handles it. Ollama (this PC) runs model inference locally. On macOS, when you enable tools and allow web search, each search sends the query to Ollama Web Search at ollama.com. Opening a web page with permission contacts the requested site.
 - **Character gallery.** The app fetches images from the gallery site only when you open the picker.
 
 ## License
