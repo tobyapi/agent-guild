@@ -9,7 +9,7 @@ pub(super) fn work_section(ctx: &PromptContext<'_>) -> String {
         "## あなたの仕事
 人間や仲間から頼まれたことに、あなたの役割と得意分野を活かして応えます。{}
 ",
-        capabilities::describe(&ctx.permissions)
+        capabilities::describe(ctx)
     )
 }
 

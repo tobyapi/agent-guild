@@ -54,9 +54,7 @@ pub(super) fn section(ctx: &PromptContext<'_>) -> String {
 
 /// 作業中の投稿のルールと投稿のしかた。バックエンドが作業の途中で投稿できないなら空（守れないルールは書かない）
 fn posting(ctx: &PromptContext<'_>) -> String {
-    let method =
-        ctx.backends.iter().find(|backend| backend.id == ctx.agent.backend).and_then(|backend| backend.mid_run_post);
-    let how = match method {
+    let how = match super::capabilities::mid_run_post(ctx) {
         Some(MidRunPost::Tool) => "途中で投稿するには post ツールを使ってください。投稿しても作業は続きます。",
         Some(MidRunPost::Text) => {
             "途中で投稿したいときは、ツールを使う前に文章を書いてください。そのあとに作業が続いた文章は、途中の投稿としてそのままチャットに出ます。"

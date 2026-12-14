@@ -48,7 +48,7 @@ fn agent_lines(ctx: &PromptContext<'_>) -> String {
     let mut lines = vec![format!("名前: {}", agent.name)];
     lines
         .extend(fields.iter().filter(|(_, value)| !value.is_empty()).map(|(label, value)| format!("{label}: {value}")));
-    lines.push(capabilities::describe(&ctx.permissions));
+    lines.push(capabilities::describe(ctx));
     lines.extend(super::worktree::intent_line(&ctx.permissions, ctx.worktree_home));
     lines.join("\n")
 }
