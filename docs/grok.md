@@ -3,7 +3,7 @@
 Grok は xAI Responses API に直接接続する、検索と読み取りの担当です。Codex CLI は不要です。
 既存の Grok エージェントにもこの制限を適用します。保存された役割の権限は変更せず、実行時に能力で絞ります。
 
-Mac では Seatbelt を起動できる場合に、許可したファイルの書き込みと単一プロセスのコマンドを使えます。他の OS では書き込みとコマンドは無効です。Mac の MEMORY.md は通常の読み書き設定に従います。
+どの OS でも書き込みとコマンドは無効です。Mac の MEMORY.md も読み取り権限に従います。
 Web/X 検索には webSearch と webFetch の両方、URL 取得には webFetch、ローカル読取には readFiles が必要です。
 readAnywhere がない場合は作業場所と readableDirs に限定します。秘密の既知の場所・管理用 state・秘密ファイル名を除外し、
 複数のハードリンクを持つファイルと symlink/junction を拒否します。読取ハンドルの同一性も検査します。

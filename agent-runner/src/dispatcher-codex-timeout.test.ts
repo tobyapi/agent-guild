@@ -23,10 +23,6 @@ vi.mock('./backends/auth-mode.ts', async (original) => ({
   ...(await original<typeof import('./backends/auth-mode.ts')>()),
   codexAuthEnvironment: (env: unknown) => Promise.resolve(env),
 }));
-vi.mock('./backends/command-sandbox.ts', async (original) => ({
-  ...(await original<typeof import('./backends/command-sandbox.ts')>()),
-  prepareCommandSandbox: () => Promise.resolve(true),
-}));
 vi.mock('node:fs/promises', { spy: true });
 
 function deferred<T>() {

@@ -2,7 +2,7 @@
 
 use super::name::normalize_name;
 use super::tags::normalize_tags;
-use super::{role_permissions, AgentInput, Permissions};
+use super::AgentInput;
 use crate::backend::{sanitize_backend_options, BackendInfo};
 use crate::error::ValidationError;
 use crate::frame::normalize_frame_id;
@@ -65,11 +65,6 @@ pub fn normalize_agent_input(
     if let Some(info) = backend {
         input.backend_options = validated_backend_options(input.backend_options, info, &input.model)?;
     }
-    // コマンドの通信には明示的な許可の組み合わせが必要。
-    let permissions = input.permissions.unwrap_or_else(|| role_permissions(&input.tags));
-    if !command_network_allowed(&permissions) {
-        input.backend_options.remove(COMMAND_NETWORK_OPTION);
-    }
     Ok(input)
 }
 
@@ -92,17 +87,4 @@ fn validated_backend_options(
         ));
     }
     Ok(options)
-}
-
-/// backendOptions の信頼モードのキー（ランナーの command-sandbox/role-command.ts と同じ）
-const COMMAND_NETWORK_OPTION: &str = "commandNetwork";
-
-/// 信頼モードを付けられる権限の組（作業者。PC 全体の書き込みを含む。ランナーも同じ組で判定する）
-fn command_network_allowed(permissions: &Permissions) -> bool {
-    permissions.read_files
-        && permissions.write_files
-        && permissions.write_anywhere
-        && permissions.web_fetch
-        && permissions.web_search
-        && permissions.run_commands
 }

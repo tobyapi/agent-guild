@@ -3,7 +3,6 @@ import { apiKeyEnvironment } from '../../credentials/store.ts';
 import { createBuiltinRegistry } from '../registry.ts';
 import { runRequest, runContext, pretendPlatform } from '../run.test-support.ts';
 import { setLanguage, LANGUAGES } from '../../i18n.ts';
-import { macToolSandboxReady } from './write.ts';
 import { providers, mockFetch, requestBody, events, callEvents } from './provider.test-support.ts';
 
 vi.mock('../../credentials/store.ts', () => ({ apiKeyEnvironment: vi.fn() }));
@@ -53,8 +52,8 @@ describe.each(providers)('$id adapter', ({ id, envVar, adapter }) => {
       setup: { apiKey: { envVar }, login: null },
       capabilities: {
         webSearch: process.platform === 'darwin',
-        writeFiles: macToolSandboxReady(),
-        runCommands: macToolSandboxReady(),
+        writeFiles: false,
+        runCommands: false,
       },
       midRunPost: 'tool',
     });

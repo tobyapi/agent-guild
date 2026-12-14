@@ -36,7 +36,6 @@ vi.mock('node:child_process', () => ({
     done(null, { stdout: 'image_generation experimental false\n' }),
 }));
 vi.mock('../backends/codex-runtime/executable.ts', () => ({ findCodex: () => ({ path: 'codex', pathDirs: [] }) }));
-vi.mock('../backends/command-sandbox.ts', () => ({ prepareCommandSandbox: () => Promise.resolve(true) }));
 vi.mock('../backends/auth-mode.ts', () => ({
   backendAuthMode: () => 'desktop',
   codexAuthEnvironment: () => Promise.resolve({ OPENAI_API_KEY: 'test-key' }),

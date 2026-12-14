@@ -1,6 +1,6 @@
 // Claude Code に渡す環境変数。秘密らしい変数は除く（agent-env.ts）が、Claude Code 自身の認証・設定
 // （ANTHROPIC_*・CLAUDE_*）と、クラウド事業者経由で使うときのその事業者の変数は残す。
-// この認証環境を継ぐ内蔵 Bash は渡さず、コマンドは別の秘密を除いた隔離環境で動かす。
+// この認証環境を継ぐ内蔵 Bash は渡さない。
 
 import { withoutSecrets } from '../agent-env.ts';
 

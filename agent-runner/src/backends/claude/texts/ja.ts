@@ -16,9 +16,6 @@ export const ja = {
   operationCheckLabel: '操作の確認',
   operationCheckDescription:
     'Web ページを開く・作業フォルダの外への書き込みの前に、小さいモデル（Haiku）で依頼に沿っているかを確かめ、怪しければ止めます（人間には聞きません）',
-  commandNetworkLabel: 'コマンドの通信',
-  commandNetworkDescription:
-    'off: オフ（既定） / dev: 開発用のサイトだけ（GitHub の git、Rust のクレートと配布元）。gh コマンドや cargo publish は通りません。作業者の役割でだけ効きます。オンにすると、コマンドからファイルの中身を外へ送れるようになります（「開発用のサイトだけ」でも、名前解決や GitHub への push で送れます）。',
   runFailed: 'Claude を実行できませんでした（{detail}）',
   hintAuth:
     'Claude の認証に失敗しました。ターミナルで `claude` を実行してログインするか、環境変数 ANTHROPIC_API_KEY を設定してください。',
@@ -31,5 +28,4 @@ export const ja = {
   imageType: '対応していない画像の形式です: {type}',
   imageRead: '添付画像を読めませんでした（{path}）',
   ruleWrite: '作業場所の外への書き込みを許すなら、ファイルの書き込みも許してください',
-  ruleCommandSandbox: 'OS の隔離を用意できないため、コマンドは使えません',
 };

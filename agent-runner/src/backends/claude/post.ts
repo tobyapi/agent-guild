@@ -31,7 +31,7 @@ export function handlePost(onPost: (text: string) => void, text: string): PostRe
   return { content: [{ type: 'text', text: '投稿しました。作業を続けてください。' }] };
 }
 
-/** guild サーバー。投稿の道具と、渡されたほかの道具（隔離の中で動くコマンド。command.ts）を持つ */
+/** guild サーバー。投稿の道具と、渡されたほかの道具を持つ */
 export function postServer(
   onPost: (text: string) => void,
   extraTools: readonly GuildTool[] = [],

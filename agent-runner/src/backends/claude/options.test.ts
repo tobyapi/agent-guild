@@ -52,7 +52,6 @@ describe('toolsFor', () => {
       toolsFor({ ...EXPERT, readFiles: false, readAnywhere: false, skills: false }),
       'MEMORY.md のための読み書き',
     ).toEqual(['WebSearch', 'WebFetch', 'Read', 'Write', 'Edit']);
-    // コマンド権限が広い作業者も、コマンドは別の隔離された guild 道具を使う
     expect(toolsFor({ ...WORKER, writeAnywhere: true, runCommands: true })).not.toContain('Bash');
     expect(toolsFor({ ...WORKER, runCommands: true })).not.toContain('Bash');
   });

@@ -40,7 +40,7 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
       for (const other of same) expect(other.permissions).toEqual(example.permissions);
     }
   });
-  it('発案者の Web は Claude と Codex で使えるが、Claude のコマンドは隔離のない申告では使わない', () => {
+  it('発案者の Web は Claude と Codex で使えるが、Claude のコマンドは使えない', () => {
     const permissions = rolePermissions(templates, ['発案者']);
     const claude = snapshot.backends.find((item) => item.id === 'claude') as BackendInfo;
     const codex = snapshot.backends.find((item) => item.id === 'codex') as BackendInfo;

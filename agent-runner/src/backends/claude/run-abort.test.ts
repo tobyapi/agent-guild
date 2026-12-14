@@ -13,10 +13,6 @@ vi.mock('@anthropic-ai/claude-agent-sdk', async (original) => ({
   ...(await original<object>()),
   query: mocked.query,
 }));
-vi.mock('../command-sandbox.ts', async (original) => ({
-  ...(await original<object>()),
-  prepareCommandSandbox: () => Promise.resolve(false),
-}));
 vi.mock('./executable.ts', async (original) => ({
   ...(await original<object>()),
   findClaude: () => 'claude',

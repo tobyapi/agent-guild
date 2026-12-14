@@ -9,7 +9,6 @@ import { pretendPlatform, runContext, runRequest } from '../run.test-support.ts'
 pretendPlatform('linux');
 
 const mock = vi.hoisted(() => ({ turn: vi.fn(), codexHome: vi.fn() }));
-vi.mock('../command-sandbox.ts', () => ({ prepareCommandSandbox: () => Promise.resolve(true) }));
 vi.mock('../auth-mode.ts', () => ({ codexAuthEnvironment: (env: unknown) => Promise.resolve(env) }));
 vi.mock('./executable.ts', () => ({
   findCodex: () => ({ path: 'codex', pathDirs: [] }),

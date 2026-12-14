@@ -91,13 +91,10 @@ it('keeps Ollama native tools and JSON actions in sync when tools or provider ar
   expect(outputFormat(request).properties).toHaveProperty('query');
   request.options.enableTools = false;
   expect(names()).not.toContain('search_web');
-  await expect(
-    executeTool(request, 'search_web', { query: 'test' }, runContext().signal, {
-      workspace: '/work',
-      isolated: false,
-      profile: '',
-    }),
-  ).rejects.toHaveProperty('code', 'unsupported_permission');
+  await expect(executeTool(request, 'search_web', { query: 'test' }, runContext().signal)).rejects.toHaveProperty(
+    'code',
+    'unsupported_permission',
+  );
 });
 
 it.each(['claude', 'codex', 'grok'])(

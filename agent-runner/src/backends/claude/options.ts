@@ -7,13 +7,10 @@ import { optionChoice, optionPositiveInt, type RunRequest, type RunContext } fro
 import { CHECKED_TOOLS, checkedPolicy, checksOperations } from './check.ts';
 import { claudeEnv } from './env.ts';
 import { claudeJudge } from './judge.ts';
-import { COMMAND_TOOL, commandTool } from './command.ts';
 import { fileAccessHook, fileAccessPolicy } from './permissions.ts';
 import { POST_SERVER, POST_TOOL, postServer } from './post.ts';
-import { commandMode } from './rules.ts';
-import { readSkillTool, writeTool } from './write.ts';
-import { macToolSandboxReady } from '../api/write.ts';
-import { blindWrite, isolatedToolOptions, toolsFor, READ_SKILL_TOOL, WRITE_FILE_TOOL } from './tool-policy.ts';
+import { readSkillTool } from './read-skill.ts';
+import { isolatedToolOptions, toolsFor, READ_SKILL_TOOL } from './tool-policy.ts';
 export { toolsFor } from './tool-policy.ts';
 
 export const DEFAULT_MODEL = 'sonnet';
@@ -46,10 +43,11 @@ export function claudeOptions(
   // 操作の確認をするなら、Web ページを開くことも canUseTool を通す（judge.ts のモデルに確かめる）
   const checking = checksOperations(request);
   const preApproved = (tool: string) => PATHLESS_TOOLS.has(tool) && !(checking && tool in CHECKED_TOOLS);
-  // コマンドは、内蔵の Bash ではなく、隔離の中で動くアプリ側の道具として渡す（使える PC でだけ）。
-  // 隔離の外には影響できないので、作業フォルダの中への書き込みと同じく、操作の確認にはかけない
   const judge = checking ? claudeJudge(request, executable, abortController.signal, onUsage) : null;
-  const guild = macAndCommandTools(request, abortController.signal, judge, onPost, onSkillRead);
+  const guild =
+    process.platform === 'darwin' && permissions.skills
+      ? [{ name: READ_SKILL_TOOL, tool: readSkillTool(request, abortController.signal, onSkillRead) }]
+      : [];
   const guildTools = [POST_TOOL, ...guild.map((item) => item.name)];
   return {
     // ファイル道具のパスの判定は、canUseTool が呼ばれない（Claude Code が確認なしで通す）呼び出しにも PreToolUse で適用する
@@ -63,7 +61,6 @@ export function claudeOptions(
     systemPrompt: request.systemPrompt,
     // tools は使える組み込みツールの集合。ファイル操作は canUseTool がパスで判定する
     tools,
-    // 途中の投稿と隔離の中のコマンドはパスの判定が要らないので、確認なしで許す
     allowedTools: [...tools.filter(preApproved), ...guildTools],
     mcpServers: {
       [POST_SERVER]: postServer(
@@ -85,24 +82,4 @@ export function claudeOptions(
     env: { ...claudeEnv(process.env), CLAUDE_AGENT_SDK_CLIENT_APP: 'agent-guild' },
     stderr: (data) => logInfo(`[claude] ${data.trimEnd()}`),
   };
-}
-
-function macAndCommandTools(
-  request: RunRequest,
-  signal: AbortSignal,
-  judge: ReturnType<typeof claudeJudge> | null,
-  onPost: ClaudeRun['onPost'],
-  observed: ClaudeRun['onSkillRead'],
-) {
-  return [
-    ...(commandMode(request.permissions) === 'sandbox'
-      ? [{ name: COMMAND_TOOL, tool: commandTool(request, signal) }]
-      : []),
-    ...(blindWrite(request.permissions) && macToolSandboxReady()
-      ? [{ name: WRITE_FILE_TOOL, tool: writeTool(request, signal, judge, onPost) }]
-      : []),
-    ...(process.platform === 'darwin' && request.permissions.skills
-      ? [{ name: READ_SKILL_TOOL, tool: readSkillTool(request, signal, observed) }]
-      : []),
-  ];
 }

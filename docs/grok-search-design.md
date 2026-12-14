@@ -1,5 +1,7 @@
 # Grok Web / X 検索の設計調査（段階1）
 
+> 旧版の設計調査です。現在の Grok は [Grok の仕様](grok.md) を参照してください。
+
 調査日: 2026-11-16 JST。担当: 白竜。
 対象: `D:/agent-guild` のローカル main `1a825d0d0a8dcbded056ec2e9cc8b03892d5bfb9`。
 成果物と試験用スクリプトは、この報告書と同じ作業フォルダだけに作成した。アプリ本体のコード変更、checkout/reset、push、タグ、リリースは行っていない。
@@ -17,7 +19,6 @@
 
 **2a（xAI Responses API を直接呼ぶGrok専用ランナー）を推す。** 既存キーで `web_search` と `x_search` の両方が実際の出典付き結果を返した。一方、2bのCodex→MCP試験は、利用中のCodex CLIが送る `namespace` 型の道具をxAIがHTTP 422で拒否し、モデルによるMCP呼び出しに到達しなかった。2bを単に「小さなMCPを追加するだけ」と見積もる根拠は得られなかった。
 
-2aでも隔離の全再実装は不要。すでにある `command-sandbox/role-command.ts` を使い、ファイルI/Oの安全処理はOllama・Claudeの既存実装からプロバイダー非依存部分だけを共通化できる。ただし、この共通化と新ランナーでの隔離は今回実装・実機確認していない。以下は実装前の設計である。
 
 段階1の必須条件（直接APIで両検索の実結果確認、比較、設計）は満たした。実装開始・設計承認は本報告の対象外。
 
@@ -79,7 +80,7 @@ Consoleには自動チャージの有効/無効と月次チャージ総額の設
 | 観点 | 2a: xAIを直接実行 | 2b: Codex実行＋xAI検索MCP |
 |---|---|---|
 | Web / Xの実在する検索 | 直接APIで両方成功 | 検索サブ処理の直接APIは成功。外側のCodex→xAIがnamespace非対応422で停止 |
-| 作業場所外への書き込み | ファイル道具の実体・リンク検証＋既存MXCコマンド隔離を適用。隔離不能時はコマンド禁止。新結合の検証が必要 | 通常のCodex sandboxを維持できれば既存どおり。ただしMCPサーバー自体はsandboxで保護されるとは扱わず、書き込み機能を持たせない |
+| 作業場所外への書き込み | 提供しない | 通常のCodex sandboxを維持できれば既存どおり。ただしMCPサーバー自体はsandboxで保護されるとは扱わず、書き込み機能を持たせない |
 | 読み取り専用の役 | writeFiles=falseでは書込道具を拒否し、MEMORY.mdだけ既存仕様の例外。コマンドは書込rootなし | 現行はMEMORY.mdのためworkspace-write。readAnywhere / writeFiles / runCommandsは仕組み上止められないと申告済み。厳密な読取専用にはならない |
 | Web権限 | 実効権限からサーバー側toolsを作り、権限のない要求では一切渡さない | サーバー起動・ツール公開・実行処理すべてに権限ゲートが必要。標準web_searchは常時disabledにし、MCP検索のみ許可 |
 | 外部送信 | アプリホストのAPI通信だけ許可。ローカルコマンドはネットワークなし | MCPはホストの通信権限でAPIを呼ぶ。Codexコマンドのnetwork=falseでも検索語の外部送信は可能になる |
@@ -114,7 +115,7 @@ Consoleには自動チャージの有効/無効と月次チャージ総額の設
 | readFiles / readAnywhere | 役割の範囲とreadableDirsを判定。秘密の場所・管理領域は共通ファイルポリシーで除外 |
 | writeFiles=true / writeAnywhere=false | 作業場所の実体の内側だけに書込可。readableDirsをwritable rootへ流用しない |
 | writeFiles=false | MEMORY.mdの既存例外以外は拒否。コマンドのwritable rootも空 |
-| runCommands=true | 既存runRoleCommandのOS隔離を利用。初期設計では作業者も同じ隔離経路、ネットワークなし。書込rootは役割に応じ作業場所のみ |
+| runCommands=true | コマンドは提供しない |
 | 隔離を使えないOS/PC | runCommandsと制限付きwriteFilesをfalseにする。通常シェル・ホスト直接書込へフォールバックしない。MEMORY書込例外も利用不可と明示。検索・読取は別途検証した範囲で利用可能 |
 | skills=true | 確定したスキル一覧と承認された展開先だけをread_skillで読む。スキルは権限の根拠にしない |
 
@@ -155,7 +156,6 @@ fetch_urlはHTTP(S)公開URLだけ、file/data/UNC・loopback・private/link-loc
 | agent-runner/src/backends/grok/run.ts（新規） | 関数ループ、post、進捗、回数・予算制限 |
 | agent-runner/src/backends/grok/tools.ts / policy.ts（新規） | function schema、許可判定、server toolsの生成、fetch_url |
 | backends/role-files/等の共通領域（抽出候補） | Claude/Ollamaのパス・秘密読取・安全I/OからSDK非依存部分だけを共通化 |
-| backends/command-sandbox/role-command.ts | 原則既存を利用。必要なら固定ファイル操作ヘルパーを追加し、隔離ポリシーを維持 |
 | backends/grok*.test.ts と新grok/各テスト | 旧Codex前提の置換、API fixtureと権限拒否・キャンセル・二重実行の確認 |
 | scripts/harness/lib/config.mjs 等 | 新共通部品の依存方向・構成ルールを登録 |
 | contracts/runner と contracts/behavior の該当fixture | capabilityと実効権限が変わる箇所だけ更新。保存データの形式変更は不要 |
@@ -258,7 +258,6 @@ xAIが受け付ける `type:mcp` は、`server_url` を指定してxAI側から�
 - Prove all three absent capabilities using each OS declaration and all 256 grant combinations, the shared Rust/TS contract fixtures and fabricated calls. Do not copy the old Codex unrestricted list; report only experimentally supported values.
 - Read tools must reject workspace hardlinks, junctions and symlinks that could bypass known-secret or management-area exclusions. Reject link count >=2, reject reparse/symlink components, resolve paths and compare the opened handle identity to pre/post path identity. Apply this policy to skill file assets and explicit host image attachments too.
 - Prove normal reading and rejection of hardlink/junction/symlink fixtures. State where real OS behavior has not been exercised; simulated OS capability tests are not filesystem tests on those OSes.
-- Shared runInSandbox / runRoleCommand, claude/command.ts and ollama/windows-command.ts are out of scope. No isolation attack probes belong to B. A need to change those components is a stop condition.
 
 ### 6.4 fetch_urlと出典
 

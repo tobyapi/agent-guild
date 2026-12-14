@@ -1,46 +1,26 @@
 import { searchWeb } from '../api/web-search.ts';
 import { selectedSearch } from '../api/search-provider.ts';
-import { runRoleCommand } from '../command-sandbox/role-command.ts';
 import { fetchURL } from '../api/fetch-url.ts';
 import { readSkill } from '../api/skills.ts';
 import { executeFile } from './tool-files.ts';
-export { sandboxProcess } from './subprocess.ts';
-export { sandbox, seatbeltProfile, type Prepared } from './sandbox.ts';
-import { canIsolate, canRunCommands, canUseFileTools, type Prepared } from './sandbox.ts';
-import { windowsCommand } from './windows-command.ts';
-// Codex の default-deny / 固定 sandbox-exec パス / 子プロセス継承を参考に独自実装。
-// 出典と制約: docs/ollama-tools.md（Codex のコード・ポリシーは転載していない）。
 import { resolve, join } from 'node:path';
 import { isJsonObject, type JsonObject } from '../../line-parser.ts';
 import { BackendError, type RunRequest, type RunContext } from '../types.ts';
 
 import { OUTPUT_LIMIT } from './limits.ts';
 export { OUTPUT_LIMIT, TOOL_LIMIT } from './limits.ts';
-const names = [
-  'read_file',
-  'list_files',
-  'write_file',
-  'run_command',
-  'fetch_url',
-  'search_web',
-  'read_skill',
-  'post',
-] as const;
+const names = ['read_file', 'list_files', 'write_file', 'fetch_url', 'search_web', 'read_skill', 'post'] as const;
 type ToolName = (typeof names)[number];
 
 export function toolNames(request: RunRequest): ToolName[] {
   const p = request.permissions;
   const mac = process.platform === 'darwin';
-  const commands = p.runCommands && (mac || p.readFiles) && canRunCommands();
-  const files = canUseFileTools();
   return names.filter((name) => {
     if (name === 'post') return true;
     if (name === 'read_skill') return p.skills;
     if (name === 'search_web') return Boolean(selectedSearch(request));
     if (name === 'fetch_url') return mac && p.webFetch;
-    if (name === 'run_command') return commands;
-    if (mac) return files && (name === 'write_file' ? p.writeFiles : p.readFiles);
-    return files && (name !== 'list_files' || p.readFiles);
+    return !mac && (name !== 'list_files' || p.readFiles);
   });
 }
 
@@ -49,7 +29,6 @@ const toolFields: Record<ToolName, string[]> = {
   read_skill: ['name'],
   fetch_url: ['url'],
   search_web: ['query'],
-  run_command: ['command'],
   read_file: ['path'],
   list_files: ['path'],
   write_file: ['path', 'content'],
@@ -70,9 +49,7 @@ export function toolDefinitions(request: RunRequest): JsonObject[] {
             ? 'Write UTF-8 text; parent must exist. Without writeFiles only workspace/MEMORY.md is allowed.'
             : name === 'read_file' && !request.permissions.readFiles
               ? 'Read workspace/MEMORY.md only.'
-              : name === 'run_command' && !canIsolate()
-                ? 'Run one Windows PowerShell command in the workspace. No network; writes only inside the workspace.'
-                : name.replaceAll('_', ' '),
+              : name.replaceAll('_', ' '),
         parameters: { type: 'object', properties, required, additionalProperties: false },
       },
     };
@@ -96,7 +73,6 @@ export async function executeTool(
   name: string,
   args: unknown,
   signal: AbortSignal,
-  prepared: Prepared,
   context?: RunContext,
 ): Promise<string> {
   signal.throwIfAborted();
@@ -109,11 +85,7 @@ export async function executeTool(
     return fetchPage(args.url, signal);
   }
   const value = toolValue(name, args);
-  if (name === 'run_command') {
-    if (process.platform !== 'darwin') return windowsCommand(request, value, signal);
-    return runRoleCommand(request, value, { signal, timeoutMs: 30000, outputLimit: OUTPUT_LIMIT });
-  }
-  return executeFile(request, name, args, value, signal, prepared);
+  return executeFile(request, name, args, value, signal);
 }
 
 async function fetchPage(url: unknown, signal: AbortSignal): Promise<string> {
@@ -143,13 +115,10 @@ async function skillResult(
 }
 
 function toolValue(name: string, args: JsonObject): string {
-  const key = name === 'run_command' ? 'command' : 'path';
+  const key = 'path';
   const value = args[key];
   if (typeof value !== 'string' || !value) {
-    const message =
-      key === 'command'
-        ? 'command が空です。実行するコマンドを command に入れて、もう一度 run_command を呼んでください'
-        : `path が空です。対象のファイルのパスを path に入れて、もう一度 ${name} を呼んでください`;
+    const message = `path が空です。対象のファイルのパスを path に入れて、もう一度 ${name} を呼んでください`;
     throw new BackendError('bad_request', message);
   }
   if (value.length > OUTPUT_LIMIT) throw new BackendError('bad_request', `${key} が長すぎます`);

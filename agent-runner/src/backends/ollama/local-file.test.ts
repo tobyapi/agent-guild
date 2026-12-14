@@ -1,4 +1,4 @@
-// Seatbelt のない OS でのファイル道具（local-file.ts）: 判定した実体そのものだけを読み書きすること。
+// Windows・Linux でのファイル道具（local-file.ts）: 判定した実体そのものだけを読み書きすること。
 // OS に依存しない確認なので、どの OS でも動かす。
 import { link, mkdir, mkdtemp, readFile, realpath, rm, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -84,19 +84,14 @@ describe('localFile', () => {
   });
 });
 
-// 道具としての入口（パスの形と範囲の判定を含む）。macOS では Seatbelt の経路になるので、ここでは隔離のない OS だけを見る
-describe.skipIf(REAL_MACOS)('隔離のない OS でのファイル道具', () => {
+// 道具としての入口（パスの形と範囲の判定を含む）。ここではWindows・Linux だけを見る
+describe.skipIf(REAL_MACOS)('Windows・Linux でのファイル道具', () => {
   const signal = new AbortController().signal;
   const request = () => ({
     ...runRequest('ollama'),
-    options: { enableTools: true, operationCheck: false },
+    options: { enableTools: true },
     workspace: work,
     stateDir: join(root, 'state'),
-  });
-
-  it('コマンドは、役割が許していても実行しない', async () => {
-    const { runLocalCommand } = await import('./command.ts');
-    await expect(runLocalCommand(request(), 'echo hi', signal)).rejects.toMatchObject(denied);
   });
 
   it.runIf(process.platform === 'win32')('Windows のネットワークパスと代替データストリームを開かない', async () => {

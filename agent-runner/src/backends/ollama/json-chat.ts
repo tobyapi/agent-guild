@@ -4,23 +4,14 @@ import { localRef, ollamaRequest, type LocalModel } from './api.ts';
 import { BackendError, type RunContext, type RunRequest } from '../types.ts';
 import { executeAction, outputFormat, parseAction, toolInstructions } from './actions.ts';
 import { logAction, recordAction, recordPermissionStop } from './json-chat-log.ts';
-import { checkOperation } from './operation-check.ts';
+import { assertToolPermission } from './tools.ts';
 import { t } from './texts/index.ts';
 import { NUM_PREDICT } from './limits.ts';
 import { replyMetrics, throwIfTruncated } from './response.ts';
 
 const ACTION_ITEM_LIMIT = 160;
 const ACTION_HISTORY_LIMIT = 10;
-const TOOL_NAMES = new Set([
-  'read_file',
-  'list_files',
-  'write_file',
-  'run_command',
-  'fetch_url',
-  'search_web',
-  'read_skill',
-  'post',
-]);
+const TOOL_NAMES = new Set(['read_file', 'list_files', 'write_file', 'fetch_url', 'search_web', 'read_skill', 'post']);
 
 function readKey(action: JsonObject): string | undefined {
   if (action.tool === 'read_file' || action.tool === 'list_files') return `${action.tool}:${String(action.path)}`;
@@ -35,7 +26,6 @@ async function runTool(
   action: JsonObject,
   request: RunRequest,
   context: RunContext,
-  model: LocalModel,
   successfulReads: Map<string, number>,
   turn: number,
   content: string,
@@ -45,8 +35,7 @@ async function runTool(
   if (typeof action.tool !== 'string' || !TOOL_NAMES.has(action.tool))
     return `失敗: action には ${outputFormat(request).properties.action.enum.join('・')} のいずれかを指定してください`;
   try {
-    const denial = await checkOperation(request, model, action.tool, action, context);
-    if (denial !== null) return denial;
+    assertToolPermission(request, action.tool, action);
     const key = readKey(action);
     const previousTurn = key ? successfulReads.get(key) : undefined;
     if (previousTurn !== undefined)
@@ -54,7 +43,7 @@ async function runTool(
     const result = await executeAction(action, request, context);
     if (!result.startsWith('失敗:')) {
       if (key) successfulReads.set(key, turn);
-      if (action.tool === 'write_file' || action.tool === 'run_command') successfulReads.clear();
+      if (action.tool === 'write_file') successfulReads.clear();
     }
     return result;
   } catch (error) {
@@ -151,7 +140,6 @@ export async function jsonChat(
       action,
       request,
       context,
-      model,
       successfulReads,
       turn + 1,
       content,

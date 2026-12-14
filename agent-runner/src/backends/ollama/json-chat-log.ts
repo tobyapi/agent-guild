@@ -16,12 +16,7 @@ function detail(value: string, limit = 160, fromEnd = false): string {
 
 function actionArgument(action: JsonObject): string {
   const args = isJsonObject(action.args) ? action.args : action;
-  const key =
-    action.tool === 'read_file' || action.tool === 'write_file'
-      ? 'path'
-      : action.tool === 'run_command'
-        ? 'command'
-        : '';
+  const key = action.tool === 'read_file' || action.tool === 'write_file' ? 'path' : '';
   const value = key ? args[key] : args;
   if (value === undefined) return '';
   return typeof value === 'string' ? value : JSON.stringify(value);
@@ -91,7 +86,7 @@ export async function recordAction(
     contentLength: contentLength === undefined ? '' : ` (${contentLength})`,
   });
   history.push(detail(step));
-  const target = action.tool === 'run_command' ? args.command : args.path;
+  const target = args.path;
   const targetText = typeof target === 'string' ? target.slice(0, 200) : '';
   context.onActivity(`Ollama ${String(action.tool)}: ${targetText}`.trim());
   await logAction(request, turn, String(action.tool), targetText, contentLength, result, failed, metrics);

@@ -211,17 +211,6 @@
           "type": "number",
           "choices": [],
           "default": null
-        },
-        {
-          "key": "commandNetwork",
-          "label": "コマンドの通信",
-          "description": "off: オフ（既定） / dev: 開発用のサイトだけ（GitHub の git、Rust のクレートと配布元）。gh コマンドや cargo publish は通りません。作業者の役割でだけ効きます。オンにすると、コマンドからファイルの中身を外へ送れるようになります（「開発用のサイトだけ」でも、名前解決や GitHub への push で送れます）。",
-          "type": "select",
-          "choices": [
-            "off",
-            "dev"
-          ],
-          "default": "off"
         }
       ],
       "permissionRules": [
@@ -285,12 +274,6 @@
           "when": "writeAnywhere",
           "requires": [
             "readAnywhere"
-          ]
-        },
-        {
-          "when": "runCommands",
-          "requires": [
-            "readFiles"
           ]
         }
       ],
@@ -424,55 +407,23 @@
         "readFiles": true,
         "readAnywhere": false,
         "writeFiles": true,
-        "writeAnywhere": true,
-        "runCommands": true,
+        "writeAnywhere": false,
+        "runCommands": false,
         "skills": true
       },
       "status": "ready",
       "statusMessage": "この PC のモデルを使います。",
       "options": [
         {
-          "key": "toolProtocol",
-          "label": "道具の要求形式",
-          "description": "auto は対応モデルのネイティブ呼び出しを使います。操作を呼ばない DeepSeek などでは json を選んでください。",
-          "type": "select",
-          "choices": [
-            "auto",
-            "json"
-          ],
-          "default": "auto"
-        },
-        {
           "key": "enableTools",
           "label": "道具の利用を有効にする",
-          "description": "macOS のみ。役割の権限で道具を実行します。DeepSeek などは JSON 操作を使います。コマンドは単一プロセスに限ります。",
+          "description": "権限に応じて投稿・スキルと、Windows・Linux では作業場所のファイル操作、macOS では Web 検索・閲覧を使えます。コマンドは使えません。",
           "type": "boolean",
           "choices": [],
           "default": false
-        },
-        {
-          "key": "operationCheck",
-          "label": "操作を実行前に確認する",
-          "description": "コマンドと PC 全体への書き込みを、依頼に沿うかモデルで確認します。",
-          "type": "boolean",
-          "choices": [],
-          "default": true
         }
       ],
-      "permissionRules": [
-        {
-          "when": "writeAnywhere",
-          "requires": [
-            "writeFiles"
-          ]
-        },
-        {
-          "when": "runCommands",
-          "requires": [
-            "readFiles"
-          ]
-        }
-      ],
+      "permissionRules": [],
       "leakRisks": [],
       "unrestricted": [],
       "midRunPost": "tool",
@@ -487,8 +438,7 @@
         },
         "login": null,
         "apiKey": null
-      },
-      "legacyReadWithOutsideWrite": true
+      }
     },
     {
       "id": "grok",
@@ -509,12 +459,6 @@
           "when": "webSearch",
           "requires": [
             "webFetch"
-          ]
-        },
-        {
-          "when": "writeAnywhere",
-          "requires": [
-            "writeFiles"
           ]
         }
       ],

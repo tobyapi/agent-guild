@@ -1,15 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ollamaAdapter } from '../ollama.ts';
 import { localHttp } from './http.ts';
-import { sandbox, executeTool } from './tools.ts';
-import { runLocalCommand } from './command.ts';
+import { executeTool } from './tools.ts';
 import { NUM_PREDICT } from './limits.ts';
 import { pretendMacOS, runContext, runRequest } from '../run.test-support.ts';
 vi.mock('./http.ts', () => ({ localHttp: vi.fn() }));
-vi.mock('./command.ts', () => ({ runLocalCommand: vi.fn() }));
 vi.mock('./tools.ts', async (original) => ({
   ...(await original<typeof import('./tools.ts')>()),
-  sandbox: vi.fn(() => Promise.resolve({ profile: 'mock', workspace: '/work' })),
   executeTool: vi.fn(() => Promise.resolve('tool result')),
 }));
 const http = vi.mocked(localHttp);
@@ -26,11 +23,7 @@ describe('Ollama tool loop', () => {
     reply({ capabilities: toolModel.capabilities });
   }
   it('エージェントの設定には検索先と道具の設定を出す', () => {
-    expect(ollamaAdapter.info().options.map((option) => option.key)).toEqual([
-      'searchProvider',
-      'enableTools',
-      'operationCheck',
-    ]);
+    expect(ollamaAdapter.info().options.map((option) => option.key)).toEqual(['searchProvider', 'enableTools']);
   });
   it('明示的に有効化しない既存エージェントには道具を渡さない', async () => {
     reply({ models: [{ model: 'thinking-chat:1b', capabilities: ['completion', 'thinking'] }] });
@@ -89,17 +82,17 @@ describe('Ollama tool loop', () => {
 
 describe('Ollama enabled tools (HTTP と OS 実行をモック)', () => {
   const model = { model: 'tools:1b', capabilities: ['completion', 'tools'] };
-  const call = (name = 'read_file') => ({
+  const call = (name = 'post') => ({
     message: {
       content: '',
       tool_calls: [
         {
-          function: { name, arguments: name === 'run_command' ? { command: 'echo hello' } : { path: 'hello' } },
+          function: { name, arguments: { text: 'hello' } },
         },
       ],
     },
   });
-  const request = () => ({ ...runRequest('ollama'), options: { enableTools: true, operationCheck: false } });
+  const request = () => ({ ...runRequest('ollama'), options: { enableTools: true } });
   function start() {
     reply({ models: [model] });
     reply({ capabilities: model.capabilities });
@@ -110,10 +103,9 @@ describe('Ollama enabled tools (HTTP と OS 実行をモック)', () => {
     reply(call());
     reply({ message: { content: '完了' } });
     await expect(ollamaAdapter.run(request(), runContext())).resolves.toBe('完了');
-    expect(sandbox).toHaveBeenCalled();
     expect(executeTool).toHaveBeenCalledTimes(1);
     expect(JSON.parse(http.mock.calls[3]?.[2] ?? '{}')).toMatchObject({
-      messages: expect.arrayContaining([{ role: 'tool', tool_name: 'read_file', content: 'tool result' }]) as unknown,
+      messages: expect.arrayContaining([{ role: 'tool', tool_name: 'post', content: 'tool result' }]) as unknown,
       options: { num_predict: NUM_PREDICT },
     });
   });
@@ -156,35 +148,6 @@ describe('Ollama enabled tools (HTTP と OS 実行をモック)', () => {
     controller.abort();
     await expect(ollamaAdapter.run(request(), runContext(controller.signal))).rejects.toThrow();
     expect(http).not.toHaveBeenCalled();
-  });
-  it('JSON 操作は拒否を投稿し、コマンドを実行せず最終回答まで進む', async () => {
-    const thinkingModel = { model: 'tools:1b', capabilities: ['completion', 'tools', 'thinking'] };
-    reply({ models: [thinkingModel] });
-    reply({ capabilities: thinkingModel.capabilities });
-    reply({
-      message: {
-        content: JSON.stringify({
-          type: 'tool',
-          tool: 'run_command',
-          text: '',
-          path: '',
-          content: '',
-          command: 'echo hello',
-          name: '',
-        }),
-      },
-    });
-    reply({ message: { content: 'DENY: 依頼の範囲外です' } });
-    reply({ message: { content: '回答' } });
-    const req = request();
-    req.options.operationCheck = true;
-    req.intent = 'ファイルを読むだけにしてください。';
-    const context = { ...runContext(), askApproval: vi.fn(() => Promise.resolve('timedOut' as const)) };
-    await expect(ollamaAdapter.run(req, context)).resolves.toBe('回答');
-    expect(runLocalCommand).not.toHaveBeenCalled();
-    expect(context.onPost).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('依頼の範囲外です'));
-    expect(JSON.parse(http.mock.calls[3]?.[2] ?? '{}')).toHaveProperty('think', false);
-    expect(http.mock.calls[4]?.[2]).toContain('承認待ちが時間切れになりました');
   });
 });
 

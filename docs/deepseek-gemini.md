@@ -20,7 +20,7 @@ DeepSeek は固定の `https://api.deepseek.com/chat/completions` に Bearer ヘ
 
 文章、権限内の `read_file`、`read_skill`、`fetch_url`、途中投稿の `post` を接続する。Mac は Web 検索を許可すると、既定で Ollama Web Search 用の `search_web` を提供する。[検索先と必要なキー](role-permissions.md#mac-の-web-検索先)
 
-Mac では Seatbelt の起動を確認できた場合に `write_file` と `run_command` も提供する。ファイルの読み取りと書き込みは別々の許可に従い、専用メモにも適用する。Windows・Linux には書き込みとコマンドを提供しない。画像入力・画像生成は非対応。
+書き込み、コマンド実行、画像入力・生成には対応しない。専用メモの読み取りにもファイルの権限を適用する。
 
 Dispatcher とアダプタで元の権限を絞り、道具の宣言と実行時の両方で検査する。読取範囲、秘密の場所、リンクの検査と URL の公開アドレス検査は Grok と同じ共通部品を使う。利用可能なスキル本文・資産の読取だけを許す。SKILL.md 本文の読取成功は観測として報告し、本文中の使用申告とは分離する。資産だけの読取は SKILL.md 読込として数えない。
 

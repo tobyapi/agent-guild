@@ -5,12 +5,7 @@ export const zhHans: Messages<typeof ja> = {
   label: 'Ollama（本机）',
   enableToolsLabel: '启用工具',
   enableToolsDescription:
-    '按角色的权限执行工具（读写文件、技能、进度更新）。DeepSeek 等模型使用 JSON 操作。命令只在操作系统隔离中运行（macOS 和受支持的 Windows 11；无法联网）。写入工作文件夹之外仅限 macOS。',
-  operationCheckLabel: '执行前确认操作',
-  operationCheckDescription:
-    'Ollama 会检查命令和拥有整台电脑写入权限时的文件写入是否符合请求。模型阻止操作后，你可以在聊天中仅允许一次或拒绝。',
-  operationApprovalTimedOut: '审批等待已超时。模型的判定原因：{reason}',
-  operationApprovalDenied: '操作已在聊天中被拒绝。模型的判定原因：{reason}',
+    '按权限提供发言和技能，Windows 和 Linux 支持工作区文件操作，macOS 支持网页搜索和浏览。不支持命令。',
   noModels: '请在 Ollama 中添加用于对话的本地模型，然后点击“重新检查”。',
   ready: '使用本机的模型。',
   stopped: '启动后会加载这台 Mac 上的模型。',
@@ -33,17 +28,6 @@ export const zhHans: Messages<typeof ja> = {
   outputTruncated: 'Ollama 输出达到上限后被截断（eval_count: {count}）。开头: {head} / 结尾: {tail}',
   invalidToolCall: '工具调用无效',
   toolNotAllowed: '不允许使用 {name}',
-  operationCommand: '执行命令',
-  operationWrite: '写入文件',
-  operationBlockedNotice: '🛡️ 执行前检查已阻止操作（{label}）：{reason}',
-  operationNextSteps: '如果需要此操作，请在请求中写明目的和目标后重试。也可以在代理设置中关闭「{setting}」。',
-  operationDenied:
-    '执行前检查已阻止此操作（{label}）：{reason}\n请改用其他方法继续或报告未完成的工作，勿重复相同操作。',
-  operationNoReason: '模型没有说明拒绝的原因。',
-  operationVerdictUnreadable: '无法读取模型的判定。',
-  operationMissingIntent: '缺少用于判定的请求信息。',
-  operationCheckTimeout: '操作检查已超时。',
-  operationCheckFailed: '无法检查此操作（{reason}）。',
   conversationTooLarge: '对话和工具结果超过了 4MiB',
   invalidResponse: 'Ollama 的响应无效',
   toolsNotAllowed: '未允许此模型使用工具',
@@ -57,5 +41,5 @@ export const zhHans: Messages<typeof ja> = {
   actionSucceeded: '成功',
   actionFailed: '失败：',
   actionUnreadable: '无法读取 Ollama 的操作请求。未执行任何操作。',
-  permissions: '请检查 Ollama 的权限组合。不支持 Web 和 readAnywhere。',
+  permissions: '按权限提供发言和技能，Windows 和 Linux 支持工作区文件操作，macOS 支持网页搜索和浏览。不支持命令。',
 };

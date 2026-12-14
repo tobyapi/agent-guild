@@ -10,7 +10,6 @@ import {
 import { client } from './grok/client.ts';
 import { runLoop } from './grok/loop.ts';
 import { validateCall } from './api/tools.ts';
-import { macToolSandboxReady } from './api/write.ts';
 import { tools, execute } from './grok/tools.ts';
 import { t } from './grok/texts.ts';
 import { input } from './grok/input.ts';
@@ -47,16 +46,15 @@ export const grokAdapter: BackendAdapter = {
       webFetch: true,
       readFiles: true,
       readAnywhere: true,
-      writeFiles: macToolSandboxReady(),
-      writeAnywhere: macToolSandboxReady(),
-      runCommands: macToolSandboxReady(),
+      writeFiles: false,
+      writeAnywhere: false,
+      runCommands: false,
       skills: true,
     },
     options: [],
     permissionRules: [
       ...(process.platform === 'darwin' ? [{ when: 'readAnywhere' as const, requires: ['readFiles' as const] }] : []),
       { when: 'webSearch', requires: ['webFetch'] },
-      { when: 'writeAnywhere', requires: ['writeFiles'] },
     ],
     leakRisks: [
       ['readFiles', 'webSearch'],

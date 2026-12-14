@@ -4,8 +4,6 @@
 
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import { errorMessage } from '../log.ts';
-import { commandSandboxReady, prepareCommandSandbox } from './command-sandbox.ts';
-import { COMMAND_NETWORK_CHOICES, COMMAND_NETWORK_OPTION } from './command-sandbox/role-command.ts';
 import { OPERATION_CHECK_OPTION } from './claude/check.ts';
 import { claudeNotFound, findClaude } from './claude/executable.ts';
 import { claudePrompt } from './claude/input.ts';
@@ -42,7 +40,7 @@ const info = (): Omit<BackendDescriptor, 'permissionRules'> => ({
     readAnywhere: true,
     writeFiles: true,
     writeAnywhere: true,
-    runCommands: true,
+    runCommands: false,
     skills: true,
   },
   options: [
@@ -62,19 +60,6 @@ const info = (): Omit<BackendDescriptor, 'permissionRules'> => ({
       choices: [],
       default: true,
     },
-    ...(process.platform === 'darwin'
-      ? []
-      : [
-          {
-            // 信頼モード（作業者の役割でだけ効く。判定は command-sandbox/role-command.ts）
-            key: COMMAND_NETWORK_OPTION,
-            label: t('commandNetworkLabel'),
-            description: t('commandNetworkDescription'),
-            type: 'select' as const,
-            choices: [...COMMAND_NETWORK_CHOICES],
-            default: 'off',
-          },
-        ]),
   ],
   leakRisks: LEAK_RISKS.map((risk) => [...risk]),
   unrestricted: [],
@@ -104,7 +89,6 @@ async function run(
   request: RunRequest,
   { signal, onActivity, onPost, onUsage, onSkillRead }: RunContext,
 ): Promise<string> {
-  await prepareCommandSandbox();
   rejectUnenforceable('Claude', unenforceableReason(request.permissions));
   const executable = findClaude();
   if (executable === null) throw new BackendError('internal', claudeNotFound());
@@ -140,31 +124,17 @@ async function login(context: LoginContext): Promise<void> {
 }
 
 export const claudeAdapter: BackendAdapter = {
-  // コマンドは、アプリ側の隔離を使えると確かめた PC でだけ提供する。Claude Code 内蔵の Bash には戻さない。
   info: () => {
     const descriptor = info();
     return {
       ...descriptor,
-      capabilities: { ...descriptor.capabilities, runCommands: commandSandboxReady() },
       permissionRules:
-        process.platform === 'darwin'
-          ? [
-              ...permissionRules(),
-              { when: 'readAnywhere', requires: ['readFiles'] },
-              ...(commandSandboxReady()
-                ? []
-                : STRICT_PERMISSION_RULES.filter((r) => r.when === 'writeFiles' || r.when === 'writeAnywhere')),
-            ]
-          : permissionRules(),
-      strictPermissionRules: process.platform === 'darwin' && commandSandboxReady() ? [] : STRICT_PERMISSION_RULES,
+        process.platform === 'darwin' ? [...permissionRules(), ...STRICT_PERMISSION_RULES] : permissionRules(),
+      strictPermissionRules: process.platform === 'darwin' ? [] : STRICT_PERMISSION_RULES,
       legacyReadWithOutsideWrite: process.platform !== 'darwin',
     };
   },
-  // コマンドの隔離が使えるかを先に確かめる（info() の capabilities が、この結果を使う）
-  probe: async () => {
-    await prepareCommandSandbox();
-    return probeClaude();
-  },
+  probe: probeClaude,
   catalog: claudeCatalog,
   run,
   login,

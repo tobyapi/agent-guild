@@ -1,14 +1,12 @@
-import { NESTED_SEATBELT_DENIED, RUN_SEATBELT_TESTS } from './seatbelt.test-support.ts';
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ollamaAdapter } from '../ollama.ts';
 import { parseAction } from './actions.ts';
-import { pretendMacOS, runContext, runRequest } from '../run.test-support.ts';
+import { REAL_MACOS, pretendMacOS, runContext, runRequest } from '../run.test-support.ts';
 import { localHttp } from './http.ts';
 import { fileTool } from './files.ts';
-import { runLocalCommand } from './command.ts';
 vi.mock('./http.ts', () => ({ localHttp: vi.fn() }));
 const http = vi.mocked(localHttp);
 const response = (body: object) => http.mockResolvedValueOnce({ status: 200, text: JSON.stringify(body) });
@@ -26,7 +24,7 @@ const request = () => ({
   ...runRequest('ollama'),
   workspace: join(root, 'work'),
   stateDir: join(root, 'state'),
-  options: { enableTools: true, operationCheck: false },
+  options: { enableTools: true },
 });
 const startJson = () => response({ models: [{ model: 'deepseek', capabilities: ['completion'] }] });
 
@@ -39,35 +37,7 @@ it('opt-in前のJSON操作は実行せず、形式制約も渡さない', async 
 });
 
 // コマンドを使う分岐（macOS）。確認で止まるので実行には進まず、ほかの OS でも同じ分岐を通す
-describe('コマンドの操作確認', () => {
-  pretendMacOS();
-  it('JSONコマンドでも既定の操作確認が拒否したら実行しない', async () => {
-    response({ models: [{ model: 'deepseek', capabilities: ['completion', 'thinking'] }] });
-    action({ type: 'tool', tool: 'run_command', command: 'printf bad > bad' });
-    response({ message: { content: 'DENY: 依頼に含まれない書き込みです' } });
-    action({ type: 'final', text: '書き込みは行いませんでした' });
-    const context = runContext();
-    const req = { ...request(), intent: '書き込まずに調べてください。', options: { enableTools: true } };
-    await expect(ollamaAdapter.run(req, context)).resolves.toBe('書き込みは行いませんでした');
-    expect(context.onPost).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('依頼に含まれない書き込みです'));
-    expect(await readdir(join(root, 'work'))).toEqual([]);
-    expect(JSON.parse(http.mock.calls[2]?.[2] ?? '{}')).toHaveProperty('think', false);
-  });
-});
-
-it.skipIf(!RUN_SEATBELT_TESTS)('JSON作業では think 設定を反映し、判定役は常に think:false', async () => {
-  response({ models: [{ model: 'deepseek', capabilities: ['completion', 'thinking'] }] });
-  action({ type: 'tool', tool: 'run_command', command: 'echo ok' });
-  response({ message: { content: '**Allow**. 依頼されたコマンドです。' } });
-  action({ type: 'final', text: '完了' });
-  const req = { ...request(), intent: 'echo ok を実行してください。', options: { enableTools: true } };
-  await expect(ollamaAdapter.run(req, runContext())).resolves.toBe('完了');
-  expect(JSON.parse(http.mock.calls[2]?.[2] ?? '{}')).toHaveProperty('think', false);
-  expect(JSON.parse(http.mock.calls[3]?.[2] ?? '{}')).toHaveProperty('think', false);
-  expect(http.mock.calls[3]?.[2]).toContain('exitCode');
-});
-
-it.skipIf(NESTED_SEATBELT_DENIED)('MEMORY例外をリンク先の別ファイルの書き換えに使えない', async () => {
+it.skipIf(REAL_MACOS)('MEMORY例外をリンク先の別ファイルの書き換えに使えない', async () => {
   const req = request();
   req.permissions.writeFiles = false;
   await writeFile(join(req.workspace, 'keep'), 'keep');
@@ -144,7 +114,7 @@ describe('macOS のスキル参照', () => {
     http.mockReset();
     startJson();
     action(asset);
-    const denied = { ...req, permissions: { ...req.permissions, readFiles: true, skills: false } };
+    const denied = { ...req, permissions: { ...req.permissions, skills: false } };
     await expect(ollamaAdapter.run(denied, runContext())).rejects.toMatchObject({
       code: 'unsupported_permission',
       message: 'read_skill は許可されていません',
@@ -153,7 +123,7 @@ describe('macOS のスキル参照', () => {
   });
 });
 
-it.skipIf(NESTED_SEATBELT_DENIED)('thinking 対応モデルで自動選択したJSON操作から実ファイルを保存できる', async () => {
+it.skipIf(REAL_MACOS)('thinking 対応モデルで自動選択したJSON操作から実ファイルを保存できる', async () => {
   response({ models: [{ model: 'deepseek', capabilities: ['completion', 'tools', 'thinking'] }] });
   response({ capabilities: ['completion', 'tools', 'thinking'] });
   action({ type: 'tool', tool: 'write_file', path: 'forced-json', content: 'verified' });
@@ -169,14 +139,4 @@ it.skipIf(NESTED_SEATBELT_DENIED)('thinking 対応モデルで自動選択した
 it('JSONの前後に文章が付いた返答は既存パーサーで操作として読まない', () => {
   const text = '要求です: {"type":"tool","tool":"read_file"} 完了しました';
   expect(parseAction(text)).toEqual({ type: 'final', text });
-});
-
-it.skipIf(!RUN_SEATBELT_TESTS)('MEMORYのファイル例外をコマンドの書き込み権限へ広げない', async () => {
-  const req = request();
-  req.permissions.writeFiles = false;
-  const result = JSON.parse(await runLocalCommand(req, 'printf bad > MEMORY.md', new AbortController().signal)) as {
-    exitCode: number;
-  };
-  expect(result.exitCode).not.toBe(0);
-  await expect(readFile(join(req.workspace, 'MEMORY.md'))).rejects.toHaveProperty('code', 'ENOENT');
 });

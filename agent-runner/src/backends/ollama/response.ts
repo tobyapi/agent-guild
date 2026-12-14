@@ -26,7 +26,7 @@ export function replyMetrics(content: string, evalCount?: number) {
     const parsed: unknown = JSON.parse(content);
     if (isJsonObject(parsed)) {
       fieldLengths = {};
-      for (const key of ['text', 'path', 'content', 'command', 'name']) {
+      for (const key of ['text', 'path', 'content', 'name']) {
         if (typeof parsed[key] === 'string') fieldLengths[key] = parsed[key].length;
       }
     }

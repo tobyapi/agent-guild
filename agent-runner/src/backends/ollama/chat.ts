@@ -2,12 +2,11 @@ import { isJsonObject, type JsonObject } from '../../line-parser.ts';
 import { count } from '../../usage.ts';
 import { BackendError, type RunRequest, type RunContext } from '../types.ts';
 import { localRef, ollamaRequest, type LocalModel } from './api.ts';
-import { executeTool, sandbox, toolDefinitions, TOOL_LIMIT, type Prepared } from './tools.ts';
+import { assertToolPermission, executeTool, toolDefinitions, TOOL_LIMIT } from './tools.ts';
 import { executeAction, parseAction } from './actions.ts';
 import { t } from './texts/index.ts';
 import { NUM_PREDICT } from './limits.ts';
 import { throwIfTruncated } from './response.ts';
-import { checkOperation } from './operation-check.ts';
 
 function replyText({ message }: JsonObject): string {
   const text = isJsonObject(message) && typeof message.content === 'string' ? message.content.trim() : '';
@@ -23,10 +22,8 @@ function toolCall(call: unknown): { name: string; args: unknown } {
 
 async function performCalls(
   request: RunRequest,
-  model: LocalModel,
   calls: unknown[],
   signal: AbortSignal,
-  prepared: Prepared,
   tools: JsonObject[],
   context: RunContext,
 ): Promise<JsonObject[]> {
@@ -35,11 +32,9 @@ async function performCalls(
     const { name, args } = toolCall(call);
     if (!tools.some((tool) => isJsonObject(tool.function) && tool.function.name === name))
       throw new BackendError('unsupported_permission', t('toolNotAllowed', { name }));
-    let content = await checkOperation(request, model, name, args, context);
-    if (content === null) {
-      context.onActivity(t('runningTool', { name }));
-      content = await executeTool(request, name, args, signal, prepared, context);
-    }
+    assertToolPermission(request, name, args);
+    context.onActivity(t('runningTool', { name }));
+    const content = await executeTool(request, name, args, signal, context);
     results.push({ role: 'tool', tool_name: name, content });
   }
   return results;
@@ -47,7 +42,6 @@ async function performCalls(
 
 async function executeJsonFallback(
   request: RunRequest,
-  model: LocalModel,
   content: string,
   tools: JsonObject[],
   context: RunContext,
@@ -65,8 +59,7 @@ async function executeJsonFallback(
     !tools.some((tool) => isJsonObject(tool.function) && tool.function.name === name)
   )
     return null;
-  const denial = await checkOperation(request, model, name, action, context);
-  if (denial !== null) return denial;
+  assertToolPermission(request, name, action);
   context.onActivity(t('runningTool', { name }));
   try {
     return await executeAction(action, request, context);
@@ -79,16 +72,14 @@ async function executeJsonFallback(
 
 async function handlePlainResponse(
   request: RunRequest,
-  model: LocalModel,
   response: JsonObject,
-  prepared: Prepared | null,
   tools: JsonObject[],
   messages: JsonObject[],
   context: RunContext,
 ): Promise<string | null> {
   const content = replyText(response);
-  if (!prepared) return content;
-  const result = await executeJsonFallback(request, model, content, tools, context);
+  if (!tools.length) return content;
+  const result = await executeJsonFallback(request, content, tools, context);
   if (result === null) return content;
   messages.push(
     { role: 'assistant', content },
@@ -113,7 +104,6 @@ export async function toolChat(
   context: RunContext,
 ): Promise<string> {
   const tools = enabledTools(request, model);
-  const prepared = tools.length ? await sandbox(request) : null;
   const messages: JsonObject[] = [
     {
       role: 'system',
@@ -145,17 +135,17 @@ export async function toolChat(
     if (!isJsonObject(message)) throw new BackendError('internal', t('invalidResponse'));
     const toolCalls = Array.isArray(message.tool_calls) ? message.tool_calls : [];
     if (toolCalls.length === 0) {
-      const content = await handlePlainResponse(request, model, response, prepared, tools, messages, context);
+      const content = await handlePlainResponse(request, response, tools, messages, context);
       if (content !== null) return content;
       calls++;
       ensureToolLimit(calls);
       continue;
     }
-    if (!prepared) throw new BackendError('unsupported_permission', t('toolsNotAllowed'));
+    if (!tools.length) throw new BackendError('unsupported_permission', t('toolsNotAllowed'));
     calls += toolCalls.length;
     ensureToolLimit(calls);
     messages.push({ ...message, role: 'assistant' });
-    messages.push(...(await performCalls(request, model, toolCalls, signal, prepared, tools, context)));
+    messages.push(...(await performCalls(request, toolCalls, signal, tools, context)));
   }
   throw new BackendError('internal', t('turnLimit'));
 }

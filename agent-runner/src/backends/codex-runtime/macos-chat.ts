@@ -1,7 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { object } from '../api/json.ts';
-import { macToolSandboxReady } from '../api/write.ts';
 import { t } from './texts/index.ts';
 import { withPathDirs } from '../executables.ts';
 import { BackendError, type BackendDescriptor, type RunContext, type RunRequest } from '../types.ts';
@@ -15,14 +14,13 @@ import { accessProgramOf, threadOptions } from './options.ts';
 
 export function macChatPermissions(nativeSearch: boolean): Partial<BackendDescriptor> {
   if (process.platform !== 'darwin') return {};
-  const isolated = macToolSandboxReady();
   return {
     capabilities: {
       readFiles: true,
       readAnywhere: true,
-      writeFiles: isolated,
-      writeAnywhere: isolated,
-      runCommands: isolated,
+      writeFiles: false,
+      writeAnywhere: false,
+      runCommands: false,
       skills: true,
       webSearch: true,
       webFetch: true,
@@ -31,7 +29,6 @@ export function macChatPermissions(nativeSearch: boolean): Partial<BackendDescri
     unrestricted: [],
     permissionRules: [
       { when: 'readAnywhere', requires: ['readFiles'] },
-      { when: 'writeAnywhere', requires: ['writeFiles'] },
       ...(nativeSearch ? [{ when: 'webSearch' as const, requires: ['webFetch' as const] }] : []),
     ],
     leakRisks: [

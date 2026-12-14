@@ -1,4 +1,4 @@
-// 道具に渡されたパスが指す実体と、それが役割の範囲の中にあるかの判定（Seatbelt の有無に関係なく、先に行う）。
+// 道具に渡されたパスが指す実体と、それが役割の範囲の中にあるかの判定。
 import { lstat, realpath } from 'node:fs/promises';
 import { basename, dirname, resolve } from 'node:path';
 import { isJsonObject } from '../../line-parser.ts';

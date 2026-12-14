@@ -50,7 +50,6 @@ export const RUNNER_BACKEND_COMMON_MODULES = new Set([
   'codex-runtime',
   'tool-paths',
   'secret-roots',
-  'command-sandbox',
   'api',
 ]);
 /** アダプタを束ねる登録表（アダプタではないが、アダプタから import してもいけない） */

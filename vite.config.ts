@@ -13,7 +13,7 @@ export default defineConfig({
   server: {
     port: 1420,
     strictPort: true,
-    watch: { ignored: ['**/src-tauri/**', '**/agent-runner/**', '**/data/**', '**/packages/*/target/**'] },
+    watch: { ignored: ['**/src-tauri/**', '**/agent-runner/**', '**/data/**'] },
   },
   build: { target: 'es2022', outDir: 'dist' },
   test: {

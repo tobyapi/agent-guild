@@ -30,8 +30,8 @@ export const MOCK_OLLAMA: BackendInfo = {
     readFiles: true,
     readAnywhere: false,
     writeFiles: true,
-    writeAnywhere: true,
-    runCommands: true,
+    writeAnywhere: false,
+    runCommands: false,
     skills: true,
   },
   status: 'ready',
@@ -41,34 +41,15 @@ export const MOCK_OLLAMA: BackendInfo = {
       key: 'enableTools',
       label: '道具の利用を有効にする',
       description:
-        '役割の権限で道具（ファイルの読み書き・スキル・途中の投稿）を実行します。DeepSeek などは JSON 操作を使います。コマンドは OS の隔離の中でだけ動かします（macOS と、対応する Windows 11。通信はできません）。作業フォルダの外への書き込みは macOS だけです。',
+        '権限に応じて投稿・スキルと、Windows・Linux では作業場所のファイル操作、macOS では Web 検索・閲覧を使えます。コマンドは使えません。',
       type: 'boolean',
       choices: [],
       default: false,
     },
-    {
-      key: 'operationCheck',
-      label: '操作を実行前に確認する',
-      description:
-        'コマンドと、PC 全体への書き込み権限があるときのファイル書き込みを、Ollama のモデルが依頼に沿うか判定します。モデルが止めた操作はチャットで一回だけ許可するか、拒否できます。',
-      type: 'boolean',
-      choices: [],
-      default: true,
-    },
   ],
-  permissionRules: [
-    {
-      when: 'writeAnywhere',
-      requires: ['writeFiles'],
-    },
-    {
-      when: 'runCommands',
-      requires: ['readFiles'],
-    },
-  ],
+  permissionRules: [],
   leakRisks: [],
   unrestricted: [],
-  legacyReadWithOutsideWrite: true,
   midRunPost: 'tool',
 
   toolsOption: 'enableTools',

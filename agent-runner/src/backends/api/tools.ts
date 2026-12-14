@@ -2,8 +2,6 @@ import { BackendError, type RunContext, type RunRequest } from '../types.ts';
 import { object } from './json.ts';
 import { readLocal } from './read.ts';
 import { readSkill } from './skills.ts';
-import { macToolSandboxReady, writeMacFile } from './write.ts';
-import { runRoleCommand } from '../command-sandbox/role-command.ts';
 import { selectedSearch } from './search-provider.ts';
 import { searchWeb } from './web-search.ts';
 import { fetchURL } from './fetch-url.ts';
@@ -25,15 +23,13 @@ const fields: Record<string, string[]> = {
   fetch_url: ['url'],
   search_web: ['query'],
   post: ['text'],
-  write_file: ['path', 'content'],
-  run_command: ['command'],
 };
 function tool(name: string): Tool {
   const required = fields[name]!;
   const allowed = name === 'read_skill' ? [...required, 'path'] : required;
   return {
     name,
-    description: name === 'run_command' ? 'Run a single macOS shell command without network access.' : name,
+    description: name,
     parameters: {
       type: 'object',
       properties: Object.fromEntries(allowed.map((key) => [key, { type: 'string' }])),
@@ -46,8 +42,6 @@ export function tools(request: RunRequest): Tool[] {
   const p = request.permissions;
   return [
     ...(p.readFiles ? [tool('read_file')] : []),
-    ...(p.writeFiles && macToolSandboxReady() ? [tool('write_file')] : []),
-    ...(p.runCommands && macToolSandboxReady() ? [tool('run_command')] : []),
     ...(p.skills ? [tool('read_skill')] : []),
     ...(selectedSearch(request) ? [tool('search_web')] : []),
     ...(p.webFetch ? [tool('fetch_url')] : []),
@@ -90,9 +84,6 @@ export async function execute(request: RunRequest, context: RunContext, call: Ca
     return result;
   }
   if (call.name === 'search_web') return searchWeb(request, args.query, context.signal);
-  if (call.name === 'write_file') return writeMacFile(request, args.path!, args.content!, context.signal);
-  if (call.name === 'run_command')
-    return runRoleCommand(request, args.command!, { signal: context.signal, timeoutMs: 30_000, outputLimit: 32768 });
   if (call.name === 'read_file')
     return `<untrusted_file>\n${await readLocal(request, args.path!, context.signal)}\n</untrusted_file>`;
   return `<untrusted_web>\n${await fetchURL(args.url!, context.signal)}\n</untrusted_web>`;

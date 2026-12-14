@@ -36,11 +36,11 @@ describe('役割の権限と、バックエンドで使える操作（Rust・画
     const descriptor = snapshot.backends.find((backend) => backend.id === example.backend)! as BackendDescriptor;
     expect(usablePermissions(example.permissions, descriptor, true)).toEqual(example.usable);
   });
-  it('発案者を Grok に渡すと、許可された書き込みと隔離コマンドも使える', () => {
+  it('発案者を Grok に渡すと、書き込みとコマンドを除く', () => {
     const granted = cases.find((example) => example.tags[0] === '発案者')!.permissions;
     const backend = info('grok');
     const usable = usablePermissions(granted, backend);
-    expect(usable).toEqual(granted);
+    expect(usable).toEqual({ ...granted, writeFiles: false, writeAnywhere: false, runCommands: false });
     expect(brokenRule(backend.permissionRules, usable)).toBeUndefined();
     expect(backend.leakRisks.some((risk) => risk.length > 0 && risk.every((key) => usable[key]))).toBe(true);
   });
@@ -78,8 +78,7 @@ describe.each(BACKENDS)('%s: 256 通りの権限のどれを渡されても', (i
   });
 });
 
-// このテストでは Windows の隔離（MXC）を確かめていないので、コマンドは使えない扱いになる（使える PC での申告は ollama/windows-command.test.ts）
-describe('Ollama は、隔離できない PC ではコマンドと PC 全体への書き込みを使わない', () => {
+describe('Ollama は、全 OS でコマンドと PC 全体への書き込みを使わない', () => {
   const worker = cases.find((example) => example.name === '作業者 / ollama')!;
   const usableOn = (platform: NodeJS.Platform) => {
     const original = process.platform;
@@ -103,33 +102,35 @@ describe('Ollama は、隔離できない PC ではコマンドと PC 全体へ�
     expect(usableOn(platform)).toMatchObject({ readFiles: true, writeFiles: true, skills: true });
   });
 
-  it('macOS では Seatbelt の中で、コマンドと PC 全体への書き込みも使う', () => {
-    expect(usableOn('darwin')).toEqual(worker.permissions);
-    expect(worker.usable).toMatchObject({ writeAnywhere: true, runCommands: true });
+  it('macOS では Web とスキルを使う', () => {
+    expect(usableOn('darwin')).toEqual({
+      ...worker.permissions,
+      readFiles: false,
+      writeFiles: false,
+      writeAnywhere: false,
+      runCommands: false,
+    });
+    expect(worker.usable).toMatchObject({ writeAnywhere: false, runCommands: false });
   });
 });
 
 describe('絞ったあとの権限は、各アダプタが守れる', () => {
-  it('Claude: 隔離が使える Mac でコマンドが読み取りと独立する', () => {
+  it('Claude: 全権限の組み合わせでコマンドを除く', () => {
     const backend = info('claude');
     for (const granted of EVERY_GRANT) {
       const usable = usablePermissions(granted, backend);
       expect(claudeReason(usable)).toBeNull();
-      expect(usable.runCommands).toBe(granted.runCommands);
+      expect(usable.runCommands).toBe(false);
     }
   });
 
-  it.each(['codex', 'muse'])('%s: Mac で読み取り・スキル・コマンドを個々にオフにできる', (id) => {
+  it.each(['codex', 'muse'])('%s: Mac で読み取りとスキルの権限を適用しコマンドを除く', (id) => {
     const backend = info(id);
     expect(backend.requiredPermissions).toEqual([]);
     expect(backend.unrestricted).toEqual([]);
     for (const granted of EVERY_GRANT) {
       const usable = usablePermissions(granted, backend);
-      expect([usable.readFiles, usable.skills, usable.runCommands]).toEqual([
-        granted.readFiles,
-        granted.skills,
-        granted.runCommands,
-      ]);
+      expect([usable.readFiles, usable.skills, usable.runCommands]).toEqual([granted.readFiles, granted.skills, false]);
     }
   });
 

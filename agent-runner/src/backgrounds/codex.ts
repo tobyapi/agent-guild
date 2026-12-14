@@ -8,7 +8,6 @@ import { backendAuthMode, codexAuthEnvironment } from '../backends/auth-mode.ts'
 import { findCodex } from '../backends/codex-runtime/executable.ts';
 import { withIsolatedCodexHome } from '../backends/codex-runtime/home.ts';
 import { DISABLED_USER_FEATURES } from '../backends/codex-runtime/options.ts';
-import { prepareCommandSandbox } from '../backends/command-sandbox.ts';
 import { withPathDirs } from '../backends/executables.ts';
 import { SECRET_ENV_GLOBS } from '../backends/agent-env.ts';
 import { BackendError } from '../backends/types.ts';
@@ -37,8 +36,6 @@ export async function codexBackground(prompt: string, signal: AbortSignal): Prom
   const executable = findCodex();
   if (!executable || !(await codexBackgroundReady()))
     throw new BackendError('bad_request', 'Background renderer is unavailable');
-  if (process.platform === 'win32' && !(await prepareCommandSandbox()))
-    throw new BackendError('unsupported_permission', 'Background renderer needs the Windows sandbox');
   signal.throwIfAborted();
   const workspace = await mkdtemp(join(tmpdir(), 'guild-background-'));
   try {

@@ -19,12 +19,6 @@
         "requires": [
           "readFiles"
         ]
-      },
-      {
-        "when": "writeAnywhere",
-        "requires": [
-          "writeFiles"
-        ]
       }
     ],
     "leakRisks": [
@@ -56,7 +50,7 @@
       {
         "id": "deepseek-flash",
         "label": "DeepSeek Flash",
-        "description": "文章・スキル・公開URL閲覧に対応。ファイル操作（MEMORY.md を含む）は権限に従います。書き込みとコマンドには Mac の隔離が必要です。",
+        "description": "文章・スキル・公開URL閲覧に対応。ファイル操作（MEMORY.md を含む）は権限に従います。書き込みとコマンドは使えません。",
         "efforts": [
           "low",
           "high",
@@ -68,7 +62,7 @@
       {
         "id": "deepseek-v4-pro",
         "label": "DeepSeek V4 Pro",
-        "description": "文章・スキル・公開URL閲覧に対応。ファイル操作（MEMORY.md を含む）は権限に従います。書き込みとコマンドには Mac の隔離が必要です。",
+        "description": "文章・スキル・公開URL閲覧に対応。ファイル操作（MEMORY.md を含む）は権限に従います。書き込みとコマンドは使えません。",
         "efforts": [
           "low",
           "high",
@@ -101,12 +95,6 @@
         "requires": [
           "readFiles"
         ]
-      },
-      {
-        "when": "writeAnywhere",
-        "requires": [
-          "writeFiles"
-        ]
       }
     ],
     "leakRisks": [
@@ -138,7 +126,7 @@
       {
         "id": "gemini-4-hydrogen",
         "label": "Gemini 4 Hydrogen",
-        "description": "文章・スキル・公開URL閲覧に対応。ファイル操作（MEMORY.md を含む）は権限に従います。書き込みとコマンドには Mac の隔離が必要です。",
+        "description": "文章・スキル・公開URL閲覧に対応。ファイル操作（MEMORY.md を含む）は権限に従います。書き込みとコマンドは使えません。",
         "efforts": [
           "low",
           "medium",
@@ -151,7 +139,7 @@
       {
         "id": "gemini-4-argon",
         "label": "Gemini 4 Argon",
-        "description": "文章・スキル・公開URL閲覧に対応。ファイル操作（MEMORY.md を含む）は権限に従います。書き込みとコマンドには Mac の隔離が必要です。",
+        "description": "文章・スキル・公開URL閲覧に対応。ファイル操作（MEMORY.md を含む）は権限に従います。書き込みとコマンドは使えません。",
         "efforts": [
           "low",
           "medium",
@@ -163,7 +151,7 @@
       {
         "id": "gemini-4-carbon",
         "label": "Gemini 4 Carbon",
-        "description": "文章・スキル・公開URL閲覧に対応。ファイル操作（MEMORY.md を含む）は権限に従います。書き込みとコマンドには Mac の隔離が必要です。",
+        "description": "文章・スキル・公開URL閲覧に対応。ファイル操作（MEMORY.md を含む）は権限に従います。書き込みとコマンドは使えません。",
         "efforts": [
           "low",
           "medium",

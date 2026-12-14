@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { accessSync, constants, realpathSync, statSync } from 'node:fs';
+import { accessSync, constants, statSync } from 'node:fs';
 import { isAbsolute, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BUNDLED_NODE_DIR, hostTarget, stagedNodePath } from './stage-node.mjs';
@@ -37,28 +37,8 @@ function selectNode() {
   return process.execPath;
 }
 
-async function checkSeatbeltNode(node) {
-  if (process.platform !== 'darwin') return;
-  const { seatbeltAvailable } = await import('../agent-runner/src/backends/command-sandbox/macos-seatbelt.ts');
-  if (!seatbeltAvailable()) return;
-
-  const { macosProfile } = await import('../agent-runner/src/backends/command-sandbox/macos-profile.ts');
-  const { runSeatbeltProcess } = await import('../agent-runner/src/backends/command-sandbox/macos-process.ts');
-  const executable = realpathSync(node);
-  const profile = macosProfile({ readable: [executable], writable: [], metadataEverywhere: true });
-  const result = await runSeatbeltProcess(profile, '/', executable, ['--no-addons', '--version'], '/var/empty', {
-    signal: new AbortController().signal,
-    timeoutMs: 5_000,
-    outputLimit: 32_768,
-    node: true,
-  });
-  if (!result.startsWith('exit=0\n'))
-    throw new Error(`Node.js could not start inside macOS Seatbelt. ${SETUP}\n${result.trim()}`);
-}
-
 try {
   const node = selectNode();
-  await checkSeatbeltNode(node);
   const vitest = fileURLToPath(new URL('../node_modules/vitest/vitest.mjs', import.meta.url));
   const result = spawnSync(node, [vitest, 'run', ...process.argv.slice(2)], { stdio: 'inherit' });
   if (result.error) throw new Error(`Could not run ${node}: ${result.error.message}. ${SETUP}`);

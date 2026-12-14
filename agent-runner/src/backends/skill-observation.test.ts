@@ -12,14 +12,7 @@ it.each(['grok', 'ollama'])('%s only observes successful dedicated reads', async
   const read = (name: string) =>
     backend === 'grok'
       ? execute(request, context, 'read_skill', JSON.stringify({ name }))
-      : executeTool(
-          request,
-          'read_skill',
-          { name },
-          context.signal,
-          { profile: '', workspace: request.workspace, isolated: false },
-          context,
-        );
+      : executeTool(request, 'read_skill', { name }, context.signal, context);
   await expect(read('missing')).rejects.toThrow();
   expect(context.onSkillRead).not.toHaveBeenCalled();
   expect(await read('review')).toContain('instructions');

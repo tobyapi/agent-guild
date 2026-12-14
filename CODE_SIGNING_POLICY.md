@@ -14,7 +14,7 @@ Status: pending approval. Until then, Windows installers are not code-signed.
 ### What will be signed
 
 - The Windows installer (`agent-guild_windows-x64_<version>_x64-setup.exe`) published on GitHub Releases.
-- The application executable inside the installer is not signed separately. Bundled third-party binaries (Node.js and Microsoft's `wxc-exec.exe`) keep their upstream signatures.
+- The application executable inside the installer is not signed separately. Bundled Node.js keeps its upstream signature.
 
 ### Build and signing process
 

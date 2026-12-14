@@ -5,7 +5,7 @@ import { ollamaAdapter } from './ollama.ts';
 import { jsonChat } from './ollama/json-chat.ts';
 import { localHttp } from './ollama/http.ts';
 import { BackendRegistry } from './registry.ts';
-import { pretendMacOS, runContext, runRequest } from './run.test-support.ts';
+import { pretendPlatform, runContext, runRequest } from './run.test-support.ts';
 
 vi.mock('./ollama/http.ts', () => ({ localHttp: vi.fn() }));
 const http = vi.mocked(localHttp);
@@ -19,7 +19,7 @@ function reply(body: object): void {
 }
 
 beforeEach(() => http.mockReset());
-pretendMacOS();
+pretendPlatform('linux');
 
 describe('Ollama', () => {
   it('空の最終回答に直前までの操作とモデルの文章を含める', async () => {

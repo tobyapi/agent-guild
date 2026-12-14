@@ -1,8 +1,4 @@
-// Seatbelt のない OS（Windows・Linux）でのファイル道具。scoped-file.ts（Seatbelt の中で動かす固定のコード）と同じ確認を、
-// ランナーのプロセスの中で行う: 開いたファイルが、パスで判定した実体そのもの（同じファイルで、リンクは1本）であることを
-// 確かめてから読み書きする。OS の隔離がないぶん、確認から操作までの間の差し替えは止められない
-// （Claude のファイル道具と同じ強さ。そのためコマンド・作業フォルダの外への書き込みはこの方式では扱わない）。
-
+// Windows・Linux のファイル道具。開いた実体とリンク数を検査し、書き込みを作業場所に限る。
 import { constants, type BigIntStats } from 'node:fs';
 import { lstat, open, readdir, realpath, type FileHandle } from 'node:fs/promises';
 import { relative } from 'node:path';
@@ -102,7 +98,7 @@ async function writeFile(operation: LocalFileOperation): Promise<string> {
   }
 }
 
-/** 範囲とパスの形を確かめたあとの、実際の読み書き・一覧（結果は Seatbelt 版と同じ文字列） */
+/** 範囲とパスの形を確かめたあとの、実際の読み書き・一覧 */
 export function localFile(operation: LocalFileOperation): Promise<string> {
   if (operation.mode === 'list_files') return listFiles(operation);
   return operation.mode === 'write_file' ? writeFile(operation) : readFile(operation);

@@ -31,14 +31,12 @@ describe('permissionRuleProblem', () => {
     expect(permissionRuleProblem(codex, allCapabilities)).toBeNull();
   });
 
-  it('作業フォルダの外への書き込み: 書き込みが前提。Claude の隔離コマンドは外への書き込みを必要とせず、Codex では Web ページを読む権限が要る', () => {
+  it('作業フォルダの外への書き込み: 書き込みが前提。Codex では Web ページを読む権限が要る', () => {
     expect(permissionRuleProblem(claude, { ...writerOnly, writeFiles: false, writeAnywhere: true })).toEqual({
       field: 'permissions',
       message:
         'Claudeで「作業フォルダの外にも書く」を使うには「ファイルを書く」も必要です。「ファイルを書く」を許可してください',
     });
-    const sandboxed = { ...claude, capabilities: { ...claude.capabilities, runCommands: true } };
-    expect(permissionRuleProblem(sandboxed, { ...writerOnly, runCommands: true })).toBeNull();
     expect(permissionRuleProblem(codex, { ...allCapabilities, webFetch: false })).toEqual({
       field: 'permissions',
       message:

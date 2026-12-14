@@ -1,21 +1,11 @@
 // アダプタの run のテストで使う、依頼（RunRequest）と実行の文脈（RunContext）の組み立て。
-import { afterAll, beforeAll, beforeEach, vi } from 'vitest';
-import * as seatbelt from './command-sandbox/macos-seatbelt.ts';
+import { afterAll, beforeAll, vi } from 'vitest';
 import type { RunContext, RunRequest } from './types.ts';
 
-/** 本物の macOS で動いているか（Seatbelt を実際に動かすテストはこれで絞る。pretendMacOS で変わる前の値） */
 export const REAL_MACOS = process.platform === 'darwin';
 
-/**
- * そのファイルのテストの間、OS を macOS と申告する。Ollama の道具は macOS だけで有効になるので、
- * HTTP と OS の実行をモックしたテストを、ほかの OS（CI は Windows）でも同じ分岐で動かすために使う。
- */
 export function pretendMacOS(): void {
   pretendPlatform('darwin');
-  beforeEach(() => {
-    const probe = vi.spyOn(seatbelt, 'seatbeltAvailable').mockReturnValue(true);
-    return () => probe.mockRestore();
-  });
 }
 
 /** そのファイル（または describe）のテストの間、OS を platform と申告する */
@@ -48,11 +38,11 @@ export const runRequest = (backend: string): RunRequest => ({
   permissions: {
     webSearch: false,
     webFetch: false,
-    readFiles: true,
+    readFiles: backend !== 'ollama' || process.platform !== 'darwin',
     readAnywhere: false,
-    writeFiles: true,
+    writeFiles: backend !== 'ollama' || process.platform !== 'darwin',
     writeAnywhere: false,
-    runCommands: true,
+    runCommands: backend !== 'ollama',
     skills: true,
   },
 });

@@ -12,7 +12,7 @@ Windows のインストーラーに、[SignPath Foundation](https://signpath.org
 4. Authenticode の署名が付いたことを確かめる。
 
 - **署名のポリシー**: `v*` のタグは `release-signing`（本番の証明書。承認者が SignPath の画面で承認するまで最大1時間待つ）、手動実行は `test-signing`（テスト用の証明書。OS は信頼しない）。
-- **署名する範囲**: インストーラーだけ。インストーラーの中のアプリ本体（`agent-guild.exe`）は署名しない（ビルドの途中で SignPath に渡す手段がないため）。同梱の Node.js と `wxc-exec.exe` は、それぞれの配布元の署名のまま。
+- **署名する範囲**: インストーラーだけ。インストーラーの中のアプリ本体（`agent-guild.exe`）は署名しない（ビルドの途中で SignPath に渡す手段がないため）。同梱の Node.js は配布元の署名のまま。
 - **製品名と版の制限**: SignPath の条件に合わせ、製品名 `agent-guild` と、`tauri.conf.json` の `version` に一致するファイルだけに署名させる（[.signpath/artifact-configuration.xml](../.signpath/artifact-configuration.xml)）。
 
 ## GitHub の設定

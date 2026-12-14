@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseAction, executeAction } from './actions.ts';
 import { jsonChat } from './json-chat.ts';
 import { localHttp } from './http.ts';
-import { pretendMacOS, runContext, runRequest } from '../run.test-support.ts';
+import { pretendPlatform, runContext, runRequest } from '../run.test-support.ts';
 
 vi.mock('./http.ts', () => ({ localHttp: vi.fn() }));
 vi.mock('./actions.ts', async (importOriginal) => ({
@@ -45,7 +45,7 @@ beforeEach(() => {
 afterEach(async () => {
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
 });
-pretendMacOS();
+pretendPlatform('linux');
 
 describe('Ollama JSON action compatibility and repeated reads', () => {
   it('新しい action 形式を従来の内部形式に変換する', () => {

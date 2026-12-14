@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonChat } from './json-chat.ts';
 import { localHttp } from './http.ts';
-import { pretendMacOS, runContext, runRequest } from '../run.test-support.ts';
+import { pretendPlatform, runContext, runRequest } from '../run.test-support.ts';
 
 vi.mock('./http.ts', () => ({ localHttp: vi.fn() }));
 vi.mock('./actions.ts', async (importOriginal) => ({
@@ -19,7 +19,7 @@ function reply(content: string): void {
 }
 
 beforeEach(() => http.mockReset());
-pretendMacOS();
+pretendPlatform('linux');
 
 describe('Ollama JSON chat action history', () => {
   it('長い共通パスでも末尾のファイル名を操作履歴で見分けられる', async () => {
@@ -72,7 +72,7 @@ it('成功した write_file を JSONL に記録し content の文字数を残す
     ...runRequest('ollama'),
     workspace,
     stateDir,
-    options: { enableTools: true, operationCheck: false },
+    options: { enableTools: true },
   };
   const responseContent = JSON.stringify({
     type: 'tool',
@@ -103,7 +103,7 @@ it('成功した write_file を JSONL に記録し content の文字数を残す
     success: true,
     replyLength: responseContent.length,
     replyHead: responseContent.slice(0, 200),
-    fieldLengths: { text: 0, path: 7, content: 5, command: 0, name: 0 },
+    fieldLengths: { text: 0, path: 7, content: 5, name: 0 },
   });
 });
 
@@ -165,10 +165,10 @@ it('許可されていない道具は停止エラーを JSONL に記録してか
   reply(
     JSON.stringify({
       type: 'tool',
-      tool: 'run_command',
+      tool: 'read_skill',
       path: '',
       content: '',
-      command: 'echo hi',
+
       name: '',
       text: '',
     }),
@@ -176,13 +176,13 @@ it('許可されていない道具は停止エラーを JSONL に記録してか
   const request = {
     ...runRequest('ollama'),
     stateDir,
-    permissions: { ...runRequest('ollama').permissions, runCommands: false },
+    permissions: { ...runRequest('ollama').permissions, skills: false },
     options: { enableTools: true },
   };
   await expect(
     jsonChat(request, runContext(), { id: deepseek.model, capabilities: deepseek.capabilities } as never, 'hello', []),
   ).rejects.toMatchObject({ code: 'unsupported_permission' });
   const line: unknown = JSON.parse((await readFile(join(stateDir, 'ollama-actions.jsonl'), 'utf8')).trim());
-  expect(line).toMatchObject({ tool: 'run_command', success: false });
+  expect(line).toMatchObject({ tool: 'read_skill', success: false });
   expect(line).toHaveProperty('error', expect.stringContaining('停止:'));
 });

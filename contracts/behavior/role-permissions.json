@@ -102,8 +102,8 @@
       "readFiles": true,
       "readAnywhere": false,
       "writeFiles": true,
-      "writeAnywhere": true,
-      "runCommands": true,
+      "writeAnywhere": false,
+      "runCommands": false,
       "skills": true
     }
   },
@@ -238,7 +238,7 @@
       "readAnywhere": false,
       "writeFiles": true,
       "writeAnywhere": false,
-      "runCommands": true,
+      "runCommands": false,
       "skills": true
     }
   },
@@ -265,7 +265,7 @@
       "readAnywhere": false,
       "writeFiles": true,
       "writeAnywhere": false,
-      "runCommands": true,
+      "runCommands": false,
       "skills": true
     }
   },
@@ -346,7 +346,7 @@
       "readAnywhere": false,
       "writeFiles": true,
       "writeAnywhere": false,
-      "runCommands": true,
+      "runCommands": false,
       "skills": true
     }
   },

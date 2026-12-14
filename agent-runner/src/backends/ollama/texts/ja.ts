@@ -4,12 +4,7 @@ export const ja = {
   label: 'Ollama（この PC）',
   enableToolsLabel: '道具の利用を有効にする',
   enableToolsDescription:
-    '役割の権限で道具（ファイルの読み書き・スキル・途中の投稿）を実行します。DeepSeek などは JSON 操作を使います。コマンドは OS の隔離の中でだけ動かします（macOS と、対応する Windows 11。通信はできません）。作業フォルダの外への書き込みは macOS だけです。',
-  operationCheckLabel: '操作を実行前に確認する',
-  operationCheckDescription:
-    'コマンドと、PC 全体への書き込み権限があるときのファイル書き込みを、Ollama のモデルが依頼に沿うか判定します。モデルが止めた操作はチャットで一回だけ許可するか、拒否できます。',
-  operationApprovalTimedOut: '承認待ちが時間切れになりました。判定理由：{reason}',
-  operationApprovalDenied: 'チャットでこの操作は拒否されました。判定理由：{reason}',
+    '権限に応じて投稿・スキルと、Windows・Linux では作業場所のファイル操作、macOS では Web 検索・閲覧を使えます。コマンドは使えません。',
   noModels: 'Ollama に会話用のローカルモデルを追加して「再確認」を押してください。',
   ready: 'この PC のモデルを使います。',
   stopped: '起動すると、この Mac に入っているモデルを読み込みます。',
@@ -32,18 +27,6 @@ export const ja = {
   outputTruncated: 'Ollama の出力が上限で途切れました（eval_count: {count}）。先頭: {head} / 末尾: {tail}',
   invalidToolCall: '道具の呼び出しが不正です',
   toolNotAllowed: '{name} は許可されていません',
-  operationCommand: 'コマンドの実行',
-  operationWrite: 'ファイルへの書き込み',
-  operationBlockedNotice: '🛡️ 操作の確認で止めました（{label}）: {reason}',
-  operationNextSteps:
-    '依頼に必要な操作なら、依頼文に操作の目的と対象を明記して再依頼してください。この自動判定は、エージェント設定の「{setting}」でオフにできます。',
-  operationDenied:
-    '操作の確認で止めました（{label}）: {reason}\n同じ操作を繰り返さず、別の方法で進めるか、できなかったことを報告してください。',
-  operationNoReason: 'モデルは拒否の理由を返しませんでした。',
-  operationVerdictUnreadable: 'モデルの判定を読み取れませんでした。',
-  operationMissingIntent: '判定に使える依頼の情報がありませんでした。',
-  operationCheckTimeout: '操作の確認が時間切れになりました。',
-  operationCheckFailed: '操作を確認できませんでした（{reason}）。',
   conversationTooLarge: '会話と道具の結果が4MiBを超えました',
   invalidResponse: 'Ollama の応答が不正です',
   toolsNotAllowed: 'このモデルには道具を許可していません',
@@ -57,5 +40,6 @@ export const ja = {
   actionSucceeded: '成功',
   actionFailed: '失敗: ',
   actionUnreadable: 'Ollama の操作要求を読み取れませんでした。操作は実行していません。',
-  permissions: 'Ollama の権限の組み合わせを確認してください。Web と readAnywhere は未対応です。',
+  permissions:
+    '権限に応じて投稿・スキルと、Windows・Linux では作業場所のファイル操作、macOS では Web 検索・閲覧を使えます。コマンドは使えません。',
 };

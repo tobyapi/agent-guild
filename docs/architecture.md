@@ -123,7 +123,7 @@ agent-runner/src/
     types.ts           BackendAdapter インターフェース（info()・probe()・run(request, ctx)・任意の login(ctx)・frameGeneration を申告するアダプタの image(request, ctx)）
     registry.ts        アダプタの登録表
     claude.ts, claude/ Claude Agent SDK（権限 → tools、settingSources: []、スキルは stateDir のローカルプラグイン、readableDirs → additionalDirectories、
-                       画像は1件だけ流すユーザーメッセージ、ログインは同梱の claude.exe の auth login を別ウィンドウで。操作の確認は claude/check.ts と judge.ts。コマンドの渡し方は claude/rules.ts、隔離の中で動くコマンドの道具は claude/command.ts）
+                       画像は1件だけ流すユーザーメッセージ、ログインは同梱の claude.exe の auth login を別ウィンドウで。操作の確認は claude/check.ts と judge.ts。シェルは提供しない）
     codex.ts, codex/   Codex SDK（権限 → sandbox・ネットワーク・Web検索、人格とスキルの渡し方は SDK の都合に合わせて stateDir か毎回作り直し、
                        画像は local_image の入力）
     codex-runtime.ts, codex-runtime/  Codex 互換の CLI を動かす共通の実行部（イベント・実行ファイル・モデル・オプション・スキルの置き場所 skills.ts・画像の依頼 image.ts）。codex・muse が使う。
@@ -136,7 +136,6 @@ agent-runner/src/
     describe.ts        ツール呼び出し → 「Web検索: …」などの表示文
     environment.ts, executables.ts  認証状態の確認に使う部品（資格情報は存在だけを見る）と、利用者の環境の CLI を探す部品
     agent-env.ts       エージェントに渡す環境変数（秘密らしい名前の変数はコマンドから除く）
-    command-sandbox.ts, command-sandbox/  コマンドを OS の隔離の中で動かす共通の部品（Windows の MXC。docs/command-sandbox.md）
     tool-paths.ts      ファイル道具の入力からパスを取り出す部品と、パスや Glob の pattern の形だけで拒否する判定
                        （Windows のネットワークパス・代替データストリーム、起点の外を指す pattern）
     skill-files.ts     スキルを Agent Skills 標準のフォルダ（<name>/SKILL.md と付属ファイル）として書き出す

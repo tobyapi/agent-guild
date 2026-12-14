@@ -1,16 +1,13 @@
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as seatbelt from '../command-sandbox/macos-seatbelt.ts';
 import { fileAccessPolicy } from '../claude/permissions.ts';
 import { claudeOptions, toolsFor } from '../claude/options.ts';
 import { outputFormat, executeAction } from '../ollama/actions.ts';
 import { toolDefinitions } from '../ollama/tools.ts';
-import { RUN_SEATBELT_TESTS } from '../ollama/seatbelt.test-support.ts';
 import { pretendMacOS, runRequest, runContext } from '../run.test-support.ts';
 import { execute, tools } from './tools.ts';
-import { readMacFile, writeMacFile } from './write.ts';
 import { supportsVerbatim } from '../claude/mac-cli.ts';
 import { readLocal } from './read.ts';
 import type { Permissions } from '../../protocol.ts';
@@ -63,10 +60,7 @@ describe('macOS application tool grants', () => {
     request.permissions.writeFiles = true;
     expect(await fileAccessPolicy(request)('Write', { file_path: path }, options)).toHaveProperty('behavior', 'deny');
     expect(toolsFor(request.permissions)).toEqual([]);
-    expect(tools(request).map(({ name }) => name)).toEqual(['write_file', 'post']);
-    vi.spyOn(seatbelt, 'seatbeltAvailable').mockReturnValue(false);
     expect(tools(request).map(({ name }) => name)).toEqual(['post']);
-    await expect(writeMacFile(request, path, 'new', signal)).rejects.toHaveProperty('code', 'unsupported_permission');
   });
   it('protects active and future agent and scratch state even when explicitly listed in shared roots', async () => {
     const req = await fixture('claude');
@@ -82,10 +76,7 @@ describe('macOS application tool grants', () => {
       const path = join(dir, 'auth.json');
       await writeFile(path, 'fixture');
       await expect(readLocal(req, path, signal)).rejects.toHaveProperty('code', 'unsupported_permission');
-      await expect(writeMacFile(req, path, 'replacement', signal)).rejects.toHaveProperty(
-        'code',
-        'unsupported_permission',
-      );
+
       for (const tool of ['Read', 'Edit', 'Write'])
         expect(await check(tool, { file_path: path }, opts)).toHaveProperty('behavior', 'deny');
       expect(await check('Grep', { path: owner, pattern: 'fixture' }, opts)).toHaveProperty('behavior', 'deny');
@@ -149,42 +140,5 @@ describe('macOS application tool grants', () => {
       expect.objectContaining({ name: 'fetch_url' }),
     );
     await expect(executeAction(action, req, runContext())).rejects.toThrow('public HTTP(S)');
-  });
-});
-
-describe.runIf(RUN_SEATBELT_TESTS)('real macOS tool isolation', () => {
-  it('executes a standalone command without granting reads of workspace or shared data', async () => {
-    const req = await fixture('grok');
-    req.permissions.runCommands = true;
-    const call = (command: string) =>
-      execute(req, runContext(), { id: 'fixture', name: 'run_command', args: JSON.stringify({ command }) });
-    expect(await call('printf ok')).toBe('exit=0\nok');
-    for (const dir of [req.workspace, ...req.readableDirs, root]) {
-      expect(await call('exec /bin/cat ' + JSON.stringify(join(dir, 'note')))).not.toMatch(/^exit=0/);
-    }
-    req.permissions.writeFiles = true;
-    expect(await call('printf new > generated')).toBe('exit=0\n');
-    expect(await call('exec /bin/cat generated')).not.toMatch(/^exit=0/);
-  });
-  it('creates and updates a text file under the selected write grant, returning no prior contents', async () => {
-    const req = await fixture('deepseek');
-    req.permissions.writeFiles = true;
-    for (const body of ['first', 'second']) expect(await writeMacFile(req, 'created', body, signal)).toBe('written');
-    expect(await readFile(join(req.workspace, 'created'), 'utf8')).toBe('second');
-    await expect(writeMacFile(req, '../note', 'changed', signal)).rejects.toHaveProperty(
-      'code',
-      'unsupported_permission',
-    );
-    req.permissions.writeAnywhere = true;
-    expect(await writeMacFile(req, '../note', 'public', signal)).toBe('written');
-    await expect(readMacFile(req, '../note', signal)).rejects.toHaveProperty('code', 'unsupported_permission');
-    req.permissions.readFiles = true;
-    req.permissions.readAnywhere = true;
-    expect(await readMacFile(req, '../note', signal)).toBe('public');
-    await expect(writeMacFile(req, '../state/config', 'private', signal)).rejects.toHaveProperty(
-      'code',
-      'unsupported_permission',
-    );
-    await expect(writeMacFile(req, '.env', 'private', signal)).rejects.toHaveProperty('code', 'unsupported_permission');
   });
 });

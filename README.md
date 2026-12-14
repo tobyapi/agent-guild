@@ -60,7 +60,7 @@ node scripts/stage-node.mjs
 npm run app
 ```
 
-The development runner and `npm test` use `GUILD_NODE` when set to an absolute Node executable path, then the official Node.js v22.23.4 installed by `node scripts/stage-node.mjs`. Without either, they warn and use `node` from PATH. On macOS, use an official Node binary so Seatbelt can start the file helper.
+The development runner and `npm test` use `GUILD_NODE` when set to an absolute Node executable path, then the official Node.js v22.23.4 installed by `node scripts/stage-node.mjs`. Without either, they warn and use `node` from PATH.
 
 On first launch, enter your name, choose your skill folders, and pick a location for your data. You can change these in Settings. The lobby ("ロビー") starts with one worker, ミナト. Set up Codex in Settings → Backends to talk to ミナト.
 
@@ -84,7 +84,7 @@ Agents run on your PC with the same permissions as you. Grant only the permissio
 
 - Each backend enforces its own permission rules. You can save only combinations it can enforce.
 - "Run commands" and "Write outside the workspace" can allow an agent to delete files or send data off your machine. The editor warns you about these permissions.
-- To guard against instructions hidden in web pages or files (prompt injection), the app tells agents how to handle source material. It warns you about permission combinations that let an agent read files and send their contents out. It also keeps environment variables with secret-looking names out of commands. Before running a command or opening a web page, Claude agents use a small model to check the action against your request. They stop if the action looks suspicious.
+- To guard against instructions hidden in web pages or files (prompt injection), the app tells agents how to handle source material. It warns you about permission combinations that let an agent read files and send their contents out. It also keeps environment variables with secret-looking names out of commands. Claude agents cannot run commands. By default, before opening a web page or writing outside the workspace, they use a small model to check the action against your request. They stop if the action looks suspicious.
 - These safeguards can reduce the damage, but some risk remains. Use agents with limited permissions when working with important data or secrets.
 
 ## Where data is stored
@@ -114,7 +114,7 @@ Apart from the cases below, the app sends information to other systems over the 
 
 ## License
 
-The software is [MIT](LICENSE). When participating, please follow the [Code of Conduct](CODE_OF_CONDUCT.md). The Windows build bundles a Microsoft executable for running commands in isolation (`wxc-exec.exe` from [MXC](https://github.com/microsoft/mxc), MIT).
+The software is [MIT](LICENSE). When participating, please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Acknowledgments
 

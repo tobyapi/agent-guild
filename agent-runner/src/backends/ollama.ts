@@ -12,10 +12,8 @@ import {
 } from './types.ts';
 import { prepareSkills } from './ollama/skills.ts';
 import { jsonChat } from './ollama/json-chat.ts';
-import { permissionRules, validatePermissions } from './ollama/policy.ts';
+import { validatePermissions } from './ollama/policy.ts';
 import { toolChat } from './ollama/chat.ts';
-import { prepareCommandSandbox } from './command-sandbox.ts';
-import { canIsolate, canRunCommands, canUseFileTools } from './ollama/sandbox.ts';
 import { t } from './ollama/texts/index.ts';
 
 const NO_TOOLS: Permissions = {
@@ -45,8 +43,6 @@ function modelSpec(model: LocalModel): ModelSpec {
 }
 
 async function probe(): Promise<BackendProbe> {
-  // コマンドの隔離が使えるかを先に確かめる（能力の申告 info() が、この結果を使う）
-  await prepareCommandSandbox();
   try {
     const models = (await localChatModels()).map(modelSpec);
     return {
@@ -79,7 +75,6 @@ async function run(request: RunRequest, context: RunContext): Promise<string> {
   if (!enabled) request = { ...request, permissions: NO_TOOLS };
   if (enabled) {
     validatePermissions(request);
-    await prepareCommandSandbox();
   }
   const models = await localChatModels(signal);
   const model = request.model === '' ? models[0] : models.find((candidate) => candidate.id === request.model);
@@ -126,13 +121,11 @@ export const ollamaAdapter: BackendAdapter = {
     capabilities: {
       webSearch: process.platform === 'darwin',
       webFetch: process.platform === 'darwin',
-      // macOS のファイルとコマンドは Seatbelt が実際に起動できるときに限る。
-      // ほかの OS のファイルはランナーで範囲を検査し、Windows のコマンドは MXC の中で使う。
-      readFiles: canUseFileTools(),
-      readAnywhere: canIsolate(),
-      writeFiles: canUseFileTools(),
-      writeAnywhere: canIsolate(),
-      runCommands: canRunCommands(),
+      readFiles: process.platform !== 'darwin',
+      readAnywhere: false,
+      writeFiles: process.platform !== 'darwin',
+      writeAnywhere: false,
+      runCommands: false,
       skills: true,
     },
     options: [
@@ -145,21 +138,9 @@ export const ollamaAdapter: BackendAdapter = {
         choices: [],
         default: false,
       },
-      {
-        key: 'operationCheck',
-        label: t('operationCheckLabel'),
-        description: t('operationCheckDescription'),
-        type: 'boolean',
-        choices: [],
-        default: true,
-      },
     ],
-    permissionRules: permissionRules(),
-    legacyReadWithOutsideWrite: process.platform !== 'darwin',
-    leakRisks:
-      process.platform === 'darwin'
-        ? [...macSearchRisks(), ['readFiles', 'webFetch'], ['readAnywhere', 'webFetch']]
-        : [],
+    permissionRules: [],
+    leakRisks: process.platform === 'darwin' ? macSearchRisks() : [],
     unrestricted: [],
     midRunPost: 'tool',
 

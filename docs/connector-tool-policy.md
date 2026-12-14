@@ -1,6 +1,6 @@
 # Claude の外部連携の抑止
 
-Claude の全役割で、アプリが明示した組み込みツールと、アプリが作る guild サーバーの道具（`mcp__guild__post` と、隔離の中で動くコマンド `mcp__guild__run_command`）だけを使う。guild サーバーの道具は、出自が `source: sdk, name: guild` のものだけを通す。
+Claude の全役割で、アプリが明示した組み込みツールと、アプリが作る guild サーバーの道具（`mcp__guild__post` と、Mac のスキル読み取り道具）だけを使う。guild サーバーの道具は、出自が `source: sdk, name: guild` のものだけを通す。
 権限を全許可した作業者も対象。`operationCheck` の省略・true・false で解除されない。
 
 ## 読み込みと実行の判定
@@ -34,5 +34,5 @@ CLI は利用者のものを探して使う（executable.ts）。SDK 同梱の C
 ロックを取り、元の `auth.json` が写したときのままなら同じフォルダの一時ファイルからの置き換えで書き戻す。
 
 Muse はアプリが作る専用 `CODEX_HOME` と provider config を使うため、この実行ごとの置き換えは行わない。Codex の
-Web 閲覧と Bash の通信は引き続き役割の権限と sandbox の設定で制御し、プロンプトによる持ち出し全体をこの変更だけで
+Claude に Bash は渡さず、Web 閲覧は権限で制御する。プロンプトによる持ち出し全体をこの変更だけで
 防げるとは扱わない。

@@ -1,9 +1,7 @@
 // アプリが渡した道具だけを使う。canUseTool を省略する SDK の許可経路にも PreToolUse で適用する。
 import type { HookCallback, Options, PermissionResult } from '@anthropic-ai/claude-agent-sdk';
 import type { Permissions } from '../../protocol.ts';
-import { COMMAND_TOOL } from './command.ts';
 import { POST_SERVER, POST_TOOL } from './post.ts';
-import { commandMode } from './rules.ts';
 
 const PERMISSION_TOOLS: readonly (readonly [keyof Permissions, readonly string[]])[] = [
   ['webSearch', ['WebSearch']],
@@ -14,7 +12,6 @@ const PERMISSION_TOOLS: readonly (readonly [keyof Permissions, readonly string[]
 ];
 const MEMORY_TOOLS = ['Read', 'Write', 'Edit'];
 export const READ_SKILL_TOOL = `mcp__${POST_SERVER}__read_skill`;
-export const WRITE_FILE_TOOL = `mcp__${POST_SERVER}__write_file`;
 const REGISTERED_TOOLS = new Set([
   ...PERMISSION_TOOLS.flatMap(([, tools]) => tools),
   // 旧 SDK のファイル道具も従来のパス判定を維持する。通常の tools には追加しない。
@@ -22,16 +19,14 @@ const REGISTERED_TOOLS = new Set([
   'MultiEdit',
   'NotebookEdit',
   POST_TOOL,
-  COMMAND_TOOL,
-  WRITE_FILE_TOOL,
   READ_SKILL_TOOL,
 ]);
 
 /** guild サーバー（アプリが作るプロセス内の MCP）の道具。同じ名前でも、出自が違えば使わせない */
-const GUILD_TOOLS = new Set([POST_TOOL, COMMAND_TOOL, WRITE_FILE_TOOL, READ_SKILL_TOOL]);
+const GUILD_TOOLS = new Set([POST_TOOL, READ_SKILL_TOOL]);
 
 /**
- * 渡す組み込みツール。コマンドは認証環境を継承する組み込み Bash にはせず、options.ts が guild サーバーに足す。
+ * 渡す組み込みツール。認証環境を継承する Bash は渡さない。
  */
 export function toolsFor(permissions: Permissions): string[] {
   const granted = PERMISSION_TOOLS.flatMap(([permission, tools]) => (permissions[permission] ? [...tools] : []));
@@ -40,7 +35,7 @@ export function toolsFor(permissions: Permissions): string[] {
   return [...granted, ...MEMORY_TOOLS.filter((tool) => !granted.includes(tool))];
 }
 
-/** A built-in edit can reveal the prior contents. Use a write-only broker for asymmetric grants. */
+/** A built-in edit can reveal the prior contents. */
 export function blindWrite(p: Permissions): boolean {
   return process.platform === 'darwin' && p.writeFiles && (!p.readFiles || (p.writeAnywhere && !p.readAnywhere));
 }
@@ -62,8 +57,6 @@ export function registeredToolResult(
   if (denied) return denied;
   const allowed =
     toolName === POST_TOOL ||
-    (toolName === WRITE_FILE_TOOL && blindWrite(permissions)) ||
-    (toolName === COMMAND_TOOL && commandMode(permissions) === 'sandbox') ||
     (toolName === 'WebSearch' && permissions.webSearch) ||
     (permissions.skills && toolName === (process.platform === 'darwin' ? READ_SKILL_TOOL : 'Skill'));
   return allowed ? { behavior: 'allow', updatedInput: input } : null;

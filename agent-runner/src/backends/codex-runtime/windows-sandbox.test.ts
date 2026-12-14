@@ -3,12 +3,10 @@ import { runContext, runRequest } from '../run.test-support.ts';
 import type { CodexOptions } from '@openai/codex-sdk';
 
 const mock = vi.hoisted(() => ({
-  prepare: vi.fn(),
   construct: vi.fn<(options: CodexOptions) => void>(),
   skills: vi.fn(),
   start: vi.fn(),
 }));
-vi.mock('../command-sandbox.ts', () => ({ prepareCommandSandbox: mock.prepare }));
 vi.mock('../auth-mode.ts', () => ({ codexAuthEnvironment: (env: unknown) => Promise.resolve(env) }));
 vi.mock('./executable.ts', () => ({
   findCodex: () => ({ path: 'codex', pathDirs: [] }),
@@ -41,7 +39,6 @@ const provider: CodexProvider = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mock.prepare.mockResolvedValue(true);
   vi.spyOn(process, 'platform', 'get').mockReturnValue('win32');
 });
 afterEach(() => vi.restoreAllMocks());
@@ -50,7 +47,6 @@ describe('Codex Windows sandbox startup', () => {
   it.each([true, false])('uses MXC and passes Web access %s to the SDK', async (webFetch) => {
     const request = runRequest('codex');
     await runCodex({ ...request, permissions: { ...request.permissions, webFetch } }, runContext(), provider);
-    expect(mock.prepare).toHaveBeenCalledOnce();
     expect(mock.construct.mock.calls[0]?.[0].config).toHaveProperty('windows.sandbox', 'mxc');
     expect(mock.start).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -61,19 +57,17 @@ describe('Codex Windows sandbox startup', () => {
     );
   });
 
-  it('fails closed before SDK startup or workspace changes when MXC is unavailable', async () => {
-    mock.prepare.mockResolvedValue(false);
-    await expect(runCodex(runRequest('codex'), runContext(), provider)).rejects.toMatchObject({
-      code: 'unsupported_permission',
+  it('propagates a sandbox failure without retrying with wider access', async () => {
+    mock.start.mockImplementationOnce(() => {
+      throw new Error('sandbox unavailable');
     });
-    expect(mock.construct).not.toHaveBeenCalled();
-    expect(mock.skills).not.toHaveBeenCalled();
+    await expect(runCodex(runRequest('codex'), runContext(), provider)).rejects.toThrow('sandbox unavailable');
+    expect(mock.start).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ sandboxMode: 'workspace-write' }));
   });
 
   it('keeps the SDK sandbox on Linux', async () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('linux');
     await runCodex(runRequest('codex'), runContext(), { ...provider, config: {} });
-    expect(mock.prepare).not.toHaveBeenCalled();
     expect(mock.construct.mock.calls[0]?.[0].config).not.toHaveProperty('windows');
     expect(mock.start).toHaveBeenCalledWith(
       expect.objectContaining({ sandboxMode: 'workspace-write', approvalPolicy: 'never' }),
