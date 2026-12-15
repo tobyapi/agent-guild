@@ -15,7 +15,7 @@ use guild_domain::message::{Message, MessageKind, NewMessage};
 
 use super::ending::{Committed, Ending};
 use super::request::participants;
-use super::{delegate, RunOutcome};
+use super::{delegate, memory, RunOutcome};
 use crate::conversation::posting::{self, Origin};
 use crate::error::AppResult;
 use crate::services::Ports;
@@ -29,7 +29,7 @@ pub(crate) fn commit(ports: &Ports, job: &JobSpec, outcome: RunOutcome) -> AppRe
     let ready = posting::ready_backends(ports);
     let ctx = RoutingContext { channel: &channel, agents: &agents, ready_backends: &ready };
     match outcome {
-        RunOutcome::Reply(raw, usage) => commit_reply(ports, job, &agent, &raw, usage, &ctx),
+        RunOutcome::Reply(raw, usage, writable) => commit_reply(ports, job, &agent, &raw, usage, &ctx, writable),
         RunOutcome::Failed(message) => {
             let error = post_error(ports, job, &agent, message)?;
             Ok(no_answer(job, &agent, NoAnswer::Failed, &ctx, Ending::Failed(error)))
@@ -45,11 +45,13 @@ fn commit_reply(
     raw: &str,
     mut usage: guild_domain::skill_usage::SkillUsage,
     ctx: &RoutingContext<'_>,
+    writable: bool,
 ) -> AppResult<Committed> {
     let mut parsed = parse_output(raw, &agent.name);
     if !guild_domain::agent::role_can_notify(&agent.tags) {
         parsed.retain_notify();
     }
+    let ops = parsed.memory_ops.operations();
     match parsed.reply {
         Reply::Post(content) => {
             usage.declared = parsed.declared;
@@ -58,22 +60,28 @@ fn commit_reply(
                 .filter(|_| agent.behavior().can_delegate)
                 .map(|block| plan_tasks(block, &agent.id, ctx.agents));
             let reply = build_reply(ports, job, agent, content, usage, ctx.agents);
-            let committed = replied(ports, job, reply, plan, ctx)?;
+            let ops = memory::authorize(ports, agent, writable, ops);
+            let committed = replied(ports, job, agent, reply, plan, ctx, ops)?;
             if let (Some(request), Ending::Replied { message, .. }) = (parsed.notify, &committed.ending) {
                 super::notification::submit(ports, agent, message, &request.body);
             }
             Ok(committed)
         }
-        Reply::Pass => Ok(no_answer(job, agent, NoAnswer::Passed, ctx, Ending::Passed)),
+        Reply::Pass => {
+            if let Err(reason) = ops {
+                memory::note_unpublished(ports, job, agent, reason);
+            }
+            Ok(no_answer(job, agent, NoAnswer::Passed, ctx, Ending::Passed(None)))
+        }
         Reply::Reaction { emoji, note } => {
             if let Some(target) = job.latest_trigger() {
                 if let Err(error) = ports.messages.react(&target.id, &agent.id, emoji, note) {
                     log::error!("反応を保存できませんでした: {error}");
                 }
             }
-            // 相談先の subtask も対象。担当者への Return が質問文での孤立決着を防ぐ。
-            if job.subtask.is_some() || job.report.is_some() || job.mode == JobMode::Task {
-                Ok(no_answer(job, agent, NoAnswer::Reacted(emoji), ctx, Ending::Passed))
+            // 割り振り外の相談も呼び出し元に一度だけ返す。Return 自身の return_to は空。
+            if job.subtask.is_some() || job.report.is_some() || job.mode == JobMode::Task || !job.return_to.is_empty() {
+                Ok(no_answer(job, agent, NoAnswer::Reacted(emoji), ctx, Ending::Passed(Some(emoji.to_owned()))))
             } else {
                 Ok(Committed { routing: None, ending: Ending::Reacted, delegation: None })
             }
@@ -85,17 +93,22 @@ fn commit_reply(
 fn replied(
     ports: &Ports,
     job: &JobSpec,
+    agent: &Agent,
     mut reply: NewMessage,
     plan: Option<TaskPlan>,
     ctx: &RoutingContext<'_>,
+    ops: memory::Batch,
 ) -> AppResult<Committed> {
     let delegation = plan.as_ref().and_then(|plan| delegate::prepare(ports, &reply, plan));
     reply.delegation_id = delegation.as_ref().map(|d| d.id.clone());
-    let reply = ports.messages.publish(reply, delegation.as_ref())?;
+    let (reply, saved) =
+        ports.messages.publish_with_memory(reply, delegation.as_ref(), ops.as_deref().unwrap_or_default())?;
     ports.events.message_created(&reply);
     if let Some(d) = &delegation {
         ports.events.delegation_changed(d);
     }
+    let origin = Origin::of(&reply);
+    memory::after_publish(ports, agent, &origin, ops.and(saved));
     let mut routing = route_reply(&reply, job, ctx);
     carry_subtask(job, &mut routing);
     let consulted = starts_consultation(&routing);
@@ -103,7 +116,6 @@ fn replied(
         delegate::route(&reply, plan, delegation.as_ref(), ctx, &mut routing);
     }
     let continues = consulted || delegation.is_some();
-    let origin = Origin::of(&reply);
     Ok(Committed {
         routing: Some((routing, origin)),
         ending: Ending::Replied { message: reply, continues },

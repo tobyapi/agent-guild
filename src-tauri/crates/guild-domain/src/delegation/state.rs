@@ -36,7 +36,7 @@ impl Delegation {
             Settlement::Failed { note, message } => {
                 subtask.status = SubtaskStatus::Failed;
                 subtask.result_message_id = message;
-                subtask.note = Some(note.to_owned());
+                subtask.note = Some(note);
             }
         }
         self.updated_at = now;

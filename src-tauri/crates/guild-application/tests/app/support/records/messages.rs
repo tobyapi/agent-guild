@@ -1,0 +1,101 @@
+//! 試験用の発言・相槌。記憶の保存を伴う試験には SQLite を使う。
+use guild_application::ports::{MessageFilter, MessageRepository};
+use guild_application::AppResult;
+use guild_domain::delegation::Delegation;
+use guild_domain::ids::{AgentId, ChannelId, MessageId};
+use guild_domain::memory::{Op, Problem, Recall};
+use guild_domain::message::{Message, NewMessage};
+
+use super::super::{
+    choice_records,
+    store::{MemoryStore, Reaction},
+};
+
+impl MessageRepository for MemoryStore {
+    fn react(&self, target: &MessageId, actor: &AgentId, emoji: &str, note: Option<&str>) -> AppResult<()> {
+        if MessageRepository::get(self, target)?.is_some() {
+            let mut rows = self.reactions.lock();
+            rows.retain(|r| &r.target != target || &r.actor != actor);
+            rows.push(Reaction {
+                target: target.clone(),
+                actor: actor.clone(),
+                emoji: emoji.into(),
+                note: note.map(str::to_owned),
+            });
+        }
+        Ok(())
+    }
+    fn publish_with_memory(
+        &self,
+        message: NewMessage,
+        delegation: Option<&Delegation>,
+        ops: &[Op],
+    ) -> AppResult<(Message, Result<bool, Problem>)> {
+        if message.kind == guild_domain::message::MessageKind::Progress
+            && std::mem::take(&mut *self.reject_next_progress.lock())
+        {
+            return Err(guild_application::AppError::Storage("injected failure".into()));
+        }
+        let mut messages = self.messages.lock();
+        let seq = messages.iter().map(|m| m.seq).max().unwrap_or(0) + 1;
+        let message = message.into_message(seq);
+        if let Some(delegation) = delegation {
+            self.delegations.lock().push(delegation.clone());
+        }
+        messages.push(message.clone());
+        Ok((message, if ops.is_empty() { Ok(false) } else { Err(Problem::Storage) }))
+    }
+    fn recall(&self, _: &AgentId, _: &ChannelId, _: &str, _: i64) -> AppResult<Recall> {
+        Ok(Recall::default())
+    }
+    fn generated_memory(&self, _: &AgentId) -> AppResult<String> {
+        Ok(String::new())
+    }
+    fn get(&self, id: &MessageId) -> AppResult<Option<Message>> {
+        Ok(self.messages.lock().iter().find(|m| &m.id == id).cloned())
+    }
+    fn list(
+        &self,
+        channel: &ChannelId,
+        filter: MessageFilter,
+        before_seq: Option<i64>,
+        limit: usize,
+    ) -> AppResult<Vec<Message>> {
+        let messages = self.messages.lock();
+        let matching: Vec<Message> = messages
+            .iter()
+            .filter(|m| &m.channel_id == channel && filter.matches(m.kind))
+            .filter(|m| before_seq.is_none_or(|before| m.seq < before))
+            .cloned()
+            .collect();
+        Ok(matching[matching.len().saturating_sub(limit)..].to_vec())
+    }
+    fn list_choice_activity(
+        &self,
+        before_seq: Option<i64>,
+        legacy_before_ms: i64,
+        limit: usize,
+    ) -> AppResult<Vec<Message>> {
+        choice_records::list(self, before_seq, legacy_before_ms, limit)
+    }
+
+    fn publish_choice_answer(&self, message: NewMessage, question: &MessageId) -> AppResult<Option<(Message, bool)>> {
+        choice_records::publish(self, message, question)
+    }
+
+    fn list_in_conversations(
+        &self,
+        channel: &ChannelId,
+        roots: &[MessageId],
+        filter: MessageFilter,
+        limit: usize,
+    ) -> AppResult<Vec<Message>> {
+        let messages = self.messages.lock();
+        let matching: Vec<Message> = messages
+            .iter()
+            .filter(|m| &m.channel_id == channel && roots.contains(&m.root_id) && filter.matches(m.kind))
+            .cloned()
+            .collect();
+        Ok(matching[matching.len().saturating_sub(limit)..].to_vec())
+    }
+}

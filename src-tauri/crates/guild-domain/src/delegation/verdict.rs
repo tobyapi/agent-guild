@@ -37,7 +37,7 @@ impl SubtaskNote {
 
     /// この理由での失敗の決着（理由は language の文面）
     pub fn settle(self, language: Language, message: Option<MessageId>) -> Settlement {
-        Settlement::Failed { note: self.text(language), message }
+        Settlement::Failed { note: self.text(language).to_owned(), message }
     }
 }
 
@@ -47,7 +47,7 @@ pub enum Settlement {
     /// 結果の報告（その返答）
     Done(MessageId),
     /// 理由と、あればエラー発言
-    Failed { note: &'static str, message: Option<MessageId> },
+    Failed { note: String, message: Option<MessageId> },
 }
 
 /// 担当者のジョブの結末
@@ -57,6 +57,8 @@ pub enum Turn<'a> {
     Replied { message: &'a MessageId, continues: bool },
     /// [PASS]・空の返答
     Passed,
+    /// 返答の代わりに相槌を返した
+    Reacted(&'a str),
     /// 失敗（error はエラー発言）
     Failed { error: &'a MessageId },
 }
@@ -75,6 +77,9 @@ pub fn judge(turn: Turn<'_>, language: Language) -> Verdict {
         Turn::Replied { continues: true, .. } => return Verdict::Waiting,
         Turn::Replied { message, continues: false } => Settlement::Done(message.clone()),
         Turn::Passed => SubtaskNote::NoAnswer.settle(language, None),
+        Turn::Reacted(emoji) => {
+            Settlement::Failed { note: format!("{emoji} {}", SubtaskNote::NoAnswer.text(language)), message: None }
+        }
         Turn::Failed { error } => SubtaskNote::RunFailed.settle(language, Some(error.clone())),
     };
     Verdict::Settle(settlement)

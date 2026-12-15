@@ -1,8 +1,36 @@
 //! ランナーが返した文章をチャットに投稿する形に整える（design.md §7-4）。
 
 mod blocks;
+mod markers;
 use crate::desktop_notification::NotificationRequest;
+use crate::memory::{parse_ops, Op, Problem};
 pub(crate) use blocks::scan;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rejection {
+    Unclosed,
+    Duplicate,
+    Order,
+    WithPass,
+    Format,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MemoryBlock<'a> {
+    Absent,
+    Ops(&'a str),
+    Rejected(Rejection),
+}
+
+impl MemoryBlock<'_> {
+    pub fn operations(self) -> Result<Vec<Op>, Problem> {
+        match self {
+            Self::Absent => Ok(Vec::new()),
+            Self::Ops(json) => parse_ops(json),
+            Self::Rejected(_) => Err(Problem::Format),
+        }
+    }
+}
 
 /// 「返答しない」ことを表す出力
 pub const PASS_TOKEN: &str = "[PASS]";
@@ -28,7 +56,7 @@ pub fn format_reply(raw: &str, agent_name: &str) -> Option<String> {
 pub struct ParsedReply<'a> {
     pub reply: Reply<'a>,
     pub tasks: Option<&'a str>,
-    pub memory_ops: Option<&'a str>,
+    pub memory_ops: MemoryBlock<'a>,
     pub notify: Option<NotificationRequest>,
     pub declared: Vec<String>,
     notify_suffix: &'a str,
@@ -51,17 +79,34 @@ pub fn parse_output<'a>(raw: &'a str, agent_name: &str) -> ParsedReply<'a> {
         Some((body, request)) => (body, Some(request)),
         None => (text, None),
     };
-    let (content, memory_ops) = blocks.memory(before_notify);
+    let mut memory_ops = blocks.memory(before_notify);
     let tasks = blocks.tasks;
-    let mut reply = classify(content, agent_name);
-    if matches!(reply, Reply::Reaction { .. }) && (content != text || tasks.is_some()) {
-        reply = Reply::Pass;
-    }
+    let reply = if memory_ops == MemoryBlock::Absent {
+        match classify(before_notify, agent_name).0 {
+            Reply::Reaction { .. } if notify.is_some() || tasks.is_some() => Reply::Pass,
+            other => other,
+        }
+    } else {
+        let visible = blocks.without_memory(before_notify);
+        let (reply, with_pass) = classify(&visible, agent_name);
+        if with_pass {
+            memory_ops = MemoryBlock::Rejected(Rejection::WithPass);
+        } else if matches!(memory_ops, MemoryBlock::Ops(_)) {
+            let body = blocks.before_tasks(&visible).trim();
+            if strip_name_prefix(body, agent_name).trim().is_empty() {
+                memory_ops = MemoryBlock::Rejected(Rejection::Format);
+            }
+        }
+        match reply {
+            Reply::Post(body) => Reply::Post(body),
+            _ => Reply::Pass,
+        }
+    };
     let post = matches!(reply, Reply::Post(_));
     ParsedReply {
         reply,
         tasks: tasks.filter(|_| post),
-        memory_ops: memory_ops.filter(|_| post && !content.contains(PASS_TOKEN)),
+        memory_ops,
         notify: notify.filter(|_| post),
         declared,
         notify_suffix: text[before_notify.len()..].trim_end(),
@@ -74,31 +119,38 @@ pub fn parse_reply<'a>(raw: &'a str, agent_name: &str) -> Reply<'a> {
     parsed.reply
 }
 
-/// 名前と外側の空白を除いた全体が反応のときだけ受理する。混在・不正な反応は全文を破棄する。
-fn classify<'a>(raw: &'a str, agent_name: &str) -> Reply<'a> {
+/// 単独の正常な記号だけを反応として扱う。本文から記号を除いても再実行しない。
+/// 第2要素は本文に混ざったものも含め、無回答または相槌の記号があったか。
+fn classify<'a>(raw: &'a str, agent_name: &str) -> (Reply<'a>, bool) {
     let raw = raw.trim();
     let body = strip_name_prefix(raw, agent_name).trim();
     if body.is_empty() || body == PASS_TOKEN {
-        return Reply::Pass;
+        return (Reply::Pass, body == PASS_TOKEN);
     }
-    // 名前が「[PASS」の場合にも、反応の先頭を名前として切り落とさない。
     const PREFIX: &str = "[PASS:react=";
-    if let Some(rest) = raw.strip_prefix(PREFIX).or_else(|| body.strip_prefix(PREFIX)) {
-        return rest.strip_suffix(']').and_then(reaction).unwrap_or(Reply::Pass);
+    if let Some(reply) = raw
+        .strip_prefix(PREFIX)
+        .or_else(|| body.strip_prefix(PREFIX))
+        .and_then(|r| r.strip_suffix(']'))
+        .and_then(reaction)
+    {
+        return (reply, true);
     }
-    if has_reaction_marker(raw) {
-        return Reply::Pass;
+    // 記号の一部を名前扱いして残りを投稿しない。
+    if raw != body && markers::clean(agent_name).is_some() {
+        return (Reply::Pass, true);
     }
-    if !body.contains(PASS_TOKEN) {
-        return Reply::Post(body.to_owned());
+    if raw != body && (raw.starts_with(PREFIX) || raw.starts_with("PASS:react=")) {
+        return (Reply::Pass, true);
     }
-    // 文中の従来の PASS は除く。除去で制御記号がつながっても投稿・実行しない。
-    let cleaned = body.replace(PASS_TOKEN, "");
-    let text = cleaned.trim();
-    if text.is_empty() || has_reaction_marker(text) {
-        Reply::Pass
+    let plain = body.replace(PASS_TOKEN, "");
+    let cleaned = markers::clean(&plain);
+    let with_pass = plain.len() != body.len() || cleaned.is_some();
+    let text = cleaned.as_deref().unwrap_or(&plain).trim();
+    if text.is_empty() || (cleaned.is_some() && markers::only_controls(text)) {
+        (Reply::Pass, with_pass)
     } else {
-        Reply::Post(text.to_owned())
+        (Reply::Post(text.to_owned()), with_pass)
     }
 }
 
@@ -124,59 +176,6 @@ fn reaction(value: &str) -> Option<Reply<'_>> {
         }
     };
     REACTIONS.contains(&emoji).then_some(Reply::Reaction { emoji, note })
-}
-
-/// 受理条件より広く検出する。括弧の欠落や大文字小文字・空白の揺れも本文に漏らさない。
-fn has_reaction_marker(text: &str) -> bool {
-    if !text.contains(['P', 'p']) {
-        return false;
-    }
-    let mut from = 0;
-    for b in blocks::blocks(text) {
-        if prose_marker(&text[from..b.start]) {
-            return true;
-        }
-        from = b.end;
-    }
-    prose_marker(&text[from..])
-}
-
-fn prose_marker(text: &str) -> bool {
-    text.lines().filter(|line| !line.trim_start().starts_with('>')).any(|line| {
-        let mut rest = line;
-        while let Some(at) = rest.find('`') {
-            if reserved(&rest[..at]) {
-                return true;
-            }
-            let code = &rest[at..];
-            let width = code.len() - code.trim_start_matches('`').len();
-            let mut after = &code[width..];
-            loop {
-                let Some(end) = after.find('`') else {
-                    return reserved(&code[width..]);
-                };
-                let closing = &after[end..];
-                after = closing.trim_start_matches('`');
-                if closing.len() - after.len() == width {
-                    break;
-                }
-            }
-            rest = after;
-        }
-        reserved(rest)
-    })
-}
-
-fn reserved(text: &str) -> bool {
-    let lower = text.to_ascii_lowercase();
-    lower.match_indices("pass").any(|(at, token)| {
-        let bracketed = lower[..at].trim_end().ends_with(['[', '［']);
-        let tail = lower[at + token.len()..].trim_start();
-        let colon = tail.strip_prefix([':', '：']);
-        let Some(after) = colon.unwrap_or(tail).trim_start().strip_prefix("react") else { return false };
-        let equals = after.trim_start().starts_with(['=', '＝']);
-        (bracketed && (after.is_empty() || after.starts_with([']', '］']) || equals)) || (colon.is_some() && equals)
-    })
 }
 
 fn strip_name_prefix<'a>(text: &'a str, agent_name: &str) -> &'a str {

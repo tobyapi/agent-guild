@@ -7,6 +7,7 @@ mod choice_answers;
 mod delegations;
 mod frame_kinds;
 mod frames;
+mod memory_store;
 mod opening;
 mod permissions;
 mod preset_refresh;

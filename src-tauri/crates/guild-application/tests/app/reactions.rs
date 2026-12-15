@@ -42,7 +42,7 @@ async fn delegated_consultation_returns_to_the_worker_before_settlement() {
 }
 
 #[tokio::test]
-async fn ordinary_reaction_creates_no_job_join_or_notice() {
+async fn mention_returns_once_and_a_reaction_to_the_return_stops() {
     for consult in [false, true] {
         let app = TestApp::new();
         let w = app.agent("worker", "ハル");
@@ -51,13 +51,24 @@ async fn ordinary_reaction_creates_no_job_join_or_notice() {
         let ch = app.channel("相談", &[&w, &b]);
         if consult {
             app.runtime.script(w.id.as_str(), reply(ASK));
+            app.runtime.script(w.id.as_str(), reply(REACT));
         }
         app.runtime.script(b.id.as_str(), reply(REACT));
         let prompt = if consult { "@ハル 相談" } else { "@ロジカ 依頼" };
         app.services.conversation.send_human_message(&ch.id, prompt, &[]).unwrap();
         app.settle().await;
         let n = if consult { 2 } else { 1 };
-        assert_eq!(app.runtime.requests.lock().len(), n);
+        assert_eq!(app.runtime.requests.lock().len(), if consult { 3 } else { 1 });
+        let turns = app.runtime.requests_for(w.id.as_str());
+        if consult {
+            assert_eq!(turns.len(), 2);
+            assert_eq!(turns.iter().filter(|r| r.prompt.contains("# 相談の結果が届きました")).count(), 1);
+            assert_eq!(turns[1].prompt.matches("ロジカは 👀 で反応しました（回答なし）").count(), 1);
+            assert!(!turns[1].prompt.contains("保存だけ"));
+        } else {
+            assert!(turns.is_empty());
+        }
+        assert_eq!(app.runtime.requests_for(b.id.as_str()).len(), 1);
         assert_eq!(app.events.messages.lock().len(), n);
         assert_eq!(app.messages(&ch).len(), n);
         assert!(!app.store.channels.lock().iter().find(|c| c.id == ch.id).unwrap().has_agent(&outside.id));
@@ -83,6 +94,9 @@ async fn task_and_report_reactions_settle_even_without_a_trigger() {
         assert_eq!(ds.len(), 1);
         assert_eq!(ds[0].status, DelegationStatus::Done);
         assert_eq!(ds[0].subtasks[0].status, if failed { SubtaskStatus::Failed } else { SubtaskStatus::Done });
+        if failed {
+            assert_eq!(ds[0].subtasks[0].note.as_deref(), Some("👀 回答がありませんでした"));
+        }
         assert!(ds[0].summary_message_id.is_none());
         assert_eq!(app.runtime.requests_for(m.id.as_str()).len(), 2);
         assert_eq!(app.store.reactions.lock().len(), 1);
@@ -127,7 +141,8 @@ async fn final_examples_are_preserved_and_conflicting_controls_do_not_run() {
         app.services.conversation.send_human_message(&ch.id, "確認", &[]).unwrap();
         app.settle().await;
     }
-    assert_eq!(app.messages(&ch).len(), 7);
+    assert_eq!(app.messages(&ch).len(), 8);
+    assert_eq!(app.messages(&ch).iter().filter(|m| m.content.contains("記憶操作の書式")).count(), 1);
     assert_eq!(app.runtime.requests.lock().len(), 5);
     assert!(app.store.reactions.lock().is_empty());
     assert!(app.store.delegations.lock().is_empty());

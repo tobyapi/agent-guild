@@ -2,6 +2,8 @@
 
 mod choices;
 mod reactions;
+mod store;
+pub(super) use store::store_message;
 
 use std::sync::Arc;
 
@@ -10,10 +12,11 @@ use guild_application::AppResult;
 use guild_domain::author::Author;
 use guild_domain::delegation::Delegation;
 use guild_domain::ids::{AgentId, ChannelId, DelegationId, MessageId};
+use guild_domain::memory::{Op, Problem, Recall};
 use guild_domain::message::{Message, MessageKind, NewMessage};
-use rusqlite::{params, params_from_iter, Connection, OptionalExtension, Row};
+use rusqlite::{params, params_from_iter, OptionalExtension, Row};
 
-use super::codec::{json_column, parsed_column, storage, to_json};
+use super::codec::{json_column, parsed_column, storage};
 use super::database::Database;
 
 /// read_message が読む列（この順）
@@ -39,20 +42,34 @@ impl MessageRepository for SqliteMessageRepository {
         reactions::save(&self.db, target, actor, emoji, note)
     }
 
-    fn publish(&self, message: NewMessage, delegation: Option<&Delegation>) -> AppResult<Message> {
-        let seq = self
+    fn publish_with_memory(
+        &self,
+        message: NewMessage,
+        delegation: Option<&Delegation>,
+        ops: &[Op],
+    ) -> AppResult<(Message, Result<bool, Problem>)> {
+        let (seq, result) = self
             .db
             .with(|conn| {
-                let tx = conn.unchecked_transaction()?;
+                let mut tx = conn.unchecked_transaction()?;
                 let seq = store_message(&tx, &message)?;
                 if let Some(delegation) = delegation {
                     super::delegation_rows::insert_rows(&tx, delegation)?;
                 }
+                let result = super::memory::apply(&mut tx, &message, ops)?;
                 tx.commit()?;
-                Ok(seq)
+                Ok((seq, result))
             })
             .map_err(storage)?;
-        Ok(message.into_message(seq))
+        Ok((message.into_message(seq), result))
+    }
+
+    fn recall(&self, agent: &AgentId, channel: &ChannelId, query: &str, now: i64) -> AppResult<Recall> {
+        self.db.with(|db| super::memory::recall(db, agent.as_str(), channel.as_str(), query, now)).map_err(storage)
+    }
+
+    fn generated_memory(&self, agent: &AgentId) -> AppResult<String> {
+        self.db.with(|db| super::memory::generated(db, agent.as_str())).map_err(storage)
     }
 
     fn get(&self, id: &MessageId) -> AppResult<Option<Message>> {
@@ -127,54 +144,6 @@ impl MessageRepository for SqliteMessageRepository {
         messages.reverse();
         Ok(messages)
     }
-}
-
-pub(super) fn store_message(conn: &Connection, m: &NewMessage) -> rusqlite::Result<i64> {
-    let reply = m.reply_to_id.as_ref().map(MessageId::as_str);
-    let inserted = conn.execute(
-        "INSERT INTO messages
-        (id,channel_id,author_id,content,kind,reply_to_id,root_id,depth,created_at,skill_usage_json)
-        SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9,?10
-        WHERE (?6 IS NULL OR EXISTS (SELECT 1 FROM messages WHERE id=?6 AND channel_id=?2))
-        AND (?7=?1 OR EXISTS (SELECT 1 FROM messages WHERE id=?7 AND channel_id=?2))",
-        params![
-            m.id.as_str(),
-            m.channel_id.as_str(),
-            m.author_id.as_str(),
-            m.content,
-            m.kind.as_str(),
-            reply,
-            m.root_id.as_str(),
-            m.depth,
-            m.created_at,
-            m.skill_usage.as_ref().map(to_json).transpose()?
-        ],
-    )?;
-    if inserted != 1 {
-        return Err(rusqlite::Error::QueryReturnedNoRows);
-    }
-    let seq = conn.last_insert_rowid();
-    for (position, a) in (0_i64..).zip(m.attachments.iter()) {
-        conn.execute(
-            "INSERT INTO message_attachments (message_id,position,attachment_id,name,media_type,size_bytes)
-            VALUES (?1,?2,?3,?4,?5,?6)",
-            params![
-                m.id.as_str(),
-                position,
-                a.id.as_str(),
-                a.name,
-                a.media_type,
-                i64::try_from(a.size).map_err(|e| rusqlite::Error::ToSqlConversionFailure(Box::new(e)))?
-            ],
-        )?;
-    }
-    for (position, agent) in (0_i64..).zip(m.mentions.iter()) {
-        conn.execute(
-            "INSERT INTO message_mentions (message_id,position,actor_id) VALUES (?1,?2,?3)",
-            params![m.id.as_str(), position, agent.as_str()],
-        )?;
-    }
-    Ok(seq)
 }
 
 /// 種類での絞り込みを WHERE に足す句（値は固定の識別子だけ）

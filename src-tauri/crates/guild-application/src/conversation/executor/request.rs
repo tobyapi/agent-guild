@@ -20,7 +20,11 @@ use crate::services::Ports;
 use crate::skills::sources;
 
 /// エージェントが削除・除外されているか、チャンネルがなければ None（実行しない）
-pub(super) fn build(ports: &Ports, job: &JobSpec, timeout_minutes: Option<u16>) -> AppResult<Option<RuntimeRequest>> {
+pub(super) fn build(
+    ports: &Ports,
+    job: &JobSpec,
+    timeout_minutes: Option<u16>,
+) -> AppResult<Option<(RuntimeRequest, bool)>> {
     let Some((agent, channel)) = participants(ports, job)? else {
         return Ok(None);
     };
@@ -35,16 +39,11 @@ pub(super) fn build(ports: &Ports, job: &JobSpec, timeout_minutes: Option<u16>) 
     let agents = ports.agents.list()?;
     let me = ports.profile.get()?;
     let history: Vec<_> = history(ports, job)?.into_iter().filter(|m| m.seq > channel.history_after_seq).collect();
-    let (sources, mut readable_dirs) = consult_sources(ports, job, &agents);
-    // 添えられたファイルはパスを伝えて読んでもらうので、そのチャンネルの添付のフォルダを読めるようにする
-    if !file_attachments(job, &history).is_empty() {
-        readable_dirs.push(ports.attachments.channel_dir(&channel.id));
-    }
+    let (sources, readable_dirs) = readable_sources(ports, job, &agents, &history);
     let delegation = delegation_of(ports, job)?;
     let now_label = ports.clock.local_label(ports.clock.now_ms());
     let worktree_home = ports.worktree_home.effective();
-    let clock = ports.clock.clone();
-    let time_label = move |ms: i64| clock.local_label(ms);
+    let time_label = |ms: i64| ports.clock.local_label(ms);
     let attachment_path = |message: &Message, attachment: &Attachment| {
         ports.attachments.path(&message.channel_id, attachment).display().to_string()
     };
@@ -64,7 +63,8 @@ pub(super) fn build(ports: &Ports, job: &JobSpec, timeout_minutes: Option<u16>) 
         language: locale::current(),
         worktree_home: &worktree_home,
     };
-    Ok(Some(RuntimeRequest {
+    let can_write = guild_domain::agent::can_write_memory(&agent, usable, backend);
+    let request = RuntimeRequest {
         timeout_minutes,
         backend: agent.backend.clone(),
         data_root: paths.data_root,
@@ -72,7 +72,7 @@ pub(super) fn build(ports: &Ports, job: &JobSpec, timeout_minutes: Option<u16>) 
         state_dir: paths.state,
         readable_dirs,
         system_prompt: ports.global_instructions.apply(&ctx),
-        prompt: build_conversation_prompt(&ctx, &history, job, &sources),
+        prompt: conversation_prompt(ports, &ctx, &history, job, &sources),
         intent: build_intent(&ctx, &history, job),
         model: agent.model.clone(),
         permissions,
@@ -81,7 +81,29 @@ pub(super) fn build(ports: &Ports, job: &JobSpec, timeout_minutes: Option<u16>) 
         skills: skills.iter().map(payload).collect(),
         images: image_payloads(ports, job, &history),
         options: agent.backend_options.clone(),
-    }))
+    };
+    Ok(Some((request, can_write)))
+}
+
+fn conversation_prompt(
+    ports: &Ports,
+    ctx: &PromptContext<'_>,
+    history: &[Message],
+    job: &JobSpec,
+    sources: &[ConsultSource],
+) -> String {
+    let prompt = build_conversation_prompt(ctx, history, job, sources);
+    if !ctx.permissions.can_read_memory() {
+        return prompt;
+    }
+    let query = job.latest_trigger().map_or("", |m| m.content.as_str());
+    match ports.messages.recall(&job.agent_id, &job.channel_id, query, ports.clock.now_ms()) {
+        Ok(recall) => recall.prefix(prompt),
+        Err(error) => {
+            log::warn!("記憶を検索できませんでした: {error}");
+            prompt
+        }
+    }
 }
 
 /// 応える発言と会話の起点に貼られた画像（発言の順。選び方は guild-domain の image_messages。ファイルは含めない）
@@ -108,8 +130,14 @@ pub(super) fn participants(ports: &Ports, job: &JobSpec) -> AppResult<Option<(Ag
 }
 
 /// 相談のジョブでは、呼び出し元の作業場所を読めるようにしてプロンプトでも伝える
-fn consult_sources(ports: &Ports, job: &JobSpec, agents: &[Agent]) -> (Vec<ConsultSource>, Vec<PathBuf>) {
-    job.return_to
+fn readable_sources(
+    ports: &Ports,
+    job: &JobSpec,
+    agents: &[Agent],
+    history: &[Message],
+) -> (Vec<ConsultSource>, Vec<PathBuf>) {
+    let (sources, mut dirs): (Vec<_>, Vec<_>) = job
+        .return_to
         .iter()
         .filter_map(|id| agents.iter().find(|agent| &agent.id == id && agent.is_active()))
         .map(|caller| {
@@ -117,7 +145,12 @@ fn consult_sources(ports: &Ports, job: &JobSpec, agents: &[Agent]) -> (Vec<Consu
             let source = ConsultSource { name: caller.name.clone(), path: path.display().to_string() };
             (source, path)
         })
-        .unzip()
+        .unzip();
+    // ファイルの添付がある場合は、そのチャンネルの添付フォルダも読めるようにする。
+    if !file_attachments(job, history).is_empty() {
+        dirs.push(ports.attachments.channel_dir(&job.channel_id));
+    }
+    (sources, dirs)
 }
 
 /// まとめのジョブはその割り振り、サブタスクを進めるジョブはサブタスクの割り振り（プロンプトに指示と結果を出す）

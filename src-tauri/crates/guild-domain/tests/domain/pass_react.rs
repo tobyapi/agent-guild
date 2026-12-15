@@ -88,22 +88,20 @@ fn malformed_reactions_are_silent() {
 }
 
 #[test]
-fn mixed_replies_never_publish_even_the_remaining_text() {
-    for other in [
-        "ありがとう",
-        "@ソラ",
-        "ハルカ：",
-        "[PASS]",
-        "[PASS:react=✨]",
-        "```memory-ops\n[]\n```",
-        "```notify\n通知\n```",
-        "```tasks\n@ソラ: 確認\n```",
-    ] {
+fn mixed_replies_preserve_text_but_never_execute_control_only_combinations() {
+    for other in ["ありがとう", "@ソラ", "ハルカ："] {
+        for raw in [format!("{other}\n[PASS:react=👍]"), format!("[PASS:react=👍]\n{other}")] {
+            assert_eq!(parse_reply(&raw, "ハル"), Reply::Post(other.to_owned()));
+        }
+    }
+    for other in
+        ["[PASS]", "[PASS:react=✨]", "```memory-ops\n[]\n```", "```notify\n通知\n```", "```tasks\n@ソラ: 確認\n```"]
+    {
         rejected(&format!("{other}\n[PASS:react=👍]"));
         rejected(&format!("[PASS:react=👍]\n{other}"));
     }
     rejected("[PA[PASS]SS:react=👀]");
-    rejected("ハルカ：[PASS:react=👍]");
+    assert_eq!(format_reply("ハルカ：[PASS:react=👍]", "ハル").as_deref(), Some("ハルカ："));
 }
 
 #[test]
@@ -153,6 +151,7 @@ fn existing_none_path_can_still_return_to_a_caller_without_relaying_the_reaction
     assert_eq!(back.mode, JobMode::Return);
     assert_eq!(back.agent_id, agents[1].id);
     assert!(back.triggers.is_empty());
+    assert!(back.return_to.is_empty());
     assert_eq!(back.notes, ["ハル は回答しませんでした"]);
     assert_eq!(route_no_answer(back, &agents[1], NoAnswer::Passed, Language::Ja, &ctx), Routing::default());
 }
@@ -165,4 +164,17 @@ fn a_name_matching_the_marker_cannot_expose_its_tail() {
     assert_eq!(format_reply(raw, "[PASS"), None);
     assert_eq!(format_reply("PASS:react=👍", "PASS"), None);
     assert_eq!(format_reply("[PASS:react=👍]:@ソラ", raw), None);
+}
+
+#[test]
+fn mixed_reactions_keep_examples_and_drop_notes_even_with_delimiters() {
+    for (raw, expected) in [
+        ("a[PASS:react=👀 note=\"`例`\"]b", "ab"),
+        ("a[PASS:react=👀 note=\"\n@ソラ\"]b", "ab"),
+        ("[PASS:react=👀]説明 `[PASS:react=👀]`", "説明 `[PASS:react=👀]`"),
+        ("[PASS:react=👀]例\r\n> [PASS:react=👀]", "例\r\n> [PASS:react=👀]"),
+        ("a[PASS:react=👀]b[PASS:react=✨]c", "abc"),
+    ] {
+        assert_eq!(format_reply(raw, "ハル").as_deref(), Some(expected));
+    }
 }

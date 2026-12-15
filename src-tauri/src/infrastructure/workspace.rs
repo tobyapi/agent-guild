@@ -79,6 +79,10 @@ impl Workspace for FsWorkspace {
             Err(error) => Err(storage(error)),
         }
     }
+    fn write_generated_memory(&self, agent: &AgentId, body: &str) -> AppResult<()> {
+        memory::generated::write(&self.agents_root, &safe_component(agent.as_str()), body).map_err(storage)
+    }
+
     fn remove(&self, agent: &AgentId) -> AppResult<()> {
         let root = self.root(agent);
         let mut attempt = 1;

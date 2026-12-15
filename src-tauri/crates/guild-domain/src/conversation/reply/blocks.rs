@@ -1,4 +1,6 @@
 //! 最上位のフェンスだけを走査する。引用内・外側のコード例は制御ブロックにしない。
+use super::{MemoryBlock, Rejection};
+
 #[derive(Clone, Copy)]
 pub(super) struct Block<'a> {
     pub open: &'a str,
@@ -53,9 +55,10 @@ pub(crate) struct Blocks<'a> {
     pub tasks: Option<&'a str>,
     skill: Option<Block<'a>>,
     notify: Option<Block<'a>>,
-    memory: Option<Block<'a>>,
+    memory: Vec<Block<'a>>,
+    task: Option<Block<'a>>,
+    repeated_tasks: bool,
     invalid_notify: bool,
-    invalid_memory: bool,
 }
 
 pub(crate) fn scan(text: &str) -> Blocks<'_> {
@@ -67,12 +70,16 @@ pub(crate) fn scan(text: &str) -> Blocks<'_> {
                 found.invalid_notify |= found.notify.is_some() || found.skill.is_some();
                 found.notify = Some(b);
             }
-            "```memory-ops" => {
-                found.invalid_memory |=
-                    found.memory.is_some() || found.notify.is_some() || found.skill.is_some() || !b.closed;
-                found.memory = Some(b);
+            open if open
+                .trim()
+                .strip_prefix("```")
+                .is_some_and(|tag| tag.trim().eq_ignore_ascii_case("memory-ops")) =>
+            {
+                found.memory.push(b);
             }
             open if open.trim().strip_prefix("```").is_some_and(|info| info.trim().eq_ignore_ascii_case("tasks")) => {
+                found.repeated_tasks |= found.task.is_some();
+                found.task.get_or_insert(b);
                 found.tasks.get_or_insert(b.body);
             }
             _ => {}
@@ -96,8 +103,40 @@ impl<'a> Blocks<'a> {
         Some((prefix.trim_end(), request))
     }
 
-    pub fn memory(&self, text: &'a str) -> (&'a str, Option<&'a str>) {
-        let Some(b) = self.memory.filter(|b| b.end >= text.len() && b.start < text.len()) else { return (text, None) };
-        (text[..b.start].trim_end(), (!self.invalid_memory).then_some(b.body))
+    pub fn memory(&self, text: &'a str) -> MemoryBlock<'a> {
+        let Some(b) = self.memory.first() else { return MemoryBlock::Absent };
+        let reason = if self.memory.len() > 1 {
+            Rejection::Duplicate
+        } else if b.open != "```memory-ops" {
+            Rejection::Format
+        } else if !b.closed {
+            Rejection::Unclosed
+        } else if b.end < text.len()
+            || self.notify.is_some_and(|n| n.start < b.start)
+            || self.skill.is_some_and(|s| s.start < b.start)
+            || self.repeated_tasks
+            || self.task.is_some_and(|t| !t.closed || t.end > b.start || !text[t.end..b.start].trim().is_empty())
+        {
+            Rejection::Order
+        } else {
+            return MemoryBlock::Ops(b.body);
+        };
+        MemoryBlock::Rejected(reason)
+    }
+
+    /// 未確定の記憶を表示・メンション解析に渡さず、前後の文章と tasks はそのまま残す。
+    pub fn without_memory(&self, text: &str) -> String {
+        let mut visible = String::new();
+        let mut from = 0;
+        for b in &self.memory {
+            visible.push_str(&text[from..b.start]);
+            from = b.end.min(text.len());
+        }
+        visible.push_str(&text[from..]);
+        visible
+    }
+
+    pub fn before_tasks<'b>(&self, text: &'b str) -> &'b str {
+        &text[..self.task.map_or(text.len(), |t| t.start)]
     }
 }

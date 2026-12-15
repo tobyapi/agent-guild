@@ -11,8 +11,8 @@ use crate::conversation::posting::Origin;
 pub(crate) enum Ending {
     /// 返答を投稿した。continues = その返答が新しい相談か割り振りを作った
     Replied { message: Message, continues: bool },
-    /// [PASS]・空の返答
-    Passed,
+    /// 無回答。返答義務のある相槌の場合は絵文字のみ残す。
+    Passed(Option<String>),
     /// 返答義務のない相槌。後続ジョブも決着も作らない。
     Reacted,
     /// 失敗（エラー発言）
@@ -26,7 +26,8 @@ impl Ending {
     pub fn turn(&self) -> Option<Turn<'_>> {
         Some(match self {
             Self::Replied { message, continues } => Turn::Replied { message: &message.id, continues: *continues },
-            Self::Passed => Turn::Passed,
+            Self::Passed(None) => Turn::Passed,
+            Self::Passed(Some(emoji)) => Turn::Reacted(emoji),
             Self::Failed(error) => Turn::Failed { error: &error.id },
             Self::Reacted | Self::Nothing => return None,
         })
@@ -36,7 +37,7 @@ impl Ending {
     pub fn message(&self) -> Option<&Message> {
         match self {
             Self::Replied { message, .. } | Self::Failed(message) => Some(message),
-            Self::Passed | Self::Reacted | Self::Nothing => None,
+            Self::Passed(_) | Self::Reacted | Self::Nothing => None,
         }
     }
 }

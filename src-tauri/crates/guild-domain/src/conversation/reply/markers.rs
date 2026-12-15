@@ -1,0 +1,105 @@
+//! 引用とコード例を避け、本文に混ざった相槌の予約形だけを除く。
+use super::blocks::blocks;
+
+pub(super) fn only_controls(text: &str) -> bool {
+    let mut from = 0;
+    for b in blocks(text) {
+        if !text[from..b.start].trim().is_empty()
+            || !matches!(b.open, "```tasks" | "```notify" | "```skill-usage" | "```memory-ops")
+        {
+            return false;
+        }
+        from = b.end;
+    }
+    text[from..].trim().is_empty()
+}
+
+pub(super) fn clean(text: &str) -> Option<String> {
+    if !text.contains(['P', 'p']) {
+        return None;
+    }
+    let mut out = String::new();
+    let mut from = 0;
+    for b in blocks(text) {
+        prose(&text[from..b.start], &mut out);
+        out.push_str(&text[b.start..b.end]);
+        from = b.end;
+    }
+    prose(&text[from..], &mut out);
+    (out.len() != text.len()).then_some(out)
+}
+
+fn prose(text: &str, out: &mut String) {
+    let mut rest = text;
+    'lines: while !rest.is_empty() {
+        let end = rest.find('\n').map_or(rest.len(), |i| i + 1);
+        let line = &rest[..end];
+        if line.trim_start().starts_with('>') {
+            out.push_str(line);
+            rest = &rest[end..];
+            continue;
+        }
+        let mut at = 0;
+        while let Some(pos) = line[at..].find(['`', 'P', 'p']) {
+            at += pos;
+            if line[at..].starts_with('`') {
+                at += inline_width(&line[at..]);
+                continue;
+            }
+            if let Some((start, stop)) = reserved(rest, at) {
+                out.push_str(&rest[..start]);
+                rest = &rest[stop..];
+                continue 'lines;
+            }
+            at += 1;
+        }
+        out.push_str(line);
+        rest = &rest[end..];
+    }
+}
+
+fn inline_width(code: &str) -> usize {
+    let width = code.len() - code.trim_start_matches('`').len();
+    let mut after = &code[width..];
+    while let Some(end) = after.find('`') {
+        let closing = &after[end..];
+        after = closing.trim_start_matches('`');
+        if closing.len() - after.len() == width {
+            return code.len() - after.len();
+        }
+    }
+    width
+}
+
+fn reserved(text: &str, at: usize) -> Option<(usize, usize)> {
+    let pass = text.get(at..at + 4)?;
+    if !pass.eq_ignore_ascii_case("pass") {
+        return None;
+    }
+    let before = text[..at].trim_end();
+    let bracket = before.strip_suffix(['[', '［']);
+    let line = text[at + 4..].split('\n').next()?.trim_start();
+    let colon = line.strip_prefix([':', '：']);
+    let tail = colon.unwrap_or(line).trim_start();
+    if !tail.get(..5)?.eq_ignore_ascii_case("react") {
+        return None;
+    }
+    let after = &tail[5..];
+    let equals = after.trim_start().starts_with(['=', '＝']);
+    if !((bracket.is_some() && (after.is_empty() || after.starts_with([']', '］']) || equals))
+        || (colon.is_some() && equals))
+    {
+        return None;
+    }
+    let start = bracket.map_or(at, str::len);
+    let value = &text[at..];
+    let first = value.find([']', '］', '\n', '\r']).unwrap_or(value.len());
+    // note 中の改行や余分な括弧で無効になった記号からも、注記を本文に漏らさない。
+    if value[..first].contains(" note=\"") {
+        if let Some(end) = value.find("\"]") {
+            return Some((start, at + end + 2));
+        }
+    }
+    let end = value[first..].strip_prefix([']', '］']).map_or(first, |s| value.len() - s.len());
+    Some((start, at + end))
+}

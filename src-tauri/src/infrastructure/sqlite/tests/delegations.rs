@@ -75,7 +75,7 @@ fn delegations_round_trip_and_update_their_subtasks() {
     first.settle_subtask(&SubtaskId::new("d1-s1"), Settlement::Done(MessageId::new("r1")), 12);
     first.settle_subtask(
         &SubtaskId::new("d1-s2"),
-        Settlement::Failed { note: "回答がありませんでした", message: None },
+        Settlement::Failed { note: "回答がありませんでした".into(), message: None },
         13,
     );
     first.begin_report(14);

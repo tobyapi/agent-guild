@@ -1,96 +1,18 @@
 //! インメモリのリポジトリ（発言・割り振り・スキル・プロフィール・枠・meta）。
 
+mod messages;
+
 use guild_application::ports::{
-    DelegationRepository, FrameRepository, GuildStateRepository, MessageFilter, MessageRepository, ProfileRepository,
-    SkillRepository,
+    DelegationRepository, FrameRepository, GuildStateRepository, ProfileRepository, SkillRepository,
 };
 use guild_application::AppResult;
 use guild_domain::delegation::{Delegation, SubtaskStatus};
 use guild_domain::frame::CustomFrame;
-use guild_domain::ids::{AgentId, ChannelId, DelegationId, MessageId, SkillId};
-use guild_domain::message::{Message, NewMessage};
+use guild_domain::ids::{AgentId, ChannelId, DelegationId, SkillId};
 use guild_domain::profile::Profile;
 use guild_domain::skill::Skill;
 
 use super::store::MemoryStore;
-
-impl MessageRepository for MemoryStore {
-    fn react(&self, target: &MessageId, actor: &AgentId, emoji: &str, note: Option<&str>) -> AppResult<()> {
-        if MessageRepository::get(self, target)?.is_some() {
-            let mut rows = self.reactions.lock();
-            rows.retain(|r| &r.target != target || &r.actor != actor);
-            rows.push(super::store::Reaction {
-                target: target.clone(),
-                actor: actor.clone(),
-                emoji: emoji.into(),
-                note: note.map(str::to_owned),
-            });
-        }
-        Ok(())
-    }
-    fn publish(&self, message: NewMessage, delegation: Option<&Delegation>) -> AppResult<Message> {
-        if message.kind == guild_domain::message::MessageKind::Progress
-            && std::mem::take(&mut *self.reject_next_progress.lock())
-        {
-            return Err(guild_application::AppError::Storage("injected failure".into()));
-        }
-        let mut messages = self.messages.lock();
-        let seq = messages.iter().map(|m| m.seq).max().unwrap_or(0) + 1;
-        let message = message.into_message(seq);
-        if let Some(delegation) = delegation {
-            self.delegations.lock().push(delegation.clone());
-        }
-        messages.push(message.clone());
-        Ok(message)
-    }
-    fn get(&self, id: &MessageId) -> AppResult<Option<Message>> {
-        Ok(self.messages.lock().iter().find(|m| &m.id == id).cloned())
-    }
-    fn list(
-        &self,
-        channel: &ChannelId,
-        filter: MessageFilter,
-        before_seq: Option<i64>,
-        limit: usize,
-    ) -> AppResult<Vec<Message>> {
-        let messages = self.messages.lock();
-        let matching: Vec<Message> = messages
-            .iter()
-            .filter(|m| &m.channel_id == channel && filter.matches(m.kind))
-            .filter(|m| before_seq.is_none_or(|before| m.seq < before))
-            .cloned()
-            .collect();
-        Ok(matching[matching.len().saturating_sub(limit)..].to_vec())
-    }
-    fn list_choice_activity(
-        &self,
-        before_seq: Option<i64>,
-        legacy_before_ms: i64,
-        limit: usize,
-    ) -> AppResult<Vec<Message>> {
-        super::choice_records::list(self, before_seq, legacy_before_ms, limit)
-    }
-
-    fn publish_choice_answer(&self, message: NewMessage, question: &MessageId) -> AppResult<Option<(Message, bool)>> {
-        super::choice_records::publish(self, message, question)
-    }
-
-    fn list_in_conversations(
-        &self,
-        channel: &ChannelId,
-        roots: &[MessageId],
-        filter: MessageFilter,
-        limit: usize,
-    ) -> AppResult<Vec<Message>> {
-        let messages = self.messages.lock();
-        let matching: Vec<Message> = messages
-            .iter()
-            .filter(|m| &m.channel_id == channel && roots.contains(&m.root_id) && filter.matches(m.kind))
-            .cloned()
-            .collect();
-        Ok(matching[matching.len().saturating_sub(limit)..].to_vec())
-    }
-}
 
 impl DelegationRepository for MemoryStore {
     fn insert(&self, delegation: &Delegation) -> AppResult<()> {

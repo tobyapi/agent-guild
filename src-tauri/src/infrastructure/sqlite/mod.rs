@@ -9,6 +9,7 @@ mod delegation_rows;
 mod delegations;
 mod frames;
 mod guild_state;
+mod memory;
 mod messages;
 mod persona_presets;
 mod schema;

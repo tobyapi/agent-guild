@@ -50,12 +50,12 @@ fn judging_waits_while_consulting_and_settles_otherwise() {
         judge(Turn::Replied { message: &reply, continues: false }, ja),
         Verdict::Settle(Settlement::Done(reply.clone()))
     );
-    let passed = Settlement::Failed { note: "回答がありませんでした", message: None };
+    let passed = Settlement::Failed { note: "回答がありませんでした".into(), message: None };
     assert_eq!(judge(Turn::Passed, ja), Verdict::Settle(passed));
     let error = MessageId::new("e1");
-    let failed = Settlement::Failed { note: "失敗しました", message: Some(error.clone()) };
+    let failed = Settlement::Failed { note: "失敗しました".into(), message: Some(error.clone()) };
     assert_eq!(judge(Turn::Failed { error: &error }, ja), Verdict::Settle(failed));
-    let english = Settlement::Failed { note: "No answer.", message: None };
+    let english = Settlement::Failed { note: "No answer.".into(), message: None };
     assert_eq!(judge(Turn::Passed, Language::En), Verdict::Settle(english), "理由は渡した言語の文面");
 }
 

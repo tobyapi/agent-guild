@@ -63,15 +63,20 @@ impl TestApp {
     }
 
     pub fn with_source(source: StorageSource) -> Self {
-        Self::assemble(source, Arc::new(MemoryStore::default()), Arc::new(FakeIds::default()))
+        Self::assemble(source, Arc::new(MemoryStore::default()), Arc::new(FakeIds::default()), |_| {})
     }
 
     /// 同じ記録（ストア）と ID の続きのまま組み立て直す（アプリの再起動）。前のアプリのジョブは止まったまま残る
     pub fn restart(&self) -> Self {
-        Self::assemble(StorageSource::Default, self.store.clone(), self.ids.clone())
+        Self::assemble(StorageSource::Default, self.store.clone(), self.ids.clone(), |_| {})
     }
 
-    fn assemble(source: StorageSource, store: Arc<MemoryStore>, ids: Arc<FakeIds>) -> Self {
+    pub fn assemble(
+        source: StorageSource,
+        store: Arc<MemoryStore>,
+        ids: Arc<FakeIds>,
+        configure: impl FnOnce(&mut Ports),
+    ) -> Self {
         let runtime = Arc::new(FakeRuntime::with_backend("claude"));
         let (events, workspace) = (Arc::new(FakeEvents::default()), Arc::new(FakeWorkspace::default()));
         let (clock, library) = (Arc::new(FakeClock::starting_at(STARTED_AT)), Arc::new(FakeLibrary::default()));
@@ -84,7 +89,7 @@ impl TestApp {
             store.clone(),
             notifier.clone(),
         ));
-        let ports = Ports {
+        let mut ports = Ports {
             global_instructions: GlobalInstructionsService::new(settings.clone()),
             worktree_home: WorktreeHomeService::new(settings.clone(), Path::new(DATA_DIR)),
             agents: store.clone(),
@@ -113,6 +118,7 @@ impl TestApp {
         let storage =
             StoragePorts { info, folders: folders.clone(), settings: settings.clone(), control: control.clone() };
         let exporter = Arc::new(FakeExporter::default());
+        configure(&mut ports);
         let services = AppServices::new(ports, storage, exporter.clone());
         Self {
             services,
