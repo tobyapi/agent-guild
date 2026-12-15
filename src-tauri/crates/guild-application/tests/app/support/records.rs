@@ -15,6 +15,19 @@ use guild_domain::skill::Skill;
 use super::store::MemoryStore;
 
 impl MessageRepository for MemoryStore {
+    fn react(&self, target: &MessageId, actor: &AgentId, emoji: &str, note: Option<&str>) -> AppResult<()> {
+        if self.get(target)?.is_some() {
+            let mut rows = self.reactions.lock();
+            rows.retain(|r| &r.target != target || &r.actor != actor);
+            rows.push(super::store::Reaction {
+                target: target.clone(),
+                actor: actor.clone(),
+                emoji: emoji.into(),
+                note: note.map(str::to_owned),
+            });
+        }
+        Ok(())
+    }
     fn publish(&self, message: NewMessage, delegation: Option<&Delegation>) -> AppResult<Message> {
         if message.kind == guild_domain::message::MessageKind::Progress
             && std::mem::take(&mut *self.reject_next_progress.lock())

@@ -16,10 +16,19 @@ use guild_domain::skill::Skill;
 use guild_domain::statistics::{ChannelStatistics, RunMeasurement};
 use parking_lot::Mutex;
 
+#[derive(Debug, PartialEq)]
+pub struct Reaction {
+    pub target: guild_domain::ids::MessageId,
+    pub actor: AgentId,
+    pub emoji: String,
+    pub note: Option<String>,
+}
+
 #[derive(Default)]
 pub struct MemoryStore {
     pub agents: Mutex<Vec<Agent>>,
     pub channels: Mutex<Vec<Channel>>,
+    pub reactions: Mutex<Vec<Reaction>>,
     pub messages: Mutex<Vec<Message>>,
     pub reject_next_progress: Mutex<bool>,
     pub skill_cutoffs: Mutex<Vec<String>>,

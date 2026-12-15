@@ -10,6 +10,7 @@ mod frames;
 mod opening;
 mod permissions;
 mod preset_refresh;
+mod reactions;
 mod records;
 mod skill_declarations;
 mod statistics;

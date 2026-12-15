@@ -36,7 +36,7 @@ pub(super) fn upgrade(conn: &Connection) -> rusqlite::Result<()> {
             retag.execute(params![id, tag])?;
         }
     }
-    conn.pragma_update(None, "user_version", schema::VERSION)
+    conn.pragma_update(None, "user_version", 10)
 }
 
 fn legacy_permissions(head: Option<&str>) -> (Permissions, Option<&'static str>) {

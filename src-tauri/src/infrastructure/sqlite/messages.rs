@@ -8,7 +8,7 @@ use guild_application::ports::{MessageFilter, MessageRepository};
 use guild_application::AppResult;
 use guild_domain::author::Author;
 use guild_domain::delegation::Delegation;
-use guild_domain::ids::{ChannelId, DelegationId, MessageId};
+use guild_domain::ids::{AgentId, ChannelId, DelegationId, MessageId};
 use guild_domain::message::{Message, MessageKind, NewMessage};
 use rusqlite::{params, params_from_iter, Connection, OptionalExtension, Row};
 
@@ -34,6 +34,20 @@ impl SqliteMessageRepository {
 }
 
 impl MessageRepository for SqliteMessageRepository {
+    fn react(&self, target: &MessageId, actor: &AgentId, emoji: &str, note: Option<&str>) -> AppResult<()> {
+        self.db
+            .with(|conn| {
+                conn.execute(
+                    "INSERT INTO message_reactions (message_id,actor_id,emoji,note)
+                 SELECT id,?2,?3,?4 FROM messages WHERE id=?1
+                 ON CONFLICT(message_id,actor_id) DO UPDATE SET emoji=excluded.emoji,note=excluded.note",
+                    params![target.as_str(), actor.as_str(), emoji, note],
+                )?;
+                Ok(())
+            })
+            .map_err(storage)
+    }
+
     fn publish(&self, message: NewMessage, delegation: Option<&Delegation>) -> AppResult<Message> {
         let seq = self
             .db

@@ -62,6 +62,8 @@ impl MessageFilter {
 }
 
 pub trait MessageRepository: Send + Sync {
+    /// 同じ発言・実行者の反応を更新。対象の発言が消えていたら何もしない。
+    fn react(&self, target: &MessageId, actor: &AgentId, emoji: &str, note: Option<&str>) -> AppResult<()>;
     /// 保存して seq を振った発言を返す
     fn insert(&self, message: NewMessage) -> AppResult<Message> {
         self.publish(message, None)

@@ -52,7 +52,7 @@ pub(super) fn prepare(path: &Path) -> std::result::Result<(), OpenError> {
     let (snapshot, generation) = checked_snapshot(path)?;
     match generation {
         Generation::Current => return Ok(()),
-        Generation::V8 | Generation::V9 => {
+        Generation::V8 | Generation::V9 | Generation::V10 => {
             drop(snapshot);
             return upgrade::run(path).map_err(|error| conversion(error, None));
         }
@@ -94,6 +94,7 @@ fn convert(path: &Path, backup: &Path, root: &Path) -> Result<()> {
     tx.execute_batch(include_str!("copy.sql"))?;
     validate::converted(&tx)?;
     agent_permissions::upgrade(&tx)?;
+    schema::upgrade_v11(&tx)?;
     backup::integrity(&tx)?;
     if !matches!(classify(&tx)?, Generation::Current) {
         return Err(fail("Converted schema mismatch"));
