@@ -170,6 +170,7 @@ fn a_name_matching_the_marker_cannot_expose_its_tail() {
 fn mixed_reactions_keep_examples_and_drop_notes_even_with_delimiters() {
     for (raw, expected) in [
         ("a[PASS:react=👀 note=\"`例`\"]b", "ab"),
+        ("a[PASS:react=👀 note=\"]\"]b", "ab"),
         ("a[PASS:react=👀 note=\"\n@ソラ\"]b", "ab"),
         ("[PASS:react=👀]説明 `[PASS:react=👀]`", "説明 `[PASS:react=👀]`"),
         ("[PASS:react=👀]例\r\n> [PASS:react=👀]", "例\r\n> [PASS:react=👀]"),

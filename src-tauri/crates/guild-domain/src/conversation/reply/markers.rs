@@ -95,9 +95,11 @@ fn reserved(text: &str, at: usize) -> Option<(usize, usize)> {
     let value = &text[at..];
     let first = value.find([']', '］', '\n', '\r']).unwrap_or(value.len());
     // note 中の改行や余分な括弧で無効になった記号からも、注記を本文に漏らさない。
-    if value[..first].contains(" note=\"") {
-        if let Some(end) = value.find("\"]") {
-            return Some((start, at + end + 2));
+    const NOTE: &str = " note=\"";
+    if let Some(open) = value[..first].find(NOTE) {
+        let quoted = &value[open + NOTE.len()..];
+        if let Some((_, rest)) = quoted.split_once("\"]") {
+            return Some((start, text.len() - rest.len()));
         }
     }
     let end = value[first..].strip_prefix([']', '］']).map_or(first, |s| value.len() - s.len());
