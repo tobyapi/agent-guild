@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useProfile } from '@/features/profile';
+import { localTimeZone } from '@/shared/lib/time';
 import { Icon } from '@/shared/ui';
 import type { Channel } from '@/shared/types/domain';
 import { useAuthorResolver, useKnownNames } from '../hooks/useAuthorResolver';
@@ -62,7 +63,10 @@ function ChannelList({ channel, backdrop }: { channel: Channel; backdrop?: React
     () => createTimelineRows((message) => delegations.links.has(message.id)),
     [delegations.links],
   );
-  const rows = useMemo(() => selectRows(log.messages), [selectRows, log.messages]);
+  const { rows, timeZone } = useMemo(() => {
+    const timeZone = localTimeZone();
+    return { rows: selectRows(log.messages, timeZone), timeZone };
+  }, [selectRows, log.messages]);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const scroll = useMessageScroll({
@@ -76,7 +80,7 @@ function ChannelList({ channel, backdrop }: { channel: Channel; backdrop?: React
   const { target, highlight } = useQueuedJump(channel.id, scrollerRef);
   // 遡り中も新着・移動先・操作中の行はログ内の本来の位置に残す。
   const indices = visibleRows(rows, scroll.range, [target, focus, scroll.showJump ? rows.at(-1)?.key : undefined]);
-  const renderRow = useRenderRow(channel, log, delegations, highlight);
+  const renderRow = useRenderRow(channel, log, delegations, highlight, timeZone);
   return (
     <div className={styles.frame}>
       {backdrop}
@@ -157,6 +161,7 @@ function useRenderRow(
   log: ReturnType<typeof useChannelLog>,
   delegations: ReturnType<typeof useChannelDelegations>,
   highlight: ReturnType<typeof useQueuedJump>['highlight'],
+  timeZone: string,
 ) {
   const today = useToday();
   const renderBody = useMessageRenderer();
@@ -165,13 +170,14 @@ function useRenderRow(
   const names = useKnownNames();
   const mentionsMe = useMentionsMe(channel.memberIds, resolveAuthor);
   return function renderRow(item: Row, live: boolean) {
-    if (item.type === 'day') return <DaySeparator at={item.at} today={today} />;
-    if (item.type === 'system') return <SystemNotice message={item.message} names={names} />;
+    if (item.type === 'day') return <DaySeparator at={item.at} today={today} timeZone={timeZone} />;
+    if (item.type === 'system') return <SystemNotice message={item.message} names={names} timeZone={timeZone} />;
     const { message } = item;
     const author = resolveAuthor(message.authorId);
     return (
       <MessageItem
         message={message}
+        timeZone={timeZone}
         author={author}
         head={item.type === 'head'}
         live={live}

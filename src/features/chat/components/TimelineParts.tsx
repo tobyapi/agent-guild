@@ -15,16 +15,24 @@ const NOTICE_ICONS: Readonly<Record<NoticeIcon, IconName>> = {
 };
 
 /** 日付の区切り: 中央に「今日」「11月7日（金）」、左右に細線 */
-export function DaySeparator({ at, today }: { at: number; today: number }) {
+export function DaySeparator({ at, today, timeZone }: { at: number; today: number; timeZone: string }) {
   return (
     <p className={styles.day}>
-      <span>{formatDayLabel(at, today)}</span>
+      <span>{formatDayLabel(at, today, timeZone)}</span>
     </p>
   );
 }
 
 /** システム発言: 左の列に線画アイコン、文は Rust の文面のまま（先頭の名前だけ強調）、末尾に時刻 */
-export function SystemNotice({ message, names }: { message: Message; names: readonly string[] }) {
+export function SystemNotice({
+  message,
+  names,
+  timeZone,
+}: {
+  message: Message;
+  names: readonly string[];
+  timeZone: string;
+}) {
   const parts = splitLeadingName(message.content, names);
   return (
     <div className={styles.system}>
@@ -41,9 +49,9 @@ export function SystemNotice({ message, names }: { message: Message; names: read
         <time
           className={styles.systemTime}
           dateTime={isoTime(message.createdAt)}
-          title={formatDateTime(message.createdAt)}
+          title={formatDateTime(message.createdAt, timeZone)}
         >
-          {formatTime(message.createdAt)}
+          {formatTime(message.createdAt, timeZone)}
         </time>
       </p>
     </div>

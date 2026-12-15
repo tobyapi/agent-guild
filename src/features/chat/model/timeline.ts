@@ -1,7 +1,7 @@
 // メッセージ一覧を画面の並び（日付の区切り・システム発言・同じ人の連続投稿のまとまり）に組み立てる。
 // まとめる条件（docs/ui-design.md §5.4）: 同じ発言者・同じ kind（chat 同士か、途中経過同士）・5 分以内・同じ日。
 // 自発投稿とエラー発言は札を見せるため、必ず新しいまとまりを始める。途中経過のあとの返答（chat）も新しいまとまりにする。
-import { isSameDay } from '@/shared/lib/time';
+import { isSameDay, localTimeZone } from '@/shared/lib/time';
 import type { Message, MessageKind } from '@/shared/types/domain';
 import { isAppend } from './messages';
 
@@ -70,17 +70,18 @@ function toRows(items: TimelineItem[]) {
 
 /** 末尾への追加なら、直前の1件から日付・連投の境界を判定する。割り振りの変更時は作り直す。 */
 export function createTimelineRows(breaksGroup: (message: Message) => boolean) {
-  let previous: { messages: readonly Message[]; rows: TimelineRow[] } | undefined;
-  return (messages: readonly Message[]) => {
+  let previous: { messages: readonly Message[]; rows: TimelineRow[]; timeZone: string } | undefined;
+  return (messages: readonly Message[], timeZone = localTimeZone()) => {
     let rows: TimelineRow[];
-    if (previous && isAppend(previous.messages, messages)) {
+    // 現在の時差が同じ地域でも、過去の発言の日付は夏時間などで変わり得る。
+    if (previous && previous.timeZone === timeZone && isAppend(previous.messages, messages)) {
       const tail = messages.slice(previous.messages.length - 1);
       // 先頭の日付と直前の発言は既存の行を使う（直前の発言が連投の続きでも見出しに戻さない）。
       rows = previous.rows.concat(toRows(buildTimeline(tail, breaksGroup)).slice(2));
     } else {
       rows = toRows(buildTimeline(messages, breaksGroup));
     }
-    previous = { messages, rows };
+    previous = { messages, rows, timeZone };
     return rows;
   };
 }

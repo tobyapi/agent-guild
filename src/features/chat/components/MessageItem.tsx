@@ -23,6 +23,7 @@ const TASK_LINK_KEYS = { result: 'taskLinkResult', summary: 'taskLinkSummary' } 
 
 export interface MessageItemProps {
   message: Message;
+  timeZone?: string;
   author: AuthorView;
   /** まとまりの先頭（アバターと見出しを出す） */
   head: boolean;
@@ -47,7 +48,7 @@ export interface MessageItemProps {
 export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
   // memo で親の描き直しを飛ばすので、言語が変わったら自分で描き直す
   useLanguage();
-  const { message, author, head, live, mentionsMe, highlight, taskLink } = props;
+  const { message, author, head, live, mentionsMe, highlight, taskLink, timeZone } = props;
   return (
     <article
       id={messageElementId(message.id)}
@@ -70,11 +71,15 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
           className={styles.avatar}
         />
       ) : (
-        <time className={styles.gutter} dateTime={isoTime(message.createdAt)} title={formatDateTime(message.createdAt)}>
-          {formatTime(message.createdAt)}
+        <time
+          className={styles.gutter}
+          dateTime={isoTime(message.createdAt)}
+          title={formatDateTime(message.createdAt, timeZone)}
+        >
+          {formatTime(message.createdAt, timeZone)}
         </time>
       )}
-      {head && <MessageHeader message={message} author={author} taskLink={taskLink} />}
+      {head && <MessageHeader message={message} author={author} taskLink={taskLink} timeZone={timeZone} />}
       <MessageContent {...props} />
     </article>
   );
@@ -112,10 +117,12 @@ function MessageHeader({
   message,
   author,
   taskLink,
+  timeZone,
 }: {
   message: Message;
   author: AuthorView;
   taskLink: TaskLink | undefined;
+  timeZone?: string;
 }) {
   return (
     <header className={styles.header}>
@@ -135,8 +142,12 @@ function MessageHeader({
           {t(TASK_LINK_KEYS[taskLink.kind])}
         </button>
       )}
-      <time className={styles.time} dateTime={isoTime(message.createdAt)} title={formatDateTime(message.createdAt)}>
-        {formatTime(message.createdAt)}
+      <time
+        className={styles.time}
+        dateTime={isoTime(message.createdAt)}
+        title={formatDateTime(message.createdAt, timeZone)}
+      >
+        {formatTime(message.createdAt, timeZone)}
       </time>
     </header>
   );

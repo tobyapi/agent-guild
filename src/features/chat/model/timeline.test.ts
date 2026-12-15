@@ -1,3 +1,4 @@
+import { env } from 'node:process';
 import { describe, expect, it } from 'vitest';
 import type { Message, MessageKind } from '@/shared/types/domain';
 import { buildTimeline, createTimelineRows, GROUP_WINDOW_MS } from './timeline';
@@ -92,6 +93,22 @@ describe('buildTimeline', () => {
 });
 
 describe('createTimelineRows', () => {
+  it('東京から UTC に切り替えた後の新着で、日付の区切りと連投の見出しを更新する', () => {
+    const original = env.TZ;
+    try {
+      const start = Date.parse('2026-01-01T14:59:00Z') - base;
+      const log = [0, 120_000, 180_000].map((offset) => message('a', start + offset));
+      const select = createTimelineRows(() => false);
+      env.TZ = 'Asia/Tokyo';
+      expect(select(log.slice(0, 2)).map((row) => row.type)).toEqual(['day', 'head', 'day', 'head']);
+      env.TZ = 'UTC';
+      expect(select(log).map((row) => row.type)).toEqual(['day', 'head', 'tail', 'tail']);
+    } finally {
+      if (original === undefined) delete env.TZ;
+      else env.TZ = original;
+    }
+  });
+
   it('追加前の行を保ち、直前が連投の途中・日替わり・システム・割り振りでも全件と同じ並びにする', () => {
     const day = 24 * 60 * 60 * 1000;
     const result = message('a', day + 1000);

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { env } from 'node:process';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { applyAgentsSnapshot } from '@/features/agents';
@@ -72,6 +73,33 @@ it('初めて開いた後に取得した初回ページと、その後の新着�
   expectLive(1, false, 'chat');
   act(() => receiveMessage(make(2)));
   expectLive(2, true, 'chat');
+});
+
+it('タイムゾーン変更後の最初の新着で、開いたままの一覧の区切り・見出し・時刻がそろう', () => {
+  const original = env.TZ;
+  try {
+    env.TZ = 'Asia/Tokyo';
+    const start = Date.parse('2026-01-01T14:59:00Z');
+    const at = (seq: number, minutes: number) => ({ ...make(seq), createdAt: start + minutes * 60_000 });
+    const messages = [at(1, 0), at(2, 2)];
+    const log = { messages, status: 'ready' as const, hasMore: false, loadingOlder: false, liveAfterSeq: 2 };
+    useChatStore.setState({ logs: { c: log } });
+    render(<ActiveLog />);
+    const list = screen.getByRole('log');
+    const times = () => Array.from(list.querySelectorAll('time'), (el) => el.textContent);
+    expect(list.querySelectorAll('[data-row] > p')).toHaveLength(2);
+    expect(list.querySelectorAll('article[data-head]')).toHaveLength(2);
+    expect(times()[0]).toBe('23:59');
+    env.TZ = 'UTC';
+    act(() => receiveMessage(at(3, 3)));
+    expect(list.querySelectorAll('[data-row] > p')).toHaveLength(1);
+    expect(list.querySelectorAll('article[data-head]')).toHaveLength(1);
+    expect(times()).toEqual(['14:59', '15:01', '15:02']);
+    expectLive(3, true, 'chat');
+  } finally {
+    if (original === undefined) delete env.TZ;
+    else env.TZ = original;
+  }
 });
 
 it.each(['chat', 'system'] as const)('別室で受けた発言は戻った直後も遡ったときも履歴として扱う（%s）', (kind) => {
