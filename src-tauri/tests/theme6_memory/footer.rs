@@ -58,7 +58,7 @@ const OPEN: &str = "```memory-ops";
 const CLOSE: &str = "```";
 
 // Only top-level fences can be controls. Ignore examples inside longer fences.
-fn headers(raw: &str) -> Vec<(usize, &str)> {
+fn headers(raw: &str) -> Result<Vec<(usize, &str)>> {
     let mut open = None;
     let mut found = Vec::new();
     for (i, line) in raw.lines().enumerate() {
@@ -70,22 +70,47 @@ fn headers(raw: &str) -> Vec<(usize, &str)> {
         }
         let tag = line[n..].trim();
         match open {
-            Some((marker, len)) if c == marker && n >= len && tag.is_empty() => open = None,
+            Some((marker, len, _)) if c == marker && n >= len && tag.is_empty() => open = None,
+            Some((_, _, true)) if tag.eq_ignore_ascii_case("memory-ops") => return Err(Error::Invalid),
             Some(_) => {}
             None => {
                 found.push((i, tag));
-                open = Some((c, n));
+                let control =
+                    ["tasks", "skill-usage", "notify", "memory-ops"].iter().any(|s| tag.eq_ignore_ascii_case(s));
+                open = Some((c, n, control));
             }
         }
     }
-    found
+    Ok(found)
+}
+
+fn check_prefix(lines: &[&str], tags: &[(usize, &str)], name: &str) -> Result<()> {
+    let mut body_end = lines.len();
+    for &(n, tag) in tags {
+        if tag.eq_ignore_ascii_case("notify") || tag.eq_ignore_ascii_case("skill-usage") {
+            return Err(Error::Invalid);
+        }
+        if tag.eq_ignore_ascii_case("tasks") {
+            let task = &lines[n + 1..];
+            let close = task.iter().position(|s| s.trim() == CLOSE).ok_or(Error::Invalid)?;
+            if body_end != lines.len() || task[close + 1..].iter().any(|s| !s.trim().is_empty()) {
+                return Err(Error::Invalid);
+            }
+            body_end = n;
+        }
+    }
+    let body = lines[..body_end].join("\n");
+    if body.to_ascii_uppercase().contains("[PASS") || format_reply(&body, name).is_none() {
+        return Err(Error::Invalid);
+    }
+    Ok(())
 }
 
 // Validate optional siblings with the existing domain decoders. The host still owns
 // role checks, routing and publication. Return all non-memory blocks to it.
 pub fn extract(raw: &str, name: &str) -> Result<(String, Vec<Op>)> {
     let text = raw.replace("\r\n", "\n");
-    let tags = headers(&text);
+    let tags = headers(&text)?;
     let mut markers = tags.iter().filter(|(_, s)| s.to_ascii_lowercase().starts_with("memory-ops"));
     let Some(&(start, _)) = markers.next() else {
         return Ok((raw.to_owned(), Vec::new()));
@@ -105,16 +130,8 @@ pub fn extract(raw: &str, name: &str) -> Result<(String, Vec<Op>)> {
     {
         return Err(Error::Invalid);
     }
-    let before = &tags.iter().copied().take_while(|(n, _)| *n < start).collect::<Vec<_>>();
-    if before.iter().any(|(_, t)| t.eq_ignore_ascii_case("notify") || t.eq_ignore_ascii_case("skill-usage")) {
-        return Err(Error::Invalid);
-    }
-    let mut tasks = before.iter().filter(|(_, s)| s.eq_ignore_ascii_case("tasks"));
-    let body_end = tasks.next().map_or(start, |(i, _)| *i);
-    let body = lines[..body_end].join("\n");
-    if tasks.next().is_some() || body.to_ascii_uppercase().contains("[PASS") || format_reply(&body, name).is_none() {
-        return Err(Error::Invalid);
-    }
+    let earlier = tags.partition_point(|(n, _)| *n < start);
+    check_prefix(&lines[..start], &tags[..earlier], name)?;
 
     let json = lines[start + 1];
     if json.len() > 16_384 {
