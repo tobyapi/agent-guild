@@ -16,7 +16,7 @@ fn pass_condition_matches_the_original_in_full() {
 #[test]
 fn memory_purpose_and_limits_are_only_shown_when_writable() {
     let purpose =
-        "- 次回以降も必要な決定や好みだけを記憶欄に書きます。アプリが MEMORY.md とは別に保存し、必要に応じて示します。";
+        "- このチャンネルで決まったことだけを記憶欄に書きます。人間の好みや作業メモは MEMORY.md へ。アプリが記憶欄を保存し、関連する話題で示します。";
     let read_only = BackendInfo { capabilities: Permissions::default(), ..backend("claude") };
     for template in guild_domain::agent::templates() {
         let agents = [agent("haru", &template.id, "ハル")];
@@ -33,7 +33,7 @@ fn advertised_memory_limits_match_the_parser() {
     use guild_domain::memory::parse_ops;
     let (max_ops, max_body, max_importance) = (8, 300, 5);
     let rule = format!(
-        "- JSONは1行で1〜{max_ops}件。bodyは1〜{max_body}字（前後の空白不可）、importanceは1〜{max_importance}。"
+        "- 記憶のJSONは1行で1〜{max_ops}件。bodyは改行なしの1〜{max_body}字（前後の空白不可）、importanceは1〜{max_importance}。"
     );
     let prompt = system_prompt("haru", &[], "");
     assert!(prompt.lines().any(|line| line == rule));
@@ -55,6 +55,10 @@ fn advertised_memory_limits_match_the_parser() {
         op["body"] = "🌱".repeat(length).into();
         assert_eq!(parse_ops(&format!("[{op}]")).is_ok(), (1..=max_body).contains(&length));
     }
+    op["body"] = "要\n点".into();
+    let input = format!("[{op}]");
+    assert!(!input.contains('\n') && input.contains(r"要\n点"));
+    assert_eq!(parse_ops(&input), Err(guild_domain::memory::Problem::Format));
     for body in [" 要点", "要点 "] {
         op["body"] = body.into();
         assert!(parse_ops(&format!("[{op}]")).is_err());

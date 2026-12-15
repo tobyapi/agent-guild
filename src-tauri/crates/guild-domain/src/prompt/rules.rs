@@ -10,8 +10,8 @@ const CHOICES: &str = r#"- 人間に2〜5択を尋ねる最終返答でのみ、
 ```"#;
 
 const MEMORY: &str = r#"
-- 次回以降も必要な決定や好みだけを記憶欄に書きます。アプリが MEMORY.md とは別に保存し、必要に応じて示します。
-- JSONは1行で1〜8件。bodyは1〜300字（前後の空白不可）、importanceは1〜5。
+- このチャンネルで決まったことだけを記憶欄に書きます。人間の好みや作業メモは MEMORY.md へ。アプリが記憶欄を保存し、関連する話題で示します。
+- 記憶のJSONは1行で1〜8件。bodyは改行なしの1〜300字（前後の空白不可）、importanceは1〜5。
 - tasksと記憶の間に本文やa2uiは不可。途中投稿（post）の記憶は無効。記憶は相槌・[PASS] と併用不可。記憶の例
 ```memory-ops
 [{"op":"ADD","scope":"channel","kind":"episode","importance":3,"body":"要点"}]
