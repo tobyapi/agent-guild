@@ -10,6 +10,7 @@ use guild_domain::skill::Skill;
 
 use super::support::{agent, backend, channel};
 
+mod guidance;
 mod members;
 mod ollama;
 
@@ -179,38 +180,4 @@ fn shows_place_members_and_rules() {
     assert!(!prompt.contains("- @ゴースト（"), "削除済みはメンバー一覧に出さない");
     assert!(prompt.contains("名前の接頭辞（「ハル:」など）はつけないでください"));
     assert!(prompt.contains("[PASS] とだけ出力してください"));
-}
-
-#[test]
-fn memory_example_is_writable_only_and_parses_in_the_advertised_order() {
-    let read_only = BackendInfo { capabilities: Permissions::default(), ..backend("claude") };
-    let prompt = system_prompt_with_backends("haru", &[], "", &[read_only]);
-    assert!(!prompt.contains("memory-ops") && !prompt.contains("→記憶"));
-    let prompt = system_prompt("haru", &[], "");
-    for rule in [
-        "大文字・小文字厳守",
-        "tasksと記憶の間に本文やa2uiは不可",
-        "途中投稿（post）の記憶は無効",
-        "記憶は相槌・[PASS] と併用不可",
-    ] {
-        assert!(prompt.contains(rule), "{rule}");
-    }
-    let (_, example) = prompt.split_once("```memory-ops\n").unwrap();
-    let (json, _) = example.split_once("\n```").unwrap();
-    let raw = format!("本文\n```tasks\n@ソラ: 作業\n```\n```memory-ops\n{json}\n```\n\n```notify\n完了\n```");
-    let parsed = guild_domain::conversation::reply::parse_output(&raw, "");
-    assert_eq!(parsed.memory_ops.operations().unwrap().len(), 1);
-    assert!(parsed.tasks.is_some() && parsed.notify.is_some());
-}
-
-#[test]
-fn reaction_example_is_standalone_even_for_read_only_agents() {
-    use guild_domain::conversation::reply::{parse_reply, Reply};
-    let read_only = BackendInfo { capabilities: Permissions::default(), ..backend("claude") };
-    for prompt in [system_prompt("haru", &[], ""), system_prompt_with_backends("haru", &[], "", &[read_only])] {
-        let token = "[PASS:react=👍]";
-        assert!(prompt.contains(&format!("最終返答に {token} 単独（skill-usageのみ併記可）")));
-        assert!(prompt.contains("相談・割り振り・まとめは無回答扱い"));
-        assert_eq!(parse_reply(token, ""), Reply::Reaction { emoji: "👍", note: None });
-    }
 }

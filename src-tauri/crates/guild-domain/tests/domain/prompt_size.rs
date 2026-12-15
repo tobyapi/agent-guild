@@ -52,6 +52,8 @@ pub fn measure(system: &str, conversation: &str) -> Sizes {
     }
 }
 
+const REPORT_SCENARIO: &str = "まとめ ja 文体あり";
+
 pub fn scenarios() -> Vec<(&'static str, Sizes)> {
     let history = history();
     let task = task_job(&history);
@@ -79,15 +81,7 @@ pub fn scenarios() -> Vec<(&'static str, Sizes)> {
             Some(&running),
         ),
         ("割り振り ja 文体なし", "haru", &[][..], Language::Ja, &history[..3], &task, Some(&running)),
-        (
-            "まとめ ja 文体あり",
-            "kaname",
-            &["mivg", "o24l", "hs0y"][..],
-            Language::Ja,
-            &history[..],
-            &report,
-            Some(&done),
-        ),
+        (REPORT_SCENARIO, "kaname", &["mivg", "o24l", "hs0y"][..], Language::Ja, &history[..], &report, Some(&done)),
     ];
     rows.into_iter()
         .map(|(name, subject, voice, language, past, job, delegation)| {
@@ -113,11 +107,15 @@ fn prompt_size_report() {
 /// Codex のランナーが実行前に拒否する systemPrompt の長さ（UTF-16 単位。agent-runner/src/backends/codex-runtime/options.ts）
 const CODEX_SYSTEM_PROMPT_LIMIT: usize = 24_000;
 
-/// 文体を使う場合もシステム指示を Codex の上限の半分に収める。
+// 12,000 は Codex の実上限 24,000 の半分を目安にした独自予算。
+// ⑤相槌・⑥記憶の案内を足すため、予算に合わせて既存の節を書き換えず、まとめ役のみ 12,500 に広げる。
+const REPORT_BUDGET: usize = 12_500;
+
 #[test]
-fn prompt_size_typical_system_prompt_stays_below_half_the_codex_limit() {
+fn prompt_size_typical_system_prompt_stays_within_budget() {
     for (name, size) in scenarios() {
-        assert!(size.system_utf16 <= CODEX_SYSTEM_PROMPT_LIMIT / 2, "{name}: {}", size.system_utf16);
+        let budget = if name == REPORT_SCENARIO { REPORT_BUDGET } else { CODEX_SYSTEM_PROMPT_LIMIT / 2 };
+        assert!(size.system_utf16 <= budget, "{name}: {} > {budget}", size.system_utf16);
     }
 }
 

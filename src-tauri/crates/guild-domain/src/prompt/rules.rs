@@ -10,6 +10,8 @@ const CHOICES: &str = r#"- 人間に2〜5択を尋ねる最終返答でのみ、
 ```"#;
 
 const MEMORY: &str = r#"
+- 次回以降も必要な決定や好みだけを記憶欄に書きます。アプリが MEMORY.md とは別に保存し、必要に応じて示します。
+- JSONは1行で1〜8件。bodyは1〜300字（前後の空白不可）、importanceは1〜5。
 - tasksと記憶の間に本文やa2uiは不可。途中投稿（post）の記憶は無効。記憶は相槌・[PASS] と併用不可。記憶の例
 ```memory-ops
 [{"op":"ADD","scope":"channel","kind":"episode","importance":3,"body":"要点"}]
@@ -49,8 +51,8 @@ pub(super) fn section(ctx: &PromptContext<'_>) -> String {
 - 表現用の書式も使えます。`:t[文字]{{color=red size=2.5 rotate=180}}`、`:chars[文字]{{bend=6 drift=0.3}}`、`:path[文字]{{d=M0,80C100,20,200,20,300,80}}`、`:::layout{{vertical rotate=-8}}` ～ `:::` は必要なときだけ使ってください。
 {choices}
 - 最終返答の末尾は本文・a2ui→tasks{memory_slot}→空行→notify→skill-usageの順（必要な欄だけ）。大文字・小文字厳守。{memory}
-- 直近の発言への相槌は最終返答に [PASS:react=👍] 単独（skill-usageのみ併記可）。相談・割り振り・まとめは無回答扱い。
-- 反応不要なら [PASS] とだけ出力してください（何も投稿されません）。
+- あなた宛ての発言への相槌は最終返答に [PASS:react=👍] 単独。相談・割り振り・まとめは無回答扱い。
+- 返答する必要がない、他のメンバーがすでに十分答えている、などの場合は [PASS] とだけ出力してください（何も投稿されません）。
 {posting}",
         channel = ctx.channel.name,
         now = ctx.now_label,
