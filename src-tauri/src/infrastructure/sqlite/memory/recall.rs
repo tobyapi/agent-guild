@@ -26,8 +26,8 @@ struct Corpus {
 
 impl Corpus {
     fn rank(&self, mut row: Candidate) -> Option<(f64, Candidate)> {
-        // 可視の episode が少なくても、1件にだけ出る語は残す。
-        let cutoff = (MAX_DF_RATIO * self.size).max(1.0);
+        // 可視の episode が40件未満でも、頻出語の判定には40件時の下限を使う。
+        let cutoff = (MAX_DF_RATIO * self.size).max(3.0);
         row.hits.retain(|term, _| !frequent(term, &self.frequency, cutoff));
         if row.hits.is_empty() {
             return None;

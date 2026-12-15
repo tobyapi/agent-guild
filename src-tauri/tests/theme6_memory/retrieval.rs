@@ -73,9 +73,24 @@ async fn host_replays_frozen_queries() {
     }
     let false_hits = unexpected.len();
     println!("host top1={first}/16 top3={top3}/16 false_hits={false_hits}/2");
-    assert_eq!((first, top3, false_hits), (13, 13, 1));
-    assert_eq!(missed, [1, 15, 16]);
+    assert_eq!((first, top3, false_hits), (14, 14, 1));
+    assert_eq!(missed, [15, 16]);
     assert_eq!(unexpected, [(18, vec![14])]);
+}
+
+#[tokio::test]
+async fn small_corpus_keeps_the_first_query_hit_at_df_two_and_three() {
+    let h = Host::new();
+    let data: Fixture = serde_json::from_str(include_str!("queries.json")).unwrap();
+    assert_eq!(data.notes.len(), 14);
+    for note in data.notes {
+        insert(&h, &h.manager, &h.room, Scope::Global, &note);
+    }
+    let (_, query, expected) = &data.queries[0];
+    assert_eq!(*expected, Some(1));
+    assert_eq!(ids(&h, query).first(), Some(&1)); // df = 2
+    insert(&h, &h.manager, &h.room, Scope::Channel, "週次報告の提出期限は金曜日。");
+    assert_eq!(ids(&h, query).first(), Some(&1)); // df = 3
 }
 
 #[tokio::test]
@@ -99,7 +114,9 @@ async fn boilerplate_alone_is_ignored_but_rare_pairs_can_cause_false_hits() {
     // 1件しかないと「予定」「丁寧」は df = 1 で残る。既知の誤想起を記録する。
     let hits: Vec<_> = queries.iter().map(|q| ids(&h, q)).collect();
     assert_eq!(hits, [vec![1], vec![], vec![], vec![1], vec![], vec![]]);
-    insert(&h, &h.manager, &h.room, Scope::Global, "予定。丁寧。");
+    for _ in 0..3 {
+        insert(&h, &h.manager, &h.room, Scope::Global, "予定。丁寧。");
+    }
     for query in queries {
         assert!(ids(&h, query).is_empty());
     }
@@ -140,7 +157,9 @@ async fn two_character_words_recall_once_even_with_an_fts_hit() {
 async fn common_terms_and_their_four_character_context_are_not_enough() {
     let h = Host::new();
     insert(&h, &h.manager, &h.room, Scope::Global, "試験。の報告書は朱色");
-    insert(&h, &h.manager, &h.room, Scope::Channel, "試験。報告書を作る");
+    for _ in 0..3 {
+        insert(&h, &h.manager, &h.room, Scope::Channel, "試験。報告書を作る");
+    }
     for query in ["試験", "報告書", "の報告書", "報告書は"] {
         assert!(ids(&h, query).is_empty());
     }
@@ -160,17 +179,17 @@ async fn hidden_pairs_neither_leak_nor_suppress_visible_results() {
 #[tokio::test]
 async fn df_limit_uses_only_visible_episodes_and_does_not_round_up() {
     let h = Host::new();
-    for _ in 0..2 {
+    for _ in 0..4 {
         insert(&h, &h.manager, &h.room, Scope::Global, "夕食");
     }
-    for _ in 0..24 {
+    for _ in 0..49 {
         insert(&h, &h.manager, &h.room, Scope::Channel, "昼食");
     }
     insert(&h, &h.manager, &h.other, Scope::Channel, "朝食");
     insert(&h, &h.worker, &h.room, Scope::Global, "朝食");
-    assert!(ids(&h, "夕食").is_empty()); // 26 × 0.075 < 2
+    assert!(ids(&h, "夕食").is_empty()); // 53 × 0.075 = 3.975 < 4
     insert(&h, &h.manager, &h.room, Scope::Global, "朝食");
-    assert_eq!(ids(&h, "夕食"), [2, 1]); // 27 × 0.075 > 2
+    assert_eq!(ids(&h, "夕食"), [4, 3, 2]); // 54 × 0.075 = 4.05 > 4
 }
 
 #[tokio::test]
