@@ -4,12 +4,20 @@ use super::{members, PromptContext};
 use crate::backend::MidRunPost;
 
 /// 人間に2〜5択を尋ねるときの選択肢ボタン（「そのほか」は画面が足す）（A2UI v1.0 の createSurface。画面側の検証は src/features/chat/model/a2uiChoices.ts）
-const CHOICES: &str = r#"- 人間に2〜5択を尋ねる最終返答では、本文に質問を書き、次の a2ui ブロックを1つ付けるとボタンになります。変えるのは dataModel.o の中身だけで、{"t":"…"} を2〜5個並べます。ラベルは A.／B.／C.／D.／E. を順に付けた30字以内の1行で、メンション・リンク・HTML は書きません。「そのほか」はアプリが自動で足すので書きません。選択肢が1つや6つ以上のとき、選択肢を尋ねないときは付けません。tasks は質問の後、notify と skill-usage はこのブロックの後に置きます。
+const CHOICES: &str = r#"- 人間に2〜5択を尋ねる最終返答でのみ、質問の後に a2ui ブロックを1つ付けます。dataModel.o だけ変え、{"t":"…"} を2〜5個並べます。ラベルは A.／B.／C.／D.／E. を順に付けた30字以内の1行。メンション・リンク・HTMLは禁止。「そのほか」はアプリが自動で足すので書きません。
 ```a2ui
 {"version":"1.0","createSurface":{"surfaceId":"s","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","dataModel":{"o":[{"t":"A. 調査だけ進める"},{"t":"B. 設計案まで作る"},{"t":"C. ここで止める"}]},"components":[{"id":"root","component":"Row","children":{"componentId":"b","path":"/o"}},{"id":"b","component":"Button","child":"t","action":{"event":{"name":"pick"}}},{"id":"t","component":"Text","text":{"@path":"t"}}]}}
 ```"#;
 
+const MEMORY: &str = r#"
+- tasksと記憶の間に本文やa2uiは不可。途中投稿（post）の記憶は無効。記憶は相槌・[PASS] と併用不可。記憶の例
+```memory-ops
+[{"op":"ADD","scope":"channel","kind":"episode","importance":3,"body":"要点"}]
+```"#;
+
 pub(super) fn section(ctx: &PromptContext<'_>) -> String {
+    let backend = ctx.backends.iter().find(|info| info.id == ctx.agent.backend);
+    let writable = crate::agent::can_write_memory(ctx.agent, ctx.permissions, backend);
     let topic = ctx.channel.topic.trim();
     let topic = if topic.is_empty() { String::new() } else { format!("\nチャンネルの話題: {topic}") };
     format!(
@@ -40,7 +48,9 @@ pub(super) fn section(ctx: &PromptContext<'_>) -> String {
 - チャットらしく、要点から簡潔に。長い成果物は見出しや箇条書きで読みやすく。Markdown が使えます。
 - 表現用の書式も使えます。`:t[文字]{{color=red size=2.5 rotate=180}}`、`:chars[文字]{{bend=6 drift=0.3}}`、`:path[文字]{{d=M0,80C100,20,200,20,300,80}}`、`:::layout{{vertical rotate=-8}}` ～ `:::` は必要なときだけ使ってください。
 {choices}
-- 返答する必要がない、他のメンバーがすでに十分答えている、などの場合は [PASS] とだけ出力してください（何も投稿されません）。
+- 最終返答の末尾は本文・a2ui→tasks{memory_slot}→空行→notify→skill-usageの順（必要な欄だけ）。大文字・小文字厳守。{memory}
+- 直近の発言への相槌は最終返答に [PASS:react=👍] 単独（skill-usageのみ併記可）。相談・割り振り・まとめは無回答扱い。
+- 反応不要なら [PASS] とだけ出力してください（何も投稿されません）。
 {posting}",
         channel = ctx.channel.name,
         now = ctx.now_label,
@@ -48,6 +58,8 @@ pub(super) fn section(ctx: &PromptContext<'_>) -> String {
         me = ctx.me.name,
         name = ctx.agent.name,
         choices = CHOICES,
+        memory_slot = if writable { "→記憶" } else { "" },
+        memory = if writable { MEMORY } else { "" },
         posting = posting(ctx),
     )
 }
