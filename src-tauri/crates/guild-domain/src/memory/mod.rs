@@ -7,6 +7,7 @@ pub const EPISODE_CHARS: usize = 1800;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Problem {
     Format,
+    WithPass,
     Denied,
     Missing,
     Full,

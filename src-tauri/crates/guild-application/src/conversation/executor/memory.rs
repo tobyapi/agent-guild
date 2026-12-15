@@ -58,6 +58,13 @@ fn note(agent: &Agent, problem: Problem) -> String {
             "已忽略格式或組合無效的記憶操作。",
             "형식 또는 조합이 잘못된 기억 작업을 무시했습니다.",
         ],
+        Problem::WithPass => [
+            "無回答（PASS）や相槌と併用できないため、記憶操作を無視しました。",
+            "Ignored memory operations because they cannot accompany a pass or reaction.",
+            "记忆操作不能与不回复（PASS）或表情回应同时使用，已忽略。",
+            "記憶操作不能與不回覆（PASS）或表情回應同時使用，已忽略。",
+            "무응답(PASS)이나 이모지 반응과 함께 사용할 수 없어 기억 작업을 무시했습니다.",
+        ],
         Problem::Denied => [
             "MEMORY.md に書き込めないため記憶操作を無視しました。",
             "Ignored memory operations because MEMORY.md is not writable.",

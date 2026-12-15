@@ -1,7 +1,10 @@
 //! ⑤と⑥の境界を実際の dispatcher と SQLite で確認する。
 use super::*;
 
-fn assert_no_writes(h: &Host, notices: usize) {
+const PASS_NOTICE: &str = "無回答（PASS）や相槌と併用できないため、記憶操作を無視しました。";
+const FORMAT_NOTICE: &str = "記憶操作の書式または組み合わせが不正なため無視しました。";
+
+fn assert_no_writes(h: &Host, notice: Option<&str>) {
     let path = h.root.join("observed.db");
     h.db.export_to(&path).unwrap_or_else(|err| panic!("DB の書き出し: {err:?}"));
     let db = rusqlite::Connection::open(&path).unwrap_or_else(|err| panic!("DB の再読: {err}"));
@@ -12,7 +15,9 @@ fn assert_no_writes(h: &Host, notices: usize) {
         assert_eq!(count, 0, "{table}");
     }
     let messages = h.list();
-    assert_eq!(messages.iter().filter(|m| m.content.contains("記憶操作の書式")).count(), notices);
+    for kind in [PASS_NOTICE, FORMAT_NOTICE] {
+        assert_eq!(messages.iter().filter(|m| m.content.ends_with(kind)).count(), usize::from(notice == Some(kind)));
+    }
     assert!(messages.iter().all(|m| !m.content.contains("読書記録") && !m.content.contains("memory-ops")));
 }
 
@@ -27,7 +32,7 @@ async fn incompatible_reaction_is_not_saved_with_or_without_a_caller() {
         }
         let prompt = if consult { "@ハル 調査" } else { "@カナメ 記録" };
         h.send(&h.room, prompt, reply(&answer)).await;
-        assert_no_writes(&h, 1);
+        assert_no_writes(&h, Some(PASS_NOTICE));
         let runs = h.app.runtime.requests_for(h.worker.id.as_str());
         if consult {
             assert_eq!(runs.len(), 2);
@@ -57,7 +62,7 @@ async fn malformed_blocks_preserve_the_post_and_finish_the_task_and_report() {
         h.app.runtime.script(h.worker.id.as_str(), reply("調査結果"));
         h.app.runtime.script(h.manager.id.as_str(), reply(&raw));
         h.send(&h.room, "調査", reply("まとめ")).await;
-        assert_no_writes(&h, 1);
+        assert_no_writes(&h, Some(FORMAT_NOTICE));
         let messages = h.list();
         let split = messages.iter().find(|m| m.delegation_id.is_some()).unwrap();
         assert!(split.content.starts_with(body) && split.content.contains(tasks), "{raw}");
@@ -72,11 +77,11 @@ async fn malformed_blocks_preserve_the_post_and_finish_the_task_and_report() {
 }
 
 #[tokio::test]
-async fn literal_pass_in_prose_leaves_a_format_notice() {
+async fn literal_pass_in_prose_leaves_a_pass_notice() {
     let h = Host::new();
     h.send(&h.room, "説明", reply(&with_ops("例は[PASS]です", ADD))).await;
     assert!(h.list().iter().any(|m| m.content == "例はです"));
-    assert_no_writes(&h, 1);
+    assert_no_writes(&h, Some(PASS_NOTICE));
 }
 
 #[tokio::test]
@@ -89,5 +94,15 @@ async fn mixed_reaction_posts_only_prose_without_saving_or_routing_the_note() {
         assert_eq!(h.list().last().unwrap().content, "回答");
     }
     assert!(h.app.runtime.requests_for(h.worker.id.as_str()).is_empty());
-    assert_no_writes(&h, 0);
+    assert_no_writes(&h, None);
+}
+
+#[tokio::test]
+async fn pass_in_examples_allows_publishing_with_memory() {
+    let h = Host::new();
+    let body = "説明 `[PASS]`\n> [PASS]\n```text\n[PASS]\n```";
+    h.send(&h.room, "説明", reply(&with_ops(body, ADD))).await;
+    assert_eq!(h.list().len(), 2);
+    assert!(h.list().last().unwrap().content.starts_with("説明"));
+    assert!(h.repo().generated_memory(&h.manager.id).unwrap().contains("箇条書き"));
 }

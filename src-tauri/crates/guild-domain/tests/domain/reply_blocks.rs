@@ -86,3 +86,51 @@ fn memory_block_classifies_only_top_level_openers() {
         assert_eq!(parse_output(&raw, "").memory_ops, expected, "{raw}");
     }
 }
+
+#[test]
+fn pass_examples_do_not_reject_memory_but_prose_still_does() {
+    for example in [
+        "例\n```text\n[PASS]\n```",
+        "~~~\n[PASS]\n~~~",
+        "````md\n```\n[PASS]\n```\n````",
+        "例 `[PASS]`",
+        "``例 `[PASS]` と [PASS:react=👀]``",
+        "  > [PASS]",
+        "例\n> [PASS:react=👀]\n> [PASS]",
+        "```tasks\n@ハル: [PASS] を説明\n```",
+    ] {
+        let raw = format!("説明します。\n{example}\n```memory-ops\n[]\n```");
+        assert_eq!(parse_output(&raw, "").memory_ops, MemoryBlock::Ops("[]\n"), "{raw}");
+        for marker in ["[PASS]", "[PASS:react=👀]"] {
+            let mixed = format!("回答`[PASS]` {marker} `[PASS]`\n{raw}");
+            assert_eq!(parse_output(&mixed, "").memory_ops, MemoryBlock::Rejected(Rejection::WithPass), "{mixed}");
+        }
+    }
+}
+
+#[test]
+fn only_with_pass_gets_a_distinct_memory_problem() {
+    use guild_domain::memory::Problem;
+    use Rejection::{Duplicate, Format, Order, Unclosed, WithPass};
+    assert_eq!(MemoryBlock::Rejected(WithPass).operations(), Err(Problem::WithPass));
+    for reason in [Unclosed, Duplicate, Order, Format] {
+        assert_eq!(MemoryBlock::Rejected(reason).operations(), Err(Problem::Format));
+    }
+}
+
+#[test]
+fn body_check_uses_original_offsets_before_tasks_memory_and_notification() {
+    for tasks in ["", "```tasks\r\n@ハル: 調査\r\n```\r\n"] {
+        for body in ["", "本文📝"] {
+            let raw = format!("ソラ： {body}\r\n{tasks}```memory-ops\r\n[]\r\n```\r\n\r\n```notify\r\n通知\r\n```");
+            let parsed = parse_output(&raw, "ソラ");
+            let expected =
+                if body.is_empty() { MemoryBlock::Rejected(Rejection::Format) } else { MemoryBlock::Ops("[]\r\n") };
+            assert_eq!(parsed.memory_ops, expected, "{raw}");
+            if !body.is_empty() {
+                assert_eq!(parsed.notify.unwrap().body, "通知");
+                assert_eq!(parsed.tasks.is_some(), !tasks.is_empty());
+            }
+        }
+    }
+}

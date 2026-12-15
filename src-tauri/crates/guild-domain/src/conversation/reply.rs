@@ -27,6 +27,7 @@ impl MemoryBlock<'_> {
         match self {
             Self::Absent => Ok(Vec::new()),
             Self::Ops(json) => parse_ops(json),
+            Self::Rejected(Rejection::WithPass) => Err(Problem::WithPass),
             Self::Rejected(_) => Err(Problem::Format),
         }
     }
@@ -92,7 +93,7 @@ pub fn parse_output<'a>(raw: &'a str, agent_name: &str) -> ParsedReply<'a> {
         if with_pass {
             memory_ops = MemoryBlock::Rejected(Rejection::WithPass);
         } else if matches!(memory_ops, MemoryBlock::Ops(_)) {
-            let body = blocks.before_tasks(&visible).trim();
+            let body = blocks.before_tasks_or_memory(before_notify).trim();
             if strip_name_prefix(body, agent_name).trim().is_empty() {
                 memory_ops = MemoryBlock::Rejected(Rejection::Format);
             }
@@ -145,7 +146,8 @@ fn classify<'a>(raw: &'a str, agent_name: &str) -> (Reply<'a>, bool) {
     }
     let plain = body.replace(PASS_TOKEN, "");
     let cleaned = markers::clean(&plain);
-    let with_pass = plain.len() != body.len() || cleaned.is_some();
+    // 表示用の置換は引用・コード内にも及ぶが、記憶を拒否するのは地の文だけ。
+    let with_pass = if plain.len() == body.len() { cleaned.is_some() } else { markers::has_pass(body) };
     let text = cleaned.as_deref().unwrap_or(&plain).trim();
     if text.is_empty() || (cleaned.is_some() && markers::only_controls(text)) {
         (Reply::Pass, with_pass)

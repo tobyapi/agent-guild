@@ -34,28 +34,53 @@ fn prose(text: &str, out: &mut String) {
     'lines: while !rest.is_empty() {
         let end = rest.find('\n').map_or(rest.len(), |i| i + 1);
         let line = &rest[..end];
-        if line.trim_start().starts_with('>') {
-            out.push_str(line);
-            rest = &rest[end..];
-            continue;
-        }
-        let mut at = 0;
-        while let Some(pos) = line[at..].find(['`', 'P', 'p']) {
-            at += pos;
-            if line[at..].starts_with('`') {
-                at += inline_width(&line[at..]);
-                continue;
-            }
+        for at in candidates(line) {
             if let Some((start, stop)) = reserved(rest, at) {
                 out.push_str(&rest[..start]);
                 rest = &rest[stop..];
                 continue 'lines;
             }
-            at += 1;
         }
         out.push_str(line);
         rest = &rest[end..];
     }
+}
+
+pub(super) fn has_pass(text: &str) -> bool {
+    let mut from = 0;
+    for block in blocks(text) {
+        if prose_has_pass(&text[from..block.start]) {
+            return true;
+        }
+        from = block.end;
+    }
+    prose_has_pass(&text[from..])
+}
+
+fn prose_has_pass(text: &str) -> bool {
+    text.lines().any(|line| {
+        candidates(line).any(|at| {
+            line.get(at.saturating_sub(1)..).is_some_and(|s| s.starts_with(super::PASS_TOKEN))
+                || reserved(line, at).is_some()
+        })
+    })
+}
+
+/// 引用行とインラインコードを飛ばし、地の文で P/p が現れる位置だけを返す。
+fn candidates(line: &str) -> impl Iterator<Item = usize> + '_ {
+    let mut at = if line.trim_start().starts_with('>') { line.len() } else { 0 };
+    std::iter::from_fn(move || {
+        while let Some(pos) = line[at..].find(['`', 'P', 'p']) {
+            at += pos;
+            if line[at..].starts_with('`') {
+                at += inline_width(&line[at..]);
+            } else {
+                at += 1;
+                return Some(at - 1);
+            }
+        }
+        None
+    })
 }
 
 fn inline_width(code: &str) -> usize {

@@ -142,7 +142,7 @@ async fn final_examples_are_preserved_and_conflicting_controls_do_not_run() {
         app.settle().await;
     }
     assert_eq!(app.messages(&ch).len(), 8);
-    assert_eq!(app.messages(&ch).iter().filter(|m| m.content.contains("記憶操作の書式")).count(), 1);
+    assert_eq!(app.messages(&ch).iter().filter(|m| m.content.contains("無回答（PASS）や相槌")).count(), 1);
     assert_eq!(app.runtime.requests.lock().len(), 5);
     assert!(app.store.reactions.lock().is_empty());
     assert!(app.store.delegations.lock().is_empty());

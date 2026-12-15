@@ -136,7 +136,9 @@ impl<'a> Blocks<'a> {
         visible
     }
 
-    pub fn before_tasks<'b>(&self, text: &'b str) -> &'b str {
-        &text[..self.task.map_or(text.len(), |t| t.start)]
+    /// 走査した元の本文（通知より前）と同じ座標で切る。順序を検証済みの記憶欄に使う。
+    pub fn before_tasks_or_memory(&self, before_notify: &'a str) -> &'a str {
+        let first = self.task.as_ref().or_else(|| self.memory.first());
+        &before_notify[..first.map_or(before_notify.len(), |b| b.start)]
     }
 }
