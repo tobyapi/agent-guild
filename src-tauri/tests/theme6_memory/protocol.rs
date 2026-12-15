@@ -1,0 +1,120 @@
+use super::footer::{extract, Kind, Op, Scope};
+use guild_domain::{delegation::parse_tasks, desktop_notification, ids::AgentId, skill_usage};
+use serde_json::json;
+
+const ADD: &str = r#"[{"op":"ADD","scope":"channel","kind":"episode","importance":3,"body":"週報は短く。"}]"#;
+const TASK: &str = "\n\n```tasks\n@test: 確認\n```";
+const NOTIFY: &str = "\n\n```notify\n作業完了\n```";
+const SKILL: &str = "\n\n```skill-usage\n[\"demo\"]\n```";
+
+fn block(json: &str) -> String {
+    format!("\n\n```memory-ops\n{json}\n```")
+}
+
+#[test]
+fn controls_round_trip_through_existing_domain_parsers() {
+    for task in ["", TASK] {
+        for notify in ["", NOTIFY] {
+            for skill in ["", SKILL] {
+                let raw = format!("完了。{task}{}{notify}{skill}", block(ADD));
+                let (content, ops) = extract(&raw.replace('\n', "\r\n"), "bot").unwrap();
+                assert_eq!(content, format!("完了。{task}{notify}{skill}"));
+                assert_eq!(
+                    ops,
+                    [Op::Add {
+                        scope: Scope::Channel,
+                        kind: Kind::Episode,
+                        importance: 3,
+                        body: "週報は短く。".into(),
+                    }]
+                );
+                let (body, names) = skill_usage::declaration(&content);
+                assert_eq!(names.len(), usize::from(!skill.is_empty()));
+                let request = desktop_notification::extract(&body);
+                assert_eq!(request.is_some(), !notify.is_empty());
+                let rest = request.map_or(body.as_str(), |(s, _)| s);
+                let plan = parse_tasks(rest, &AgentId::new("bot"), &[]);
+                assert_eq!(plan.is_some(), !task.is_empty());
+                if let Some(plan) = plan {
+                    assert_eq!(plan.unassignable, ["test"]);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn ordinary_replies_quoted_examples_and_longer_fences_are_inert() {
+    for raw in [
+        "本文\r\n".to_owned(),
+        "[PASS:react=👍]".to_owned(),
+        format!("完了。{TASK}{NOTIFY}{SKILL}"),
+        format!("例\n````md{}\n````", block(ADD)),
+        format!("例\n~~~md{}\n~~~", block(ADD)),
+        block(ADD).lines().map(|s| format!("> {s}\n")).collect(),
+    ] {
+        assert_eq!(extract(&raw, "bot").unwrap(), (raw, Vec::new()));
+    }
+}
+
+#[test]
+fn invalid_location_or_pass_never_authorizes_a_write() {
+    let m = block(ADD);
+    for raw in [
+        m.clone(),
+        format!("[PASS]{m}"),
+        format!("bot: [PASS:react=👍]{m}"),
+        format!("  [PASS:react=👀 note=\"確認\"] {TASK}{m}"),
+        format!("{TASK}{m}"),
+        format!("完了{m}{m}"),
+        format!("完了{m}追記"),
+        format!("完了{m}\n追記"),
+        format!("完了{m}{TASK}"),
+        format!("完了{NOTIFY}{m}"),
+        format!("完了{SKILL}{m}"),
+        format!("完了{m}{SKILL}{NOTIFY}"),
+        format!("完了{m}{NOTIFY}{NOTIFY}"),
+        format!("完了{m}{SKILL}{SKILL}"),
+        format!("完了{}", m.trim_end_matches('`')),
+        format!("完了{}", m.replace("\n\n", "\n")),
+        format!("完了{}", m.replace("```memory", " ```memory")),
+    ] {
+        assert!(extract(&raw, "bot").is_err(), "{raw}");
+    }
+}
+
+#[test]
+fn invalid_json_shape_limits_and_controls_reject_the_whole_list() {
+    let ok = |s: &str| extract(&format!("完了{}", block(s)), "bot").is_ok();
+    for bad in [
+        "[]",
+        "null",
+        "broken",
+        "[{\"op\":\"FORGET\",\"id\":0}]",
+        r#"[{"op":"FORGET","id":2,"id":1}]"#,
+        r#"[{"op":"SUPERSEDE","id":1,"body":""}]"#,
+        r#"[{"op":"ADD"}]"#,
+        r#"[{"op":"OTHER","id":1}]"#,
+        r#"[{"op":"FORGET","id":1},{"op":"FORGET","id":-1}]"#,
+        r#"[{"op":"SUPERSEDE","id":1,"body":"abc\nxyz"}]"#,
+    ] {
+        assert!(!ok(bad), "{bad}");
+    }
+    for bad in [
+        ADD.replace("channel", "other"),
+        ADD.replace("episode", "misc"),
+        ADD.replace('3', "0"),
+        ADD.replace('3', "6"),
+        ADD.replace("週報は短く。", "　"),
+        ADD.replace("週報は短く。", "🍵".repeat(301).as_str()),
+        ADD.replace("\"scope\"", "\"agent\":\"other\",\"scope\""),
+        ADD.replace("週報は短く。", "abc\\u0000xyz"),
+        " ".repeat(16_384) + ADD,
+    ] {
+        assert!(!ok(&bad));
+    }
+    assert!(ok(&ADD.replace("週報は短く。", &"🍵".repeat(300))));
+    let list = |n| serde_json::Value::Array(vec![json!({"op":"FORGET","id":1}); n]).to_string();
+    assert!(ok(&list(8)));
+    assert!(!ok(&list(9)));
+}
