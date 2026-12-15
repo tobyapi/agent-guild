@@ -42,6 +42,8 @@ pub trait Workspace: Send + Sync {
     fn work_dir(&self, agent: &AgentId) -> PathBuf;
     /// work/MEMORY.md の内容（なければ空）
     fn read_memory(&self, agent: &AgentId) -> AppResult<String>;
+    /// 全体用の DB 記憶を人間向けに書き出す。読み戻さない。
+    fn write_generated_memory(&self, agent: &AgentId, body: &str) -> AppResult<()>;
     /// agents/<id>/ を消す（使用中なら再試行する）
     fn remove(&self, agent: &AgentId) -> AppResult<()>;
     /// OS のファイラで work/ を開く

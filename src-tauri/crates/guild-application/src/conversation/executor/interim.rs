@@ -20,9 +20,10 @@ pub(crate) fn post_progress(
     let Some((agent, _channel)) = participants(ports, job)? else {
         return Ok(None);
     };
-    let (body, names) = guild_domain::skill_usage::declaration(raw);
+    let (visible, ops) = guild_domain::memory::separate(raw, &agent.name);
+    let (body, names) = guild_domain::skill_usage::declaration(&visible);
     let mut usage = usage.unwrap_or_default();
-    usage.declared = names;
+    usage.declared = if ops.is_err() { guild_domain::skill_usage::declaration(raw).1 } else { names };
     let Some(content) = format_reply(&body, &agent.name) else {
         return Ok(None);
     };

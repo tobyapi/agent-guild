@@ -120,6 +120,15 @@ impl Permissions {
     }
 }
 
+/// MEMORY.md の通常の書き込みと macOS 以外でのメモ例外。usable は effective_permissions の結果。
+pub fn can_write_memory(agent: &Agent, usable: Permissions, backend: Option<&BackendInfo>) -> bool {
+    usable.write_files
+        || (!cfg!(target_os = "macos")
+            && backend.is_none_or(|info| {
+                info.capabilities.write_files && info.tools_enabled(&agent.backend_options, &agent.model)
+            }))
+}
+
 /// 保存した権限のうち、このエージェントのバックエンドが使える操作。
 pub fn effective_permissions(agent: &Agent, backend: Option<&BackendInfo>) -> Permissions {
     // 道具の利用を切り替えるバックエンドでは、有効にしていて、モデルが道具に対応しているときだけ使える（それまでは会話専用）

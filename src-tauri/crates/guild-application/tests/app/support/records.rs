@@ -8,6 +8,7 @@ use guild_application::AppResult;
 use guild_domain::delegation::{Delegation, SubtaskStatus};
 use guild_domain::frame::CustomFrame;
 use guild_domain::ids::{AgentId, ChannelId, DelegationId, MessageId, SkillId};
+use guild_domain::memory::{Op, Problem, Recall};
 use guild_domain::message::{Message, NewMessage};
 use guild_domain::profile::Profile;
 use guild_domain::skill::Skill;
@@ -15,7 +16,12 @@ use guild_domain::skill::Skill;
 use super::store::MemoryStore;
 
 impl MessageRepository for MemoryStore {
-    fn publish(&self, message: NewMessage, delegation: Option<&Delegation>) -> AppResult<Message> {
+    fn publish_with_memory(
+        &self,
+        message: NewMessage,
+        delegation: Option<&Delegation>,
+        ops: &[Op],
+    ) -> AppResult<(Message, Result<bool, Problem>)> {
         if message.kind == guild_domain::message::MessageKind::Progress
             && std::mem::take(&mut *self.reject_next_progress.lock())
         {
@@ -28,7 +34,13 @@ impl MessageRepository for MemoryStore {
             self.delegations.lock().push(delegation.clone());
         }
         messages.push(message.clone());
-        Ok(message)
+        Ok((message, if ops.is_empty() { Ok(false) } else { Err(Problem::Storage) }))
+    }
+    fn recall(&self, _: &AgentId, _: &ChannelId, _: &str, _: i64) -> AppResult<Recall> {
+        Ok(Recall::default())
+    }
+    fn generated_memory(&self, _: &AgentId) -> AppResult<String> {
+        Ok(String::new())
     }
     fn get(&self, id: &MessageId) -> AppResult<Option<Message>> {
         Ok(self.messages.lock().iter().find(|m| &m.id == id).cloned())

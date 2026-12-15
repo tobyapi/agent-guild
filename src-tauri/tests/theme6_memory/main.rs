@@ -1,4 +1,9 @@
-//! Isolated proof of concept. Only synthetic replies and in-memory SQLite.
+//! Frozen comparison and end-to-end host tests. Only synthetic replies and isolated SQLite.
+mod host;
+mod retrieval;
+#[allow(dead_code, unused_imports)]
+#[path = "../../crates/guild-application/tests/app/support/mod.rs"]
+mod support;
 
 use rusqlite::Connection;
 

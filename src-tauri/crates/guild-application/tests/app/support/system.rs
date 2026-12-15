@@ -42,6 +42,9 @@ impl Workspace for FakeWorkspace {
         self.memory_reads.fetch_add(1, Ordering::Relaxed);
         Ok(self.memory.lock().clone())
     }
+    fn write_generated_memory(&self, _: &AgentId, _: &str) -> AppResult<()> {
+        Ok(())
+    }
     fn remove(&self, agent: &AgentId) -> AppResult<()> {
         self.removed.lock().push(agent.clone());
         Ok(())

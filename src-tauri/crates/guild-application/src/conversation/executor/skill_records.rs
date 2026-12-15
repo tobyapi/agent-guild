@@ -42,7 +42,8 @@ impl SkillRecords {
                 RunUpdate::SkillObservation(name) => observe(&mut record.usage, name),
                 RunUpdate::SkillRead(name, call, seq) => observe_read(&mut record, name, call, seq),
                 RunUpdate::Post(text) => {
-                    if format_reply(&declaration(&text).0, &record.agent_name).is_some() {
+                    let (visible, _) = guild_domain::memory::separate(&text, &record.agent_name);
+                    if format_reply(&declaration(&visible).0, &record.agent_name).is_some() {
                         next(RunUpdate::RecordedPost(text, take(&mut record)));
                     }
                 }

@@ -156,3 +156,33 @@ fn local_model_visible_samples() {
         assert_eq!((seen, parsed, matched), (count, 0, 0));
     }
 }
+
+#[test]
+fn unified_parser_payload_accepts_one_final_lf_or_crlf() {
+    use guild_domain::memory::parse_ops;
+    for ending in ["", "\n", "\r\n"] {
+        assert_eq!(parse_ops(&format!("{ADD}{ending}")).unwrap().len(), 1);
+    }
+    for invalid in ["", "\n", "[]", &format!("{ADD}\n\n"), &format!("{ADD}\r"), &format!("{ADD}\n{ADD}")] {
+        assert!(parse_ops(invalid).is_err());
+    }
+}
+
+#[test]
+fn broken_memory_retains_answer_and_task_but_never_exposes_payload() {
+    use guild_domain::memory::separate;
+    for footer in [
+        block("broken"),
+        block(ADD).repeat(2),
+        block(ADD).trim_end_matches('`').to_string(),
+        format!("\n\nmemory-ops\n{ADD}"),
+        block(ADD).replace("```memory-ops", " ```memory-ops"),
+    ] {
+        let (visible, result) = separate(&format!("回答。{TASK}{footer}"), "bot");
+        assert!(result.is_err());
+        assert_eq!(visible, format!("回答。{TASK}"));
+    }
+    let (visible, ops) = separate(&format!("回答。{TASK}{}{NOTIFY}{SKILL}", block("broken")), "bot");
+    assert_eq!(visible, format!("回答。{TASK}{NOTIFY}{SKILL}"));
+    assert!(ops.is_err());
+}

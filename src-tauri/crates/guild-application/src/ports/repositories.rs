@@ -6,6 +6,7 @@ use guild_domain::channel::Channel;
 use guild_domain::delegation::Delegation;
 use guild_domain::frame::CustomFrame;
 use guild_domain::ids::{AgentId, ChannelId, DelegationId, MessageId, SkillId};
+use guild_domain::memory::{Op, Problem, Recall};
 use guild_domain::message::{Message, MessageKind, NewMessage};
 use guild_domain::profile::Profile;
 use guild_domain::skill::Skill;
@@ -67,7 +68,18 @@ pub trait MessageRepository: Send + Sync {
         self.publish(message, None)
     }
     /// Store a reply and its optional delegation in the same transaction before publishing events.
-    fn publish(&self, message: NewMessage, delegation: Option<&Delegation>) -> AppResult<Message>;
+    fn publish(&self, message: NewMessage, delegation: Option<&Delegation>) -> AppResult<Message> {
+        self.publish_with_memory(message, delegation, &[]).map(|(message, _)| message)
+    }
+    /// 外側が投稿、内側が記憶だけの成否。true は全体用ファイルの再生成が必要なとき。
+    fn publish_with_memory(
+        &self,
+        message: NewMessage,
+        delegation: Option<&Delegation>,
+        ops: &[Op],
+    ) -> AppResult<(Message, Result<bool, Problem>)>;
+    fn recall(&self, agent: &AgentId, channel: &ChannelId, query: &str, now: i64) -> AppResult<Recall>;
+    fn generated_memory(&self, agent: &AgentId) -> AppResult<String>;
     fn get(&self, id: &MessageId) -> AppResult<Option<Message>>;
     /// A2UI 候補と、選択への返信・旧版の回答判定用の人間の投稿。seq の昇順。
     fn list_choice_activity(

@@ -5,6 +5,7 @@ use std::path::Path;
 use super::{MAX_MEMORY_BYTES, MEMORY_FILE};
 use snapshot::Snapshot;
 
+pub(super) mod generated;
 mod snapshot;
 
 /// モデルが書ける作業場所から、リンクや特殊ファイルを特権プロセスでたどらずにメモを読む。

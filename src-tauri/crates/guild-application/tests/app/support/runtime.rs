@@ -67,9 +67,9 @@ impl FakeRuntime {
     }
 }
 
-/// FakeWorkspace の作業場所 /ws/<agent>/work からエージェント ID を取り出す
+/// 作業場所の末尾 <agent>/work からエージェント ID を取り出す
 fn agent_of(workspace: &Path) -> String {
-    let agent = workspace.ancestors().find(|path| path.parent() == Some(Path::new("/ws"))).and_then(Path::file_name);
+    let agent = workspace.parent().and_then(Path::file_name);
     agent.map(|name| name.to_string_lossy().into_owned()).unwrap_or_default()
 }
 

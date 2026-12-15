@@ -19,6 +19,7 @@ pub mod ids;
 pub mod link;
 pub mod local_image;
 pub mod locale;
+pub mod memory;
 pub mod message;
 pub mod operation_approval;
 pub mod profile;

@@ -8,6 +8,7 @@ mod ending;
 mod history;
 mod interim;
 mod measurement;
+mod memory;
 mod notification;
 mod request;
 mod request_scope;
@@ -28,7 +29,7 @@ use crate::services::Ports;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum RunOutcome {
     /// ランナーが返した文章（整形前）
-    Reply(String, guild_domain::skill_usage::SkillUsage),
+    Reply(String, guild_domain::skill_usage::SkillUsage, bool),
     /// 失敗（日本語のメッセージ）
     Failed(String),
     /// 中断された（失敗ではない）
@@ -97,7 +98,7 @@ async fn execute(
     timeout_minutes: Option<u16>,
     update: UpdateFn,
 ) -> RunOutcome {
-    let request = match request::build(ports, job, timeout_minutes) {
+    let (request, can_write) = match request::build(ports, job, timeout_minutes) {
         Ok(Some(request)) => request,
         Ok(None) => return RunOutcome::Skipped,
         Err(error) => return RunOutcome::Failed(error.to_string()),
@@ -114,7 +115,7 @@ async fn execute(
     let usage = records.finish();
     measurement.save(ports);
     match result {
-        Ok(text) => RunOutcome::Reply(text, usage),
+        Ok(text) => RunOutcome::Reply(text, usage, can_write),
         Err(RuntimeError::Cancelled) => RunOutcome::Cancelled,
         Err(RuntimeError::Failed(message)) => RunOutcome::Failed(message),
     }
