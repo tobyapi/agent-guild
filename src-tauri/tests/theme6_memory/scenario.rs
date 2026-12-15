@@ -58,11 +58,15 @@ fn three_conversations_and_forgetting() -> Result<()> {
     assert!(db.recall(B, request)?.episodes.contains(new));
     println!("conversation 3 {after:?}");
 
-    commit(&mut db, day3, &[forget(4)])?;
+    check_forget(&mut db, day3, request, &before.core)
+}
+
+fn check_forget(db: &mut Memory, day3: Context<'_>, request: &str, core: &str) -> Result<()> {
+    commit(db, day3, &[forget(4)])?;
     let gone = db.recall(day3, request)?;
     assert!(gone.episodes.is_empty());
-    assert_eq!(before.core, gone.core);
-    assert_eq!(index_count(&db, "表形式")?, 0);
+    assert_eq!(core, gone.core);
+    assert_eq!(index_count(db, "表形式")?, 0);
     assert_eq!(db.recall(B, request)?.ids, [3]);
     println!("after FORGET {gone:?}");
     Ok(())
@@ -74,11 +78,20 @@ fn scope_stale_ids_and_failed_batches() -> Result<()> {
     let old = add("channel", "episode", 3, "会議資料は赤字。");
     commit(&mut db, A, &[old.clone(), add("channel", "core", 3, "標準は赤字。")])?;
     let before = db.recall(A, "会議資料")?;
+    check_foreign_ids(&mut db)?;
+    rollback_and_replace(db, before, old)
+}
+
+fn check_foreign_ids(db: &mut Memory) -> Result<()> {
     for ctx in [B, OTHER] {
         assert_eq!(db.recall(ctx, "会議資料")?, Default::default());
-        assert!(matches!(commit(&mut db, ctx, &[forget(1)]), Err(Error::Missing)));
-        assert!(matches!(commit(&mut db, ctx, &[replace(2, "非公開")]), Err(Error::Missing)));
+        assert!(matches!(commit(db, ctx, &[forget(1)]), Err(Error::Missing)));
+        assert!(matches!(commit(db, ctx, &[replace(2, "非公開")]), Err(Error::Missing)));
     }
+    Ok(())
+}
+
+fn rollback_and_replace(mut db: Memory, before: super::recall::Prompt, old: Value) -> Result<()> {
     for ops in [vec![replace(1, "会議資料は白紙。"), forget(1)], vec![old, forget(3)], vec![forget(2), forget(99)]]
     {
         assert!(matches!(commit(&mut db, A, &ops), Err(Error::Missing)));
