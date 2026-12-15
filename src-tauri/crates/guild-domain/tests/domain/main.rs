@@ -28,6 +28,7 @@ mod prompt_size;
 mod prompt_system;
 mod prompt_worktree;
 mod reply;
+mod reply_blocks;
 mod routing_human;
 mod routing_reply;
 mod skill_builtin;

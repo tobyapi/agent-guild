@@ -97,14 +97,12 @@ fn mixed_replies_never_publish_even_the_remaining_text() {
         "[PASS:react=✨]",
         "```memory-ops\n[]\n```",
         "```notify\n通知\n```",
-        "```skill-usage\n[]\n```",
         "```tasks\n@ソラ: 確認\n```",
     ] {
         rejected(&format!("{other}\n[PASS:react=👍]"));
         rejected(&format!("[PASS:react=👍]\n{other}"));
     }
     rejected("[PA[PASS]SS:react=👀]");
-    rejected("説明 `[PASS:react=👀]` 以上");
     rejected("ハルカ：[PASS:react=👍]");
 }
 
@@ -148,7 +146,7 @@ fn existing_none_path_can_still_return_to_a_caller_without_relaying_the_reaction
     let job = JobSpec::respond(agents[0].id.clone(), &trigger, JobMode::Reply, ids(&["sora"]));
     let raw = "[PASS:react=👀 note=\"ログ確認済み\"]";
     assert_eq!(format_reply(raw, "ハル"), None);
-    // commit.rs が None を無回答として扱う限り、ここだけは解析器で抑止できない。
+    // 通常の Passed の返却自体は維持。相槌の返却要否は確定時に決める。
     let routing = route_no_answer(&job, &agents[0], NoAnswer::Passed, Language::Ja, &ctx);
     assert_eq!(routing.jobs.len(), 1);
     let back = &routing.jobs[0];

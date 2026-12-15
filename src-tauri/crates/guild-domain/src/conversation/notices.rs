@@ -112,3 +112,14 @@ pub fn failed(language: Language, name: &str) -> String {
         Language::Ko => format!("{name} 님은 실패했습니다."),
     }
 }
+
+/// 割り振り中の相談で相槌だけが返ったとき。任意の note は渡さない。
+pub fn reacted(language: Language, name: &str, emoji: &str) -> String {
+    match language {
+        Language::Ja => format!("{name}は {emoji} で反応しました（回答なし）"),
+        Language::En => format!("{name} reacted with {emoji} (no answer)."),
+        Language::ZhHans => format!("{name} 用 {emoji} 作出反应（未回答）。"),
+        Language::ZhHant => format!("{name} 用 {emoji} 作出反應（未回答）。"),
+        Language::Ko => format!("{name} 님이 {emoji} 로 반응했습니다(답변 없음)."),
+    }
+}

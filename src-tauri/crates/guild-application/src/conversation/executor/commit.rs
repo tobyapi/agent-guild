@@ -4,9 +4,11 @@
 use guild_domain::agent::Agent;
 use guild_domain::author::Author;
 use guild_domain::conversation::{
-    format_reply, parse_mentions, route_no_answer, route_reply, JobMode, JobSpec, NoAnswer, RoutingContext,
+    parse_mentions,
+    reply::{parse_output, Reply},
+    route_no_answer, route_reply, JobMode, JobSpec, NoAnswer, RoutingContext,
 };
-use guild_domain::delegation::{carry_subtask, parse_tasks, starts_consultation};
+use guild_domain::delegation::{carry_subtask, plan_tasks, starts_consultation, TaskPlan};
 use guild_domain::ids::{AgentId, MessageId};
 use guild_domain::locale;
 use guild_domain::message::{Message, MessageKind, NewMessage};
@@ -44,35 +46,49 @@ fn commit_reply(
     mut usage: guild_domain::skill_usage::SkillUsage,
     ctx: &RoutingContext<'_>,
 ) -> AppResult<Committed> {
-    let (body, names) = guild_domain::skill_usage::declaration(raw);
-    usage.declared = names;
-    let request = guild_domain::agent::role_can_notify(&agent.tags)
-        .then(|| guild_domain::desktop_notification::extract(&body))
-        .flatten();
-    let text = request.as_ref().map_or(body.as_str(), |(text, _)| *text);
-    match format_reply(text, &agent.name) {
-        Some(content) => {
-            let committed = replied(ports, job, agent, content, usage, ctx)?;
-            if let (Some((_, request)), Ending::Replied { message, .. }) = (request, &committed.ending) {
+    let mut parsed = parse_output(raw, &agent.name);
+    if !guild_domain::agent::role_can_notify(&agent.tags) {
+        parsed.retain_notify();
+    }
+    match parsed.reply {
+        Reply::Post(content) => {
+            usage.declared = parsed.declared;
+            let plan = parsed
+                .tasks
+                .filter(|_| agent.behavior().can_delegate)
+                .map(|block| plan_tasks(block, &agent.id, ctx.agents));
+            let reply = build_reply(ports, job, agent, content, usage, ctx.agents);
+            let committed = replied(ports, job, reply, plan, ctx)?;
+            if let (Some(request), Ending::Replied { message, .. }) = (parsed.notify, &committed.ending) {
                 super::notification::submit(ports, agent, message, &request.body);
             }
             Ok(committed)
         }
-        None => Ok(no_answer(job, agent, NoAnswer::Passed, ctx, Ending::Passed)),
+        Reply::Pass => Ok(no_answer(job, agent, NoAnswer::Passed, ctx, Ending::Passed)),
+        Reply::Reaction { emoji, note } => {
+            if let Some(target) = job.latest_trigger() {
+                if let Err(error) = ports.messages.react(&target.id, &agent.id, emoji, note) {
+                    log::error!("反応を保存できませんでした: {error}");
+                }
+            }
+            // 相談先の subtask も対象。担当者への Return が質問文での孤立決着を防ぐ。
+            if job.subtask.is_some() || job.report.is_some() || job.mode == JobMode::Task {
+                Ok(no_answer(job, agent, NoAnswer::Reacted(emoji), ctx, Ending::Passed))
+            } else {
+                Ok(Committed { routing: None, ending: Ending::Reacted, delegation: None })
+            }
+        }
     }
 }
 
-/// 返答を投稿して振り分ける。canDelegate のエージェントの tasks ブロックは割り振りにする
+/// 返答を投稿して振り分ける。
 fn replied(
     ports: &Ports,
     job: &JobSpec,
-    agent: &Agent,
-    content: String,
-    usage: guild_domain::skill_usage::SkillUsage,
+    mut reply: NewMessage,
+    plan: Option<TaskPlan>,
     ctx: &RoutingContext<'_>,
 ) -> AppResult<Committed> {
-    let plan = if agent.behavior().can_delegate { parse_tasks(&content, &agent.id, ctx.agents) } else { None };
-    let mut reply = build_reply(ports, job, agent, content, usage, ctx.agents);
     let delegation = plan.as_ref().and_then(|plan| delegate::prepare(ports, &reply, plan));
     reply.delegation_id = delegation.as_ref().map(|d| d.id.clone());
     let reply = ports.messages.publish(reply, delegation.as_ref())?;
@@ -96,7 +112,13 @@ fn replied(
 }
 
 /// 返答がなかった（[PASS]・空・失敗）ので、呼び出し元に注記つきで戻す
-fn no_answer(job: &JobSpec, agent: &Agent, reason: NoAnswer, ctx: &RoutingContext<'_>, ending: Ending) -> Committed {
+fn no_answer(
+    job: &JobSpec,
+    agent: &Agent,
+    reason: NoAnswer<'_>,
+    ctx: &RoutingContext<'_>,
+    ending: Ending,
+) -> Committed {
     let routing = job.root_id.clone().map(|root_id| {
         let mut routing = route_no_answer(job, agent, reason, locale::current(), ctx);
         carry_subtask(job, &mut routing);

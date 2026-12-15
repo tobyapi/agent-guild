@@ -20,6 +20,7 @@ mod notification_delivery;
 mod notification_stopping;
 mod notifications;
 mod progress;
+mod reactions;
 mod scheduling;
 mod skill_library;
 mod skill_lifecycle;

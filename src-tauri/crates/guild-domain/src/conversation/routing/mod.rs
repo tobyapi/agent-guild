@@ -55,9 +55,11 @@ pub struct Routing {
 
 /// 返答がなかった理由（§7-3）
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum NoAnswer {
+pub enum NoAnswer<'a> {
     /// [PASS] や空の返答
     Passed,
+    /// 返答義務がある相談での相槌
+    Reacted(&'a str),
     /// 失敗・時間切れ
     Failed,
 }
@@ -111,12 +113,13 @@ pub fn route_reply(reply: &Message, job: &JobSpec, ctx: &RoutingContext<'_>) -> 
 pub fn route_no_answer(
     job: &JobSpec,
     author: &Agent,
-    reason: NoAnswer,
+    reason: NoAnswer<'_>,
     language: Language,
     ctx: &RoutingContext<'_>,
 ) -> Routing {
     let note = match reason {
         NoAnswer::Passed => notices::did_not_answer(language, &author.name),
+        NoAnswer::Reacted(emoji) => notices::reacted(language, &author.name, emoji),
         NoAnswer::Failed => notices::failed(language, &author.name),
     };
     let jobs = targets::returnable(job, &author.id, ctx)

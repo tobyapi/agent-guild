@@ -43,44 +43,24 @@ pub fn valid_name(name: &str) -> bool {
 
 /// 裸の末尾フッタだけが自己申告。引用元を判定できないため観測記録へは決して昇格しない。
 pub fn declaration(raw: &str) -> (String, Vec<String>) {
-    let normalized = raw.replace("\r\n", "\n");
-    let trimmed = normalized.trim_end();
-    let lines: Vec<_> = trimmed.lines().collect();
-    if lines.len() < 3 || lines[lines.len() - 3] != "```skill-usage" || lines[lines.len() - 1] != "```" {
-        return (raw.to_owned(), Vec::new());
+    let trimmed = raw.trim_end();
+    match crate::conversation::reply::scan(trimmed).skill(trimmed) {
+        Some((body, names)) => (body.replace("\r\n", "\n"), names),
+        None => (raw.to_owned(), Vec::new()),
     }
-    let prefix = &lines[..lines.len() - 3];
-    let mut fence: Option<(char, usize)> = None;
-    for line in prefix {
-        let indent = line.len() - line.trim_start_matches(' ').len();
-        if indent > 3 {
-            continue;
-        }
-        let line = line.trim_start_matches(' ');
-        let Some(marker) = line.chars().next().filter(|c| *c == '`' || *c == '~') else {
-            continue;
-        };
-        let count = line.chars().take_while(|c| *c == marker).count();
-        if count < 3 {
-            continue;
-        }
-        match fence {
-            None => fence = Some((marker, count)),
-            Some((open, length)) if marker == open && count >= length && line[count..].trim().is_empty() => {
-                fence = None
-            }
-            _ => {}
-        }
-    }
-    let json = lines[lines.len() - 2];
-    if fence.is_some() || json.len() > 4096 {
-        return (raw.to_owned(), Vec::new());
+}
+
+pub(crate) fn names(body: &str) -> Option<Vec<String>> {
+    let json = body.strip_suffix('\n')?;
+    let json = json.strip_suffix('\r').unwrap_or(json);
+    if json.contains('\n') || json.len() > 4096 {
+        return None;
     }
     let Ok(names) = serde_json::from_str::<Vec<String>>(json) else {
-        return (raw.to_owned(), Vec::new());
+        return None;
     };
     if names.len() > 32 || !names.iter().all(|n| valid_name(n)) {
-        return (raw.to_owned(), Vec::new());
+        return None;
     }
     let mut unique = Vec::new();
     for name in names {
@@ -88,7 +68,7 @@ pub fn declaration(raw: &str) -> (String, Vec<String>) {
             unique.push(name);
         }
     }
-    (prefix.join("\n").trim_end().to_owned(), unique)
+    Some(unique)
 }
 
 #[cfg(test)]

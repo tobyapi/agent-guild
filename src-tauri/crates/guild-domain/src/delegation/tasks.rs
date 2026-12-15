@@ -8,7 +8,6 @@ use crate::ids::AgentId;
 /// 1つの割り振りのサブタスクの上限
 pub const MAX_SUBTASKS: usize = 8;
 
-const FENCE: &str = "```";
 /// 名前の候補として調べる長さの上限（文字数）。これより長い区切りは名前ではない
 const NAME_PROBE_CHARS: usize = 128;
 
@@ -33,7 +32,12 @@ pub struct TaskPlan {
 
 /// author（マネージャー）の返答 content の tasks ブロックを読む。ブロックがなければ None
 pub fn parse_tasks(content: &str, author: &AgentId, agents: &[Agent]) -> Option<TaskPlan> {
-    let lines = tasks_block(content)?;
+    let block = crate::conversation::reply::scan(content).tasks?;
+    Some(plan_tasks(block, author, agents))
+}
+
+/// 切り出した tasks 本文の担当者を解決する。
+pub fn plan_tasks(block: &str, author: &AgentId, agents: &[Agent]) -> TaskPlan {
     let keys: Vec<(String, &Agent)> = agents
         .iter()
         .filter(|agent| agent.is_active())
@@ -44,7 +48,7 @@ pub fn parse_tasks(content: &str, author: &AgentId, agents: &[Agent]) -> Option<
     let mut tasks: Vec<PlannedTask> = Vec::new();
     // 続きの行をつなぐ先（割り振れなかった行の続きは捨てる）
     let mut target: Option<usize> = None;
-    for line in lines.iter().map(|line| line.trim()).filter(|line| !line.is_empty()) {
+    for line in block.lines().map(str::trim).filter(|line| !line.is_empty()) {
         let Some(rest) = line.strip_prefix('@').or_else(|| line.strip_prefix('＠')) else {
             if let Some(task) = target.and_then(|index| tasks.get_mut(index)) {
                 append(&mut task.instruction, line);
@@ -77,27 +81,7 @@ pub fn parse_tasks(content: &str, author: &AgentId, agents: &[Agent]) -> Option<
         plan.overflow = skipped.iter().filter_map(|task| name_of(&keys, &task.assignee)).collect();
     }
     plan.tasks = tasks;
-    Some(plan)
-}
-
-/// 最初の ```tasks ブロックの行（閉じていなければ最後まで）。ほかのコードブロックの中は飛ばす
-fn tasks_block(content: &str) -> Option<Vec<&str>> {
-    let mut lines = content.lines();
-    let mut in_other_block = false;
-    while let Some(line) = lines.next() {
-        let Some(info) = line.trim().strip_prefix(FENCE) else {
-            continue;
-        };
-        let info = info.trim();
-        if in_other_block {
-            in_other_block = !info.is_empty();
-        } else if info.eq_ignore_ascii_case("tasks") {
-            return Some(lines.take_while(|line| line.trim() != FENCE).collect());
-        } else {
-            in_other_block = true;
-        }
-    }
-    None
+    plan
 }
 
 /// `名前: 指示` の名前を引く。区切り（`:`・`：`・空白）の手前が名前に一致する候補のうち、いちばん長い名前を選ぶ

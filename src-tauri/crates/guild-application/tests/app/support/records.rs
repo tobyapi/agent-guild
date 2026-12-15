@@ -16,7 +16,7 @@ use super::store::MemoryStore;
 
 impl MessageRepository for MemoryStore {
     fn react(&self, target: &MessageId, actor: &AgentId, emoji: &str, note: Option<&str>) -> AppResult<()> {
-        if self.get(target)?.is_some() {
+        if MessageRepository::get(self, target)?.is_some() {
             let mut rows = self.reactions.lock();
             rows.retain(|r| &r.target != target || &r.actor != actor);
             rows.push(super::store::Reaction {

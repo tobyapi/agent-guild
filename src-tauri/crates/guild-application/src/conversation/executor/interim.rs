@@ -1,7 +1,10 @@
 //! 作業の途中の投稿: ジョブの返答と同じ位置（起点・depth・返信先）に kind=progress の発言として保存する。
 //! 振り分けはしない（本文にメンションがあっても記録せず、通知もしない）。
 
-use guild_domain::conversation::{format_reply, JobSpec};
+use guild_domain::conversation::{
+    reply::{parse_output, Reply},
+    JobSpec,
+};
 use guild_domain::message::{Message, MessageKind};
 
 use super::commit::from_job;
@@ -20,10 +23,11 @@ pub(crate) fn post_progress(
     let Some((agent, _channel)) = participants(ports, job)? else {
         return Ok(None);
     };
-    let (body, names) = guild_domain::skill_usage::declaration(raw);
+    let mut parsed = parse_output(raw, &agent.name);
+    parsed.retain_notify();
     let mut usage = usage.unwrap_or_default();
-    usage.declared = names;
-    let Some(content) = format_reply(&body, &agent.name) else {
+    usage.declared = parsed.declared;
+    let Reply::Post(content) = parsed.reply else {
         return Ok(None);
     };
     let mut message = from_job(ports, job, &agent, content, MessageKind::Progress, Vec::new());

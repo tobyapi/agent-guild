@@ -9,18 +9,16 @@ pub struct NotificationRequest {
 /// 左端の完全一致フェンス、1行の本文、1返答1件。前には人間向けの返答と空行を必要とする。
 pub fn extract(raw: &str) -> Option<(&str, NotificationRequest)> {
     let raw = raw.trim_end_matches(['\r', '\n', ' ']);
-    let (head, close) = raw.rsplit_once('\n')?;
-    if close.trim_end_matches('\r') != "```" {
-        return None;
-    }
-    let (head, body) = head.rsplit_once('\n')?;
-    let (text, open) = head.rsplit_once('\n')?;
-    if open.trim_end_matches('\r') != "```notify"
+    crate::conversation::reply::scan(raw).notification(raw)
+}
+
+pub(crate) fn request(text: &str, body: &str) -> Option<NotificationRequest> {
+    let body = body.strip_suffix('\n')?;
+    if body.contains('\n')
         || text.trim().is_empty()
         || text.trim() == "[PASS]"
         || !text.rsplit('\n').next().is_some_and(|line| line.trim().is_empty())
         || text.lines().any(|line| line.trim_start().starts_with('<'))
-        || !outside_fence(text)
     {
         return None;
     }
@@ -32,24 +30,5 @@ pub fn extract(raw: &str) -> Option<(&str, NotificationRequest)> {
     if body.is_empty() || body.chars().count() > BODY_LIMIT || body.starts_with("```") || body.starts_with("~~~") {
         return None;
     }
-    Some((text.trim_end(), NotificationRequest { body: body.to_owned() }))
-}
-
-fn outside_fence(body: &str) -> bool {
-    let mut fence: Option<(char, usize)> = None;
-    for line in body.lines() {
-        let line = line.trim_start_matches(' ');
-        let Some(first) = line.chars().next().filter(|c| matches!(c, '`' | '~')) else { continue };
-        let count = line.chars().take_while(|c| *c == first).count();
-        if count < 3 {
-            continue;
-        }
-        match fence {
-            None if line == "```notify" => return false,
-            None => fence = Some((first, count)),
-            Some((marker, size)) if marker == first && count >= size && line[count..].trim().is_empty() => fence = None,
-            _ => {}
-        }
-    }
-    fence.is_none()
+    Some(NotificationRequest { body: body.to_owned() })
 }

@@ -51,7 +51,13 @@ fn ignored_posts_preserve_reads_until_real_post_and_final_is_separate() {
     sink(RunUpdate::SkillObservation(None));
     sink(RunUpdate::SkillObservation(Some("clean-code".into())));
     let footer = "```skill-usage\n[\"reflection\"]\n```";
-    for text in [" ".into(), "Worker: [PASS]".into(), format!("[PASS]\n{footer}"), footer.into()] {
+    for text in [
+        " ".into(),
+        "Worker: [PASS]".into(),
+        format!("[PASS]\n{footer}"),
+        format!("[PASS:react=👀]\n{footer}"),
+        footer.into(),
+    ] {
         sink(RunUpdate::Post(text));
     }
     assert!(posts.lock().is_empty());

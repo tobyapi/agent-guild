@@ -1,7 +1,7 @@
 //! 実行内の投稿前観測。投稿対象になった区間は失敗しても次投稿へ流さない。
 use crate::ports::{RunUpdate, UpdateSink};
-use guild_domain::conversation::format_reply;
-use guild_domain::skill_usage::{declaration, valid_name, SkillInterval, SkillRead, SkillUsage};
+use guild_domain::conversation::reply::{parse_output, Reply};
+use guild_domain::skill_usage::{valid_name, SkillInterval, SkillRead, SkillUsage};
 use parking_lot::Mutex;
 use std::sync::Arc;
 
@@ -42,7 +42,7 @@ impl SkillRecords {
                 RunUpdate::SkillObservation(name) => observe(&mut record.usage, name),
                 RunUpdate::SkillRead(name, call, seq) => observe_read(&mut record, name, call, seq),
                 RunUpdate::Post(text) => {
-                    if format_reply(&declaration(&text).0, &record.agent_name).is_some() {
+                    if matches!(parse_output(&text, &record.agent_name).reply, Reply::Post(_)) {
                         next(RunUpdate::RecordedPost(text, take(&mut record)));
                     }
                 }

@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ids::{AgentId, ChannelId, DelegationId, MessageId, SubtaskId};
 
-pub use tasks::{parse_tasks, PlannedTask, TaskPlan, MAX_SUBTASKS};
+pub use tasks::{parse_tasks, plan_tasks, PlannedTask, TaskPlan, MAX_SUBTASKS};
 pub use verdict::{carry_subtask, judge, starts_consultation, Settlement, SubtaskNote, Turn, Verdict};
 
 /// サブタスクの状態（TS の SubtaskStatus）

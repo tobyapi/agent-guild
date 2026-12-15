@@ -13,6 +13,8 @@ pub(crate) enum Ending {
     Replied { message: Message, continues: bool },
     /// [PASS]・空の返答
     Passed,
+    /// 返答義務のない相槌。後続ジョブも決着も作らない。
+    Reacted,
     /// 失敗（エラー発言）
     Failed(Message),
     /// 中断・取り消しなどで何も起きなかった
@@ -26,7 +28,7 @@ impl Ending {
             Self::Replied { message, continues } => Turn::Replied { message: &message.id, continues: *continues },
             Self::Passed => Turn::Passed,
             Self::Failed(error) => Turn::Failed { error: &error.id },
-            Self::Nothing => return None,
+            Self::Reacted | Self::Nothing => return None,
         })
     }
 
@@ -34,7 +36,7 @@ impl Ending {
     pub fn message(&self) -> Option<&Message> {
         match self {
             Self::Replied { message, .. } | Self::Failed(message) => Some(message),
-            Self::Passed | Self::Nothing => None,
+            Self::Passed | Self::Reacted | Self::Nothing => None,
         }
     }
 }
