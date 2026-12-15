@@ -20,10 +20,9 @@ fn bundled_fts5_supports_both_tokenizers() -> rusqlite::Result<()> {
     Ok(())
 }
 
+mod comparison;
 mod footer;
 mod protocol;
-
-mod comparison;
 mod recall;
 mod scenario;
 mod store;

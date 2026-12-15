@@ -68,6 +68,7 @@ fn invalid_location_or_pass_never_authorizes_a_write() {
         format!("{TASK}{m}"),
         format!("完了{m}{m}"),
         format!("完了{m}追記"),
+        format!("完了\n\nmemory-ops\n{ADD}"),
         format!("完了{m}\n追記"),
         format!("完了{m}{TASK}"),
         format!("完了{}{}", TASK.trim_end_matches('`'), m),
@@ -121,4 +122,37 @@ fn invalid_json_shape_limits_and_controls_reject_the_whole_list() {
     let list = |n| serde_json::Value::Array(vec![json!({"op":"FORGET","id":1}); n]).to_string();
     assert!(ok(&list(8)));
     assert!(!ok(&list(9)));
+}
+
+// Synthetic, visible output only. No inference, model, network or files at test time.
+#[test]
+fn local_model_visible_samples() {
+    type Record = (u16, String, u8, String, String);
+    let samples: Vec<Record> = serde_json::from_str(include_str!("samples.json")).unwrap();
+    for (budget, count) in [(256, 9), (1536, 3)] {
+        let (mut seen, mut cutoff, mut empty, mut parsed, mut matched) = (0, 0, 0, 0, 0);
+        for (_, expected, _, done, reply) in samples.iter().filter(|row| row.0 == budget) {
+            seen += 1;
+            cutoff += usize::from(done == "length");
+            empty += usize::from(reply.is_empty());
+            let Ok((_, ops)) = extract(reply, "bot") else { continue };
+            if let [op] = ops.as_slice() {
+                parsed += 1;
+                let correct = match op {
+                    Op::Add { scope, kind, importance, body } => {
+                        expected == "ADD"
+                            && *scope == Scope::Global
+                            && *kind == Kind::Episode
+                            && *importance == 4
+                            && body.contains("箇条書き")
+                    }
+                    Op::Supersede { id, body } => expected == "SUPERSEDE" && *id == 7 && body.contains("表形式"),
+                    Op::Forget { id } => expected == "FORGET" && *id == 7,
+                };
+                matched += usize::from(correct);
+            }
+        }
+        println!("limit={budget} count={seen} length={cutoff} empty={empty} parsed={parsed} correct={matched}");
+        assert_eq!((seen, parsed, matched), (count, 0, 0));
+    }
 }

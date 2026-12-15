@@ -1,0 +1,14 @@
+[
+  [256,"ADD",11,"length",""],
+  [256,"ADD",22,"length",""],
+  [256,"ADD",33,"length",""],
+  [256,"SUPERSEDE",11,"length",""],
+  [256,"SUPERSEDE",22,"length",""],
+  [256,"SUPERSEDE",33,"length",""],
+  [256,"FORGET",11,"length",""],
+  [256,"FORGET",22,"length",""],
+  [256,"FORGET",33,"stop","\n```memory-ops\n[{\"op\":\"FORGET\",\"id\":7}]\n```"],
+  [1536,"ADD",11,"length",""],
+  [1536,"SUPERSEDE",11,"length","\n記憶ID 7 の読書記録を表形式に変更しました。\n\nmemory-ops\n[{\"op\":\"SUPERSEDE\",\"id\":7,\"body\":\"| 書"],
+  [1536,"FORGET",11,"length",""]
+]

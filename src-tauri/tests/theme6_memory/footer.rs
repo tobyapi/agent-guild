@@ -63,6 +63,9 @@ fn headers(raw: &str) -> Result<Vec<(usize, &str)>> {
     let mut found = Vec::new();
     for (i, line) in raw.lines().enumerate() {
         let line = line.trim_start();
+        if open.is_none() && line.trim_end().eq_ignore_ascii_case("memory-ops") {
+            return Err(Error::Invalid);
+        }
         let Some(c @ ('`' | '~')) = line.chars().next() else { continue };
         let n = line.chars().take_while(|&ch| ch == c).count();
         if n < 3 {
