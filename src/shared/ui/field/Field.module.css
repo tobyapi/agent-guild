@@ -42,6 +42,16 @@
     box-shadow var(--duration-fast) var(--ease-standard);
 }
 
+.inputSlot {
+  position: relative;
+  block-size: var(--control-md);
+}
+
+.inputSlot > .control {
+  position: absolute;
+  inset: 0;
+}
+
 .control:hover:not(:disabled) {
   border-color: var(--border-hover);
 }

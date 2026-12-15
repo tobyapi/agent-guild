@@ -19,6 +19,8 @@ export type TextFieldProps = FieldFrame &
   Omit<InputHTMLAttributes<HTMLInputElement>, Omitted> & {
     /** 数値の入力（幅を詰め、数字を等幅にする） */
     numeric?: boolean;
+    /** 入力中に外側のグリッドを再計算する負担が大きい欄を、固定高の枠に収める */
+    isolateLayout?: boolean;
   };
 
 export function TextField({
@@ -30,19 +32,23 @@ export function TextField({
   value,
   onChange,
   numeric,
+  isolateLayout,
   ...rest
 }: TextFieldProps) {
   return (
     <Field label={label} hint={hint} error={error} optional={optional} labelAction={labelAction}>
-      {(control) => (
-        <input
-          {...rest}
-          {...control}
-          className={cx(styles.control, numeric && styles.numeric)}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
+      {(control) => {
+        const input = (
+          <input
+            {...rest}
+            {...control}
+            className={cx(styles.control, numeric && styles.numeric)}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        );
+        return isolateLayout ? <div className={styles.inputSlot}>{input}</div> : input;
+      }}
     </Field>
   );
 }

@@ -20,6 +20,7 @@ export function BasicsFields({ draft, update, errors, touch }: SectionProps) {
         hint={tEditor('nameHint')}
         maxLength={64}
         autoComplete="off"
+        isolateLayout
         data-autofocus
       />
       <TagField
