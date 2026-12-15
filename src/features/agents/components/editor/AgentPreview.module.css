@@ -21,11 +21,22 @@
   }
 }
 
-.name {
+/* 名前の幅が打鍵ごとに変わっても、外側のグリッドには常に 1 行分を確保する */
+.nameSlot {
+  position: relative;
+  inline-size: 100%;
+  block-size: 1lh;
   margin-block-start: var(--space-1);
-  max-inline-size: 100%;
-  overflow: hidden;
   font-size: var(--text-xl);
+}
+
+.name {
+  position: absolute;
+  inset: 0;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-inline: auto;
+  overflow: hidden;
   font-weight: var(--weight-bold);
   text-overflow: ellipsis;
   white-space: nowrap;

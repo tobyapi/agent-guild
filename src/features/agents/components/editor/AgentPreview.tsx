@@ -29,9 +29,11 @@ export function AgentPreview({ draft }: { draft: AgentDraft }) {
         size="lg"
         className={styles.avatar}
       />
-      <p className={styles.name} data-placeholder={name ? undefined : ''}>
-        {name || tEditor('namePlaceholder')}
-      </p>
+      <div className={styles.nameSlot}>
+        <p className={styles.name} data-placeholder={name ? undefined : ''}>
+          {name || tEditor('namePlaceholder')}
+        </p>
+      </div>
       <div className={styles.badges}>
         {draft.tags.map((tag, index) => (
           <TagBadge key={`${index}-${tag}`} tag={tag} />

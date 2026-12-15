@@ -233,17 +233,17 @@
     },
     {
       "file": "src/features/agents/components/editor/AgentPreview.module.css",
-      "line": 35,
+      "line": 46,
       "expression": "color: var(--text-muted);"
     },
     {
       "file": "src/features/agents/components/editor/AgentPreview.module.css",
-      "line": 46,
+      "line": 57,
       "expression": "color: var(--text-secondary);"
     },
     {
       "file": "src/features/agents/components/editor/AgentPreview.module.css",
-      "line": 52,
+      "line": 63,
       "expression": "color: var(--text-muted);"
     },
     {
@@ -4643,13 +4643,8 @@
     },
     {
       "file": "src/shared/ui/field/Field.module.css",
-      "line": 74,
+      "line": 79,
       "expression": "opacity: 0.5;"
-    },
-    {
-      "file": "src/shared/ui/field/Field.module.css",
-      "line": 111,
-      "expression": "color: var(--text-muted);"
     },
     {
       "file": "src/shared/ui/field/Field.module.css",
@@ -4658,22 +4653,27 @@
     },
     {
       "file": "src/shared/ui/field/Field.module.css",
-      "line": 125,
+      "line": 121,
+      "expression": "color: var(--text-muted);"
+    },
+    {
+      "file": "src/shared/ui/field/Field.module.css",
+      "line": 130,
       "expression": "color: var(--danger);"
     },
     {
       "file": "src/shared/ui/field/Field.module.css",
-      "line": 134,
+      "line": 139,
       "expression": ":global(:root[data-background='active']) .control {"
     },
     {
       "file": "src/shared/ui/field/Field.module.css",
-      "line": 135,
+      "line": 140,
       "expression": "--surface: var(--bg-input);"
     },
     {
       "file": "src/shared/ui/field/Field.module.css",
-      "line": 138,
+      "line": 143,
       "expression": ":global(:root[data-background='active']) .control {"
     },
     {
@@ -16349,23 +16349,6 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:35",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 35,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
           "name": "src/features/agents/components/editor/AgentPreview.module.css:46",
           "state": "source-cascade",
           "accent": "all",
@@ -16377,13 +16360,13 @@
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
               "line": 46,
-              "expression": "color: var(--text-secondary);"
+              "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:52",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:57",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -16393,7 +16376,24 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 52,
+              "line": 57,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:63",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/AgentPreview.module.css",
+              "line": 63,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -22639,7 +22639,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:74",
+          "name": "src/shared/ui/field/Field.module.css:79",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -22649,25 +22649,8 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 74,
+              "line": 79,
               "expression": "opacity: 0.5;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/shared/ui/field/Field.module.css:111",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/shared/ui/field/Field.module.css",
-              "line": 111,
-              "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -22690,7 +22673,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:125",
+          "name": "src/shared/ui/field/Field.module.css:121",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -22700,7 +22683,24 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 125,
+              "line": 121,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/shared/ui/field/Field.module.css:130",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/shared/ui/field/Field.module.css",
+              "line": 130,
               "expression": "color: var(--danger);"
             }
           ],
@@ -32508,23 +32508,6 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:35",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 35,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
           "name": "src/features/agents/components/editor/AgentPreview.module.css:46",
           "state": "source-cascade",
           "accent": "all",
@@ -32536,13 +32519,13 @@
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
               "line": 46,
-              "expression": "color: var(--text-secondary);"
+              "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:52",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:57",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -32552,7 +32535,24 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 52,
+              "line": 57,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:63",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/AgentPreview.module.css",
+              "line": 63,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -38798,7 +38798,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:74",
+          "name": "src/shared/ui/field/Field.module.css:79",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -38808,25 +38808,8 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 74,
+              "line": 79,
               "expression": "opacity: 0.5;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/shared/ui/field/Field.module.css:111",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/shared/ui/field/Field.module.css",
-              "line": 111,
-              "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -38849,7 +38832,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:125",
+          "name": "src/shared/ui/field/Field.module.css:121",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -38859,7 +38842,24 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 125,
+              "line": 121,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/shared/ui/field/Field.module.css:130",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/shared/ui/field/Field.module.css",
+              "line": 130,
               "expression": "color: var(--danger);"
             }
           ],
@@ -47267,23 +47267,6 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:35",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 35,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
           "name": "src/features/agents/components/editor/AgentPreview.module.css:46",
           "state": "source-cascade",
           "accent": "all",
@@ -47295,13 +47278,13 @@
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
               "line": 46,
-              "expression": "color: var(--text-secondary);"
+              "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:52",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:57",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -47311,7 +47294,24 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 52,
+              "line": 57,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:63",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/AgentPreview.module.css",
+              "line": 63,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -53557,7 +53557,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:74",
+          "name": "src/shared/ui/field/Field.module.css:79",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -53567,25 +53567,8 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 74,
+              "line": 79,
               "expression": "opacity: 0.5;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/shared/ui/field/Field.module.css:111",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/shared/ui/field/Field.module.css",
-              "line": 111,
-              "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -53608,7 +53591,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:125",
+          "name": "src/shared/ui/field/Field.module.css:121",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -53618,7 +53601,24 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 125,
+              "line": 121,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/shared/ui/field/Field.module.css:130",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/shared/ui/field/Field.module.css",
+              "line": 130,
               "expression": "color: var(--danger);"
             }
           ],
@@ -62026,23 +62026,6 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:35",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 35,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
           "name": "src/features/agents/components/editor/AgentPreview.module.css:46",
           "state": "source-cascade",
           "accent": "all",
@@ -62054,13 +62037,13 @@
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
               "line": 46,
-              "expression": "color: var(--text-secondary);"
+              "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:52",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:57",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62070,7 +62053,24 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 52,
+              "line": 57,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:63",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/AgentPreview.module.css",
+              "line": 63,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -68316,7 +68316,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:74",
+          "name": "src/shared/ui/field/Field.module.css:79",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -68326,25 +68326,8 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 74,
+              "line": 79,
               "expression": "opacity: 0.5;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/shared/ui/field/Field.module.css:111",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/shared/ui/field/Field.module.css",
-              "line": 111,
-              "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -68367,7 +68350,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:125",
+          "name": "src/shared/ui/field/Field.module.css:121",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -68377,7 +68360,24 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 125,
+              "line": 121,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/shared/ui/field/Field.module.css:130",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/shared/ui/field/Field.module.css",
+              "line": 130,
               "expression": "color: var(--danger);"
             }
           ],
@@ -78185,23 +78185,6 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:35",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 35,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
           "name": "src/features/agents/components/editor/AgentPreview.module.css:46",
           "state": "source-cascade",
           "accent": "all",
@@ -78213,13 +78196,13 @@
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
               "line": 46,
-              "expression": "color: var(--text-secondary);"
+              "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:52",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:57",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -78229,7 +78212,24 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 52,
+              "line": 57,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:63",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/AgentPreview.module.css",
+              "line": 63,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -84475,7 +84475,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:74",
+          "name": "src/shared/ui/field/Field.module.css:79",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -84485,25 +84485,8 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 74,
+              "line": 79,
               "expression": "opacity: 0.5;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/shared/ui/field/Field.module.css:111",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/shared/ui/field/Field.module.css",
-              "line": 111,
-              "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -84526,7 +84509,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:125",
+          "name": "src/shared/ui/field/Field.module.css:121",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -84536,7 +84519,24 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 125,
+              "line": 121,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/shared/ui/field/Field.module.css:130",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/shared/ui/field/Field.module.css",
+              "line": 130,
               "expression": "color: var(--danger);"
             }
           ],
@@ -92944,23 +92944,6 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:35",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 35,
-              "expression": "color: var(--text-muted);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
           "name": "src/features/agents/components/editor/AgentPreview.module.css:46",
           "state": "source-cascade",
           "accent": "all",
@@ -92972,13 +92955,13 @@
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
               "line": 46,
-              "expression": "color: var(--text-secondary);"
+              "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:52",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:57",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92988,7 +92971,24 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 52,
+              "line": 57,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:63",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/editor/AgentPreview.module.css",
+              "line": 63,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -99234,7 +99234,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:74",
+          "name": "src/shared/ui/field/Field.module.css:79",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -99244,25 +99244,8 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 74,
+              "line": 79,
               "expression": "opacity: 0.5;"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/shared/ui/field/Field.module.css:111",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/shared/ui/field/Field.module.css",
-              "line": 111,
-              "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -99285,7 +99268,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:125",
+          "name": "src/shared/ui/field/Field.module.css:121",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -99295,7 +99278,24 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 125,
+              "line": 121,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/shared/ui/field/Field.module.css:130",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/shared/ui/field/Field.module.css",
+              "line": 130,
               "expression": "color: var(--danger);"
             }
           ],
