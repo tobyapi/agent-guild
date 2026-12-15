@@ -233,17 +233,17 @@
     },
     {
       "file": "src/features/agents/components/editor/AgentPreview.module.css",
-      "line": 28,
+      "line": 35,
       "expression": "color: var(--text-muted);"
     },
     {
       "file": "src/features/agents/components/editor/AgentPreview.module.css",
-      "line": 39,
+      "line": 46,
       "expression": "color: var(--text-secondary);"
     },
     {
       "file": "src/features/agents/components/editor/AgentPreview.module.css",
-      "line": 45,
+      "line": 52,
       "expression": "color: var(--text-muted);"
     },
     {
@@ -298,7 +298,7 @@
     },
     {
       "file": "src/features/agents/components/editor/BasicsFields.tsx",
-      "line": 42,
+      "line": 43,
       "expression": "color={draft.color}"
     },
     {
@@ -2028,117 +2028,117 @@
     },
     {
       "file": "src/features/chat/components/MessageItem.tsx",
-      "line": 66,
+      "line": 67,
       "expression": "color={author.color}"
     },
     {
       "file": "src/features/chat/components/MessageList.module.css",
-      "line": 27,
+      "line": 28,
       "expression": "color: var(--text-muted);"
     },
     {
       "file": "src/features/chat/components/MessageList.module.css",
-      "line": 43,
+      "line": 44,
       "expression": "color: var(--text-secondary);"
     },
     {
       "file": "src/features/chat/components/MessageList.module.css",
-      "line": 52,
+      "line": 53,
       "expression": "color: var(--text-muted);"
     },
     {
       "file": "src/features/chat/components/MessageList.module.css",
-      "line": 61,
+      "line": 62,
       "expression": "background: var(--border-subtle);"
     },
     {
       "file": "src/features/chat/components/MessageList.module.css",
-      "line": 72,
+      "line": 73,
       "expression": "color: var(--text-secondary);"
     },
     {
       "file": "src/features/chat/components/MessageList.module.css",
-      "line": 78,
+      "line": 79,
       "expression": "color: var(--text-muted);"
     },
     {
       "file": "src/features/chat/components/MessageList.module.css",
-      "line": 88,
+      "line": 89,
       "expression": "color: var(--text-primary);"
     },
     {
       "file": "src/features/chat/components/MessageList.module.css",
-      "line": 94,
+      "line": 95,
       "expression": "color: var(--text-muted);"
-    },
-    {
-      "file": "src/features/chat/components/MessageList.module.css",
-      "line": 111,
-      "expression": "--glass-ink-weight: 0%;"
     },
     {
       "file": "src/features/chat/components/MessageList.module.css",
       "line": 112,
-      "expression": "background: var(--bg-elevated);"
-    },
-    {
-      "file": "src/features/chat/components/MessageList.module.css",
-      "line": 114,
-      "expression": "color: var(--text-primary);"
-    },
-    {
-      "file": "src/features/chat/components/MessageList.module.css",
-      "line": 121,
-      "expression": ":global(:root[data-background='active']) .jump {"
-    },
-    {
-      "file": "src/features/chat/components/MessageList.module.css",
-      "line": 122,
-      "expression": "--surface: var(--bg-elevated);"
-    },
-    {
-      "file": "src/features/chat/components/MessageList.module.css",
-      "line": 125,
-      "expression": ":global(:root[data-background='active']) .jump {"
-    },
-    {
-      "file": "src/features/chat/components/MessageList.module.css",
-      "line": 126,
-      "expression": "opacity: 1;"
-    },
-    {
-      "file": "src/features/chat/components/MessageList.module.css",
-      "line": 132,
-      "expression": "opacity: 1;"
-    },
-    {
-      "file": "src/features/chat/components/MessageList.module.css",
-      "line": 139,
-      "expression": ":global(:root[data-background='active'][data-glass='frosted']) .jump {"
-    },
-    {
-      "file": "src/features/chat/components/MessageList.module.css",
-      "line": 140,
-      "expression": "--glass-ink-weight: 100%;"
-    },
-    {
-      "file": "src/features/chat/components/MessageList.module.css",
-      "line": 141,
-      "expression": "background: var(--glass-veil);"
-    },
-    {
-      "file": "src/features/chat/components/MessageList.module.css",
-      "line": 148,
-      "expression": ":global(:root[data-background='active'][data-glass='frosted']) .jump {"
-    },
-    {
-      "file": "src/features/chat/components/MessageList.module.css",
-      "line": 149,
       "expression": "--glass-ink-weight: 0%;"
     },
     {
       "file": "src/features/chat/components/MessageList.module.css",
+      "line": 113,
+      "expression": "background: var(--bg-elevated);"
+    },
+    {
+      "file": "src/features/chat/components/MessageList.module.css",
+      "line": 115,
+      "expression": "color: var(--text-primary);"
+    },
+    {
+      "file": "src/features/chat/components/MessageList.module.css",
+      "line": 122,
+      "expression": ":global(:root[data-background='active']) .jump {"
+    },
+    {
+      "file": "src/features/chat/components/MessageList.module.css",
+      "line": 123,
+      "expression": "--surface: var(--bg-elevated);"
+    },
+    {
+      "file": "src/features/chat/components/MessageList.module.css",
+      "line": 126,
+      "expression": ":global(:root[data-background='active']) .jump {"
+    },
+    {
+      "file": "src/features/chat/components/MessageList.module.css",
+      "line": 127,
+      "expression": "opacity: 1;"
+    },
+    {
+      "file": "src/features/chat/components/MessageList.module.css",
+      "line": 133,
+      "expression": "opacity: 1;"
+    },
+    {
+      "file": "src/features/chat/components/MessageList.module.css",
+      "line": 140,
+      "expression": ":global(:root[data-background='active'][data-glass='frosted']) .jump {"
+    },
+    {
+      "file": "src/features/chat/components/MessageList.module.css",
+      "line": 141,
+      "expression": "--glass-ink-weight: 100%;"
+    },
+    {
+      "file": "src/features/chat/components/MessageList.module.css",
+      "line": 142,
+      "expression": "background: var(--glass-veil);"
+    },
+    {
+      "file": "src/features/chat/components/MessageList.module.css",
+      "line": 149,
+      "expression": ":global(:root[data-background='active'][data-glass='frosted']) .jump {"
+    },
+    {
+      "file": "src/features/chat/components/MessageList.module.css",
       "line": 150,
+      "expression": "--glass-ink-weight: 0%;"
+    },
+    {
+      "file": "src/features/chat/components/MessageList.module.css",
+      "line": 151,
       "expression": "background: var(--bg-elevated);"
     },
     {
@@ -4643,37 +4643,37 @@
     },
     {
       "file": "src/shared/ui/field/Field.module.css",
-      "line": 64,
+      "line": 74,
       "expression": "opacity: 0.5;"
     },
     {
       "file": "src/shared/ui/field/Field.module.css",
-      "line": 101,
+      "line": 111,
       "expression": "color: var(--text-muted);"
     },
     {
       "file": "src/shared/ui/field/Field.module.css",
-      "line": 106,
+      "line": 116,
       "expression": "color: var(--text-muted);"
-    },
-    {
-      "file": "src/shared/ui/field/Field.module.css",
-      "line": 115,
-      "expression": "color: var(--danger);"
-    },
-    {
-      "file": "src/shared/ui/field/Field.module.css",
-      "line": 124,
-      "expression": ":global(:root[data-background='active']) .control {"
     },
     {
       "file": "src/shared/ui/field/Field.module.css",
       "line": 125,
+      "expression": "color: var(--danger);"
+    },
+    {
+      "file": "src/shared/ui/field/Field.module.css",
+      "line": 134,
+      "expression": ":global(:root[data-background='active']) .control {"
+    },
+    {
+      "file": "src/shared/ui/field/Field.module.css",
+      "line": 135,
       "expression": "--surface: var(--bg-input);"
     },
     {
       "file": "src/shared/ui/field/Field.module.css",
-      "line": 128,
+      "line": 138,
       "expression": ":global(:root[data-background='active']) .control {"
     },
     {
@@ -16349,7 +16349,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:28",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:35",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -16359,14 +16359,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 28,
+              "line": 35,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:39",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:46",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -16376,14 +16376,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 39,
+              "line": 46,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:45",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:52",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -16393,7 +16393,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 45,
+              "line": 52,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -16451,7 +16451,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/BasicsFields.tsx:42",
+          "name": "src/features/agents/components/editor/BasicsFields.tsx:43",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -16461,7 +16461,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/BasicsFields.tsx",
-              "line": 42,
+              "line": 43,
               "expression": "color={draft.color}"
             }
           ],
@@ -18967,7 +18967,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageItem.tsx:66",
+          "name": "src/features/chat/components/MessageItem.tsx:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -18977,14 +18977,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageItem.tsx",
-              "line": 66,
+              "line": 67,
               "expression": "color={author.color}"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:27",
+          "name": "src/features/chat/components/MessageList.module.css:28",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -18994,14 +18994,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 27,
+              "line": 28,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:43",
+          "name": "src/features/chat/components/MessageList.module.css:44",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -19011,14 +19011,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 43,
+              "line": 44,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:52",
+          "name": "src/features/chat/components/MessageList.module.css:53",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -19028,14 +19028,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 52,
+              "line": 53,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:72",
+          "name": "src/features/chat/components/MessageList.module.css:73",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -19045,14 +19045,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 72,
+              "line": 73,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:78",
+          "name": "src/features/chat/components/MessageList.module.css:79",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -19062,14 +19062,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 78,
+              "line": 79,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:88",
+          "name": "src/features/chat/components/MessageList.module.css:89",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -19079,14 +19079,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 88,
+              "line": 89,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:94",
+          "name": "src/features/chat/components/MessageList.module.css:95",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -19096,14 +19096,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 94,
+              "line": 95,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:114",
+          "name": "src/features/chat/components/MessageList.module.css:115",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -19113,14 +19113,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 114,
+              "line": 115,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:126",
+          "name": "src/features/chat/components/MessageList.module.css:127",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -19130,14 +19130,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 126,
+              "line": 127,
               "expression": "opacity: 1;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:132",
+          "name": "src/features/chat/components/MessageList.module.css:133",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -19147,7 +19147,7 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 132,
+              "line": 133,
               "expression": "opacity: 1;"
             }
           ],
@@ -22639,7 +22639,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:64",
+          "name": "src/shared/ui/field/Field.module.css:74",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -22649,14 +22649,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 64,
+              "line": 74,
               "expression": "opacity: 0.5;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:101",
+          "name": "src/shared/ui/field/Field.module.css:111",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -22666,14 +22666,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 101,
+              "line": 111,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:106",
+          "name": "src/shared/ui/field/Field.module.css:116",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -22683,14 +22683,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 106,
+              "line": 116,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:115",
+          "name": "src/shared/ui/field/Field.module.css:125",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -22700,7 +22700,7 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 115,
+              "line": 125,
               "expression": "color: var(--danger);"
             }
           ],
@@ -32508,7 +32508,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:28",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:35",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -32518,14 +32518,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 28,
+              "line": 35,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:39",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:46",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -32535,14 +32535,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 39,
+              "line": 46,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:45",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:52",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -32552,7 +32552,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 45,
+              "line": 52,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -32610,7 +32610,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/BasicsFields.tsx:42",
+          "name": "src/features/agents/components/editor/BasicsFields.tsx:43",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -32620,7 +32620,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/BasicsFields.tsx",
-              "line": 42,
+              "line": 43,
               "expression": "color={draft.color}"
             }
           ],
@@ -35126,7 +35126,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageItem.tsx:66",
+          "name": "src/features/chat/components/MessageItem.tsx:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -35136,14 +35136,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageItem.tsx",
-              "line": 66,
+              "line": 67,
               "expression": "color={author.color}"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:27",
+          "name": "src/features/chat/components/MessageList.module.css:28",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -35153,14 +35153,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 27,
+              "line": 28,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:43",
+          "name": "src/features/chat/components/MessageList.module.css:44",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -35170,14 +35170,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 43,
+              "line": 44,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:52",
+          "name": "src/features/chat/components/MessageList.module.css:53",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -35187,14 +35187,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 52,
+              "line": 53,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:72",
+          "name": "src/features/chat/components/MessageList.module.css:73",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -35204,14 +35204,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 72,
+              "line": 73,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:78",
+          "name": "src/features/chat/components/MessageList.module.css:79",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -35221,14 +35221,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 78,
+              "line": 79,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:88",
+          "name": "src/features/chat/components/MessageList.module.css:89",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -35238,14 +35238,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 88,
+              "line": 89,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:94",
+          "name": "src/features/chat/components/MessageList.module.css:95",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -35255,14 +35255,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 94,
+              "line": 95,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:114",
+          "name": "src/features/chat/components/MessageList.module.css:115",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -35272,14 +35272,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 114,
+              "line": 115,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:126",
+          "name": "src/features/chat/components/MessageList.module.css:127",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -35289,14 +35289,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 126,
+              "line": 127,
               "expression": "opacity: 1;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:132",
+          "name": "src/features/chat/components/MessageList.module.css:133",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -35306,7 +35306,7 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 132,
+              "line": 133,
               "expression": "opacity: 1;"
             }
           ],
@@ -38798,7 +38798,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:64",
+          "name": "src/shared/ui/field/Field.module.css:74",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -38808,14 +38808,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 64,
+              "line": 74,
               "expression": "opacity: 0.5;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:101",
+          "name": "src/shared/ui/field/Field.module.css:111",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -38825,14 +38825,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 101,
+              "line": 111,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:106",
+          "name": "src/shared/ui/field/Field.module.css:116",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -38842,14 +38842,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 106,
+              "line": 116,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:115",
+          "name": "src/shared/ui/field/Field.module.css:125",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -38859,7 +38859,7 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 115,
+              "line": 125,
               "expression": "color: var(--danger);"
             }
           ],
@@ -47267,7 +47267,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:28",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:35",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -47277,14 +47277,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 28,
+              "line": 35,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:39",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:46",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -47294,14 +47294,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 39,
+              "line": 46,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:45",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:52",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -47311,7 +47311,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 45,
+              "line": 52,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -47369,7 +47369,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/BasicsFields.tsx:42",
+          "name": "src/features/agents/components/editor/BasicsFields.tsx:43",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -47379,7 +47379,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/BasicsFields.tsx",
-              "line": 42,
+              "line": 43,
               "expression": "color={draft.color}"
             }
           ],
@@ -49885,7 +49885,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageItem.tsx:66",
+          "name": "src/features/chat/components/MessageItem.tsx:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -49895,14 +49895,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageItem.tsx",
-              "line": 66,
+              "line": 67,
               "expression": "color={author.color}"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:27",
+          "name": "src/features/chat/components/MessageList.module.css:28",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -49912,14 +49912,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 27,
+              "line": 28,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:43",
+          "name": "src/features/chat/components/MessageList.module.css:44",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -49929,14 +49929,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 43,
+              "line": 44,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:52",
+          "name": "src/features/chat/components/MessageList.module.css:53",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -49946,14 +49946,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 52,
+              "line": 53,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:72",
+          "name": "src/features/chat/components/MessageList.module.css:73",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -49963,14 +49963,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 72,
+              "line": 73,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:78",
+          "name": "src/features/chat/components/MessageList.module.css:79",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -49980,14 +49980,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 78,
+              "line": 79,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:88",
+          "name": "src/features/chat/components/MessageList.module.css:89",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -49997,14 +49997,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 88,
+              "line": 89,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:94",
+          "name": "src/features/chat/components/MessageList.module.css:95",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -50014,14 +50014,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 94,
+              "line": 95,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:114",
+          "name": "src/features/chat/components/MessageList.module.css:115",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -50031,14 +50031,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 114,
+              "line": 115,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:126",
+          "name": "src/features/chat/components/MessageList.module.css:127",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -50048,14 +50048,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 126,
+              "line": 127,
               "expression": "opacity: 1;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:132",
+          "name": "src/features/chat/components/MessageList.module.css:133",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -50065,7 +50065,7 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 132,
+              "line": 133,
               "expression": "opacity: 1;"
             }
           ],
@@ -53557,7 +53557,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:64",
+          "name": "src/shared/ui/field/Field.module.css:74",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -53567,14 +53567,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 64,
+              "line": 74,
               "expression": "opacity: 0.5;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:101",
+          "name": "src/shared/ui/field/Field.module.css:111",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -53584,14 +53584,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 101,
+              "line": 111,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:106",
+          "name": "src/shared/ui/field/Field.module.css:116",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -53601,14 +53601,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 106,
+              "line": 116,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:115",
+          "name": "src/shared/ui/field/Field.module.css:125",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -53618,7 +53618,7 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 115,
+              "line": 125,
               "expression": "color: var(--danger);"
             }
           ],
@@ -62026,7 +62026,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:28",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:35",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62036,14 +62036,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 28,
+              "line": 35,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:39",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:46",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62053,14 +62053,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 39,
+              "line": 46,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:45",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:52",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -62070,7 +62070,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 45,
+              "line": 52,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -62128,7 +62128,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/BasicsFields.tsx:42",
+          "name": "src/features/agents/components/editor/BasicsFields.tsx:43",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -62138,7 +62138,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/BasicsFields.tsx",
-              "line": 42,
+              "line": 43,
               "expression": "color={draft.color}"
             }
           ],
@@ -64644,7 +64644,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageItem.tsx:66",
+          "name": "src/features/chat/components/MessageItem.tsx:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -64654,14 +64654,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageItem.tsx",
-              "line": 66,
+              "line": 67,
               "expression": "color={author.color}"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:27",
+          "name": "src/features/chat/components/MessageList.module.css:28",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -64671,14 +64671,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 27,
+              "line": 28,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:43",
+          "name": "src/features/chat/components/MessageList.module.css:44",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -64688,14 +64688,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 43,
+              "line": 44,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:52",
+          "name": "src/features/chat/components/MessageList.module.css:53",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -64705,14 +64705,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 52,
+              "line": 53,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:72",
+          "name": "src/features/chat/components/MessageList.module.css:73",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -64722,14 +64722,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 72,
+              "line": 73,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:78",
+          "name": "src/features/chat/components/MessageList.module.css:79",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -64739,14 +64739,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 78,
+              "line": 79,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:88",
+          "name": "src/features/chat/components/MessageList.module.css:89",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -64756,14 +64756,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 88,
+              "line": 89,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:94",
+          "name": "src/features/chat/components/MessageList.module.css:95",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -64773,14 +64773,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 94,
+              "line": 95,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:114",
+          "name": "src/features/chat/components/MessageList.module.css:115",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -64790,14 +64790,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 114,
+              "line": 115,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:126",
+          "name": "src/features/chat/components/MessageList.module.css:127",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -64807,14 +64807,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 126,
+              "line": 127,
               "expression": "opacity: 1;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:132",
+          "name": "src/features/chat/components/MessageList.module.css:133",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -64824,7 +64824,7 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 132,
+              "line": 133,
               "expression": "opacity: 1;"
             }
           ],
@@ -68316,7 +68316,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:64",
+          "name": "src/shared/ui/field/Field.module.css:74",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -68326,14 +68326,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 64,
+              "line": 74,
               "expression": "opacity: 0.5;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:101",
+          "name": "src/shared/ui/field/Field.module.css:111",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -68343,14 +68343,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 101,
+              "line": 111,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:106",
+          "name": "src/shared/ui/field/Field.module.css:116",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -68360,14 +68360,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 106,
+              "line": 116,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:115",
+          "name": "src/shared/ui/field/Field.module.css:125",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -68377,7 +68377,7 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 115,
+              "line": 125,
               "expression": "color: var(--danger);"
             }
           ],
@@ -78185,7 +78185,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:28",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:35",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -78195,14 +78195,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 28,
+              "line": 35,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:39",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:46",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -78212,14 +78212,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 39,
+              "line": 46,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:45",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:52",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -78229,7 +78229,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 45,
+              "line": 52,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -78287,7 +78287,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/BasicsFields.tsx:42",
+          "name": "src/features/agents/components/editor/BasicsFields.tsx:43",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -78297,7 +78297,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/BasicsFields.tsx",
-              "line": 42,
+              "line": 43,
               "expression": "color={draft.color}"
             }
           ],
@@ -80803,7 +80803,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageItem.tsx:66",
+          "name": "src/features/chat/components/MessageItem.tsx:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -80813,14 +80813,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageItem.tsx",
-              "line": 66,
+              "line": 67,
               "expression": "color={author.color}"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:27",
+          "name": "src/features/chat/components/MessageList.module.css:28",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -80830,14 +80830,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 27,
+              "line": 28,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:43",
+          "name": "src/features/chat/components/MessageList.module.css:44",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -80847,14 +80847,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 43,
+              "line": 44,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:52",
+          "name": "src/features/chat/components/MessageList.module.css:53",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -80864,14 +80864,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 52,
+              "line": 53,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:72",
+          "name": "src/features/chat/components/MessageList.module.css:73",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -80881,14 +80881,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 72,
+              "line": 73,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:78",
+          "name": "src/features/chat/components/MessageList.module.css:79",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -80898,14 +80898,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 78,
+              "line": 79,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:88",
+          "name": "src/features/chat/components/MessageList.module.css:89",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -80915,14 +80915,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 88,
+              "line": 89,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:94",
+          "name": "src/features/chat/components/MessageList.module.css:95",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -80932,14 +80932,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 94,
+              "line": 95,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:114",
+          "name": "src/features/chat/components/MessageList.module.css:115",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -80949,14 +80949,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 114,
+              "line": 115,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:126",
+          "name": "src/features/chat/components/MessageList.module.css:127",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -80966,14 +80966,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 126,
+              "line": 127,
               "expression": "opacity: 1;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:132",
+          "name": "src/features/chat/components/MessageList.module.css:133",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -80983,7 +80983,7 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 132,
+              "line": 133,
               "expression": "opacity: 1;"
             }
           ],
@@ -84475,7 +84475,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:64",
+          "name": "src/shared/ui/field/Field.module.css:74",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -84485,14 +84485,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 64,
+              "line": 74,
               "expression": "opacity: 0.5;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:101",
+          "name": "src/shared/ui/field/Field.module.css:111",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -84502,14 +84502,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 101,
+              "line": 111,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:106",
+          "name": "src/shared/ui/field/Field.module.css:116",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -84519,14 +84519,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 106,
+              "line": 116,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:115",
+          "name": "src/shared/ui/field/Field.module.css:125",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -84536,7 +84536,7 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 115,
+              "line": 125,
               "expression": "color: var(--danger);"
             }
           ],
@@ -92944,7 +92944,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:28",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:35",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92954,14 +92954,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 28,
+              "line": 35,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:39",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:46",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92971,14 +92971,14 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 39,
+              "line": 46,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/AgentPreview.module.css:45",
+          "name": "src/features/agents/components/editor/AgentPreview.module.css:52",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92988,7 +92988,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/AgentPreview.module.css",
-              "line": 45,
+              "line": 52,
               "expression": "color: var(--text-muted);"
             }
           ],
@@ -93046,7 +93046,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/editor/BasicsFields.tsx:42",
+          "name": "src/features/agents/components/editor/BasicsFields.tsx:43",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -93056,7 +93056,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/editor/BasicsFields.tsx",
-              "line": 42,
+              "line": 43,
               "expression": "color={draft.color}"
             }
           ],
@@ -95562,7 +95562,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageItem.tsx:66",
+          "name": "src/features/chat/components/MessageItem.tsx:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -95572,14 +95572,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageItem.tsx",
-              "line": 66,
+              "line": 67,
               "expression": "color={author.color}"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:27",
+          "name": "src/features/chat/components/MessageList.module.css:28",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -95589,14 +95589,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 27,
+              "line": 28,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:43",
+          "name": "src/features/chat/components/MessageList.module.css:44",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -95606,14 +95606,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 43,
+              "line": 44,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:52",
+          "name": "src/features/chat/components/MessageList.module.css:53",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -95623,14 +95623,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 52,
+              "line": 53,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:72",
+          "name": "src/features/chat/components/MessageList.module.css:73",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -95640,14 +95640,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 72,
+              "line": 73,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:78",
+          "name": "src/features/chat/components/MessageList.module.css:79",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -95657,14 +95657,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 78,
+              "line": 79,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:88",
+          "name": "src/features/chat/components/MessageList.module.css:89",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -95674,14 +95674,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 88,
+              "line": 89,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:94",
+          "name": "src/features/chat/components/MessageList.module.css:95",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -95691,14 +95691,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 94,
+              "line": 95,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:114",
+          "name": "src/features/chat/components/MessageList.module.css:115",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -95708,14 +95708,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 114,
+              "line": 115,
               "expression": "color: var(--text-primary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:126",
+          "name": "src/features/chat/components/MessageList.module.css:127",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -95725,14 +95725,14 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 126,
+              "line": 127,
               "expression": "opacity: 1;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/chat/components/MessageList.module.css:132",
+          "name": "src/features/chat/components/MessageList.module.css:133",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -95742,7 +95742,7 @@
           "sources": [
             {
               "file": "src/features/chat/components/MessageList.module.css",
-              "line": 132,
+              "line": 133,
               "expression": "opacity: 1;"
             }
           ],
@@ -99234,7 +99234,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:64",
+          "name": "src/shared/ui/field/Field.module.css:74",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -99244,14 +99244,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 64,
+              "line": 74,
               "expression": "opacity: 0.5;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:101",
+          "name": "src/shared/ui/field/Field.module.css:111",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -99261,14 +99261,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 101,
+              "line": 111,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:106",
+          "name": "src/shared/ui/field/Field.module.css:116",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -99278,14 +99278,14 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 106,
+              "line": 116,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/ui/field/Field.module.css:115",
+          "name": "src/shared/ui/field/Field.module.css:125",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -99295,7 +99295,7 @@
           "sources": [
             {
               "file": "src/shared/ui/field/Field.module.css",
-              "line": 115,
+              "line": 125,
               "expression": "color: var(--danger);"
             }
           ],
