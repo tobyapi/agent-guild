@@ -21,14 +21,17 @@ pub fn format_reply(raw: &str, agent_name: &str) -> Option<String> {
 
 /// 名前と外側の空白を除いた全体が反応のときだけ受理する。混在・不正な反応は全文を破棄する。
 pub fn parse_reply<'a>(raw: &'a str, agent_name: &str) -> Reply<'a> {
-    let body = strip_name_prefix(raw.trim(), agent_name).trim();
+    let raw = raw.trim();
+    let body = strip_name_prefix(raw, agent_name).trim();
     if body.is_empty() || body == PASS_TOKEN {
         return Reply::Pass;
     }
-    if let Some(rest) = body.strip_prefix("[PASS:react=") {
+    // 名前が「[PASS」の場合にも、反応の先頭を名前として切り落とさない。
+    const PREFIX: &str = "[PASS:react=";
+    if let Some(rest) = raw.strip_prefix(PREFIX).or_else(|| body.strip_prefix(PREFIX)) {
         return rest.strip_suffix(']').and_then(reaction).unwrap_or(Reply::Pass);
     }
-    if has_reaction_marker(body) {
+    if has_reaction_marker(raw) {
         return Reply::Pass;
     }
     if !body.contains(PASS_TOKEN) {

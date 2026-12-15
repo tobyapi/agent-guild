@@ -158,3 +158,13 @@ fn existing_none_path_can_still_return_to_a_caller_without_relaying_the_reaction
     assert_eq!(back.notes, ["ハル は回答しませんでした"]);
     assert_eq!(route_no_answer(back, &agents[1], NoAnswer::Passed, Language::Ja, &ctx), Routing::default());
 }
+
+#[test]
+fn a_name_matching_the_marker_cannot_expose_its_tail() {
+    // '[' や ':' は名前として使用可能。名前を先に除くと react=👍] が本文になる。
+    let raw = "[PASS:react=👍]";
+    assert_eq!(parse_reply(raw, "[PASS"), Reply::Reaction { emoji: "👍", note: None });
+    assert_eq!(format_reply(raw, "[PASS"), None);
+    assert_eq!(format_reply("PASS:react=👍", "PASS"), None);
+    assert_eq!(format_reply("[PASS:react=👍]:@ソラ", raw), None);
+}
