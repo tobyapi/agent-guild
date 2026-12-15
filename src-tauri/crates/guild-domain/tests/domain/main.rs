@@ -13,6 +13,7 @@ mod global_instructions;
 mod guild;
 mod job_merge;
 mod mentions;
+mod pass_react;
 mod permission_policy;
 mod prompt_choices;
 mod prompt_conversation;
