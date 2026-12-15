@@ -3,20 +3,88 @@
 /// 「返答しない」ことを表す出力
 pub const PASS_TOKEN: &str = "[PASS]";
 
-/// 投稿する本文を返す。前後の空白を除き、先頭の「{名前}:」「{名前}：」を除いて、
-/// 残りが空か `[PASS]` だけなら None（投稿しない）。文中の `[PASS]` は取り除いて残りを投稿する。
+/// 投稿できるのは Post だけ。Reaction は発言に付けるメタデータで、本文として再解析しない。
+#[derive(Debug, PartialEq, Eq)]
+pub enum Reply<'a> {
+    Post(String),
+    Pass,
+    Reaction { emoji: &'a str, note: Option<&'a str> },
+}
+
+/// 既存の投稿用窓口。相談の返却も止めたい呼び出し元は parse_reply で Reaction を区別する。
 pub fn format_reply(raw: &str, agent_name: &str) -> Option<String> {
+    match parse_reply(raw, agent_name) {
+        Reply::Post(body) => Some(body),
+        Reply::Pass | Reply::Reaction { .. } => None,
+    }
+}
+
+/// 名前と外側の空白を除いた全体が反応のときだけ受理する。混在・不正な反応は全文を破棄する。
+pub fn parse_reply<'a>(raw: &'a str, agent_name: &str) -> Reply<'a> {
     let body = strip_name_prefix(raw.trim(), agent_name).trim();
     if body.is_empty() || body == PASS_TOKEN {
-        return None;
+        return Reply::Pass;
     }
-    let body = body.replace(PASS_TOKEN, "");
-    let body = body.trim();
-    if body.is_empty() {
-        None
+    if let Some(rest) = body.strip_prefix("[PASS:react=") {
+        return rest.strip_suffix(']').and_then(reaction).unwrap_or(Reply::Pass);
+    }
+    if has_reaction_marker(body) {
+        return Reply::Pass;
+    }
+    if !body.contains(PASS_TOKEN) {
+        return Reply::Post(body.to_owned());
+    }
+    // 文中の従来の PASS は除く。除去で制御記号がつながっても投稿・実行しない。
+    let cleaned = body.replace(PASS_TOKEN, "");
+    let text = cleaned.trim();
+    if text.is_empty() || has_reaction_marker(text) {
+        Reply::Pass
     } else {
-        Some(body.to_owned())
+        Reply::Post(text.to_owned())
     }
+}
+
+const NOTE_LIMIT: usize = 24;
+
+// 試作の相槌は許可リスト方式。複数の記号や、単独の漢字などを通さない。
+const REACTIONS: &[&str] =
+    &["👍", "👀", "✨", "✅", "🙏", "👏", "🎉", "❤️", "😊", "🙂", "🤔", "🙌", "💡", "👍🏻", "👍🏼", "👍🏽", "👍🏾", "👍🏿"];
+
+fn reaction(value: &str) -> Option<Reply<'_>> {
+    let (emoji, note) = match value.split_once(" note=\"") {
+        None => (value, None),
+        Some((emoji, quoted)) => {
+            let note = quoted.strip_suffix('"')?;
+            if note.trim().is_empty()
+                || note.chars().count() > NOTE_LIMIT
+                || note.contains(['"', '[', ']', '\\', '\u{2028}', '\u{2029}'])
+                || note.chars().any(char::is_control)
+            {
+                return None;
+            }
+            (emoji, Some(note))
+        }
+    };
+    REACTIONS.contains(&emoji).then_some(Reply::Reaction { emoji, note })
+}
+
+/// 受理条件より広く検出する。括弧の欠落や大文字小文字・空白の揺れも本文に漏らさない。
+fn has_reaction_marker(text: &str) -> bool {
+    if !text.contains(['P', 'p']) {
+        return false;
+    }
+    let lower = text.to_ascii_lowercase();
+    lower.match_indices("pass").any(|(at, token)| {
+        let bracketed = lower[..at].trim_end().ends_with(['[', '［']);
+        let tail = lower[at + token.len()..].trim_start();
+        match tail.strip_prefix([':', '：']) {
+            Some(rest) => {
+                bracketed
+                    || rest.trim_start().strip_prefix("react").is_some_and(|s| s.trim_start().starts_with(['=', '＝']))
+            }
+            None => bracketed && tail.starts_with("react"),
+        }
+    })
 }
 
 fn strip_name_prefix<'a>(text: &'a str, agent_name: &str) -> &'a str {
