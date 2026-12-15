@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Message, MessageKind } from '@/shared/types/domain';
-import { buildTimeline, GROUP_WINDOW_MS } from './timeline';
+import { buildTimeline, createTimelineRows, GROUP_WINDOW_MS } from './timeline';
 
 const base = new Date(2026, 10, 8, 10, 0).getTime();
 let counter = 0;
@@ -88,5 +88,72 @@ describe('buildTimeline', () => {
 
   it('空の一覧は空', () => {
     expect(buildTimeline([])).toEqual([]);
+  });
+});
+
+describe('createTimelineRows', () => {
+  it('追加前の行を保ち、直前が連投の途中・日替わり・システム・割り振りでも全件と同じ並びにする', () => {
+    const day = 24 * 60 * 60 * 1000;
+    const result = message('a', day + 1000);
+    const breaks = (item: Message) => item.id === result.id;
+    const select = createTimelineRows(breaks);
+    const log = [
+      message('a', 0),
+      message('a', 1000),
+      message('a', 2000),
+      message('a', day),
+      result,
+      message('a', day + 2000),
+      message('system', day + 3000, 'system'),
+      message('a', day + 4000),
+      message('a', day + 5000, 'progress'),
+      message('a', day + 6000, 'progress'),
+    ];
+    let before = select([]);
+    for (let count = 1; count <= log.length; count++) {
+      const messages = log.slice(0, count);
+      const rows = select(messages);
+      expect(rows).toEqual(createTimelineRows(breaks)(messages));
+      before.forEach((row, i) => expect(rows[i]).toBe(row));
+      before = rows;
+    }
+    expect(before.map((row) => row.type)).toEqual([
+      'day',
+      'head',
+      'tail',
+      'tail',
+      'day',
+      'head',
+      'head',
+      'tail',
+      'system',
+      'head',
+      'head',
+      'tail',
+    ]);
+  });
+
+  it('一括追記・過去の追加・同じ ID の差し替え・途中挿入・短縮を区別する', () => {
+    const [earlier, a, b, c, d] = [
+      message('b', 0),
+      message('a', 1),
+      message('a', 2),
+      message('a', 3),
+      message('a', 4),
+    ] as const;
+    const breaks = () => false;
+    const select = createTimelineRows(breaks);
+    for (const log of [
+      [a],
+      [a, c, d],
+      [earlier, a, c, d],
+      [earlier, a, b, c, d],
+      [a, b, c],
+      [a, { ...b, authorId: 'b' }, c, d],
+      [],
+      [b],
+    ]) {
+      expect(select(log)).toEqual(createTimelineRows(breaks)(log));
+    }
   });
 });

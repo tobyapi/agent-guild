@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useProfile } from '@/features/profile';
 import { Icon } from '@/shared/ui';
-import type { Channel, Message } from '@/shared/types/domain';
+import type { Channel } from '@/shared/types/domain';
 import { useAuthorResolver, useKnownNames } from '../hooks/useAuthorResolver';
 import { useChannelDelegations } from '../hooks/useChannelDelegations';
 import { useChannelLog } from '../hooks/useChannelLog';
@@ -12,7 +12,7 @@ import { useToday } from '../hooks/useToday';
 import { useQueuedJump } from '../jump';
 import { useChoiceViews } from '../hooks/useChoiceViews';
 import { createMentionResolver } from '../model/messages';
-import { buildTimeline, type TimelineItem } from '../model/timeline';
+import { createTimelineRows, type TimelineRow as Row } from '../model/timeline';
 import { MessageItem } from './MessageItem';
 import { DaySeparator, LogStart, SystemNotice } from './TimelineParts';
 import { t } from '../i18n';
@@ -30,18 +30,6 @@ function useMentionsMe(memberIds: readonly string[], resolveAuthor: ReturnType<t
   }, [memberIds, resolveAuthor]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- 参加者の変更時にも判定を作り直す
   return useMemo(() => createMentionResolver(me.name), [me.name, members]);
-}
-
-type Row = Exclude<TimelineItem, { type: 'group' }> | { type: 'head' | 'tail'; key: string; message: Message };
-
-// まとまりを判定してから1行ずつにする。表示範囲の先頭でも、続きの発言に見出しを付けない。
-function toRows(items: TimelineItem[]) {
-  const rows: Row[] = [];
-  for (const item of items) {
-    if (item.type !== 'group') rows.push(item);
-    else item.messages.forEach((message, i) => rows.push({ type: i ? 'tail' : 'head', key: message.id, message }));
-  }
-  return rows;
 }
 
 function visibleRows(rows: Row[], { start, end } = { start: 0, end: rows.length }, pins: (string | undefined)[]) {
@@ -70,10 +58,11 @@ function ChannelList({ channel, backdrop }: { channel: Channel; backdrop?: React
   const [seen] = useState(() => new Set<string>());
   const [focus, setFocus] = useState<string>();
   const delegations = useChannelDelegations(channel.id);
-  const rows = useMemo(
-    () => toRows(buildTimeline(log.messages, (message) => delegations.links.has(message.id))),
-    [log.messages, delegations.links],
+  const selectRows = useMemo(
+    () => createTimelineRows((message) => delegations.links.has(message.id)),
+    [delegations.links],
   );
+  const rows = useMemo(() => selectRows(log.messages), [selectRows, log.messages]);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const scroll = useMessageScroll({

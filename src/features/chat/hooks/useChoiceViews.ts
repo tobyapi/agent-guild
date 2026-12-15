@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { Channel, Message } from '@/shared/types/domain';
 import { pickedAnswer, readQueuedQuestion, useChoiceQueueStore } from '../choiceQueueStore';
 import type { AuthorView } from '../model/authors';
-import { choiceGate, findActiveProposal, findAnswers, type ChoiceGate } from '../model/choiceRead';
+import { choiceGate, findActiveProposal, createAnswerSelector, type ChoiceGate } from '../model/choiceRead';
 
 export function useChoiceViews(
   messages: readonly Message[],
@@ -11,10 +11,11 @@ export function useChoiceViews(
 ) {
   const active = useMemo(() => findActiveProposal(messages), [messages]);
   const queue = useChoiceQueueStore();
-  const legacy = useMemo(
-    () => findAnswers(messages, (id) => resolveAuthor(id).name, queue.legacyBeforeMs),
-    [messages, resolveAuthor, queue.legacyBeforeMs],
+  const selectAnswers = useMemo(
+    () => createAnswerSelector((id) => resolveAuthor(id).name, queue.legacyBeforeMs),
+    [resolveAuthor, queue.legacyBeforeMs],
   );
+  const legacy = useMemo(() => selectAnswers(messages), [messages, selectAnswers]);
   return (
     message: Message,
     author: AuthorView,

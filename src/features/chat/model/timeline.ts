@@ -3,6 +3,7 @@
 // 自発投稿とエラー発言は札を見せるため、必ず新しいまとまりを始める。途中経過のあとの返答（chat）も新しいまとまりにする。
 import { isSameDay } from '@/shared/lib/time';
 import type { Message, MessageKind } from '@/shared/types/domain';
+import { isAppend } from './messages';
 
 /** 同じ人の連続投稿をひとまとめにする間隔 */
 export const GROUP_WINDOW_MS = 5 * 60 * 1000;
@@ -52,4 +53,34 @@ export function buildTimeline(
     previous = message;
   }
   return items;
+}
+
+export type TimelineRow =
+  Exclude<TimelineItem, { type: 'group' }> | { type: 'head' | 'tail'; key: string; message: Message };
+
+// まとまりを判定してから1行ずつにする。表示範囲の先頭でも、続きの発言に見出しを付けない。
+function toRows(items: TimelineItem[]) {
+  const rows: TimelineRow[] = [];
+  for (const item of items) {
+    if (item.type !== 'group') rows.push(item);
+    else item.messages.forEach((message, i) => rows.push({ type: i ? 'tail' : 'head', key: message.id, message }));
+  }
+  return rows;
+}
+
+/** 末尾への追加なら、直前の1件から日付・連投の境界を判定する。割り振りの変更時は作り直す。 */
+export function createTimelineRows(breaksGroup: (message: Message) => boolean) {
+  let previous: { messages: readonly Message[]; rows: TimelineRow[] } | undefined;
+  return (messages: readonly Message[]) => {
+    let rows: TimelineRow[];
+    if (previous && isAppend(previous.messages, messages)) {
+      const tail = messages.slice(previous.messages.length - 1);
+      // 先頭の日付と直前の発言は既存の行を使う（直前の発言が連投の続きでも見出しに戻さない）。
+      rows = previous.rows.concat(toRows(buildTimeline(tail, breaksGroup)).slice(2));
+    } else {
+      rows = toRows(buildTimeline(messages, breaksGroup));
+    }
+    previous = { messages, rows };
+    return rows;
+  };
 }

@@ -34,3 +34,8 @@ export function createMentionResolver(myName: string): (message: Message) => boo
     return result;
   };
 }
+
+/** 既存の全件が同じ参照・順序のまま増えた場合だけ。途中への挿入や同じ ID の差し替えは除く。 */
+export function isAppend(previous: readonly Message[], messages: readonly Message[]): boolean {
+  return previous.length > 0 && previous.length < messages.length && previous.every((item, i) => item === messages[i]);
+}

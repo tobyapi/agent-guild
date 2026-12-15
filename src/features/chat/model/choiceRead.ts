@@ -4,6 +4,7 @@ import { HUMAN_ID } from '@/shared/types/domain';
 import type { Channel, Message } from '@/shared/types/domain';
 import { findA2uiBlock, removeA2uiBlock } from '@/shared/lib/a2uiBlock';
 import { removeTasksBlock } from '@/shared/lib/tasksBlock';
+import { isAppend } from './messages';
 import type { AuthorView } from './authors';
 import { A2UI_MAX_LENGTH, CHOICE_MAX, CHOICE_MIN, readChoiceSurface, readJson } from './a2uiChoices';
 
@@ -156,4 +157,17 @@ export function choiceGate(
   if (!channel.memberIds.includes(message.authorId)) return 'outside';
   if (message.seq <= (channel.historyAfterSeq ?? 0)) return 'archived';
   return message.id === active ? 'open' : 'closed';
+}
+
+/** 旧形式の回答は人間の発言で確定する。AI の新着だけなら、以前の回答を探し直す必要はない。 */
+export function createAnswerSelector(nameOf: (authorId: string) => string, legacyBeforeMs: number) {
+  let previous: readonly Message[] = [];
+  let answers = new Map<string, number | null>();
+  return (messages: readonly Message[]) => {
+    if (!isAppend(previous, messages) || messages.slice(previous.length).some((item) => item.authorId === HUMAN_ID)) {
+      answers = findAnswers(messages, nameOf, legacyBeforeMs);
+    }
+    previous = messages;
+    return answers;
+  };
 }

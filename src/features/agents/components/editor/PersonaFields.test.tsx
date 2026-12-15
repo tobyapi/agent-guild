@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyLanguage } from '@/shared/i18n';
 import { newDraft } from '../../model/draft';
-import { personalities } from '../../model/personas/personalities';
+import * as catalog from '../../model/personas/personalities';
 import { tones } from '../../model/personas/tones';
 import { PersonaFields } from './PersonaFields';
 
@@ -28,9 +28,30 @@ const panel = () => within(screen.getByRole('tabpanel'));
 const personality = () => panel().getByRole<HTMLTextAreaElement>('textbox', { name: /^性格/ });
 
 beforeEach(() => applyLanguage('ja'));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('性格・口調・文体の設定', () => {
+  it('名前の打鍵では候補を作り直さず、選択中のタブ・検索・言語の変更を反映する', () => {
+    const draft = newDraft(undefined, [], 0);
+    const update = vi.fn();
+    const list = vi.spyOn(catalog, 'personalities');
+    const view = render(<PersonaFields draft={draft} update={update} />);
+    fireEvent.click(tab('口調'));
+    const search = panel().getByRole<HTMLInputElement>('searchbox');
+    fireEvent.change(search, { target: { value: 'ついでに直して' } });
+    list.mockClear();
+    view.rerender(<PersonaFields draft={{ ...draft, name: 'Luna' }} update={update} />);
+    expect(list).not.toHaveBeenCalled();
+    expect(panel().getByRole('searchbox')).toBe(search);
+    expect(search.value).toBe('ついでに直して');
+    act(() => applyLanguage('en'));
+    expect(screen.queryByRole('tab', { name: '口調' })).toBeNull();
+    expect(panel().getByRole('searchbox')).toBe(search);
+  });
+
   it('保存されていた3軸の設定を示し、矢印キーで切り替えられる', () => {
     render(<Editor />);
     const personalityTab = tab('性格');
@@ -54,7 +75,7 @@ describe('性格・口調・文体の設定', () => {
 
   it('候補を見るだけでは変更せず、置き換えと追記はそれぞれ元に戻せる', () => {
     render(<Editor />);
-    const preset = personalities().find(({ id }) => id === 'careful')!;
+    const preset = catalog.personalities().find(({ id }) => id === 'careful')!;
     const card = panel().getByText(preset.label, { selector: 'summary > span' }).closest('details')!;
     fireEvent.click(card.querySelector('summary')!);
     expect(card.open).toBe(true);

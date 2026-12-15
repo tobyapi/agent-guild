@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { memo, useId, useState } from 'react';
+import { useLanguage } from '@/shared/i18n';
 import { TextAreaField, TextField } from '@/shared/ui';
 import type { AgentDraft, DraftUpdate } from '../../model/draft';
 import { tEditor } from '../../i18n/editor';
@@ -42,25 +43,31 @@ export function PersonaFields({ draft, update }: PersonaFieldsProps) {
         placeholder={tEditor('expertisePlaceholder')}
         rows={2}
       />
-      <PersonaPreferences draft={draft} update={update} />
+      <PersonaPreferences personality={draft.personality} tone={draft.tone} voice={draft.voice} update={update} />
     </EditorSection>
   );
 }
 
-function PersonaPreferences({ draft, update }: PersonaFieldsProps) {
+function voiceSummary(voice: AgentDraft['voice']) {
+  const [firstVoice, ...otherVoices] = selectedVoiceTitles(voice);
+  return otherVoices.length && firstVoice
+    ? tVoice('selectedMore', { first: firstVoice, count: otherVoices.length })
+    : (firstVoice ?? tEditor('personaUnset'));
+}
+
+type PreferencesProps = Pick<AgentDraft, 'personality' | 'tone' | 'voice'> & { update: DraftUpdate };
+
+// 別の欄を編集しても、開いた候補や検索を保ったまま一覧の再描画を省く。
+const PersonaPreferences = memo(function PersonaPreferences({ update, ...draft }: PreferencesProps) {
+  useLanguage();
   const id = useId();
   const [active, setActive] = useState(0);
   const personalityPresets = personalities();
   const tonePresets = tones();
-  const [firstVoice, ...otherVoices] = selectedVoiceTitles(draft.voice);
-  const voiceSummary =
-    otherVoices.length && firstVoice
-      ? tVoice('selectedMore', { first: firstVoice, count: otherVoices.length })
-      : (firstVoice ?? tEditor('personaUnset'));
   const tabs = [
     [tEditor('personalityLabel'), presetSummary(personalityPresets, draft.personality)],
     [tEditor('toneLabel'), presetSummary(tonePresets, draft.tone)],
-    [tVoice('label'), voiceSummary],
+    [tVoice('label'), voiceSummary(draft.voice)],
   ];
   const panels = [
     <PersonaPresetField
@@ -126,4 +133,4 @@ function PersonaPreferences({ draft, update }: PersonaFieldsProps) {
       ))}
     </div>
   );
-}
+});
