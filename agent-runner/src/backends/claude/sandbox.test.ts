@@ -45,7 +45,12 @@ describe('claudeSandbox', () => {
 
 describe('環境変数', () => {
   it('Claude の認証の変数と、秘密らしい名前の変数を消す（PATH などは残す）', () => {
-    const names = deniedEnvVars({ PATH: '/bin', GITHUB_TOKEN: 'x', ANTHROPIC_BASE_URL: 'u', AWS_SECRET_ACCESS_KEY: 'y' });
+    const names = deniedEnvVars({
+      PATH: '/bin',
+      GITHUB_TOKEN: 'x',
+      ANTHROPIC_BASE_URL: 'u',
+      AWS_SECRET_ACCESS_KEY: 'y',
+    });
     expect(names).toEqual(
       expect.arrayContaining([
         'ANTHROPIC_API_KEY',

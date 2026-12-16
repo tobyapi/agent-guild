@@ -37,7 +37,11 @@ describe('起動の設定', () => {
 
   it('利用者の環境は継がず、キーはこの子プロセスにだけ渡す', () => {
     const env = agyEnv(agyHome('/state'), 'synthetic-key');
-    expect(env).toMatchObject({ HOME: '/state/agy-home', GEMINI_API_KEY: 'synthetic-key', AGY_CLI_DISABLE_AUTO_UPDATE: 'true' });
+    expect(env).toMatchObject({
+      HOME: '/state/agy-home',
+      GEMINI_API_KEY: 'synthetic-key',
+      AGY_CLI_DISABLE_AUTO_UPDATE: 'true',
+    });
     expect(Object.keys(env).sort()).toEqual(
       ['AGY_CLI_DISABLE_AUTO_UPDATE', 'GEMINI_API_KEY', 'HOME', 'LANG', 'NO_COLOR', 'PATH', 'SHELL', 'TMPDIR'].sort(),
     );
@@ -89,7 +93,13 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 `;
 
 describe('ACP のやりとり（偽のエージェント）', () => {
-  const turn = { workspace: '/w', authMethod: 'gemini-api-key', model: 'gemini-4-neon', prompt: 'hi', secret: 'SYNTH-KEY-123' };
+  const turn = {
+    workspace: '/w',
+    authMethod: 'gemini-api-key',
+    model: 'gemini-4-neon',
+    prompt: 'hi',
+    secret: 'SYNTH-KEY-123',
+  };
   const spec = async (mode: string) => {
     const script = join(root, 'fake-agent.cjs');
     await writeFile(script, FAKE_AGENT);

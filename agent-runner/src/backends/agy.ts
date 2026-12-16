@@ -91,7 +91,8 @@ export const agyAdapter: BackendAdapter = {
   catalog: () => Promise.resolve(catalog()),
   async run(request, context) {
     context.signal.throwIfAborted();
-    if (process.platform === 'win32') throw new BackendError('unsupported_permission', 'agy: macOS と Linux だけ対応しています');
+    if (process.platform === 'win32')
+      throw new BackendError('unsupported_permission', 'agy: macOS と Linux だけ対応しています');
     const executable = findAgy();
     if (executable === null) throw new BackendError('internal', `agy が見つかりません（${AGY_PATH_ENV}）`);
     const model = request.model || DEFAULT_MODEL;

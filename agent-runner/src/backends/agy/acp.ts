@@ -27,7 +27,8 @@ export interface AcpTurn {
 }
 
 /** 道具の呼び出しを見たときの失敗（初版は道具を使わせない） */
-export const TOOL_CALL_BLOCKED = 'agy が道具を使おうとしたため、実行を止めました（この版の agy では道具を使えません）。';
+export const TOOL_CALL_BLOCKED =
+  'agy が道具を使おうとしたため、実行を止めました（この版の agy では道具を使えません）。';
 
 class AcpConnection {
   readonly #child: ChildProcessWithoutNullStreams;
