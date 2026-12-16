@@ -5,6 +5,7 @@ import { promisify } from 'node:util';
 import type { CodexProvider } from '../codex-runtime.ts';
 import { object } from '../api/json.ts';
 import { BackendError, type RunRequest } from '../types.ts';
+import { SECRET_ENV_GLOBS } from '../agent-env.ts';
 import { CODEX_EFFORTS, parseModels } from './models.ts';
 
 export const incompatible = () =>
@@ -32,6 +33,7 @@ export async function macCliAvailable(executable: string): Promise<boolean> {
   }
 }
 
+/** app-server 経路は読み取り専用。内蔵シェル（shell_tool）も使わない（コマンドを許した Mac の Codex は SDK 経路で動く）。 */
 const DISABLED = [
   'shell_tool',
   'unified_exec',
@@ -104,6 +106,8 @@ export function appServerArgs(cwd: string, request: RunRequest, provider: CodexP
   const search = request.backend === 'codex' && request.permissions.webSearch && request.permissions.webFetch;
   const flags = [
     ...DISABLED.map((name) => `features.${name}=false`),
+    // コマンドには秘密らしい環境変数を渡さない（Windows の codexConfig と同じ）
+    `shell_environment_policy.exclude=${JSON.stringify(SECRET_ENV_GLOBS)}`,
     'features.skip_host_skill_discovery=true',
     'cli_auth_credentials_store="file"',
     'history.persistence="none"',

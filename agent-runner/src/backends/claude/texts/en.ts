@@ -30,4 +30,6 @@ export const en: Messages<typeof ja> = {
   imageType: 'Unsupported image format: {type}',
   imageRead: 'Could not read the attached image ({path})',
   ruleWrite: 'To allow writing outside the workspace, also allow writing files',
+  ruleCommand:
+    'Commands can read outside the workspace. To allow commands, also allow reading files and reading outside the workspace',
 };

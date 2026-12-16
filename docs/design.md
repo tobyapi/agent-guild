@@ -22,7 +22,7 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 
 | 設定 | 意味 |
 |---|---|
-| `permissions` | 許す操作（webSearch / webFetch / readFiles / readAnywhere / writeFiles / writeAnywhere / runCommands / skills）。readAnywhere は読み取りだけを作業場所の外（PC 全体）に広げる。writeAnywhere は書き込み（Claude では読み取りも）の範囲を PC 全体に広げる。runCommands もあれば、PATH などの OS の設定もコマンドで変えられる（Codex の writeAnywhere は規則により必ず runCommands を伴い、sandbox も外れる）。実効権限は保存値をバックエンドの capabilities と permissionRules で絞る |
+| `permissions` | 許す操作（webSearch / webFetch / readFiles / readAnywhere / writeFiles / writeAnywhere / runCommands / skills）。readAnywhere は読み取りだけを作業場所の外（PC 全体）に広げる。writeAnywhere は書き込み（Claude では読み取りも）の範囲を PC 全体に広げる。runCommands もあれば、PATH などの OS の設定もコマンドで変えられる（Windows・Linux の Codex の writeAnywhere は規則により必ず runCommands を伴い、sandbox も外れる。macOS の Codex はこの版では writeAnywhere を出さず、workspace-write まで）。実効権限は保存値をバックエンドの capabilities と permissionRules で絞る |
 | `explicitPermissions` | 利用者が操作した権限の項目。役割の初期値と旧版から移行した値には操作の印を付けない |
 | `unmentioned` | メンションのない人間の発言に `lead`（最初に受ける。lead がいれば他は答えない）/ `answer`（答える）/ `fallback`（lead も answer もいないときだけ答える）/ `ignore`（答えない） |
 | `consultable` | 他のエージェントにメンションされたら、チャンネル外からでも自動で参加して答える（相談相手になる） |
@@ -34,13 +34,13 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 
 **役割の表**（Rust の guild-domain が唯一の定義。`Snapshot.templates` で React に届く）は、権限の固定設定と作成時の既定値を持つ。権限を個別に変更する UI は置かない。保存・Snapshot・実行時に必ず先頭タグから権限を求め直すため、既存エージェントも次の実行から固定設定に従う。履歴・人格・モデルは保持する。
 **権限はエージェントごとに保存する。** Snapshot とランナーには保存値を渡す。バックエンドの能力と依存関係から使用可能な操作を求め、許可を追加しない。Ollama の道具は、対応モデルで明示的に有効化したときに使える。
-専門家・マネージャーの readAnywhere は Claude・Codex の読み取りを PC 全体へ広げる。実効権限と OS ごとの制約は [バックエンドの権限](role-permissions.md) を参照。
+readAnywhere は Claude・Codex の読み取りを PC 全体へ広げる。コマンドは作業場所の外も読めるので、コマンドを許す4つの役割はすべて初期値で readAnywhere を持つ（作業者・発案者は 1.0.26 から）。実効権限と OS ごとの制約は [バックエンドの権限](role-permissions.md) を参照。
 作成時は役割の初期設定に対応するバックエンドを優先する。編集時に役割を変えると基本の応答方法（unmentioned・consultable・canDelegate）が切り替わる。保存済みの権限は、そのスイッチを変更するときに更新する。
 
 | テンプレート（表の順） | tags | permissions | unmentioned | consultable | canDelegate | autonomyEnabled | accent |
 |---|---|---|---|---|---|---|---|
-| `worker` 作業者 | 作業者 | webSearch, webFetch, readFiles, writeFiles, writeAnywhere, runCommands, skills | answer | false | false | false | worker |
-| `ideator` 発案者 | 発案者 | webSearch, webFetch, readFiles, writeFiles, runCommands, skills | ignore | true | false | false | ideator |
+| `worker` 作業者 | 作業者 | webSearch, webFetch, readFiles, readAnywhere, writeFiles, writeAnywhere, runCommands, skills | answer | false | false | false | worker |
+| `ideator` 発案者 | 発案者 | webSearch, webFetch, readFiles, readAnywhere, writeFiles, runCommands, skills | ignore | true | false | false | ideator |
 | `expert` 専門家 | 専門家 | readFiles, readAnywhere, writeFiles, runCommands, skills | fallback | true | false | false | expert |
 | `manager` マネージャー | マネージャー | readFiles, readAnywhere, writeFiles, runCommands, skills | lead | false | true | false | manager |
 
@@ -238,21 +238,21 @@ Ollama はローカルの会話モデルを使う。画像は vision 対応モ�
 | 途中の投稿 | `midRunPost: 'tool'`。プロセス内の MCP ツール `mcp__guild__post`（createSdkMcpServer。パスを扱わないので allowedTools で確認なしに許す）。呼ばれたら post を送り「投稿しました」を返す（空なら投稿せずにエラーを返す） | `midRunPost: 'text'`。SDK にプロセス内のツールがないので、agent_message をいったん手元に置き、あとに作業の項目（コマンド・ファイルの変更・Web 検索・MCP・reasoning）が来たら post として送る。最後まで手元に残ったものが最終返答（to-do と警告は作業に数えない。同じ文章を二重に投稿しない） |
 | スキル | `<stateDir>/guild-skills` をローカルプラグインとして渡す | 作業場所の `.agents/skills` に実行のたびに作り直す（Codex はそこしか読まない。エージェント単位の排他で取り合わない） |
 | 読み取りの範囲 | canUseTool でパスを検査し、作業場所と readableDirs だけを許す（リンクをたどった実体もその中にあること。readAnywhere または writeAnywhere ならどこでも。readAnywhere は秘密の場所を除く: secret-read-exclusion.md） | sandbox はどこでも読める（readableDirs は渡さない。additionalDirectories は書き込み可能な場所になってしまうため） |
-| MEMORY.md | Windows・Linux は作業場所の MEMORY.md に読み書きの例外を設ける。外へのリンクは拒否する。macOS は通常のファイル権限に従う | Windows・Linux は起動時の権限条件と sandbox に従う。macOS の通常会話では読み取り権限が必要で、書き込みはできない |
-| 書き込み | canUseTool で作業場所だけを許す。既存の祖先まで realpath で解決し、外向きのシンボリックリンクと壊れたリンクは拒否する（writeAnywhere ならどこでも） | Windows・Linux は通常 workspace-write（%TEMP% への書き込みは除外）。書き込み・外部書き込み・コマンド・Web 閲覧をすべて許可した場合は danger-full-access。macOS の通常会話は読み取り専用 |
+| MEMORY.md | Windows・Linux は作業場所の MEMORY.md に読み書きの例外を設ける。外へのリンクは拒否する。macOS は通常のファイル権限に従う | Windows・Linux と、コマンドを許した macOS の Codex（SDK 経路）は、起動時の権限条件と sandbox に従う。macOS のそれ以外の会話（Muse を含む）では読み取り権限が必要で、書き込みはできない |
+| 書き込み | canUseTool で作業場所だけを許す。既存の祖先まで realpath で解決し、外向きのシンボリックリンクと壊れたリンクは拒否する（writeAnywhere ならどこでも） | Windows・Linux は通常 workspace-write（%TEMP% への書き込みは除外）。書き込み・外部書き込み・コマンド・Web 閲覧をすべて許可した場合は danger-full-access。macOS では、コマンドか書き込みを許した Codex が SDK 経路で動くが、workspace-write までで danger-full-access は出さない。それ以外（Muse を含む）は app-server 経路の読み取り専用 |
 | パスの形（`backends/tool-paths.ts`。権限や場所より先に見る） | ファイル道具の判定（この行と上の3行）は canUseTool に加えて PreToolUse のフックでも行う（Claude Code が確認なしで通す作業場所の中の呼び出しは canUseTool に来ないため。フックは拒否だけを返す）。道具が実際に使う項目（Read・Write・Edit は file_path、NotebookEdit は notebook_path、Glob・Grep・LS は path）だけで判定し、ほかのパスの項目つきの呼び出しは拒否する。Windows の `\\` で始まるパス（ネットワーク・デバイス。開くだけで外へ認証つきで接続する）と「:」を含むパス（代替データストリーム）は、どの役割でも拒否する（作業場所そのものがネットワーク上にあるときの、その中は除く）。writeAnywhere がなければ、Glob の pattern の絶対パス・ドライブ名つき・`..`・展開で外を指せる波括弧も拒否する | – |
 | ネットワーク | WebSearch / WebFetch のツールの有無 | Web 検索は SDK の webSearchMode。Web 閲覧の専用ツールがないので、webFetch のときだけ sandbox のネットワークを開ける（コマンドでページを取得する）。sandbox を外すとネットワークも止められない |
 | 秘密らしい環境変数（`backends/agent-env.ts`。名前に TOKEN・SECRET・PASSWORD・PASSWD・PASSPHRASE・CREDENTIAL を含むか、区切りで分けた語に KEY・KEYS・APIKEY・AUTH・PASS・PAT・CREDS・COOKIE(S) があるもの） | Claude Code に渡す env から除く。Claude Code 自身の `ANTHROPIC_*`・`CLAUDE_*` と、クラウド事業者経由（`CLAUDE_CODE_USE_BEDROCK` など）ならその事業者の変数は残すが、この env を継ぐ内蔵 Bash は渡さない。Windows では `NoDefaultCurrentDirectoryInExePath=1` を足す（作業場所に置かれた同じ名前のプログラムを、cmd.exe などが PATH より先に見つけて動かさないように） | Codex 自身の認証に要るのでプロセスには渡し、コマンドの環境から `shell_environment_policy.exclude` で除く（Codex の既定の除外には頼らない。既定では *TOKEN* なども渡っていた） |
-| コマンド実行 | 提供しない。内蔵 Bash も渡さない | Windows・Linux の SDK 経路ではシェルを止められない。Mac の通常会話では提供しない |
-| 守れない組み合わせ（unsupported_permission） | 「外にも書く」なのに書き込みがない | readFiles=false、skills=false、「書き込みあり・コマンドなし」（＝**Codex の作業者は runCommands の許可が必要**）。「外にも書く」なのに書き込みか Web閲覧がない |
+| コマンド実行 | 提供しない。内蔵 Bash も渡さない | SDK 経路（Windows・Linux と、コマンドを許した macOS の Codex）ではシェルを止められない。macOS の Muse とコマンドを許していない Codex には提供しない（app-server 経路。内蔵シェルなし） |
+| 守れない組み合わせ（unsupported_permission） | 「外にも書く」なのに書き込みがない | readFiles=false、skills=false、「書き込みあり・コマンドなし」（＝**Codex の作業者は runCommands の許可が必要**）。「外にも書く」なのに書き込みか Web閲覧がない。macOS の Codex は、コマンドに読み取り・書き込み・スキルの許可を求め、欠けていればコマンドと書き込みを外して読み取り専用の経路で動かす（拒否しない） |
 
 - **ランナーの互換性**（プロトコルの版 8）。旧ランナーが個別設定の起動拒否を省かないよう、起動時に版の完全一致を要求する。
 - **使える操作の規則**: run の `permissions` はエージェントごとの保存値で、どのバックエンドにも同じものが届く。そのうち単独では守れない操作を取り除くため、アダプタは `BackendInfo.permissionRules: { when: PermissionKey; requires: PermissionKey[] }[]`（「when の操作は、requires もすべて許されているときだけ使える」）と、その PC で提供できる `capabilities` を申告する。Claude は `{ when: 'writeAnywhere', requires: ['writeFiles'] }` を申告し、コマンドは提供しない。Codex は `{ when: 'writeFiles', requires: ['runCommands'] }` と `{ when: 'writeAnywhere', requires: ['writeFiles', 'webFetch'] }`。ランナーの Dispatcher は、アダプタに渡す前に `capabilities` と規則で権限を絞る（`usablePermissions`。許可は足さない）ので、アダプタは自分が守れる操作だけを受け取る。個別設定でオフにした操作を制限できない場合は、ランナーが開始前に unsupported_permission で拒否する。移行したエージェントの互換条件と個々のバックエンドの制約は role-permissions.md を参照。
   - Rust は同じ規則で実効権限（§2）を求め、プロンプトの「できること」とスキルの準備に使う（保存する権限とランナーへ渡す権限はエージェントの設定値）。ランナーが未起動でバックエンドの情報がないときは絞らない。
   - React は編集画面で同じ判定（`src/shared/lib/permissionPolicy.ts`）を行い、「できること」の区画に、設定した許可と、その AI で使える操作や制限できない操作を出す（保存は止めない）。モックも同じ判定を使う。
-- **止められない操作**: アダプタは `BackendInfo.unrestricted: PermissionKey[]`（役割で許可していなくても、そのバックエンドでは止められない操作）を申告する。Windows・Linux の Codex・Muse は `['readAnywhere', 'writeFiles', 'runCommands']`（シェルで作業し、sandbox は作業場所への書き込みを許す。読み取り先は Windows の標準の隔離では絞れない）、Claude と Ollama は空。Codex・Muse は `requiredPermissions` で `readFiles` と `skills` が必要なことも申告する。React は編集画面で対象項目を示し、ランナーは同じ申告から判定する。
+- **止められない操作**: アダプタは `BackendInfo.unrestricted: PermissionKey[]`（役割で許可していなくても、そのバックエンドでは止められない操作）を申告する。Windows・Linux の Codex・Muse は `['readAnywhere', 'writeFiles', 'runCommands']`（シェルで作業し、sandbox は作業場所への書き込みを許す。読み取り先は Windows の標準の隔離では絞れない）、Claude と Ollama は空。Windows・Linux の Codex・Muse は `requiredPermissions` で `readFiles` と `skills` が必要なことも申告する。macOS の Codex は `['readAnywhere']`（コマンドを許すと外を読めるため。申告はバックエンドで1つなので、コマンドを許していないときも同じ）で、`requiredPermissions` は空。macOS の Muse はどちらも空（読み取り専用）。React は編集画面で対象項目を示し、ランナーは同じ申告から判定する。
 - **操作の確認**（Claude。backendOptions の `operationCheck`、既定でオン。Codex は SDK に操作の前に割り込む仕組みがないのでできない）: パスの判定（canUseTool）を通ったもののうち、外に影響する操作（Web ページを開く・作業フォルダの外への書き込み。そのため WebFetch は allowedTools で先に許さない）を、実行の前に小さいモデル（Haiku。利用者の Claude Code で、ツールなし・1ターン・設定ファイルを読まない）に確かめる（`claude/check.ts`・`claude/judge.ts`）。渡すのは run の `intent`・作業フォルダ・操作の中身だけで、資料の本文は渡さない。返事は ALLOW か「DENY: 理由」で、DENY なら操作を拒否して理由をエージェントに返し（人間には聞かない。別のやり方で進めるか、できなかったことを返答に書くよう伝える）、途中の投稿でチャットに「🛡️ 操作の確認で止めました」と残す。確かめられなかったとき（失敗・30秒の時間切れ・読めない返事）も止める。1回あたり5〜7秒ほどかかる（ほとんどが Claude Code の起動と応答待ち。推論を浅くしても変わらなかった）。
-- **持ち出しの危険**: アダプタは `BackendInfo.leakRisks: PermissionKey[][]`（どれかの組をすべて許すと、PC のどのファイルでも読めて外へも送れる。Web ページなどに紛れた指示で中身を持ち出されうる）を申告する。Claude は `[['readFiles', 'writeAnywhere', 'webFetch'], ['readFiles', 'readAnywhere', 'webFetch']]`（外にも書けるなら読み取りもどこでもでき、Web 閲覧は URL で外へ送れる）、Codex は `[['webFetch']]`（sandbox はどこでも読めて、コマンドは止められず、Web 閲覧で sandbox のネットワークを開けるため）。React は実効権限で判定して編集画面で知らせる（保存は止めない。ui-design.md §6.3）。
+- **持ち出しの危険**: アダプタは `BackendInfo.leakRisks: PermissionKey[][]`（どれかの組をすべて許すと、PC のどのファイルでも読めて外へも送れる。Web ページなどに紛れた指示で中身を持ち出されうる）を申告する。Claude は `[['readFiles', 'writeAnywhere', 'webFetch'], ['readFiles', 'readAnywhere', 'webFetch']]`（外にも書けるなら読み取りもどこでもでき、Web 閲覧は URL で外へ送れる）、Codex は `[['webFetch']]`（sandbox はどこでも読めて、コマンドは止められず、Web 閲覧で sandbox のネットワークを開けるため）。macOS の Codex は `[['readFiles', 'webFetch'], ['readFiles', 'webSearch'], ['runCommands', 'webFetch']]`（コマンドを許したときだけ SDK 経路になるため）。React は実効権限で判定して編集画面で知らせる（保存は止めない。ui-design.md §6.3）。
 
 ## 6. 実行モデル（Rust の application/conversation）
 

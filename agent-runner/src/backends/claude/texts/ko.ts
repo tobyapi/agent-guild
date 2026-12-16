@@ -31,4 +31,5 @@ export const ko: Messages<typeof ja> = {
   imageType: '지원하지 않는 이미지 형식입니다: {type}',
   imageRead: '첨부 이미지를 읽을 수 없습니다({path})',
   ruleWrite: '작업 공간 밖에 쓰기를 허용하려면 파일 쓰기도 허용하십시오',
+  ruleCommand: '명령은 작업 공간 밖도 읽을 수 있으므로, 명령을 허용하려면 파일 읽기와 작업 공간 밖 읽기도 허용하십시오',
 };

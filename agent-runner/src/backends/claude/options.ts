@@ -10,6 +10,7 @@ import { claudeJudge } from './judge.ts';
 import { fileAccessHook, fileAccessPolicy } from './permissions.ts';
 import { POST_SERVER, POST_TOOL, postServer } from './post.ts';
 import { readSkillTool } from './read-skill.ts';
+import { claudeSandbox, sandboxSettings } from './sandbox.ts';
 import { isolatedToolOptions, toolsFor, READ_SKILL_TOOL } from './tool-policy.ts';
 export { toolsFor } from './tool-policy.ts';
 
@@ -49,9 +50,16 @@ export function claudeOptions(
       ? [{ name: READ_SKILL_TOOL, tool: readSkillTool(request, abortController.signal, onSkillRead) }]
       : [];
   const guildTools = [POST_TOOL, ...guild.map((item) => item.name)];
+  // ファイル道具のパスの判定は、canUseTool が呼ばれない（Claude Code が確認なしで通す）呼び出しにも PreToolUse で適用する
+  const isolated = isolatedToolOptions([...tools, ...guildTools], [fileAccessHook(request)]);
+  // sandbox の中のコマンドから消す変数は、Claude Code に渡す環境（下の env）と同じものから選ぶ
+  const sandbox = claudeSandbox(request, claudeEnv(process.env));
+  const settings = sandboxSettings(permissions, isolated.settings);
   return {
-    // ファイル道具のパスの判定は、canUseTool が呼ばれない（Claude Code が確認なしで通す）呼び出しにも PreToolUse で適用する
-    ...isolatedToolOptions([...tools, ...guildTools], [fileAccessHook(request)]),
+    ...isolated,
+    ...(settings === undefined ? {} : { settings }),
+    // Bash は Claude Code の sandbox の中だけで動かす（sandbox.ts）。Bash を渡さないときは付けない
+    ...(sandbox === undefined ? {} : { sandbox }),
     pathToClaudeCodeExecutable: executable,
     cwd: request.workspace,
     additionalDirectories: permissions.readFiles ? request.readableDirs : [],

@@ -124,7 +124,8 @@ describe('モックのコマンド', () => {
       backendOptions: {},
     });
     const created = await mock.transport.invoke('create_agent', { input: codex });
-    const defaults = { ...allowAll, readAnywhere: false };
+    // 作業者の初期値はすべての許可（1.0.26 から作業フォルダの外の読み取りも含む）
+    const defaults = { ...allowAll };
     expect(created.permissions).toEqual(defaults);
     const permissions = { ...defaults, webSearch: false, runCommands: false };
     const explicitPermissions = ['webSearch', 'runCommands'] as const;

@@ -45,10 +45,11 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
     const claude = snapshot.backends.find((item) => item.id === 'claude') as BackendInfo;
     const codex = snapshot.backends.find((item) => item.id === 'codex') as BackendInfo;
     const usableClaude = supportedPermissions(permissions, claude);
-    expect(usableClaude).toMatchObject({ webSearch: true, webFetch: true, runCommands: false });
+    expect(usableClaude).toMatchObject({ webSearch: true, webFetch: true, readAnywhere: true, runCommands: false });
     expect(permissionRuleProblem(claude, permissions)).toBeNull();
     expect(permissionRuleProblem(claude, usableClaude)).toBeNull();
-    expect(leakRisk(claude, usableClaude)).toBeNull();
+    // 1.0.26 から発案者も外を読めるので、Web 閲覧とそろって Claude でも持ち出せる形として知らせる
+    expect(leakRisk(claude, usableClaude)).toBeTruthy();
     const usableCodex = supportedPermissions(permissions, codex);
     expect(usableCodex).toEqual(permissions);
     expect(permissionRuleProblem(codex, usableCodex)).toBeNull();
@@ -60,9 +61,9 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
     const unusable = unusablePermissions(expert, claude, '', {});
     expect(unusable.map((item) => item.key)).toEqual(['runCommands']);
     expect(unusable[0]?.reason).toContain('Claudeには、この操作の道具がありません');
-    expect(unusablePermissions(rolePermissions(templates, ['作業者']), claude, '', {}).map((item) => item.key)).toEqual(
-      ['writeAnywhere', 'runCommands'],
-    );
+    // 作業者は外の読み取りも許すので、外への書き込みの前提（readAnywhere）を満たす。使わないのはコマンドだけ
+    const workerOnClaude = unusablePermissions(rolePermissions(templates, ['作業者']), claude, '', {});
+    expect(workerOnClaude.map((item) => item.key)).toEqual(['runCommands']);
     expect(unusablePermissions(expert, undefined, '', {})).toEqual([]);
     const ollama = snapshot.backends.find((item) => item.id === 'ollama') as BackendInfo;
     const model = ollama.models.find((item) => item.tools)?.id ?? ollama.defaultModel;
@@ -74,14 +75,15 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
   it('役割で許可していないのに止められない操作を、バックエンドの申告から挙げる', () => {
     const codex = snapshot.backends.find((item) => item.id === 'codex') as BackendInfo;
     const claude = snapshot.backends.find((item) => item.id === 'claude') as BackendInfo;
-    expect(unrestrictedPermissions(rolePermissions(templates, ['発案者']), codex)).toEqual(['readAnywhere']);
+    // 作業者・発案者の初期値は外の読み取りも許すので、Codex で制限できない操作は残らない
+    expect(unrestrictedPermissions(rolePermissions(templates, ['発案者']), codex)).toEqual([]);
     expect(unrestrictedPermissions(rolePermissions(templates, []), codex)).toEqual([
       'readAnywhere',
       'writeFiles',
       'runCommands',
     ]);
     expect(unrestrictedPermissions(rolePermissions(templates, ['専門家']), codex)).toEqual([]);
-    expect(unrestrictedPermissions(rolePermissions(templates, ['作業者']), codex)).toEqual(['readAnywhere']);
+    expect(unrestrictedPermissions(rolePermissions(templates, ['作業者']), codex)).toEqual([]);
     expect(unrestrictedPermissions(rolePermissions(templates, ['発案者']), claude)).toEqual([]);
     expect(unrestrictedPermissions(rolePermissions(templates, ['発案者']), undefined)).toEqual([]);
   });

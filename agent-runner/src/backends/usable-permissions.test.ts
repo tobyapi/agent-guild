@@ -10,6 +10,9 @@ import { validatePermissions as validateOllama } from './ollama/policy.ts';
 import { createBuiltinRegistry } from './registry.ts';
 import { pretendMacOS, runRequest } from './run.test-support.ts';
 import { brokenRule, usablePermissions, usableRequest } from './types.ts';
+import { usesMacChat } from './codex-runtime.ts';
+import { macChatUnenforceable, macCodexUnenforceable } from './codex-runtime/macos-chat.ts';
+import { unenforceableReason as codexReason } from './codex-runtime/options.ts';
 
 // Ollama の道具は macOS だけで有効になる（共有の実例も macOS での値）
 pretendMacOS();
@@ -28,7 +31,7 @@ const EVERY_GRANT: Permissions[] = Array.from(
   { length: 2 ** KEYS.length },
   (_, mask) => Object.fromEntries(KEYS.map((key, bit) => [key, Boolean(mask & (1 << bit))])) as Permissions,
 );
-const BACKENDS = ['claude', 'codex', 'grok', 'muse', 'ollama', 'deepseek', 'gemini'];
+const BACKENDS = ['claude', 'codex', 'grok', 'muse', 'ollama', 'deepseek', 'gemini', 'agy'];
 const info = (id: string) => createBuiltinRegistry().find(id)!.info();
 
 describe('役割の権限と、バックエンドで使える操作（Rust・画面と共有の実例）', () => {
@@ -106,6 +109,7 @@ describe('Ollama は、全 OS でコマンドと PC 全体への書き込みを�
     expect(usableOn('darwin')).toEqual({
       ...worker.permissions,
       readFiles: false,
+      readAnywhere: false,
       writeFiles: false,
       writeAnywhere: false,
       runCommands: false,
@@ -115,22 +119,50 @@ describe('Ollama は、全 OS でコマンドと PC 全体への書き込みを�
 });
 
 describe('絞ったあとの権限は、各アダプタが守れる', () => {
-  it('Claude: 全権限の組み合わせでコマンドを除く', () => {
+  it('Claude: Mac ではコマンドを Claude Code の sandbox で囲って使う（読み取りと外の読み取りも許したときだけ。権限を足さない）', () => {
     const backend = info('claude');
+    expect(backend.capabilities.runCommands).toBe(true);
+    expect(backend.permissionRules).toContainEqual({ when: 'runCommands', requires: ['readFiles', 'readAnywhere'] });
     for (const granted of EVERY_GRANT) {
       const usable = usablePermissions(granted, backend);
       expect(claudeReason(usable)).toBeNull();
-      expect(usable.runCommands).toBe(false);
+      // コマンドは作業場所の外も読めるので、外の読み取りまで許した役割にだけ渡す
+      expect(usable.runCommands).toBe(granted.runCommands && granted.readFiles && granted.readAnywhere);
     }
   });
 
-  it.each(['codex', 'muse'])('%s: Mac で読み取りとスキルの権限を適用しコマンドを除く', (id) => {
-    const backend = info(id);
+  it('codex: Mac ではコマンドか書き込みを許したときだけ SDK 経路。そのとき読み取り・書き込み・スキルも使う（案C）', () => {
+    const backend = info('codex');
+    expect(backend.requiredPermissions).toEqual([]);
+    expect(backend.unrestricted).toEqual(['readAnywhere']);
+    expect(backend.leakRisks).toContainEqual(['runCommands', 'webFetch']);
+    for (const granted of EVERY_GRANT) {
+      const usable = usablePermissions(granted, backend);
+      const commands = granted.runCommands && granted.readFiles && granted.writeFiles && granted.skills;
+      expect(usable.runCommands).toBe(commands);
+      expect(usable.writeFiles).toBe(commands);
+      // 作業場所の外への書き込み（danger-full-access）は、この版の Mac では出さない
+      expect(usable.writeAnywhere).toBe(false);
+      expect([usable.readFiles, usable.skills]).toEqual([granted.readFiles, granted.skills]);
+      // コマンドありは SDK 経路の判定、なしは app-server 経路（読み取り専用）の判定で、どちらでも拒否されない
+      const request = { ...runRequest('codex'), permissions: usable };
+      expect(usesMacChat(request, 'darwin')).toBe(!(usable.runCommands || usable.writeFiles));
+      expect(usable.runCommands ? codexReason(usable) : macChatUnenforceable(request)).toBeNull();
+      expect(macCodexUnenforceable(request)).toBeNull();
+    }
+  });
+
+  it('muse: Mac では常に app-server 経路の読み取り専用（書き込み・コマンド・外への書き込みは使わない）', () => {
+    const backend = info('muse');
     expect(backend.requiredPermissions).toEqual([]);
     expect(backend.unrestricted).toEqual([]);
     for (const granted of EVERY_GRANT) {
       const usable = usablePermissions(granted, backend);
-      expect([usable.readFiles, usable.skills, usable.runCommands]).toEqual([granted.readFiles, granted.skills, false]);
+      expect([usable.writeFiles, usable.writeAnywhere, usable.runCommands]).toEqual([false, false, false]);
+      expect([usable.readFiles, usable.skills]).toEqual([granted.readFiles, granted.skills]);
+      const request = { ...runRequest('muse'), permissions: usable };
+      expect(usesMacChat(request, 'darwin')).toBe(true);
+      expect(macChatUnenforceable(request)).toBeNull();
     }
   });
 

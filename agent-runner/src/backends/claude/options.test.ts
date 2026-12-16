@@ -45,15 +45,76 @@ const run = (pluginDir: string | null = null): ClaudeRun => ({
 
 describe('toolsFor', () => {
   pretendPlatform('linux');
-  it('権限ごとに使える組み込みツールを決め、認証環境を継ぐ Bash は渡さない', () => {
+  it('権限ごとに使える組み込みツールを決め、Bash はコマンドと読み取りを許した役割にだけ渡す', () => {
     expect(toolsFor(WORKER)).toEqual(['WebSearch', 'WebFetch', 'Read', 'Glob', 'Grep', 'Write', 'Edit', 'Skill']);
     expect(toolsFor(EXPERT)).toEqual(['WebSearch', 'WebFetch', 'Read', 'Glob', 'Grep', 'Skill', 'Write', 'Edit']);
     expect(
       toolsFor({ ...EXPERT, readFiles: false, readAnywhere: false, skills: false }),
       'MEMORY.md のための読み書き',
     ).toEqual(['WebSearch', 'WebFetch', 'Read', 'Write', 'Edit']);
-    expect(toolsFor({ ...WORKER, writeAnywhere: true, runCommands: true })).not.toContain('Bash');
+    expect(toolsFor({ ...WORKER, runCommands: true })).toContain('Bash');
+    expect(toolsFor({ ...WORKER, writeAnywhere: true, runCommands: true })).toContain('Bash');
+    expect(toolsFor({ ...WORKER, runCommands: true, readFiles: false })).not.toContain('Bash');
+  });
+});
+
+describe('toolsFor（Windows）', () => {
+  pretendPlatform('win32');
+  it('Claude Code の sandbox が動かない Windows では Bash を渡さない', () => {
     expect(toolsFor({ ...WORKER, runCommands: true })).not.toContain('Bash');
+  });
+});
+
+describe('claudeOptions の sandbox', () => {
+  pretendPlatform('linux');
+  const COMMANDS: Permissions = { ...WORKER, runCommands: true };
+
+  it('Bash を渡すときは、囲いが使えなければ止め、囲いの外では動かさない', () => {
+    const options = claudeOptions(request(COMMANDS), run());
+    expect(options.tools).toContain('Bash');
+    expect(options.allowedTools).not.toContain('Bash');
+    expect(options.sandbox).toMatchObject({
+      enabled: true,
+      failIfUnavailable: true,
+      allowUnsandboxedCommands: false,
+      autoAllowBashIfSandboxed: false,
+      excludedCommands: [],
+    });
+  });
+
+  it('Bash を渡さないときは sandbox を付けない', () => {
+    expect(claudeOptions(request(WORKER), run())).not.toHaveProperty('sandbox');
+  });
+
+  it('書き込みは作業場所だけ（readableDirs は書かせない。書き込みオフなら作業場所も）', () => {
+    expect(claudeOptions(request(COMMANDS), run()).sandbox?.filesystem?.denyWrite).toEqual(['/data/a0/work']);
+    expect(claudeOptions(request({ ...COMMANDS, writeFiles: false }), run()).sandbox?.filesystem?.denyWrite).toEqual([
+      '/data/a0/work',
+      '/data/a1/work',
+    ]);
+  });
+
+  it('Claude の設定・認証と秘密の場所は読ませず、秘密らしい環境変数は消す', () => {
+    const sandbox = claudeOptions(request(COMMANDS), run()).sandbox!;
+    expect(sandbox.filesystem?.denyRead?.some((path) => path.endsWith('.claude'))).toBe(true);
+    expect(sandbox.filesystem?.denyRead?.some((path) => path.endsWith('.claude.json'))).toBe(true);
+    expect(sandbox.filesystem?.denyRead?.some((path) => path.endsWith('.ssh'))).toBe(true);
+    const names = sandbox.credentials?.envVars?.map((entry) => (entry as { name: string }).name) ?? [];
+    expect(names).toEqual(expect.arrayContaining(['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN']));
+  });
+
+  it('通信は Web 閲覧の許可に合わせる（オフなら許可リストを空にして必ず拒否）', () => {
+    expect(claudeOptions(request({ ...COMMANDS, webFetch: false }), run()).sandbox?.network).toEqual({
+      allowedDomains: [],
+      strictAllowlist: true,
+    });
+    expect(claudeOptions(request(COMMANDS), run()).sandbox?.network).toEqual({});
+  });
+
+  it('作業場所の外を読ませない役割では、コマンドの読み取りも作業場所に絞る', () => {
+    const settings = claudeOptions(request(COMMANDS), run()).settings;
+    expect(settings).toMatchObject({ permissions: { blockReadsOutsideWorkingDirectories: true } });
+    expect(claudeOptions(request({ ...COMMANDS, readAnywhere: true }), run()).settings).toBeUndefined();
   });
 });
 

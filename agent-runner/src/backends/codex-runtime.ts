@@ -3,7 +3,7 @@ import { errorMessage } from '../log.ts';
 import { codexError, EventReader } from './codex-runtime/events.ts';
 import { codexNotFound, findCodex } from './codex-runtime/executable.ts';
 import { withIsolatedCodexHome } from './codex-runtime/home.ts';
-import { runMacChat } from './codex-runtime/macos-chat.ts';
+import { macChatUnenforceable, macCodexUnenforceable, runMacChat } from './codex-runtime/macos-chat.ts';
 import { codexCatalog } from './codex-runtime/models.ts';
 import { installCodexSkills } from './codex-runtime/skills.ts';
 import { t } from './codex-runtime/texts/index.ts';
@@ -45,6 +45,22 @@ async function authenticatedProvider(provider: CodexProvider): Promise<CodexProv
   }
 }
 
+/**
+ * Mac で app-server 経路（読み取り専用。runMacChat）を使うか（案C）。コマンドか書き込みを許した Codex だけが、
+ * Windows・Linux と同じ SDK 経路（下の runCodex の後半）で動く。Muse と、読み取り専用のリクエストは app-server 経路で動く。
+ */
+export function usesMacChat(request: RunRequest, platform: NodeJS.Platform = process.platform): boolean {
+  const { runCommands, writeFiles } = request.permissions;
+  return platform === 'darwin' && (request.backend !== 'codex' || !(runCommands || writeFiles));
+}
+
+/** 実行前に拒否する理由。app-server 経路は読み取り専用、SDK 経路は Windows・Linux と同じ判定（Mac は外への書き込みも拒否） */
+function unenforceable(request: RunRequest, macChat: boolean): string | null {
+  if (macChat) return macChatUnenforceable(request);
+  const reason = unenforceableReason(request.permissions);
+  return reason ?? (process.platform === 'darwin' ? macCodexUnenforceable(request) : null);
+}
+
 export async function runCodex(
   request: RunRequest,
   context: RunContext,
@@ -52,14 +68,16 @@ export async function runCodex(
 ): Promise<string> {
   const { signal, onActivity, onPost, onUsage } = context;
   provider = await authenticatedProvider(provider);
-  if (process.platform !== 'darwin') rejectUnenforceable(provider.label, unenforceableReason(request.permissions));
+  const macChat = usesMacChat(request);
+  rejectUnenforceable(provider.label, unenforceable(request, macChat));
   if (request.systemPrompt.length > MAX_SYSTEM_PROMPT_LENGTH) {
     throw new BackendError('bad_request', t('systemPromptTooLong', { max: MAX_SYSTEM_PROMPT_LENGTH }));
   }
   signal.throwIfAborted();
   const executable = findCodex();
   if (executable === null) throw new BackendError('internal', codexNotFound());
-  if (process.platform === 'darwin') return runMacChat(request, context, provider, executable);
+  if (macChat) return runMacChat(request, context, provider, executable);
+  // SDK 経路。失敗しても、権限を広げたり app-server 経路に切り替えたりして再試行しない
   const options = threadOptions(request, provider.catalog);
   signal.throwIfAborted();
   try {

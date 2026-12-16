@@ -57,14 +57,16 @@ const FULL_ACCESS: Permissions = Permissions {
     web_search: true,
     web_fetch: true,
     read_files: true,
-    read_anywhere: false,
+    // コマンドは作業場所の外も読めるので、コマンドを許す役割は外の読み取りも許す（role-permissions.md）
+    read_anywhere: true,
     write_files: true,
     write_anywhere: true,
     run_commands: true,
     skills: true,
 };
 
-/// 作業範囲を限定する役割は作業フォルダ内の操作とスキル。Web と外部への書き込みは許さない。
+/// 作業範囲を限定する役割は、書き込みを作業フォルダの中にとどめる（読み取りは作業者と同じく外も許す）。
+/// Web と外部への書き込みは許さない。
 const WORKSPACE_TOOLS: Permissions =
     Permissions { web_search: false, web_fetch: false, write_anywhere: false, ..FULL_ACCESS };
 
