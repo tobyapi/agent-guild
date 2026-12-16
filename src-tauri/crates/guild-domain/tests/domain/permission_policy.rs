@@ -28,15 +28,11 @@ fn contains(outer: Permissions, inner: Permissions) -> bool {
 #[test]
 fn windows_bash_requires_both_saved_permission_and_separate_consent() {
     let mut info = backend("claude");
-    let key = "windowsUnsandboxedBash";
-    info.options.push(guild_domain::backend::OptionSpec {
-        key: key.into(),
-        label: "Bash".into(),
-        description: String::new(),
-        value_type: guild_domain::backend::OptionType::Boolean,
-        choices: vec![],
-        default: false.into(),
-    });
+    let key = guild_domain::backend::WINDOWS_BASH_OPTION;
+    let option: guild_domain::backend::OptionSpec =
+        serde_json::from_str(include_str!("../../../../../contracts/behavior/windows-bash.json")).unwrap();
+    assert_eq!(option.key, key);
+    info.options.push(option);
     let mut agent = agent("test", "worker", "Windows");
     agent.permissions = ALL;
     assert!(!effective_permissions(&agent, Some(&info)).run_commands);

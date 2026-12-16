@@ -2,6 +2,7 @@
 
 use guild_domain::agent::{ensure_unique_name, normalize_agent_input, Agent, AgentInput};
 use guild_domain::author::MemberId;
+use guild_domain::backend::WINDOWS_BASH_OPTION;
 use guild_domain::ids::AgentId;
 
 use crate::channels::ChannelService;
@@ -47,7 +48,11 @@ impl AgentService {
     pub fn update(&self, id: &AgentId, mut input: AgentInput) -> AppResult<Agent> {
         let mut agent = self.require(id)?;
         input.permissions.get_or_insert(agent.permissions);
-        let input = self.validate(input, Some(id))?;
+        let mut input = self.validate(input, Some(id))?;
+        // 同じ役割の別名や独自タグへの変更も、編集画面と同じく先頭タグそのもので判定する。
+        if input.tags.first() != agent.tags.first() {
+            input.backend_options.remove(WINDOWS_BASH_OPTION);
+        }
         let changed_role =
             guild_domain::agent::role_template(&agent.tags) != guild_domain::agent::role_template(&input.tags);
         agent.apply(input);

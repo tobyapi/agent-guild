@@ -61,12 +61,14 @@ function applyOptionLimits(effective: Permissions, backend: BackendInfo, options
   if (!hasBashConsent(backend, options)) effective.runCommands = false;
 }
 
+export const WINDOWS_BASH_OPTION = 'windowsUnsandboxedBash';
+
 /** Windows の Claude だけがこの設定を申告する。 */
 export function windowsBashOption(backend: BackendInfo | undefined) {
-  return backend?.options.find((spec) => spec.key === 'windowsUnsandboxedBash');
+  return backend?.options.find((spec) => spec.key === WINDOWS_BASH_OPTION);
 }
 
-function hasBashConsent(backend: BackendInfo, options: Readonly<Record<string, unknown>>): boolean {
+export function hasBashConsent(backend: BackendInfo, options: Readonly<Record<string, unknown>>): boolean {
   const bash = windowsBashOption(backend);
   return !bash || options[bash.key] === true;
 }
@@ -179,9 +181,17 @@ export function unrestrictedPermissions(
   permissions: Permissions,
   backend: BackendInfo | undefined,
   usable?: Permissions,
+  legacy = false,
 ): PermissionKey[] {
   if (!backend) return [];
   const exposed = new Set([...backend.unrestricted, ...(backend.requiredPermissions ?? [])]);
-  if (backend.legacyReadWithOutsideWrite && usable?.writeAnywhere && usable.readFiles) exposed.add('readAnywhere');
+  if (legacy && backend.legacyReadWithOutsideWrite && usable?.writeAnywhere && usable.readFiles)
+    exposed.add('readAnywhere');
+  // Windows の同意と3許可は modelPermissions で確認済み。道具の許可や起動条件は変えない。
+  if (windowsBashOption(backend) && usable?.runCommands) {
+    exposed.add('writeFiles');
+    exposed.add('writeAnywhere');
+    exposed.add('webFetch');
+  }
   return PERMISSION_ORDER.filter((key) => exposed.has(key) && !permissions[key]);
 }

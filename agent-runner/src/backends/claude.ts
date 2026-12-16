@@ -76,7 +76,11 @@ const info = (): Omit<BackendDescriptor, 'permissionRules'> => ({
         ]
       : []),
   ],
-  leakRisks: LEAK_RISKS.map((risk) => [...risk]),
+  // 実効権限で判定する。Windows の隔離なし Bash は Web 閲覧がオフでも外部送信できる。
+  leakRisks: [
+    ...LEAK_RISKS.map((risk) => [...risk]),
+    ...(process.platform === 'win32' ? [['runCommands' as const]] : []),
+  ],
   unrestricted: [],
   midRunPost: 'tool',
 

@@ -1,7 +1,7 @@
 // バックエンド固有設定（BackendInfo.options の OptionSpec）を汎用フォームで扱う（docs/ui-design.md §5.10）。
 // 入力中の値は、boolean はそのまま、それ以外は文字列で持つ。値がない・空欄 = 既定値（キーを保存しない）。
 import type { OptionSpec } from '@/shared/types/domain';
-import { migrateSearchProvider } from '@/shared/lib/permissionPolicy';
+import { migrateSearchProvider, WINDOWS_BASH_OPTION } from '@/shared/lib/permissionPolicy';
 import { tBrain } from '../i18n/brain';
 import type { AgentDraft } from './draft';
 
@@ -10,11 +10,11 @@ export type OptionValues = Readonly<Record<string, OptionValue>>;
 
 /** 先頭タグ（役割）が変われば、隔離なし実行の同意を引き継がない。 */
 export function resetRoleConsent(current: AgentDraft, next: AgentDraft): AgentDraft {
-  if (current.tags[0] === next.tags[0] || current.backend !== 'claude') return next;
+  if (current.tags[0] === next.tags[0]) return next;
   const optionValues = { ...next.optionValues };
   const storedOptions = { ...next.storedOptions };
-  delete optionValues.windowsUnsandboxedBash;
-  delete storedOptions.windowsUnsandboxedBash;
+  delete optionValues[WINDOWS_BASH_OPTION];
+  delete storedOptions[WINDOWS_BASH_OPTION];
   return { ...next, optionValues, storedOptions };
 }
 

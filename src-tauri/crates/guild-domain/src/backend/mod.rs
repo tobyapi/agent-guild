@@ -17,6 +17,9 @@ pub const EFFORT_OPTION: &str = "effort";
 /// backendOptions の利用枠のキー（値は、選んだモデルの ModelSpec.access_programs のどれか。なければ既定の枠）
 pub const ACCESS_PROGRAM_OPTION: &str = "accessProgram";
 
+/// ネイティブ Windows の Claude で隔離なしの Bash を許可する、エージェントごとの追加設定。
+pub const WINDOWS_BASH_OPTION: &str = "windowsUnsandboxedBash";
+
 /// バックエンドの状態（認証の有無など）
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

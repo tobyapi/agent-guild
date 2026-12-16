@@ -39,7 +39,7 @@ export function PermissionFields({
   const backend = useBackend(backendId);
   const usable = modelPermissions(permissions, backend, model, options, legacy, explicitPermissions);
   const unusable = unusablePermissions(permissions, backend, model, options, legacy);
-  const unrestricted = unrestrictedPermissions(permissions, backend, legacy ? usable : undefined);
+  const unrestricted = unrestrictedPermissions(permissions, backend, usable, legacy);
   const blocked = missingRequiredPermissions(permissions, backend, model, options, explicitPermissions);
   const bash = windowsBashOption(backend);
   return (

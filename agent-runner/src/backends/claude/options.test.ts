@@ -1,4 +1,5 @@
 import { pretendPlatform } from '../run.test-support.ts';
+import bashOption from '../../../../contracts/behavior/windows-bash.json' with { type: 'json' };
 import { claudeAdapter } from '../claude.ts';
 import { enforceableRequest } from '../types.ts';
 import { describe, expect, it, vi } from 'vitest';
@@ -64,7 +65,7 @@ describe('toolsFor', () => {
 describe('toolsFor（Windows）', () => {
   pretendPlatform('win32');
   const commands = { ...WORKER, runCommands: true, readAnywhere: true };
-  const key = 'windowsUnsandboxedBash';
+  const { key } = bashOption;
   it('スキル本文のシェル実行は、同意の有無にかかわらず通常実行と操作の確認で無効にする', () => {
     for (const options of [{}, { [key]: false }, { [key]: true }]) {
       const result = claudeOptions(request(commands, options), run('/data/a1/state/claude/guild-skills'));
@@ -75,8 +76,9 @@ describe('toolsFor（Windows）', () => {
   });
   it('隔離なし実行への同意は既定でオフ。警告を表示する', () => {
     const spec = claudeAdapter.info().options.find((option) => option.key === key);
-    expect(spec).toMatchObject({ type: 'boolean', default: false });
+    expect(spec).toMatchObject({ type: bashOption.type, default: bashOption.default });
     expect(spec?.description).toContain('Windows');
+    expect(claudeAdapter.info().leakRisks).toContainEqual(['runCommands']);
   });
   it('コマンドと読み取りの両方と明示的な同意を、道具一覧と canUseTool で確認する', async () => {
     const info = claudeAdapter.info();
@@ -105,17 +107,26 @@ describe('toolsFor（Windows）', () => {
   });
 });
 
-describe('claudeOptions の sandbox', () => {
-  pretendPlatform('linux');
-  const COMMANDS: Permissions = { ...WORKER, runCommands: true };
-  it('Windows の同意を持ち込んでも Linux の sandbox は必須のまま', () => {
-    expect(claudeAdapter.info().options.some((o) => o.key === 'windowsUnsandboxedBash')).toBe(false);
-    expect(claudeOptions(request(COMMANDS, { windowsUnsandboxedBash: true }), run()).sandbox).toMatchObject({
+describe.each(['linux', 'darwin'] as const)('%s の Claude', (platform) => {
+  pretendPlatform(platform);
+  it('Windows の同意を持ち込んでも sandbox は必須のまま', () => {
+    const info = claudeAdapter.info();
+    expect(info.options.some((o) => o.key === bashOption.key)).toBe(false);
+    expect(info.leakRisks).not.toContainEqual(['runCommands']);
+    const input = request({ ...WORKER, runCommands: true, readAnywhere: true }, { [bashOption.key]: true });
+    const options = claudeOptions(enforceableRequest(input, info), run());
+    expect(options.tools).toContain('Bash');
+    expect(options.sandbox).toMatchObject({
       enabled: true,
       failIfUnavailable: true,
       allowUnsandboxedCommands: false,
     });
   });
+});
+
+describe('claudeOptions の sandbox', () => {
+  pretendPlatform('linux');
+  const COMMANDS: Permissions = { ...WORKER, runCommands: true };
 
   it('Bash を渡すときは、囲いが使えなければ止め、囲いの外では動かさない', () => {
     const options = claudeOptions(request(COMMANDS), run());

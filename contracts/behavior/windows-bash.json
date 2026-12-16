@@ -1,0 +1,8 @@
+{
+  "key": "windowsUnsandboxedBash",
+  "label": "Bash",
+  "description": "警告",
+  "type": "boolean",
+  "choices": [],
+  "default": false
+}
