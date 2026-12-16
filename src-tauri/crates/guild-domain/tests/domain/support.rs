@@ -99,7 +99,8 @@ pub const ALL: Permissions = Permissions {
     skills: true,
 };
 
-pub const WORKER: Permissions = Permissions { read_anywhere: false, ..ALL };
+/// 作業者の役割の初期値（1.0.26 から外の読み取りも含めて、すべての権限）
+pub const WORKER: Permissions = ALL;
 
 pub fn backend(id: &str) -> BackendInfo {
     BackendInfo {

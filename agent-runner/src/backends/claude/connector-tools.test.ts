@@ -10,6 +10,7 @@ import { checkedPolicy } from './check.ts';
 import { fileAccessPolicy } from './permissions.ts';
 import { claudeOptions } from './options.ts';
 import { POST_TOOL } from './post.ts';
+import { offersBash } from './sandbox.ts';
 import { isolatedToolOptions, registeredToolsHook, toolsFor } from './tool-policy.ts';
 
 const workspace = realpathSync(mkdtempSync(join(tmpdir(), 'connector-work-')));
@@ -101,7 +102,18 @@ describe('登録されていない道具の拒否（実際の連携・SDK query 
       });
       expect(sdk.strictMcpConfig).toBe(true);
       expect(sdk.env?.ENABLE_CLAUDEAI_MCP_SERVERS).toBe('false');
-      for (const tool of EXTERNAL) expect(await call(sdk.canUseTool!, tool)).toMatchObject({ behavior: 'deny' });
+      // Bash はコマンドと読み取りを許した組み合わせ（sandbox が動く OS）でだけ、sandbox を付けて渡す（下で別に確かめる）
+      const bash = offersBash(permissions);
+      for (const tool of EXTERNAL.filter((name) => !(bash && name === 'Bash')))
+        expect(await call(sdk.canUseTool!, tool)).toMatchObject({ behavior: 'deny' });
+      expect(sdk.tools).toEqual(bash ? expect.arrayContaining(['Bash']) : expect.not.arrayContaining(['Bash']));
+      expect(Boolean(sdk.sandbox?.enabled)).toBe(bash);
+      expect(await call(sdk.canUseTool!, 'Bash', { command: 'ls' })).toMatchObject({
+        behavior: bash ? 'allow' : 'deny',
+      });
+      expect(await call(sdk.canUseTool!, 'Bash', { command: 'ls', dangerouslyDisableSandbox: true })).toMatchObject({
+        behavior: 'deny',
+      });
       const hook = sdk.hooks!.PreToolUse![0]!.hooks[0]!;
       expect(await hookCall(hook, EXTERNAL[0]!)).toMatchObject({ hookSpecificOutput: { permissionDecision: 'deny' } });
       if (process.platform === 'darwin' && !permissions.readFiles)

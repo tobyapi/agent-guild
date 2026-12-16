@@ -27,4 +27,5 @@ export const zhHant: Messages<typeof ja> = {
   imageType: '不支援的圖片格式: {type}',
   imageRead: '無法讀取附件圖片（{path}）',
   ruleWrite: '如果允許寫入工作區之外，也請允許寫入檔案',
+  ruleCommand: '命令也能讀取工作區之外的內容。如果允許命令，也請允許讀取檔案與讀取工作區之外',
 };

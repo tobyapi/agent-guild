@@ -156,7 +156,7 @@ fn roles_start_with_their_default_permissions_and_response_policy() {
     let ideator = defaults("ideator");
     assert_eq!(
         ideator.permissions,
-        guild_domain::agent::Permissions { web_search: true, web_fetch: true, ..workspace_only }
+        guild_domain::agent::Permissions { web_search: true, web_fetch: true, read_anywhere: true, ..workspace_only }
     );
     assert_eq!((ideator.unmentioned, ideator.consultable), (UnmentionedPolicy::Ignore, true));
     assert!(!ideator.can_delegate && !ideator.autonomy_enabled);

@@ -2,7 +2,7 @@
 import { codexCatalog } from './codex-runtime/models.ts';
 import { LEAK_RISKS, PERMISSION_RULES, REQUIRED_PERMISSIONS, UNRESTRICTED } from './codex-runtime/options.ts';
 import { runCodex } from './codex-runtime.ts';
-import { macChatPermissions } from './codex-runtime/macos-chat.ts';
+import { macCodexPermissions } from './codex-runtime/macos-chat.ts';
 import { generateCodexImage } from './codex-runtime/image.ts';
 import { CAN_LOGIN, loginCodex } from './codex/login.ts';
 import { probeCodex } from './codex/probe.ts';
@@ -29,7 +29,8 @@ const info = (): BackendDescriptor => ({
   leakRisks: LEAK_RISKS.map((risk) => [...risk]),
   unrestricted: [...UNRESTRICTED],
   requiredPermissions: [...REQUIRED_PERMISSIONS],
-  ...macChatPermissions(true),
+  // Mac はコマンドを許したときだけ SDK 経路、それ以外は読み取り専用の app-server 経路（案C。macos-chat.ts）
+  ...macCodexPermissions(),
   midRunPost: 'text',
 
   toolsOption: null,

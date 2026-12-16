@@ -48,6 +48,9 @@ export function codexConfig(
   return {
     // 専用 CODEX_HOME でも Windows の隔離を明示する。未選択だと workspace-write が read-only に縮退する。
     ...(platform === 'win32' ? { windows: { sandbox: 'mxc' } } : {}),
+    // Mac の SDK 経路（コマンドを許した Codex）でも、認証は一時 CODEX_HOME の auth.json に置く（キーチェーンに保存させない。
+    // app-server 経路の macos-config.ts の appServerArgs と同じ）
+    ...(platform === 'darwin' ? { cli_auth_credentials_store: 'file' } : {}),
     // 人格は developer メッセージとして渡す（Codex SDK にシステムプロンプトの引数はない）
     developer_instructions: request.systemPrompt,
     // 作業場所の AGENTS.md は読まない（エージェントが書き換えて次の実行に影響させないため）

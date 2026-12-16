@@ -83,9 +83,11 @@ describe('checkedPolicy', () => {
     const policy = checkedPolicy(request({ ...ALL, writeAnywhere: false }), judge, vi.fn());
     expect(await call(policy, 'Write', { file_path: OUTSIDE, content: 'x' })).toMatchObject({ behavior: 'deny' });
     expect(await call(policy, 'Read', { file_path: join(WORK, 'a.md') })).toMatchObject({ behavior: 'allow' });
-    expect(await call(checkedPolicy(request(), judge, vi.fn()), 'Bash', { command: 'ls' })).toMatchObject({
-      behavior: 'deny',
-    });
+    const noCommands = checkedPolicy(request({ ...ALL, runCommands: false }), judge, vi.fn());
+    expect(await call(noCommands, 'Bash', { command: 'ls' })).toMatchObject({ behavior: 'deny' });
+    // コマンドを許した役割の Bash は judge に渡さない（囲いは Claude Code の sandbox）。Windows では渡さない
+    const commands = await call(checkedPolicy(request(), judge, vi.fn()), 'Bash', { command: 'ls' });
+    expect(commands).toMatchObject({ behavior: process.platform === 'win32' ? 'deny' : 'allow' });
     expect(judge).not.toHaveBeenCalled();
   });
 });

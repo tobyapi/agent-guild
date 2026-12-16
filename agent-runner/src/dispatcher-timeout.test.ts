@@ -5,7 +5,7 @@ import type { RunContext } from './backends/types.ts';
 import { Dispatcher } from './dispatcher.ts';
 import type { RunnerEvent } from './protocol.ts';
 
-const backends = ['claude', 'codex', 'deepseek', 'gemini', 'grok', 'muse', 'ollama'];
+const backends = ['claude', 'codex', 'deepseek', 'gemini', 'grok', 'muse', 'ollama', 'agy'];
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());

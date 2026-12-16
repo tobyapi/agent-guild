@@ -1,6 +1,6 @@
 # readAnywhere の秘密情報の除外（B）
 
-この変更は Claude の readAnywhere が追加した読み取りに適用する。writeAnywhere の作業者、readAnywhere のない発案者、書き込み判定、Codex の設定は変更しない。作業場所・readableDirs の中に実体も収まる読み取りは従来どおり許可する。ただし readAnywhere あり・writeAnywhere なしの場合、Glob の絶対パス pattern は起点に関係なく拒否する。絶対 pattern は path を無視して範囲外を一覧できるためで、作業場所内の検索は path と相対 pattern で指定する。その範囲にある .env 等の Read は今回の除外対象ではない。外へ出るシンボリックリンクは拡張範囲として判定する。
+この変更は Claude の readAnywhere が追加した読み取りに適用する。writeAnywhere の作業者、readAnywhere のない役割、書き込み判定、Codex の設定は変更しない。（1.0.26 から発案者の初期値も readAnywhere を持つので、新しく作る発案者は専門家と同じ判定を通る。readAnywhere のない役割の例は、それより前に作った発案者の保存値。）作業場所・readableDirs の中に実体も収まる読み取りは従来どおり許可する。ただし readAnywhere あり・writeAnywhere なしの場合、Glob の絶対パス pattern は起点に関係なく拒否する。絶対 pattern は path を無視して範囲外を一覧できるためで、作業場所内の検索は path と相対 pattern で指定する。その範囲にある .env 等の Read は今回の除外対象ではない。外へ出るシンボリックリンクは拡張範囲として判定する。
 
 ## 除外リストと理由
 

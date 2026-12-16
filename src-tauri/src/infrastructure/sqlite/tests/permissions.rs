@@ -55,7 +55,10 @@ fn assert_migrated_agents(repo: &SqliteAgentRepository, limited: Permissions) {
     for (id, tag) in UNCHANGED {
         let agent = repo.get(&AgentId::new(id)).unwrap().unwrap();
         assert_eq!(agent.tags, [tag, "手動タグ"]);
-        assert_eq!(agent.permissions, role_permissions(&agent.tags), "{id}");
+        // 移行は当時の役割の値で確定する。1.0.26 で作業者・発案者の初期値に足した外の読み取りは、旧データには付けない
+        let mut previous = role_permissions(&agent.tags);
+        previous.read_anywhere &= !matches!(id, "worker" | "ideator");
+        assert_eq!(agent.permissions, previous, "{id}");
     }
 }
 

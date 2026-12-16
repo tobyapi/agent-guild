@@ -27,4 +27,5 @@ export const zhHans: Messages<typeof ja> = {
   imageType: '不支持的图片格式: {type}',
   imageRead: '无法读取附件图片（{path}）',
   ruleWrite: '如果允许写入工作区之外，也请允许写入文件',
+  ruleCommand: '命令也能读取工作区之外的内容。如果允许命令，也请允许读取文件和读取工作区之外',
 };

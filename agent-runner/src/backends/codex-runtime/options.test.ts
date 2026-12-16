@@ -120,6 +120,13 @@ describe('codexConfig', () => {
     }
   });
 
+  it('Mac の SDK 経路では認証をファイルに置かせる（キーチェーンに保存させない。app-server 経路と同じ）', () => {
+    expect(codexConfig(request(WORKER), 'darwin')).toHaveProperty('cli_auth_credentials_store', 'file');
+    for (const platform of ['linux', 'win32'] as const) {
+      expect(codexConfig(request(WORKER), platform)).not.toHaveProperty('cli_auth_credentials_store');
+    }
+  });
+
   it('人格は developer_instructions、作業場所の AGENTS.md は無視、一時フォルダへの書き込みは除外', () => {
     expect(codexConfig(request(WORKER))).toMatchObject({
       developer_instructions: 'あなたはソラだ',

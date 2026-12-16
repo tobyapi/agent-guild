@@ -119,6 +119,7 @@ it.skipIf(process.platform !== 'darwin' || !executable).each(['codex', 'muse'])(
       backend === 'muse' ? [search] : [final],
       [final],
       [final],
+      [final],
     ]);
     server.listen(0, '127.0.0.1');
     try {
@@ -166,6 +167,26 @@ it.skipIf(process.platform !== 'darwin' || !executable).each(['codex', 'muse'])(
         expect(await runCodex(request, context, provider)).toBe('fixture complete');
         expect(requests[8]!.tools).toEqual([]);
         expect(fetcher).toHaveBeenCalledTimes(1);
+      }
+      // 案C: コマンドを許すと、Codex は Windows・Linux と同じ SDK 経路（Codex CLI の sandbox と内蔵シェル）で動く。
+      // アプリの道具（read_file など）は SDK 経路では渡さない。Muse は app-server 経路の読み取り専用のままで、起動前に拒否する
+      Object.assign(request.permissions, {
+        webSearch: false,
+        webFetch: false,
+        readFiles: true,
+        writeFiles: true,
+        runCommands: true,
+        skills: true,
+      });
+      const next = requests.length;
+      if (backend === 'codex') {
+        expect(await runCodex(request, context, provider)).toBe('fixture complete');
+        const names = JSON.stringify(requests[next]?.tools);
+        expect(names).toMatch(/shell|exec_command/);
+        expect(names).not.toContain('read_file');
+      } else {
+        await expect(runCodex(request, context, provider)).rejects.toMatchObject({ code: 'unsupported_permission' });
+        expect(requests.length).toBe(next);
       }
       expect(await readdir(request.stateDir)).toEqual([]);
       for (const batch of requests) {

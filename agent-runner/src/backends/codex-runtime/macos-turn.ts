@@ -23,12 +23,24 @@ function emptyArray(value: unknown): boolean {
   return Array.isArray(value) && value.length === 0;
 }
 
+/**
+ * app-server 経路（Mac の Muse と、コマンドを許していない Mac の Codex）の sandbox は、権限にかかわらず読み取り専用・通信なし。
+ * 書き込み・コマンドはこの経路では出さない（macos-chat.ts の macChatPermissions。渡っていれば macChatUnenforceable で拒否）。
+ * コマンドを許した Mac の Codex は SDK 経路で動く（codex-runtime.ts の usesMacChat）。
+ */
+export const MAC_CHAT_SANDBOX = 'read-only';
+
+/** 応答の sandbox が読み取り専用・通信なしか。違えば起動しない（起動時の検査）。 */
+export function expectedSandbox(sandbox: unknown): boolean {
+  return object(sandbox) && sandbox.type === 'readOnly' && sandbox.networkAccess === false;
+}
+
 function isolatedThread(response: Item, model: string): string {
   const { thread, sandbox } = response;
   if (!object(thread) || typeof thread.id !== 'string' || !emptyArray(thread.environments)) throw incompatible();
   if (response.model !== model || response.approvalPolicy !== 'never' || !emptyArray(response.instructionSources))
     throw incompatible();
-  if (!object(sandbox) || sandbox.type !== 'readOnly' || sandbox.networkAccess !== false) throw incompatible();
+  if (!expectedSandbox(sandbox)) throw incompatible();
   return thread.id;
 }
 
@@ -61,7 +73,7 @@ export async function startChat(
     allowProviderModelFallback: false,
     cwd,
     approvalPolicy: 'never',
-    sandbox: 'read-only',
+    sandbox: MAC_CHAT_SANDBOX,
     developerInstructions: instructions(request),
     ephemeral: true,
     environments: [],
@@ -148,6 +160,8 @@ export async function finishChat(
     if (msg.method === 'turn/completed' && completedTurn(p.turn, turnId, provider)) return text;
     if (p.turnId !== turnId) continue;
     if (msg.method === 'thread/tokenUsage/updated') reportUsage(p, context);
+    if (msg.method === 'item/started' && object(p.item) && p.item.type === 'commandExecution')
+      context.onActivity(activity.command(typeof p.item.command === 'string' ? p.item.command : ''));
     if (msg.method === 'item/completed') text = completedMessage(p.item, text, context);
   }
 }

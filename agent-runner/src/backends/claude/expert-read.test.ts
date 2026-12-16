@@ -78,13 +78,13 @@ describe.each(['専門家', 'マネージャー'])('%s の独立した読み取�
     }
     expect(await readFile(join(outside, 'source.txt'), 'utf8')).toBe('review source');
   });
-  it('作業者の外への読み書きと発案者の範囲制限は維持する', async () => {
+  it('作業者は外へも読み書きでき、発案者は外を読めるが書けない', async () => {
     for (const tool of ['Read', 'Write']) {
       expect(await decision('作業者', tool, join(outside, 'source.txt'))).toMatchObject({ behavior: 'allow' });
-      for (const role of ['発案者']) {
-        expect(await decision(role, tool, join(outside, 'source.txt'))).toMatchObject({ behavior: 'deny' });
-      }
     }
+    // 1.0.26 から発案者の初期値も外の読み取りを含む。書き込みは作業場所の中だけ
+    expect(await decision('発案者', 'Read', join(outside, 'source.txt'))).toMatchObject({ behavior: 'allow' });
+    expect(await decision('発案者', 'Write', join(outside, 'source.txt'))).toMatchObject({ behavior: 'deny' });
   });
   it('Claude の書き込み許可ディレクトリを広げず、コマンドと Web の道具を増やさない', () => {
     const req = request(role);

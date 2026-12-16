@@ -13,6 +13,7 @@ import { museAdapter } from './muse.ts';
 import { ollamaAdapter } from './ollama.ts';
 import { deepseekAdapter } from './deepseek.ts';
 import { geminiAdapter } from './gemini.ts';
+import { agyAdapter } from './agy.ts';
 import { EMPTY_CATALOG, type BackendAdapter, type BackendProbe, type ModelCatalog } from './types.ts';
 
 const BUILTIN_ADAPTERS: readonly BackendAdapter[] = [
@@ -23,6 +24,7 @@ const BUILTIN_ADAPTERS: readonly BackendAdapter[] = [
   ollamaAdapter,
   deepseekAdapter,
   geminiAdapter,
+  agyAdapter,
 ];
 
 export class BackendRegistry {

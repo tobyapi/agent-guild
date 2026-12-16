@@ -15,6 +15,7 @@ import { LEAK_RISKS, permissionRules, STRICT_PERMISSION_RULES, unenforceableReas
 import { requireMacCli } from './claude/mac-cli.ts';
 import { writeSkillPlugin } from './claude/plugin.ts';
 import { probeClaude } from './claude/probe.ts';
+import { bashSupported, withDeniedEnv } from './claude/sandbox.ts';
 import { t } from './claude/texts/index.ts';
 import { claudeAuthEnvironment } from './auth-mode.ts';
 import {
@@ -40,7 +41,8 @@ const info = (): Omit<BackendDescriptor, 'permissionRules'> => ({
     readAnywhere: true,
     writeFiles: true,
     writeAnywhere: true,
-    runCommands: false,
+    // Bash は Claude Code の sandbox で囲って渡す。sandbox が動かない Windows では渡さない（sandbox.ts）
+    runCommands: bashSupported(),
     skills: true,
   },
   options: [
@@ -103,6 +105,8 @@ async function run(
         : null;
     const options = claudeOptions(request, { abortController, pluginDir, onPost, onUsage, onSkillRead, executable });
     options.env = await claudeAuthEnvironment(options.env ?? {});
+    // 認証のために足した変数も、sandbox の中のコマンドからは消す
+    if (options.sandbox) options.sandbox = withDeniedEnv(options.sandbox, options.env);
     const prompt = await claudePrompt(request.prompt, request.images);
     if (options.model) onUsage({ model: options.model });
     return await consumeMessages(query({ prompt, options }), onActivity, onUsage, options.maxTurns);

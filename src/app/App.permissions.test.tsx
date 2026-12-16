@@ -17,11 +17,12 @@ it('個別の権限を保存して開き直し、役割とモデルを変えて�
   const dialog = within(openDialog());
   brain();
   fireEvent.change(dialog.getByRole('combobox', { name: 'バックエンド' }), { target: { value: 'codex' } });
-  expect(switchNamed('作業フォルダの外も読む').getAttribute('aria-checked')).toBe('false');
-  expect(dialog.getByText(/では制限できません/)).toBeTruthy();
+  // 作業者の初期値は外の読み取りも許すので、Codex で制限できない操作は残らない
+  expect(switchNamed('作業フォルダの外も読む').getAttribute('aria-checked')).toBe('true');
+  expect(dialog.queryByText(/では制限できません/)).toBeNull();
   fireEvent.click(switchNamed('Web 検索'));
   expect(dialog.queryByText(/実行を開始できません/)).toBeNull();
-  fireEvent.click(switchNamed('作業フォルダの外も読む'));
+  // 明示的にオフにすると、Codex では守れないので起動を拒む
   fireEvent.click(switchNamed('作業フォルダの外も読む'));
   expect(dialog.getByText(/実行を開始できません/)).toBeTruthy();
   fireEvent.click(dialog.getByRole('button', { name: '役割の初期値に戻す' }));

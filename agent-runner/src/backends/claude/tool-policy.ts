@@ -2,6 +2,7 @@
 import type { HookCallback, Options, PermissionResult } from '@anthropic-ai/claude-agent-sdk';
 import type { Permissions } from '../../protocol.ts';
 import { POST_SERVER, POST_TOOL } from './post.ts';
+import { offersBash } from './sandbox.ts';
 
 const PERMISSION_TOOLS: readonly (readonly [keyof Permissions, readonly string[]])[] = [
   ['webSearch', ['WebSearch']],
@@ -18,6 +19,7 @@ const REGISTERED_TOOLS = new Set([
   'LS',
   'MultiEdit',
   'NotebookEdit',
+  'Bash',
   POST_TOOL,
   READ_SKILL_TOOL,
 ]);
@@ -26,13 +28,22 @@ const REGISTERED_TOOLS = new Set([
 const GUILD_TOOLS = new Set([POST_TOOL, READ_SKILL_TOOL]);
 
 /**
- * 渡す組み込みツール。認証環境を継承する Bash は渡さない。
+ * 渡す組み込みツール。Bash は、コマンドを許した役割に、Claude Code の sandbox で囲って渡す（sandbox.ts）。
+ * sandbox が動かない OS（Windows ネイティブ）では渡さない。
  */
 export function toolsFor(permissions: Permissions): string[] {
-  const granted = PERMISSION_TOOLS.flatMap(([permission, tools]) => (permissions[permission] ? [...tools] : []));
+  const granted = [
+    ...PERMISSION_TOOLS.flatMap(([permission, tools]) => (permissions[permission] ? [...tools] : [])),
+    ...(offersBash(permissions) ? ['Bash'] : []),
+  ];
   if (process.platform === 'darwin')
     return granted.filter((tool) => tool !== 'Skill' && !(blindWrite(permissions) && ['Write', 'Edit'].includes(tool)));
   return [...granted, ...MEMORY_TOOLS.filter((tool) => !granted.includes(tool))];
+}
+
+/** Bash の呼び出しを許すか。囲いの外で動かす指定（dangerouslyDisableSandbox）は受け付けない */
+function bashAllowed(permissions: Permissions, input: Record<string, unknown>): boolean {
+  return offersBash(permissions) && input.dangerouslyDisableSandbox !== true;
 }
 
 /** A built-in edit can reveal the prior contents. */
@@ -55,6 +66,10 @@ export function registeredToolResult(
 ): PermissionResult | null {
   const denied = unregisteredToolDenial(toolName);
   if (denied) return denied;
+  if (toolName === 'Bash')
+    return bashAllowed(permissions, input)
+      ? { behavior: 'allow', updatedInput: input }
+      : { behavior: 'deny', message: 'コマンドは許可されていません（sandbox の外では動かせません）' };
   const allowed =
     toolName === POST_TOOL ||
     (toolName === 'WebSearch' && permissions.webSearch) ||

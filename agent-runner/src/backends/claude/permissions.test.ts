@@ -6,7 +6,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import type { Permissions } from '../../protocol.ts';
 import type { RunRequest } from '../types.ts';
 import { fileAccessPolicy } from './permissions.ts';
-import { unenforceableReason } from './rules.ts';
+import { permissionRules, unenforceableReason } from './rules.ts';
+import { offersBash } from './sandbox.ts';
 
 const ROOT = realpathSync(mkdtempSync(join(tmpdir(), 'guild-policy-')));
 const WORK = join(ROOT, 'a1', 'work');
@@ -103,8 +104,15 @@ describe('fileAccessPolicy', () => {
     expect(await decide(anywhere, 'Bash', { command: 'ls' })).toBe('deny');
   });
 
-  it('ファイル以外のツールは canUseTool では許さない', async () => {
+  it('コマンドを許していなければ Bash は canUseTool では許さない', async () => {
     expect(await decide(WORKER, 'Bash', { command: 'rm -rf /' })).toBe('deny');
+  });
+
+  it('コマンドを許した役割の Bash は通す（囲いは Claude Code の sandbox）。囲いの外で動かす指定は拒否する', async () => {
+    const commands = { ...WORKER, runCommands: true };
+    expect(await decide(commands, 'Bash', { command: 'npm test' })).toBe('allow');
+    expect(await decide(commands, 'Bash', { command: 'ls', dangerouslyDisableSandbox: true })).toBe('deny');
+    expect(await decide({ ...commands, readFiles: false }, 'Bash', { command: 'ls' })).toBe('deny');
   });
 });
 
@@ -113,4 +121,38 @@ describe('unenforceableReason', () => {
     expect(unenforceableReason({ ...WORKER, writeAnywhere: true })).toBeNull();
     expect(unenforceableReason({ ...EXPERT, writeAnywhere: true })).toContain('書き込み');
   });
+
+  it('コマンドは、読み取りと作業場所の外の読み取りを両方許すときだけ', () => {
+    const commands = { ...WORKER, runCommands: true };
+    expect(unenforceableReason({ ...commands, readAnywhere: true })).toBeNull();
+    expect(unenforceableReason(commands)).toContain('コマンド');
+    expect(unenforceableReason({ ...commands, readFiles: false })).toContain('コマンド');
+    expect(unenforceableReason({ ...commands, readFiles: false, readAnywhere: true })).toContain('コマンド');
+    // コマンドを許していなければ、外の読み取りがなくてもよい
+    expect(unenforceableReason(WORKER)).toBeNull();
+  });
+});
+
+const EVERY_GRANT: Permissions[] = Array.from({ length: 256 }, (_, mask) => {
+  const keys = Object.keys(WORKER) as (keyof Permissions)[];
+  return Object.fromEntries(keys.map((key, bit) => [key, Boolean(mask & (1 << bit))])) as unknown as Permissions;
+});
+
+describe('permissionRules', () => {
+  it('コマンドには読み取りと作業場所の外の読み取りが要る、と申告する', () => {
+    expect(permissionRules()).toContainEqual({ when: 'runCommands', requires: ['readFiles', 'readAnywhere'] });
+    expect(permissionRules()).toContainEqual({ when: 'writeAnywhere', requires: ['writeFiles'] });
+  });
+
+  it.each(['darwin', 'linux'] as const)(
+    '%s: 規則を満たすなら、コマンドを許した役割にだけ Bash を渡す（規則と offersBash がずれない）',
+    (platform) => {
+      for (const permissions of EVERY_GRANT) {
+        if (unenforceableReason(permissions) !== null) continue;
+        expect(offersBash(permissions, platform)).toBe(permissions.runCommands);
+        if (offersBash(permissions, platform))
+          expect([permissions.readFiles, permissions.readAnywhere]).toEqual([true, true]);
+      }
+    },
+  );
 });
