@@ -125,6 +125,11 @@ function completedTurn(turn: unknown, id: string, provider: CodexProvider): bool
   throw provider.failure(detail);
 }
 
+function reportCommand(item: unknown, context: RunContext): void {
+  if (!object(item) || item.type !== 'commandExecution') return;
+  context.onActivity(activity.command(typeof item.command === 'string' ? item.command : ''));
+}
+
 function completedMessage(item: unknown, text: string, context: RunContext): string {
   if (!object(item) || item.type !== 'agentMessage' || typeof item.text !== 'string') return text;
   context.onActivity(activity.writing());
@@ -160,8 +165,7 @@ export async function finishChat(
     if (msg.method === 'turn/completed' && completedTurn(p.turn, turnId, provider)) return text;
     if (p.turnId !== turnId) continue;
     if (msg.method === 'thread/tokenUsage/updated') reportUsage(p, context);
-    if (msg.method === 'item/started' && object(p.item) && p.item.type === 'commandExecution')
-      context.onActivity(activity.command(typeof p.item.command === 'string' ? p.item.command : ''));
+    if (msg.method === 'item/started') reportCommand(p.item, context);
     if (msg.method === 'item/completed') text = completedMessage(p.item, text, context);
   }
 }

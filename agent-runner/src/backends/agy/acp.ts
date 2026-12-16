@@ -132,6 +132,19 @@ function currentModel(result: Json): string | undefined {
   return model && typeof model.currentValue === 'string' ? model.currentValue : undefined;
 }
 
+async function authenticate(connection: AcpConnection, authMethod: string): Promise<void> {
+  const init = await connection.request('initialize', {
+    protocolVersion: 1,
+    clientCapabilities: {},
+    clientInfo: { name: 'agent_guild', version: '1' },
+  });
+  if (init.protocolVersion !== 1) throw new BackendError('internal', 'agy: ACP protocol version mismatch');
+  const methods = Array.isArray(init.authMethods) ? init.authMethods : [];
+  if (!methods.some((method) => object(method) && method.id === authMethod))
+    throw new BackendError('auth', `agy: ${authMethod} is not available`);
+  await connection.request('authenticate', { methodId: authMethod });
+}
+
 /** 1回の会話: 初期化 → API キーで認証 → セッション → モデルを固定 → 発言。最終の文章を返す */
 export async function runAcpTurn(spec: AcpCommand, turn: AcpTurn, context: RunContext): Promise<string> {
   const state: { text: string; failure: Error | null; connection: AcpConnection | null } = {
@@ -154,16 +167,7 @@ export async function runAcpTurn(spec: AcpCommand, turn: AcpTurn, context: RunCo
   const abort = () => connection.fail(new BackendError('cancelled', 'cancelled'));
   context.signal.addEventListener('abort', abort, { once: true });
   try {
-    const init = await connection.request('initialize', {
-      protocolVersion: 1,
-      clientCapabilities: {},
-      clientInfo: { name: 'agent_guild', version: '1' },
-    });
-    if (init.protocolVersion !== 1) throw new BackendError('internal', 'agy: ACP protocol version mismatch');
-    const methods = Array.isArray(init.authMethods) ? init.authMethods : [];
-    if (!methods.some((method) => object(method) && method.id === turn.authMethod))
-      throw new BackendError('auth', `agy: ${turn.authMethod} is not available`);
-    await connection.request('authenticate', { methodId: turn.authMethod });
+    await authenticate(connection, turn.authMethod);
     const session = await connection.request('session/new', { cwd: turn.workspace, mcpServers: [] });
     const sessionId = session.sessionId;
     if (typeof sessionId !== 'string' || !sessionId) throw new BackendError('internal', 'agy: no session ID');

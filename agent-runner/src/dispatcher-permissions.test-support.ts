@@ -4,6 +4,19 @@ import { Dispatcher } from './dispatcher.ts';
 import { parseLine } from './line-parser.ts';
 import type { Permissions, RunnerEvent } from './protocol.ts';
 
+/** 専門家の権限（作業フォルダ内の読み書きとコマンド・スキル、外も読む。Web と外への書き込みはなし） */
+export const EXPERT: Permissions = {
+  webSearch: false,
+  webFetch: false,
+  readFiles: true,
+  readAnywhere: true,
+  writeFiles: true,
+  writeAnywhere: false,
+  runCommands: true,
+  skills: true,
+};
+export const ALL: Permissions = { ...EXPERT, webSearch: true, webFetch: true, writeAnywhere: true };
+
 export function setup(descriptors: readonly BackendDescriptor[]) {
   const seen = new Map<string, RunRequest>();
   const adapters = descriptors.map((descriptor): BackendAdapter => ({

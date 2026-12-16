@@ -1,15 +1,16 @@
 import { once } from 'node:events';
 import { mkdir, mkdtemp, readdir, realpath, rm, writeFile } from 'node:fs/promises';
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { runCodex } from '../codex-runtime.ts';
+import type { RunContext, RunRequest } from '../types.ts';
+import { runCodex, type CodexProvider } from '../codex-runtime.ts';
 import { museProvider } from '../muse.ts';
 import { runContext, runRequest } from '../run.test-support.ts';
 import { nativeCodex } from './executable.ts';
 import { createRequire } from 'node:module';
 import type { Item } from '../api/json.ts';
+import { inference } from './macos-chat.test-support.ts';
 
 const bundled = nativeCodex(dirname(createRequire(import.meta.url).resolve('@openai/codex/package.json')));
 const executable = process.env.GUILD_MAC_CHAT_TEST_CLI ?? bundled?.path;
@@ -24,33 +25,6 @@ afterEach(async () => {
   vi.unstubAllGlobals();
   await rm(root, { recursive: true, force: true });
 });
-
-function inference(outputs: Item[][]) {
-  const requests: Item[] = [];
-  async function respond(req: IncomingMessage, res: ServerResponse) {
-    const chunks: Buffer[] = [];
-    for await (const part of req as AsyncIterable<Buffer>) chunks.push(part);
-    const request = JSON.parse(Buffer.concat(chunks).toString('utf8')) as Item;
-    requests.push(request);
-    const items = outputs[requests.length - 1] ?? [];
-    res.writeHead(200, { 'Content-Type': 'text/event-stream' });
-    const response = { id: 'resp', object: 'response', created_at: 0, model: request.model, output: [] };
-    for (const event of [
-      { type: 'response.created', response: { ...response, status: 'in_progress' } },
-      ...items.map((item) => ({ type: 'response.output_item.done', item })),
-      {
-        type: 'response.completed',
-        response: { ...response, status: 'completed', usage: { input_tokens: 1, output_tokens: 1, total_tokens: 2 } },
-      },
-    ])
-      res.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
-    res.end();
-  }
-  const server = createServer((req, res) => {
-    void respond(req, res).catch(() => res.destroy());
-  });
-  return { server, requests };
-}
 
 const final = {
   type: 'message',
@@ -102,6 +76,34 @@ async function fixture(backend: string, port: number) {
   provider.config.model_provider = 'fixture';
 
   return { request, provider };
+}
+
+async function checkCommandPermissions(
+  request: RunRequest,
+  context: RunContext,
+  provider: CodexProvider,
+  requests: Item[],
+) {
+  // 案C: コマンドを許すと、Codex は Windows・Linux と同じ SDK 経路（Codex CLI の sandbox と内蔵シェル）で動く。
+  // アプリの道具（read_file など）は SDK 経路では渡さない。Muse は app-server 経路の読み取り専用のままで、起動前に拒否する
+  Object.assign(request.permissions, {
+    webSearch: false,
+    webFetch: false,
+    readFiles: true,
+    writeFiles: true,
+    runCommands: true,
+    skills: true,
+  });
+  const next = requests.length;
+  if (request.backend === 'codex') {
+    expect(await runCodex(request, context, provider)).toBe('fixture complete');
+    const names = JSON.stringify(requests[next]?.tools);
+    expect(names).toMatch(/shell|exec_command/);
+    expect(names).not.toContain('read_file');
+  } else {
+    await expect(runCodex(request, context, provider)).rejects.toMatchObject({ code: 'unsupported_permission' });
+    expect(requests.length).toBe(next);
+  }
 }
 
 it.skipIf(process.platform !== 'darwin' || !executable).each(['codex', 'muse'])(
@@ -168,26 +170,7 @@ it.skipIf(process.platform !== 'darwin' || !executable).each(['codex', 'muse'])(
         expect(requests[8]!.tools).toEqual([]);
         expect(fetcher).toHaveBeenCalledTimes(1);
       }
-      // 案C: コマンドを許すと、Codex は Windows・Linux と同じ SDK 経路（Codex CLI の sandbox と内蔵シェル）で動く。
-      // アプリの道具（read_file など）は SDK 経路では渡さない。Muse は app-server 経路の読み取り専用のままで、起動前に拒否する
-      Object.assign(request.permissions, {
-        webSearch: false,
-        webFetch: false,
-        readFiles: true,
-        writeFiles: true,
-        runCommands: true,
-        skills: true,
-      });
-      const next = requests.length;
-      if (backend === 'codex') {
-        expect(await runCodex(request, context, provider)).toBe('fixture complete');
-        const names = JSON.stringify(requests[next]?.tools);
-        expect(names).toMatch(/shell|exec_command/);
-        expect(names).not.toContain('read_file');
-      } else {
-        await expect(runCodex(request, context, provider)).rejects.toMatchObject({ code: 'unsupported_permission' });
-        expect(requests.length).toBe(next);
-      }
+      await checkCommandPermissions(request, context, provider, requests);
       expect(await readdir(request.stateDir)).toEqual([]);
       for (const batch of requests) {
         expect(JSON.stringify(batch.input)).not.toMatch(

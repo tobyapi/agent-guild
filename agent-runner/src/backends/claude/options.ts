@@ -34,6 +34,13 @@ export interface ClaudeRun {
   onSkillRead?: RunContext['onSkillRead'];
 }
 
+function pluginOptions(pluginDir: string | null): Pick<Options, 'plugins' | 'skills'> {
+  return {
+    plugins: pluginDir === null ? [] : [{ type: 'local', path: pluginDir }],
+    ...(pluginDir !== null && process.platform !== 'darwin' ? { skills: 'all' as const } : {}),
+  };
+}
+
 export function claudeOptions(
   request: RunRequest,
   { abortController, pluginDir, onPost, onUsage, executable, onSkillRead }: ClaudeRun,
@@ -80,8 +87,7 @@ export function claudeOptions(
     permissionMode: 'default',
     // 作業場所の .claude/settings.json・hooks・CLAUDE.md を読ませない（エージェントが書き換えても次の実行に影響しない）
     settingSources: [],
-    plugins: pluginDir === null ? [] : [{ type: 'local', path: pluginDir }],
-    ...(pluginDir !== null && process.platform !== 'darwin' ? { skills: 'all' as const } : {}),
+    ...pluginOptions(pluginDir),
     // 会話の記録は DB が持つので、~/.claude/projects にセッションを残さない
     persistSession: false,
     ...(maxTurns === undefined ? {} : { maxTurns }),
