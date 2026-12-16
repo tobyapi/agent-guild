@@ -86,7 +86,7 @@ export const EFFORT_OPTION = 'effort';
 /** backendOptions の利用枠のキー（値は、選んだモデルの ModelSpec.accessPrograms のどれか。なければ既定の枠） */
 export const ACCESS_PROGRAM_OPTION = 'accessProgram';
 
-/** Windows の Claude でだけ申告する、役割ごとの追加の同意。 */
+/** Windows の Claude でだけ申告する、エージェントごとの追加の同意。 */
 export const WINDOWS_BASH_OPTION = 'windowsUnsandboxedBash';
 
 export interface BackendInfo {

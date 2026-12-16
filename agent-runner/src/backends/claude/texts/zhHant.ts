@@ -15,10 +15,10 @@ export const zhHant: Messages<typeof ja> = {
   maxTurnsDescription: '一次回覆中使用工具往返的次數上限。留空表示不限回合數。',
   maxTurnsReached: '已達回合數上限（{maxTurns}），本次回覆已停止。',
   operationCheckLabel: '操作確認',
-  windowsBashLabel: '允許此角色在 Windows 上不經沙盒執行 Bash',
+  windowsBashLabel: '允許此代理人在 Windows 上不經沙盒執行 Bash',
   windowsBashWarning:
-    '警告。需要 Git for Windows 以及執行命令、讀取檔案和讀取工作區外檔案的權限。公會的檔案和網路限制及操作檢查不適用於 Bash。命令能以 Windows 使用者的權限讀寫工作區外的檔案，讀取機密檔案和驗證環境變數並傳送到外部。',
-  windowsBashStatus: 'Windows 上的 Bash 預設為關閉。可在 Claude 進階設定中依角色允許不經沙盒執行。',
+    '警告。需要 Git for Windows 以及執行命令、讀取檔案和讀取工作區外檔案的權限。公會的檔案和網路限制及操作檢查不適用於 Bash。命令以 Windows 使用者的權限執行，可以讀取、修改或刪除工作區外的檔案，也可以讀取機密檔案和用於身分驗證的環境變數並傳送到外部。命令還可以讀取和修改公會資料，包括所有頻道的對話以及其他代理人的設定、權限和授權同意紀錄，因此影響範圍不限於此代理人。',
+  windowsBashStatus: 'Windows 上的 Bash 預設為關閉。可在 Claude 進階設定中為每個代理人個別允許不經沙盒執行。',
   operationCheckDescription:
     '在開啟網頁或寫入工作資料夾之外之前，用小模型（Haiku）確認是否符合請求，可疑時停止（不詢問人類）',
   runFailed: '無法執行 Claude（{detail}）',

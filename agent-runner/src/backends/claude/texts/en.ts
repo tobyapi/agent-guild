@@ -16,11 +16,11 @@ export const en: Messages<typeof ja> = {
   maxTurnsDescription: 'Maximum tool round trips per reply. Leave blank for no turn limit.',
   maxTurnsReached: 'Stopped after reaching the limit of {maxTurns} turns.',
   operationCheckLabel: 'Operation check',
-  windowsBashLabel: 'Allow unsandboxed Bash on Windows for this role',
+  windowsBashLabel: 'Allow unsandboxed Bash on Windows for this agent',
   windowsBashWarning:
-    'Warning. Requires Git for Windows and permission to run commands and read files inside and outside the workspace. Guild file and network limits and operation checks do not cover Bash. Commands run with your Windows permissions and can read or modify files outside the workspace, access secrets and authentication variables, and send them over the network.',
+    'Warning. Requires Git for Windows and permission to run commands and read files inside and outside the workspace. Guild file and network limits and operation checks do not apply to Bash. Commands run with your Windows permissions and can read, modify, or delete files outside the workspace. They can read secrets and authentication environment variables and send them over the network. They can also read and change guild data, including conversations in all channels and other agents’ settings, permissions, and consent choices. The impact extends beyond this agent.',
   windowsBashStatus:
-    "Windows Bash is off by default. You can opt this role into unsandboxed execution in Claude's advanced settings.",
+    "Windows Bash is off by default. You can allow unsandboxed execution per agent in Claude's advanced settings.",
   operationCheckDescription:
     'Before opening web pages or writing outside the workspace, a small model (Haiku) checks that the action matches the request and stops it if suspicious (without asking a human)',
   runFailed: 'Could not run Claude ({detail})',

@@ -2,7 +2,7 @@
 // macOS・Linux は Claude Code の sandbox に任せる。囲いが使えなければ止める
 // （failIfUnavailable）。囲いの外で動かす抜け道（dangerouslyDisableSandbox）も閉じる（allowUnsandboxedCommands: false）。
 // Claude Code の sandbox は macOS・Linux・WSL2 だけで動く（https://code.claude.com/docs/en/sandboxing）。
-// Windows ネイティブでは、役割ごとに明示した場合のみ隔離なしの Git Bash を使う。
+// Windows ネイティブでは、エージェントごとに明示した場合のみ隔離なしの Git Bash を使う。
 
 import type { Options, Settings } from '@anthropic-ai/claude-agent-sdk';
 import { homedir } from 'node:os';
