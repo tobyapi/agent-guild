@@ -10,7 +10,7 @@ import { runContext, runRequest } from '../run.test-support.ts';
 import { nativeCodex } from './executable.ts';
 import { createRequire } from 'node:module';
 import type { Item } from '../api/json.ts';
-import { inference } from './macos-chat.test-support.ts';
+import { expectCommandRequest, expectReadOnlyRequest, inference } from './macos-chat.test-support.ts';
 
 const bundled = nativeCodex(dirname(createRequire(import.meta.url).resolve('@openai/codex/package.json')));
 const executable = process.env.GUILD_MAC_CHAT_TEST_CLI ?? bundled?.path;
@@ -97,18 +97,20 @@ async function checkCommandPermissions(
   const next = requests.length;
   if (request.backend === 'codex') {
     expect(await runCodex(request, context, provider)).toBe('fixture complete');
-    const names = JSON.stringify(requests[next]?.tools);
-    expect(names).toMatch(/shell|exec_command/);
-    expect(names).not.toContain('read_file');
+    expect(requests).toHaveLength(next + 1);
+    expectCommandRequest(requests[next]!);
   } else {
     await expect(runCodex(request, context, provider)).rejects.toMatchObject({ code: 'unsupported_permission' });
     expect(requests.length).toBe(next);
   }
 }
 
-it.skipIf(process.platform !== 'darwin' || !executable).each(['codex', 'muse'])(
-  '%s uses only the application tool grants on successive real CLI conversations',
-  async (backend) => {
+it.skipIf(process.platform !== 'darwin' || !executable).each([
+  { backend: 'codex', expectedCount: 7 },
+  { backend: 'muse', expectedCount: 9 },
+])(
+  '$backend respects the tool grants for each real CLI conversation',
+  async ({ backend, expectedCount }) => {
     vi.stubEnv('GUILD_CODEX_PATH', executable);
     const search = { ...read, name: 'search_web', arguments: '{"query":"fixture query"}' };
     const { server, requests } = inference([
@@ -135,6 +137,7 @@ it.skipIf(process.platform !== 'darwin' || !executable).each(['codex', 'muse'])(
       request.permissions.readFiles = true;
       expect(await runCodex(request, context, provider)).toBe('fixture complete');
       expect(requests[1]?.tools).toMatchObject([{ type: 'function', name: 'read_file' }]);
+      expect(requests[2]!.tools).toEqual(requests[1]!.tools);
       expect(JSON.stringify(requests[2]?.input)).toContain('permission fixture');
       request.permissions.readFiles = false;
       request.permissions.skills = true;
@@ -153,6 +156,7 @@ it.skipIf(process.platform !== 'darwin' || !executable).each(['codex', 'muse'])(
         request.permissions.webFetch = true;
         expect(await runCodex(request, context, provider)).toBe('fixture complete');
         expect(requests[6]!.tools).toEqual(expect.arrayContaining([expect.objectContaining({ type: 'web_search' })]));
+        expect(JSON.stringify(requests[6]!.tools)).not.toMatch(/read_file|read_skill|search_web/);
       } else {
         vi.stubEnv('OLLAMA_API_KEY', 'synthetic-search');
         const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
@@ -164,19 +168,18 @@ it.skipIf(process.platform !== 'darwin' || !executable).each(['codex', 'muse'])(
         request.permissions.webSearch = true;
         expect(await runCodex(request, context, provider)).toBe('fixture complete');
         expect(requests[6]!.tools).toMatchObject([{ type: 'function', name: 'search_web' }]);
+        expect(requests[7]!.tools).toEqual(requests[6]!.tools);
         expect(JSON.stringify(requests[7]?.input)).toContain('search fixture returned');
         request.options.searchProvider = 'Off';
         expect(await runCodex(request, context, provider)).toBe('fixture complete');
         expect(requests[8]!.tools).toEqual([]);
         expect(fetcher).toHaveBeenCalledTimes(1);
       }
+      // ここまでは全件 app-server。最後の SDK だけはコマンドとスキルを明示的に許す。
+      expect(requests).toHaveLength(expectedCount);
+      for (const batch of requests) expectReadOnlyRequest(batch);
       await checkCommandPermissions(request, context, provider, requests);
       expect(await readdir(request.stateDir)).toEqual([]);
-      for (const batch of requests) {
-        expect(JSON.stringify(batch.input)).not.toMatch(
-          /additional_tools|skills_instructions|WORKSPACE_DISCOVERY_SENTINEL/,
-        );
-      }
     } finally {
       server.closeAllConnections();
       await new Promise<void>((resolve) => server.close(() => resolve()));
