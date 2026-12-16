@@ -22,6 +22,17 @@ describe('toolsFor', () => {
   });
 });
 
+describe.each(['linux', 'darwin', 'win32'] as const)('%s の claudeOptions', (platform) => {
+  pretendPlatform(platform);
+  it('コマンドの許可にかかわらずスキル本文のシェル実行を止める', () => {
+    for (const runCommands of [false, true]) {
+      const input = request({ ...WORKER, runCommands, readAnywhere: true });
+      const pluginDir = platform === 'darwin' ? null : '/data/a1/state/claude/guild-skills';
+      expect(claudeOptions(input, run(pluginDir)).settings).toMatchObject({ disableSkillShellExecution: true });
+    }
+  });
+});
+
 describe('claudeOptions の sandbox', () => {
   pretendPlatform('linux');
   const COMMANDS: Permissions = { ...WORKER, runCommands: true };
@@ -70,8 +81,12 @@ describe('claudeOptions の sandbox', () => {
 
   it('作業場所の外を読ませない役割では、コマンドの読み取りも作業場所に絞る', () => {
     const settings = claudeOptions(request(COMMANDS), run()).settings;
-    expect(settings).toMatchObject({ permissions: { blockReadsOutsideWorkingDirectories: true } });
-    expect(claudeOptions(request({ ...COMMANDS, readAnywhere: true }), run()).settings).toBeUndefined();
+    expect(settings).toMatchObject({
+      disableSkillShellExecution: true,
+      permissions: { blockReadsOutsideWorkingDirectories: true },
+    });
+    const outside = claudeOptions(request({ ...COMMANDS, readAnywhere: true }), run()).settings;
+    expect(outside).toEqual({ disableSkillShellExecution: true });
   });
 });
 

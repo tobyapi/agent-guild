@@ -102,11 +102,14 @@ export function isolatedToolOptions(
 ): Pick<Options, 'strictMcpConfig' | 'hooks' | 'settings' | 'skills' | 'verbatimPrompts'> {
   return {
     strictMcpConfig: true,
-    // Windows の同意は Bash ツール専用。スキル本文のコマンドは同意の有無にかかわらず展開しない。
-    ...(process.platform === 'win32' ? { settings: { disableSkillShellExecution: true } } : {}),
-    ...(process.platform === 'darwin'
-      ? { verbatimPrompts: true, skills: [], settings: { disableSkillShellExecution: true, autoMemoryEnabled: false } }
-      : {}),
+    // Bash の許可にかかわらず、全 OS でスキル本文のシェル実行を止める。
+    ...(process.platform !== 'darwin'
+      ? { settings: { disableSkillShellExecution: true } }
+      : {
+          verbatimPrompts: true,
+          skills: [],
+          settings: { disableSkillShellExecution: true, autoMemoryEnabled: false },
+        }),
     hooks: {
       PreToolUse: [
         {
