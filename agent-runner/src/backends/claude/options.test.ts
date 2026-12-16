@@ -6,6 +6,7 @@ import type { Permissions } from '../../protocol.ts';
 import type { RunRequest } from '../types.ts';
 import { claudeOptions, toolsFor, type ClaudeRun } from './options.ts';
 import { POST_TOOL } from './post.ts';
+import { isolatedToolOptions } from './tool-policy.ts';
 
 const WORKER: Permissions = {
   webSearch: true,
@@ -64,6 +65,14 @@ describe('toolsFor（Windows）', () => {
   pretendPlatform('win32');
   const commands = { ...WORKER, runCommands: true, readAnywhere: true };
   const key = 'windowsUnsandboxedBash';
+  it('スキル本文のシェル実行は、同意の有無にかかわらず通常実行と操作の確認で無効にする', () => {
+    for (const options of [{}, { [key]: false }, { [key]: true }]) {
+      const result = claudeOptions(request(commands, options), run('/data/a1/state/claude/guild-skills'));
+      expect(result.skills).toBe('all');
+      expect(result.settings).toMatchObject({ disableSkillShellExecution: true });
+    }
+    expect(isolatedToolOptions([]).settings).toMatchObject({ disableSkillShellExecution: true });
+  });
   it('隔離なし実行への同意は既定でオフ。警告を表示する', () => {
     const spec = claudeAdapter.info().options.find((option) => option.key === key);
     expect(spec).toMatchObject({ type: 'boolean', default: false });
