@@ -2,24 +2,39 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runContext } from '../run.test-support.ts';
 import { agyAdapter } from '../agy.ts';
 import { TOOL_CALL_BLOCKED, runAcpTurn } from './acp.ts';
 import { AGY_AGENT, agentDefinition, agyArgs, agyEnv, agyHome, prepareAgyHome } from './config.ts';
+
+// Windows では kill の直後も偽エージェントが cwd を保持する。起動時から close を待ち受ける。
+const agentClosures = vi.hoisted(() => [] as Promise<void>[]);
+vi.mock('node:child_process', async (importOriginal) => {
+  const cp = await importOriginal<typeof import('node:child_process')>();
+  return {
+    ...cp,
+    spawn(...args: Parameters<typeof cp.spawn>) {
+      const child = cp.spawn(...args);
+      agentClosures.push(new Promise<void>((resolve) => child.once('close', () => resolve())));
+      return child;
+    },
+  };
+});
 
 let root: string;
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'guild-agy-'));
 });
 afterEach(async () => {
+  await Promise.all(agentClosures.splice(0));
   await rm(root, { recursive: true, force: true });
 });
 
 describe('起動の設定', () => {
   it('一時 HOME の下で、テレメトリ・ログ・既定のカスタマイズを切った専用エージェントとして起動する', () => {
     const paths = agyHome('/state');
-    expect(paths.home).toBe('/state/agy-home');
+    expect(paths.home).toBe(join('/state', 'agy-home'));
     expect(agyArgs(paths)).toEqual([
       'acp',
       '--disable-telemetry',
@@ -27,7 +42,7 @@ describe('起動の設定', () => {
       '/dev/null',
       '--include-default-customizations=false',
       '--gemini-dir',
-      '.gemini/guild',
+      join('.gemini', 'guild'),
       '--app-data-dir',
       'app-data',
       '--agent',
@@ -38,7 +53,7 @@ describe('起動の設定', () => {
   it('利用者の環境は継がず、キーはこの子プロセスにだけ渡す', () => {
     const env = agyEnv(agyHome('/state'), 'synthetic-key');
     expect(env).toMatchObject({
-      HOME: '/state/agy-home',
+      HOME: join('/state', 'agy-home'),
       GEMINI_API_KEY: 'synthetic-key',
       AGY_CLI_DISABLE_AUTO_UPDATE: 'true',
     });
