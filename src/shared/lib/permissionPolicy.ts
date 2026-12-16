@@ -191,6 +191,7 @@ export function unrestrictedPermissions(
   if (windowsBashOption(backend) && usable?.runCommands) {
     exposed.add('writeFiles');
     exposed.add('writeAnywhere');
+    exposed.add('webSearch');
     exposed.add('webFetch');
   }
   return PERMISSION_ORDER.filter((key) => exposed.has(key) && !permissions[key]);

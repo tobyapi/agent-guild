@@ -33,24 +33,31 @@ it('Windows の Bash は役割の許可と追加の同意が両方そろった�
   expect(modelPermissions(denied, backend, '', { [key]: true }).runCommands).toBe(false);
 });
 
-it.each([true, false])('Windows の Bash が使える間だけオフの3項目を制限できないと示す（legacy=%s）', (legacy) => {
+it.each([true, false])('Windows の Bash が使える間だけオフの4項目を制限できないと示す（legacy=%s）', (legacy) => {
   const backend = backendInfo({
     id: 'claude',
     options: [{ ...bashOption, type: 'boolean' }],
     permissionRules: [{ when: 'runCommands', requires: ['readFiles', 'readAnywhere'] }],
   });
-  const grants = { ...backend.capabilities, writeFiles: false, writeAnywhere: false, webFetch: false };
+  const disabled = { webSearch: false, webFetch: false, writeFiles: false, writeAnywhere: false };
+  const grants = { ...backend.capabilities, ...disabled };
   for (const consent of [undefined, false, 'true', true]) {
     for (const off of [null, 'readAnywhere', 'readFiles', 'runCommands'] as const) {
       const p = off === null ? grants : { ...grants, [off]: false };
       const usable = modelPermissions(p, backend, '', { [bashOption.key]: consent }, legacy);
       const exposed = unrestrictedPermissions(p, backend, usable, legacy);
-      expect(exposed).toEqual(consent === true && !off ? ['webFetch', 'writeFiles', 'writeAnywhere'] : []);
-      expect(usable).toMatchObject({ writeFiles: false, writeAnywhere: false, webFetch: false });
+      expect(exposed).toEqual(consent === true && !off ? ['webSearch', 'webFetch', 'writeFiles', 'writeAnywhere'] : []);
+      expect(usable).toMatchObject(disabled);
     }
   }
   expect(unrestrictedPermissions(grants, { ...backend, options: [] }, grants, legacy)).toEqual([]);
-  const withWeb = { ...grants, webFetch: true };
+  const withFetch = { ...grants, webFetch: true };
+  expect(unrestrictedPermissions(withFetch, backend, withFetch, legacy)).toEqual([
+    'webSearch',
+    'writeFiles',
+    'writeAnywhere',
+  ]);
+  const withWeb = { ...withFetch, webSearch: true };
   expect(unrestrictedPermissions(withWeb, backend, withWeb, legacy)).toEqual(['writeFiles', 'writeAnywhere']);
 });
 
