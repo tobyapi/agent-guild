@@ -39,7 +39,7 @@ export function supportedPermissions(
 ): Permissions {
   const effective = effectivePermissions(permissions, backend?.capabilities);
   if (!backend) return effective;
-  if (needsSearchProvider(backend, options)) effective.webSearch = false;
+  applyOptionLimits(effective, backend, options);
   const rules = legacy
     ? backend.permissionRules
     : [...backend.permissionRules, ...(backend.strictPermissionRules ?? [])];
@@ -54,6 +54,21 @@ export function supportedPermissions(
     }
   }
   return effective;
+}
+
+function applyOptionLimits(effective: Permissions, backend: BackendInfo, options: Readonly<Record<string, unknown>>) {
+  if (needsSearchProvider(backend, options)) effective.webSearch = false;
+  if (!hasBashConsent(backend, options)) effective.runCommands = false;
+}
+
+/** Windows の Claude だけがこの設定を申告する。 */
+export function windowsBashOption(backend: BackendInfo | undefined) {
+  return backend?.options.find((spec) => spec.key === 'windowsUnsandboxedBash');
+}
+
+function hasBashConsent(backend: BackendInfo, options: Readonly<Record<string, unknown>>): boolean {
+  const bash = windowsBashOption(backend);
+  return !bash || options[bash.key] === true;
 }
 
 // The previous Mac search menu stored the provider's display name.
@@ -145,6 +160,8 @@ export function unusablePermissions(
       return { key, reason: t('unusableNeedsTools', { tools: t('quote', { text: toolsLabel }) }) };
     }
     if (!backend.capabilities[key]) return { key, reason: t('unusableNoTool', { backend: backend.label }) };
+    const bash = windowsBashOption(backend);
+    if (key === 'runCommands' && bash && !hasBashConsent(backend, options)) return { key, reason: bash.description };
     const rules = legacy
       ? backend.permissionRules
       : [...backend.permissionRules, ...(backend.strictPermissionRules ?? [])];

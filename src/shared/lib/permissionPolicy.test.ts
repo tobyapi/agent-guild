@@ -13,6 +13,23 @@ import {
   unusablePermissions,
 } from './permissionPolicy';
 
+it('Windows の Bash は役割の許可と追加の同意が両方そろったときだけ使えると表示する', () => {
+  const key = 'windowsUnsandboxedBash';
+  const backend = backendInfo({
+    id: 'claude',
+    options: [{ key, label: 'Bash', type: 'boolean', choices: [], default: false, description: '警告' }],
+  });
+  for (const consent of [undefined, false, 'true', true]) {
+    const options = { [key]: consent };
+    expect(modelPermissions(backend.capabilities, backend, '', options).runCommands).toBe(consent === true);
+    expect(unusablePermissions(backend.capabilities, backend, '', options)).toEqual(
+      consent === true ? [] : [{ key: 'runCommands', reason: '警告' }],
+    );
+  }
+  const denied = { ...backend.capabilities, runCommands: false };
+  expect(modelPermissions(denied, backend, '', { [key]: true }).runCommands).toBe(false);
+});
+
 it('applies the saved search destination to the permission shown in the editor', () => {
   const backend = backendInfo({ options: [{ ...search.option, type: 'select' }] });
   for (const { choice, grant, usable } of search.cases) {

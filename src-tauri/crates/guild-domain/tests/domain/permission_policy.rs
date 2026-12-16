@@ -26,6 +26,31 @@ fn contains(outer: Permissions, inner: Permissions) -> bool {
 }
 
 #[test]
+fn windows_bash_requires_both_saved_permission_and_separate_consent() {
+    let mut info = backend("claude");
+    let key = "windowsUnsandboxedBash";
+    info.options.push(guild_domain::backend::OptionSpec {
+        key: key.into(),
+        label: "Bash".into(),
+        description: String::new(),
+        value_type: guild_domain::backend::OptionType::Boolean,
+        choices: vec![],
+        default: false.into(),
+    });
+    let mut agent = agent("test", "worker", "Windows");
+    agent.permissions = ALL;
+    assert!(!effective_permissions(&agent, Some(&info)).run_commands);
+    agent.backend_options.insert(key.into(), "true".into());
+    assert!(!effective_permissions(&agent, Some(&info)).run_commands);
+    let mut saved = input("worker", "Windows");
+    saved.backend_options.insert(key.into(), true.into());
+    agent.backend_options = normalize_agent_input(saved, Some(&info)).unwrap().backend_options;
+    assert!(effective_permissions(&agent, Some(&info)).run_commands);
+    agent.permissions.run_commands = false;
+    assert!(!effective_permissions(&agent, Some(&info)).run_commands);
+}
+
+#[test]
 fn ollama_search_uses_the_default_or_migrated_destination_only_when_permitted() {
     #[derive(Deserialize)]
     struct SearchCase {

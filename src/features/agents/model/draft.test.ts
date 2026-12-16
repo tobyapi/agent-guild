@@ -10,6 +10,7 @@ import {
   putHeadTag,
   changeRole,
 } from './draft';
+import { resetRoleConsent } from './backendOptions';
 import { agentFixture, BACKENDS, TEMPLATES } from './fixtures.test-support';
 import { personalities } from './personas/personalities';
 import { findPreset } from './personas/presetText';
@@ -21,6 +22,19 @@ const expert = TEMPLATES.find((template) => template.id === 'expert');
 const agent = agentFixture({ model: 'opus', backendOptions: { maxTurns: 12, unknown: 'x' }, autonomyIntervalMin: 30 });
 
 describe('newDraft / draftFromAgent', () => {
+  it('先頭タグを変えたときだけ隔離なし Bash の同意を消す', () => {
+    const options = { windowsUnsandboxedBash: true, maxTurns: '20' };
+    const current = {
+      ...newDraft(worker, BACKENDS, 0),
+      backend: 'claude',
+      optionValues: options,
+      storedOptions: options,
+    };
+    const changed = resetRoleConsent(current, { ...current, tags: ['専門家'] });
+    expect(changed.optionValues).toEqual({ maxTurns: '20' });
+    expect(changed.storedOptions).toEqual({ maxTurns: '20' });
+    expect(resetRoleConsent(current, { ...current, tags: [...current.tags, '追加'] }).optionValues).toEqual(options);
+  });
   it('新規は準備のできている最初のバックエンドを選び、テンプレートの既定値を入れる', () => {
     const draft = newDraft(expert, BACKENDS, 0);
     expect(draft.backend).toBe('codex');

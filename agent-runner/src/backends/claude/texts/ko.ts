@@ -17,6 +17,11 @@ export const ko: Messages<typeof ja> = {
     '한 번의 답변에서 도구를 사용해 주고받을 수 있는 최대 횟수입니다. 비워 두면 횟수 제한이 없습니다.',
   maxTurnsReached: '최대 턴 수({maxTurns})에 도달하여 중지했습니다.',
   operationCheckLabel: '작업 확인',
+  windowsBashLabel: '이 역할에 Windows Bash 격리 없이 허용',
+  windowsBashWarning:
+    '경고. Git for Windows와 명령 실행, 파일 읽기, 작업 폴더 외부 읽기 권한이 필요합니다. 길드의 파일 및 통신 제한과 작업 확인은 Bash에 적용되지 않습니다. Windows 사용자 권한으로 작업 폴더 밖에서도 읽고 쓰며 비밀 파일과 인증 환경 변수를 읽어 외부로 전송할 수 있습니다.',
+  windowsBashStatus:
+    'Windows Bash는 기본적으로 꺼져 있습니다. Claude 고급 설정에서 역할별로 격리 없는 실행을 허용할 수 있습니다.',
   operationCheckDescription:
     '웹 페이지 열기와 작업 폴더 밖에 쓰기 전에 작은 모델(Haiku)로 요청에 맞는지 확인하고, 의심스러우면 중지합니다(사람에게 묻지 않습니다)',
   runFailed: 'Claude를 실행할 수 없습니다({detail})',

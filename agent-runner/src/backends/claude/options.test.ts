@@ -1,4 +1,6 @@
 import { pretendPlatform } from '../run.test-support.ts';
+import { claudeAdapter } from '../claude.ts';
+import { enforceableRequest } from '../types.ts';
 import { describe, expect, it, vi } from 'vitest';
 import type { Permissions } from '../../protocol.ts';
 import type { RunRequest } from '../types.ts';
@@ -60,14 +62,51 @@ describe('toolsFor', () => {
 
 describe('toolsFor（Windows）', () => {
   pretendPlatform('win32');
-  it('Claude Code の sandbox が動かない Windows では Bash を渡さない', () => {
-    expect(toolsFor({ ...WORKER, runCommands: true })).not.toContain('Bash');
+  const commands = { ...WORKER, runCommands: true, readAnywhere: true };
+  const key = 'windowsUnsandboxedBash';
+  it('隔離なし実行への同意は既定でオフ。警告を表示する', () => {
+    const spec = claudeAdapter.info().options.find((option) => option.key === key);
+    expect(spec).toMatchObject({ type: 'boolean', default: false });
+    expect(spec?.description).toContain('Windows');
+  });
+  it('コマンドと読み取りの両方と明示的な同意を、道具一覧と canUseTool で確認する', async () => {
+    const info = claudeAdapter.info();
+    const ctx = { signal: new AbortController().signal, toolUseID: 'test', requestId: 'test' };
+    for (const consent of [undefined, false, 'true', 1, true]) {
+      for (const off of [null, 'readFiles', 'readAnywhere', 'runCommands'] as const) {
+        const p = off === null ? commands : { ...commands, [off]: false };
+        const input = request(p, { [key]: consent });
+        const allowed = consent === true && off === null;
+        const usable = enforceableRequest(input, info);
+        expect(usable.permissions.runCommands).toBe(allowed);
+        const options = claudeOptions(usable, run());
+        expect(options.tools).toEqual(
+          allowed ? expect.arrayContaining(['Bash']) : expect.not.arrayContaining(['Bash']),
+        );
+        expect(options.allowedTools).not.toContain('Bash');
+        expect(options).not.toHaveProperty('sandbox');
+        const check = options.canUseTool!;
+        expect(await check('Bash', { command: 'git --version' }, ctx)).toMatchObject({
+          behavior: allowed ? 'allow' : 'deny',
+        });
+        expect(await check('Bash', { dangerouslyDisableSandbox: true }, ctx)).toMatchObject({ behavior: 'deny' });
+        expect(await check('PowerShell', {}, ctx)).toMatchObject({ behavior: 'deny' });
+      }
+    }
   });
 });
 
 describe('claudeOptions の sandbox', () => {
   pretendPlatform('linux');
   const COMMANDS: Permissions = { ...WORKER, runCommands: true };
+  it('Windows の同意を持ち込んでも Linux の sandbox は必須のまま', () => {
+    expect(claudeAdapter.info().options.some((o) => o.key === 'windowsUnsandboxedBash')).toBe(false);
+    expect(claudeOptions(request(COMMANDS, { windowsUnsandboxedBash: true }), run()).sandbox).toMatchObject({
+      enabled: true,
+      failIfUnavailable: true,
+      allowUnsandboxedCommands: false,
+    });
+  });
 
   it('Bash を渡すときは、囲いが使えなければ止め、囲いの外では動かさない', () => {
     const options = claudeOptions(request(COMMANDS), run());

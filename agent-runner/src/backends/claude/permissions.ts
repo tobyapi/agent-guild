@@ -76,7 +76,7 @@ function fileDecision(request: RunRequest): FileDecision {
     (isMemory || permissions.writeFiles) &&
     (anywhere || (await insideRoots(target, [workspace])));
   return async (toolName, input) => {
-    const registered = registeredToolResult(toolName, permissions, input);
+    const registered = registeredToolResult(toolName, permissions, input, request.options);
     if (registered) return registered;
     const target = targetOf(toolName, input, workspace);
     const formReason = formDenial(

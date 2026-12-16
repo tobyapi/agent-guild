@@ -13,6 +13,7 @@ import {
   newDraft,
   putHeadTag,
 } from '../model/draft';
+import { resetRoleConsent } from '../model/backendOptions';
 import type { AgentDraft, DraftUpdate } from '../model/draft';
 import type { AgentPreset } from '../model/presets';
 import type { EditorTarget } from '../store';
@@ -36,7 +37,7 @@ export function useAgentDraft(target: EditorTarget) {
   const update: DraftUpdate = useCallback(
     (key, value) => {
       if (key === 'effort' || key === 'optionValues') setBackendEdited(true);
-      change((current) => ({ ...current, [key]: value }));
+      change((current) => resetRoleConsent(current, { ...current, [key]: value }));
     },
     [change],
   );
@@ -53,14 +54,15 @@ export function useAgentDraft(target: EditorTarget) {
     setReplaced(!agent && edited && template.id !== templateId);
     setEdited(false);
     if (!agent) setPersonaRevision((revision) => revision + 1);
-    setDraft((current) =>
-      agent
+    setDraft((current) => {
+      const next = agent
         ? changeRole(current, template, templates)
         : {
             ...applyTemplate(current, template, backendEdited ? [] : backends),
             ...(current.explicitPermissions.length > 0 ? { permissions: current.permissions } : {}),
-          },
-    );
+          };
+      return resetRoleConsent(current, next);
+    });
   };
   const choosePreset = (preset: AgentPreset) => {
     setPersonaRevision((revision) => revision + 1);

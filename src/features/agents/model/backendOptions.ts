@@ -3,9 +3,20 @@
 import type { OptionSpec } from '@/shared/types/domain';
 import { migrateSearchProvider } from '@/shared/lib/permissionPolicy';
 import { tBrain } from '../i18n/brain';
+import type { AgentDraft } from './draft';
 
 export type OptionValue = string | boolean;
 export type OptionValues = Readonly<Record<string, OptionValue>>;
+
+/** 先頭タグ（役割）が変われば、隔離なし実行の同意を引き継がない。 */
+export function resetRoleConsent(current: AgentDraft, next: AgentDraft): AgentDraft {
+  if (current.tags[0] === next.tags[0] || current.backend !== 'claude') return next;
+  const optionValues = { ...next.optionValues };
+  const storedOptions = { ...next.storedOptions };
+  delete optionValues.windowsUnsandboxedBash;
+  delete storedOptions.windowsUnsandboxedBash;
+  return { ...next, optionValues, storedOptions };
+}
 
 /** 保存されている backendOptions を入力値にする（スキーマにないキー・型の合わない値は捨てる） */
 export function optionValuesFrom(

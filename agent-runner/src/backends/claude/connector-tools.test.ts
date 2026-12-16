@@ -6,6 +6,7 @@ import type { CanUseTool, HookCallback, PreToolUseHookInput } from '@anthropic-a
 import cases from '../../../../contracts/behavior/role-permissions.json' with { type: 'json' };
 import type { Permissions } from '../../protocol.ts';
 import type { RunRequest } from '../types.ts';
+import { pretendPlatform } from '../run.test-support.ts';
 import { checkedPolicy } from './check.ts';
 import { fileAccessPolicy } from './permissions.ts';
 import { claudeOptions } from './options.ts';
@@ -47,18 +48,44 @@ const request = (permissions: Permissions, options: Record<string, unknown> = {}
   options,
 });
 const call = (policy: CanUseTool, tool: string, input: Record<string, unknown> = {}) => policy(tool, input, context);
-const hookCall = (hook: HookCallback, tool: string, source?: string) =>
+const hookCall = (hook: HookCallback, tool: string, source?: string, input: Record<string, unknown> = {}) =>
   hook(
     {
       hook_event_name: 'PreToolUse',
       tool_name: tool,
-      tool_input: {},
+      tool_input: input,
       tool_use_id: 'synthetic',
       ...(source ? { mcp_server: { source, name: 'guild' } } : {}),
     } as PreToolUseHookInput,
     'synthetic',
     { signal: context.signal },
   );
+
+describe('Windows の Bash は dispatcher を通さない場合も同意を必須にする', () => {
+  pretendPlatform('win32');
+  it('登録済みの Bash でも隔離を外す引数を PreToolUse で拒否する', async () => {
+    const hook = registeredToolsHook(['Bash']);
+    expect(await hookCall(hook, 'Bash', undefined, { dangerouslyDisableSandbox: true })).toMatchObject({
+      hookSpecificOutput: { permissionDecision: 'deny' },
+    });
+  });
+  it('全256権限組で一覧、PreToolUse、canUseTool の判定を確認する', async () => {
+    const keys = Object.keys(cases[0]!.permissions);
+    for (let mask = 0; mask < 256; mask++) {
+      const permissions = Object.fromEntries(keys.map((k, i) => [k, Boolean(mask & (1 << i))])) as Permissions;
+      for (const consent of [false, true]) {
+        const allowed = consent && permissions.runCommands && permissions.readFiles && permissions.readAnywhere;
+        const req = request(permissions, { windowsUnsandboxedBash: consent });
+        const tools = toolsFor(permissions, req.options);
+        expect(tools.includes('Bash')).toBe(allowed);
+        const result = await hookCall(registeredToolsHook(tools), 'Bash');
+        if (allowed) expect(result).toEqual({});
+        else expect(result).toMatchObject({ hookSpecificOutput: { permissionDecision: 'deny' } });
+        expect(await call(fileAccessPolicy(req), 'Bash')).toMatchObject({ behavior: allowed ? 'allow' : 'deny' });
+      }
+    }
+  });
+});
 
 describe('登録されていない道具の拒否（実際の連携・SDK query は呼ばない）', () => {
   it.each(cases.filter((c) => c.backend === 'claude'))(

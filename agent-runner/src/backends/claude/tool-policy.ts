@@ -1,6 +1,7 @@
 // アプリが渡した道具だけを使う。canUseTool を省略する SDK の許可経路にも PreToolUse で適用する。
 import type { HookCallback, Options, PermissionResult } from '@anthropic-ai/claude-agent-sdk';
 import type { Permissions } from '../../protocol.ts';
+import { isJsonObject } from '../../line-parser.ts';
 import { POST_SERVER, POST_TOOL } from './post.ts';
 import { offersBash } from './sandbox.ts';
 
@@ -27,23 +28,15 @@ const REGISTERED_TOOLS = new Set([
 /** guild サーバー（アプリが作るプロセス内の MCP）の道具。同じ名前でも、出自が違えば使わせない */
 const GUILD_TOOLS = new Set([POST_TOOL, READ_SKILL_TOOL]);
 
-/**
- * 渡す組み込みツール。Bash は、コマンドを許した役割に、Claude Code の sandbox で囲って渡す（sandbox.ts）。
- * sandbox が動かない OS（Windows ネイティブ）では渡さない。
- */
-export function toolsFor(permissions: Permissions): string[] {
+/** Bash の提供条件は canUseTool と共通。Windows は追加の同意が必要。 */
+export function toolsFor(permissions: Permissions, options: Readonly<Record<string, unknown>> = {}): string[] {
   const granted = [
     ...PERMISSION_TOOLS.flatMap(([permission, tools]) => (permissions[permission] ? [...tools] : [])),
-    ...(offersBash(permissions) ? ['Bash'] : []),
+    ...(offersBash(permissions, process.platform, options) ? ['Bash'] : []),
   ];
   if (process.platform === 'darwin')
     return granted.filter((tool) => tool !== 'Skill' && !(blindWrite(permissions) && ['Write', 'Edit'].includes(tool)));
   return [...granted, ...MEMORY_TOOLS.filter((tool) => !granted.includes(tool))];
-}
-
-/** Bash の呼び出しを許すか。囲いの外で動かす指定（dangerouslyDisableSandbox）は受け付けない */
-function bashAllowed(permissions: Permissions, input: Record<string, unknown>): boolean {
-  return offersBash(permissions) && input.dangerouslyDisableSandbox !== true;
 }
 
 /** A built-in edit can reveal the prior contents. */
@@ -63,13 +56,14 @@ export function registeredToolResult(
   toolName: string,
   permissions: Permissions,
   input: Record<string, unknown>,
+  options: Readonly<Record<string, unknown>>,
 ): PermissionResult | null {
   const denied = unregisteredToolDenial(toolName);
   if (denied) return denied;
   if (toolName === 'Bash')
-    return bashAllowed(permissions, input)
+    return offersBash(permissions, process.platform, options) && input.dangerouslyDisableSandbox !== true
       ? { behavior: 'allow', updatedInput: input }
-      : { behavior: 'deny', message: 'コマンドは許可されていません（sandbox の外では動かせません）' };
+      : { behavior: 'deny', message: 'このコマンドは許可されていません' };
   const allowed =
     toolName === POST_TOOL ||
     (toolName === 'WebSearch' && permissions.webSearch) ||
@@ -85,12 +79,17 @@ export function registeredToolsHook(tools: readonly string[]): HookCallback {
     const trusted =
       !GUILD_TOOLS.has(input.tool_name) ||
       (input.mcp_server?.source === 'sdk' && input.mcp_server.name === POST_SERVER);
-    if (offered.has(input.tool_name) && trusted) return Promise.resolve({});
+    const blockedBash =
+      input.tool_name === 'Bash' &&
+      (!isJsonObject(input.tool_input) || input.tool_input.dangerouslyDisableSandbox === true);
+    if (offered.has(input.tool_name) && trusted && !blockedBash) return Promise.resolve({});
     return Promise.resolve({
       hookSpecificOutput: {
         hookEventName: 'PreToolUse' as const,
         permissionDecision: 'deny' as const,
-        permissionDecisionReason: 'アプリが登録していない道具は使えません',
+        permissionDecisionReason: blockedBash
+          ? 'このコマンドは許可されていません'
+          : 'アプリが登録していない道具は使えません',
       },
     });
   };

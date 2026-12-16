@@ -142,6 +142,11 @@ pub fn effective_permissions(agent: &Agent, backend: Option<&BackendInfo>) -> Pe
     }) {
         return Permissions::default();
     }
+    // Windows の Claude が申告する追加設定。未同意ならプロンプトにもコマンドを載せない。
+    if backend.is_some_and(|info| info.options.iter().any(|spec| spec.key == "windowsUnsandboxedBash")) {
+        granted.run_commands &=
+            agent.backend_options.get("windowsUnsandboxedBash").and_then(|v| v.as_bool()) == Some(true);
+    }
     if let Some(spec) = backend.and_then(|info| info.options.iter().find(|spec| spec.key == "searchProvider")) {
         let selected = agent.backend_options.get(&spec.key).unwrap_or(&spec.default);
         granted.web_search &= selected == "Ollama Web Search" || spec.uses_retired_search_provider(selected);

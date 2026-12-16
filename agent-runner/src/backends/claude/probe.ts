@@ -8,7 +8,6 @@ import type { BackendProbe } from '../types.ts';
 import { claudeNotFound, findClaude } from './executable.ts';
 import { CAN_LOGIN, claudeLoginStatus } from './login.ts';
 import { requireMacCli, MAC_CLI_REQUIREMENT } from './mac-cli.ts';
-import { bashSupported, WINDOWS_BASH_REASON } from './sandbox.ts';
 import { t } from './texts/index.ts';
 import { backendAuthMode } from '../auth-mode.ts';
 import { apiKeyEnvironment } from '../../credentials/store.ts';
@@ -34,9 +33,8 @@ export async function probeClaude(): Promise<BackendProbe> {
     return { status: 'unavailable', statusMessage: MAC_CLI_REQUIREMENT };
   }
   const probe = await probeCredentials(executable);
-  // Windows ではコマンドを渡さない理由を、使える状態の説明として出す（sandbox.ts）
-  return probe.status === 'ready' && !bashSupported() && probe.statusMessage === ''
-    ? { ...probe, statusMessage: WINDOWS_BASH_REASON }
+  return probe.status === 'ready' && process.platform === 'win32' && probe.statusMessage === ''
+    ? { ...probe, statusMessage: t('windowsBashStatus') }
     : probe;
 }
 
