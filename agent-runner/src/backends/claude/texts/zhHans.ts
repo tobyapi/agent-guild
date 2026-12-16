@@ -15,6 +15,10 @@ export const zhHans: Messages<typeof ja> = {
   maxTurnsDescription: '一次回复中使用工具往返的次数上限。留空表示不限轮数。',
   maxTurnsReached: '已达到轮数上限（{maxTurns}），本次回复已停止。',
   operationCheckLabel: '操作确认',
+  windowsBashLabel: '允许此智能体在 Windows 上不经沙盒运行 Bash',
+  windowsBashWarning:
+    '警告。需要 Git for Windows 以及执行命令、读取文件和读取工作区外文件的权限。公会的文件和网络限制及操作检查不适用于 Bash。命令以 Windows 用户的权限运行，可以读取、修改或删除工作区外的文件，也可以读取机密文件和用于身份验证的环境变量并发送到外部。命令还可以读取和修改公会数据，包括所有频道的对话以及其他智能体的设置、权限和授权同意记录，因此影响范围不限于此智能体。',
+  windowsBashStatus: 'Windows 上的 Bash 默认关闭。可在 Claude 高级设置中为每个智能体单独允许不经沙盒运行。',
   operationCheckDescription:
     '在打开网页或写入工作文件夹之外之前，用小模型（Haiku）确认是否符合请求，可疑时停止（不询问人类）',
   runFailed: '无法执行 Claude（{detail}）',

@@ -4,6 +4,7 @@ import {
   modelPermissions,
   unrestrictedPermissions,
   unusablePermissions,
+  windowsBashOption,
 } from '@/shared/lib/permissionPolicy';
 import { Button, Icon, SwitchField } from '@/shared/ui';
 import type { PermissionKey, Permissions } from '@/shared/types/domain';
@@ -38,11 +39,18 @@ export function PermissionFields({
   const backend = useBackend(backendId);
   const usable = modelPermissions(permissions, backend, model, options, legacy, explicitPermissions);
   const unusable = unusablePermissions(permissions, backend, model, options, legacy);
-  const unrestricted = unrestrictedPermissions(permissions, backend, legacy ? usable : undefined);
+  const unrestricted = unrestrictedPermissions(permissions, backend, usable, legacy);
   const blocked = missingRequiredPermissions(permissions, backend, model, options, explicitPermissions);
+  const bash = windowsBashOption(backend);
   return (
     <EditorSection title={tBrain('permissionsSection')}>
       <p className={styles.description}>{tBrain('permissionSwitches')}</p>
+      {bash && options[bash.key] === true && (
+        <p className={styles.notice} role="alert">
+          <Icon name="alert" className={styles.warningIcon} />
+          {bash.description}
+        </p>
+      )}
       {blocked.length > 0 && backend && (
         <p className={styles.notice} role="note">
           <Icon name="alert" className={styles.warningIcon} />

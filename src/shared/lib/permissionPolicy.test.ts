@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import search from '../../../contracts/behavior/search-provider.json';
+import bashOption from '../../../contracts/behavior/windows-bash.json';
 import { backendInfo } from './backends.test-support';
 import snapshot from '../../../contracts/ipc/snapshot.json';
 import cases from '../../../contracts/behavior/role-permissions.json';
@@ -11,7 +12,61 @@ import {
   supportedPermissions,
   unrestrictedPermissions,
   unusablePermissions,
+  WINDOWS_BASH_OPTION,
 } from './permissionPolicy';
+
+it('Windows の Bash は役割の許可と追加の同意が両方そろったときだけ使えると表示する', () => {
+  const { key } = bashOption;
+  expect(WINDOWS_BASH_OPTION).toBe(key);
+  const backend = backendInfo({
+    id: 'claude',
+    options: [{ ...bashOption, type: 'boolean' }],
+  });
+  for (const consent of [undefined, false, 'true', true]) {
+    const options = { [key]: consent };
+    expect(modelPermissions(backend.capabilities, backend, '', options).runCommands).toBe(consent === true);
+    expect(unusablePermissions(backend.capabilities, backend, '', options)).toEqual(
+      consent === true ? [] : [{ key: 'runCommands', reason: bashOption.description }],
+    );
+  }
+  const denied = { ...backend.capabilities, runCommands: false };
+  expect(modelPermissions(denied, backend, '', { [key]: true }).runCommands).toBe(false);
+});
+
+it.each([true, false])('Windows の Bash が使える間だけオフの4項目を制限できないと示す（legacy=%s）', (legacy) => {
+  const backend = backendInfo({
+    id: 'claude',
+    options: [{ ...bashOption, type: 'boolean' }],
+    permissionRules: [{ when: 'runCommands', requires: ['readFiles', 'readAnywhere'] }],
+  });
+  const disabled = { webSearch: false, webFetch: false, writeFiles: false, writeAnywhere: false };
+  const grants = { ...backend.capabilities, ...disabled };
+  for (const consent of [undefined, false, 'true', true]) {
+    for (const off of [null, 'readAnywhere', 'readFiles', 'runCommands'] as const) {
+      const p = off === null ? grants : { ...grants, [off]: false };
+      const usable = modelPermissions(p, backend, '', { [bashOption.key]: consent }, legacy);
+      const exposed = unrestrictedPermissions(p, backend, usable, legacy);
+      expect(exposed).toEqual(consent === true && !off ? ['webSearch', 'webFetch', 'writeFiles', 'writeAnywhere'] : []);
+      expect(usable).toMatchObject(disabled);
+    }
+  }
+  expect(unrestrictedPermissions(grants, { ...backend, options: [] }, grants, legacy)).toEqual([]);
+  const withFetch = { ...grants, webFetch: true };
+  expect(unrestrictedPermissions(withFetch, backend, withFetch, legacy)).toEqual([
+    'webSearch',
+    'writeFiles',
+    'writeAnywhere',
+  ]);
+  const withWeb = { ...withFetch, webSearch: true };
+  expect(unrestrictedPermissions(withWeb, backend, withWeb, legacy)).toEqual(['writeFiles', 'writeAnywhere']);
+});
+
+it('外への書き込みに伴う外部読み取りの注意は旧設定に限る', () => {
+  const backend = backendInfo({ legacyReadWithOutsideWrite: true });
+  const p = { ...backend.capabilities, readAnywhere: false };
+  expect(unrestrictedPermissions(p, backend, p, true)).toEqual(['readAnywhere']);
+  expect(unrestrictedPermissions(p, backend, p, false)).toEqual([]);
+});
 
 it('applies the saved search destination to the permission shown in the editor', () => {
   const backend = backendInfo({ options: [{ ...search.option, type: 'select' }] });

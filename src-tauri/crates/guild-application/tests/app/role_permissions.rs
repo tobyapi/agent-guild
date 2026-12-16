@@ -4,7 +4,32 @@ use crate::support::runtime::{ready_backend, reply};
 use crate::support::{input, TestApp};
 use guild_application::ports::RuntimeRequest;
 use guild_domain::agent::{templates, Agent, PermissionKey, Permissions};
-use guild_domain::backend::{BackendInfo, PermissionRule};
+use guild_domain::backend::{BackendInfo, PermissionRule, WINDOWS_BASH_OPTION};
+
+#[tokio::test]
+async fn updating_the_first_tag_clears_windows_bash_consent_but_keeps_other_settings() {
+    let app = TestApp::new();
+    let mut backend = ready_backend("claude");
+    backend
+        .options
+        .push(serde_json::from_str(include_str!("../../../../../contracts/behavior/windows-bash.json")).unwrap());
+    *app.runtime.backends.lock() = vec![backend];
+    let mut draft = input("worker", "コハク");
+    draft.tags = vec!["独自タグA".into()];
+    draft.backend_options.insert(WINDOWS_BASH_OPTION.into(), true.into());
+    draft.backend_options.insert("effort".into(), "high".into());
+    let agent = app.services.agents.create(draft.clone()).unwrap();
+    draft.tags.push("補助".into());
+    let edited = app.services.agents.update(&agent.id, draft.clone()).unwrap();
+    assert_eq!(edited.backend_options[WINDOWS_BASH_OPTION], true);
+
+    // どちらも役割テンプレートを持たない。クライアントが true を再送しても持ち越さない。
+    draft.tags[0] = "独自タグB".into();
+    let changed = app.services.agents.update(&agent.id, draft).unwrap();
+    assert!(!changed.backend_options.contains_key(WINDOWS_BASH_OPTION));
+    assert_eq!(changed.backend_options["effort"], "high");
+    assert_eq!(app.services.snapshot.get().unwrap().agents[0].backend_options, changed.backend_options);
+}
 
 /// コマンドを隔離できないので、外への書き込みと Web も許す役割でだけコマンドを使えるバックエンド
 fn unsandboxed() -> BackendInfo {

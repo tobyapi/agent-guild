@@ -14,6 +14,11 @@ export const ja = {
   maxTurnsDescription: '1回の返答でツールを使って往復できる回数の上限。空欄なら上限はありません。',
   maxTurnsReached: '最大ターン数（{maxTurns}）に届いたので止まりました。',
   operationCheckLabel: '操作の確認',
+  windowsBashLabel: 'このエージェントで Windows の Bash を隔離なしで許可',
+  windowsBashWarning:
+    '警告。Git for Windows と、コマンド・ファイルの読み取り・作業場所の外の読み取りの許可が必要です。Bash にはギルドのファイル・通信制限や操作の確認が効きません。コマンドは Windows ユーザーの権限で動き、作業場所の外のファイルを読み書き・削除できます。秘密のファイルや認証用の環境変数を読み取って外部に送信することもできます。全チャンネルの会話や、ほかのエージェントの設定・権限・同意の内容を含むギルドのデータも読み書きできるため、影響はこのエージェントだけにとどまりません。',
+  windowsBashStatus:
+    'Windows の Bash は既定でオフです。Claude の詳細設定でエージェントごとに隔離なしの実行を許可できます。',
   operationCheckDescription:
     'Web ページを開く・作業フォルダの外への書き込みの前に、小さいモデル（Haiku）で依頼に沿っているかを確かめ、怪しければ止めます（人間には聞きません）',
   runFailed: 'Claude を実行できませんでした（{detail}）',

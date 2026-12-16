@@ -39,7 +39,7 @@ export function supportedPermissions(
 ): Permissions {
   const effective = effectivePermissions(permissions, backend?.capabilities);
   if (!backend) return effective;
-  if (needsSearchProvider(backend, options)) effective.webSearch = false;
+  applyOptionLimits(effective, backend, options);
   const rules = legacy
     ? backend.permissionRules
     : [...backend.permissionRules, ...(backend.strictPermissionRules ?? [])];
@@ -54,6 +54,23 @@ export function supportedPermissions(
     }
   }
   return effective;
+}
+
+function applyOptionLimits(effective: Permissions, backend: BackendInfo, options: Readonly<Record<string, unknown>>) {
+  if (needsSearchProvider(backend, options)) effective.webSearch = false;
+  if (!hasBashConsent(backend, options)) effective.runCommands = false;
+}
+
+export const WINDOWS_BASH_OPTION = 'windowsUnsandboxedBash';
+
+/** Windows の Claude だけがこの設定を申告する。 */
+export function windowsBashOption(backend: BackendInfo | undefined) {
+  return backend?.options.find((spec) => spec.key === WINDOWS_BASH_OPTION);
+}
+
+export function hasBashConsent(backend: BackendInfo, options: Readonly<Record<string, unknown>>): boolean {
+  const bash = windowsBashOption(backend);
+  return !bash || options[bash.key] === true;
 }
 
 // The previous Mac search menu stored the provider's display name.
@@ -145,6 +162,8 @@ export function unusablePermissions(
       return { key, reason: t('unusableNeedsTools', { tools: t('quote', { text: toolsLabel }) }) };
     }
     if (!backend.capabilities[key]) return { key, reason: t('unusableNoTool', { backend: backend.label }) };
+    const bash = windowsBashOption(backend);
+    if (key === 'runCommands' && bash && !hasBashConsent(backend, options)) return { key, reason: bash.description };
     const rules = legacy
       ? backend.permissionRules
       : [...backend.permissionRules, ...(backend.strictPermissionRules ?? [])];
@@ -162,9 +181,18 @@ export function unrestrictedPermissions(
   permissions: Permissions,
   backend: BackendInfo | undefined,
   usable?: Permissions,
+  legacy = false,
 ): PermissionKey[] {
   if (!backend) return [];
   const exposed = new Set([...backend.unrestricted, ...(backend.requiredPermissions ?? [])]);
-  if (backend.legacyReadWithOutsideWrite && usable?.writeAnywhere && usable.readFiles) exposed.add('readAnywhere');
+  if (legacy && backend.legacyReadWithOutsideWrite && usable?.writeAnywhere && usable.readFiles)
+    exposed.add('readAnywhere');
+  // Windows の同意と3許可は modelPermissions で確認済み。道具の許可や起動条件は変えない。
+  if (windowsBashOption(backend) && usable?.runCommands) {
+    exposed.add('writeFiles');
+    exposed.add('writeAnywhere');
+    exposed.add('webSearch');
+    exposed.add('webFetch');
+  }
   return PERMISSION_ORDER.filter((key) => exposed.has(key) && !permissions[key]);
 }

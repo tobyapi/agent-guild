@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Options } from '@anthropic-ai/claude-agent-sdk';
+import { pretendPlatform } from '../run.test-support.ts';
 import type { RunRequest } from '../types.ts';
 import { claudeJudge } from './judge.ts';
 
@@ -9,8 +10,10 @@ vi.mock('@anthropic-ai/claude-agent-sdk', async (original) => ({
   query: mocked.query,
 }));
 
-describe('判定用モデルの連携抑止', () => {
+describe.each(['linux', 'darwin', 'win32'] as const)('%s の判定用モデルの連携抑止', (platform) => {
+  pretendPlatform(platform);
   it('query を差し替え、道具なし・strict MCP・連携無効・全拒否フックを渡すことを確認する', async () => {
+    mocked.query.mockClear();
     mocked.query.mockImplementation(async function* () {
       await Promise.resolve();
       yield { type: 'result', subtype: 'success', result: 'ALLOW', usage: {}, modelUsage: {} };
@@ -23,6 +26,7 @@ describe('判定用モデルの連携抑止', () => {
     );
     expect(await judge({ label: 'synthetic', detail: '' })).toEqual({ allow: true, reason: '' });
     const { options } = mocked.query.mock.calls[0]![0] as { options: Options };
+    expect(options.settings).toMatchObject({ disableSkillShellExecution: true });
     expect(options).toMatchObject({ tools: [], strictMcpConfig: true, env: { ENABLE_CLAUDEAI_MCP_SERVERS: 'false' } });
     const hook = options.hooks!.PreToolUse![0]!.hooks[0]!;
     expect(

@@ -3,7 +3,7 @@ import { DEFAULT_VOICE, normalizeVoice } from '@/shared/lib/voice';
 import { presetColor } from '@/shared/lib/colors';
 import { accessProgramFrom, checkAccessProgram, checkEffort, effortFrom } from '@/shared/lib/models';
 import { PERMISSION_ORDER, permissionRuleProblem } from '@/shared/lib/permissions';
-import { missingRequiredPermissions } from '@/shared/lib/permissionPolicy';
+import { hasBashConsent, missingRequiredPermissions } from '@/shared/lib/permissionPolicy';
 import type { Agent, AgentTemplate, AgentTemplateDefaults, BackendInfo } from '@/shared/types/domain';
 import { tagKey, templateOfTag } from './accent';
 import { DEFAULT_INTERVAL_MIN } from './autonomy';
@@ -83,6 +83,9 @@ function withCompatibleBackend(draft: AgentDraft, backends: readonly BackendInfo
     (backend) =>
       // 道具の利用を切り替えるバックエンドは、有効にするまで会話専用。権限を使う役割では、有効になっている前提で選ばない
       (backend.toolsOption === null || !PERMISSION_ORDER.some((key) => draft.permissions[key])) &&
+      // 新規選択では Windows の Bash に同意したものとして扱わない。
+      (!draft.permissions.runCommands ||
+        hasBashConsent(backend, draft.backend === backend.id ? draft.optionValues : {})) &&
       PERMISSION_ORDER.every((key) => !draft.permissions[key] || backend.capabilities[key]) &&
       permissionRuleProblem(backend, draft.permissions) === null,
   );

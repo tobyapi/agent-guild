@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::{permission_policy::usable_permissions, Agent};
-use crate::backend::BackendInfo;
+use crate::backend::{BackendInfo, WINDOWS_BASH_OPTION};
 use crate::locale;
 
 /// 権限の名前（TS の PermissionKey）
@@ -141,6 +141,10 @@ pub fn effective_permissions(agent: &Agent, backend: Option<&BackendInfo>) -> Pe
             || info.unrestricted.iter().any(|key| agent.explicit_permissions.contains(key) && !granted.get(*key))
     }) {
         return Permissions::default();
+    }
+    // Windows の Claude が申告する追加設定。未同意ならプロンプトにもコマンドを載せない。
+    if backend.is_some_and(|info| info.options.iter().any(|spec| spec.key == WINDOWS_BASH_OPTION)) {
+        granted.run_commands &= agent.backend_options.get(WINDOWS_BASH_OPTION).and_then(|v| v.as_bool()) == Some(true);
     }
     if let Some(spec) = backend.and_then(|info| info.options.iter().find(|spec| spec.key == "searchProvider")) {
         let selected = agent.backend_options.get(&spec.key).unwrap_or(&spec.default);

@@ -4,6 +4,7 @@
 
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import { errorMessage } from '../log.ts';
+import { WINDOWS_BASH_OPTION } from '../protocol.ts';
 import { OPERATION_CHECK_OPTION } from './claude/check.ts';
 import { claudeNotFound, findClaude } from './claude/executable.ts';
 import { claudePrompt } from './claude/input.ts';
@@ -41,8 +42,8 @@ const info = (): Omit<BackendDescriptor, 'permissionRules'> => ({
     readAnywhere: true,
     writeFiles: true,
     writeAnywhere: true,
-    // Bash は Claude Code の sandbox で囲って渡す。sandbox が動かない Windows では渡さない（sandbox.ts）
-    runCommands: bashSupported(),
+    // Windows の Bash はさらに明示的な同意が必要（sandbox.ts）。
+    runCommands: bashSupported() || process.platform === 'win32',
     skills: true,
   },
   options: [
@@ -62,8 +63,24 @@ const info = (): Omit<BackendDescriptor, 'permissionRules'> => ({
       choices: [],
       default: true,
     },
+    ...(process.platform === 'win32'
+      ? [
+          {
+            key: WINDOWS_BASH_OPTION,
+            label: t('windowsBashLabel'),
+            description: t('windowsBashWarning'),
+            type: 'boolean' as const,
+            choices: [],
+            default: false,
+          },
+        ]
+      : []),
   ],
-  leakRisks: LEAK_RISKS.map((risk) => [...risk]),
+  // 実効権限で判定する。Windows の隔離なし Bash は Web 閲覧がオフでも外部送信できる。
+  leakRisks: [
+    ...LEAK_RISKS.map((risk) => [...risk]),
+    ...(process.platform === 'win32' ? [['runCommands' as const]] : []),
+  ],
   unrestricted: [],
   midRunPost: 'tool',
 

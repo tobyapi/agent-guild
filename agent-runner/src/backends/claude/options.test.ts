@@ -1,47 +1,11 @@
 import { pretendPlatform } from '../run.test-support.ts';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Permissions } from '../../protocol.ts';
-import type { RunRequest } from '../types.ts';
-import { claudeOptions, toolsFor, type ClaudeRun } from './options.ts';
+import { claudeOptions, toolsFor } from './options.ts';
 import { POST_TOOL } from './post.ts';
+import { request, run, WORKER } from './options.test-support.ts';
 
-const WORKER: Permissions = {
-  webSearch: true,
-  webFetch: true,
-  readFiles: true,
-  readAnywhere: false,
-  writeFiles: true,
-  writeAnywhere: false,
-  runCommands: false,
-  skills: true,
-};
 const EXPERT: Permissions = { ...WORKER, writeFiles: false };
-
-const request = (permissions: Permissions, options: Record<string, unknown> = {}, model = ''): RunRequest => ({
-  type: 'run',
-  id: 'j1',
-  backend: 'claude',
-  dataRoot: '/data',
-  workspace: '/data/a1/work',
-  stateDir: '/data/a1/state/claude',
-  readableDirs: ['/data/a0/work'],
-  systemPrompt: 'あなたはハルです',
-  prompt: 'こんにちは',
-  intent: '',
-  model,
-  permissions,
-  skills: [],
-  images: [],
-  options,
-});
-
-const run = (pluginDir: string | null = null): ClaudeRun => ({
-  abortController: new AbortController(),
-  pluginDir,
-  onPost: vi.fn(),
-  onUsage: vi.fn(),
-  executable: 'C:\\Users\\me\\.local\\bin\\claude.exe',
-});
 
 describe('toolsFor', () => {
   pretendPlatform('linux');
@@ -58,10 +22,14 @@ describe('toolsFor', () => {
   });
 });
 
-describe('toolsFor（Windows）', () => {
-  pretendPlatform('win32');
-  it('Claude Code の sandbox が動かない Windows では Bash を渡さない', () => {
-    expect(toolsFor({ ...WORKER, runCommands: true })).not.toContain('Bash');
+describe.each(['linux', 'darwin', 'win32'] as const)('%s の claudeOptions', (platform) => {
+  pretendPlatform(platform);
+  it('コマンドの許可にかかわらずスキル本文のシェル実行を止める', () => {
+    for (const runCommands of [false, true]) {
+      const input = request({ ...WORKER, runCommands, readAnywhere: true });
+      const pluginDir = platform === 'darwin' ? null : '/data/a1/state/claude/guild-skills';
+      expect(claudeOptions(input, run(pluginDir)).settings).toMatchObject({ disableSkillShellExecution: true });
+    }
   });
 });
 
@@ -113,8 +81,12 @@ describe('claudeOptions の sandbox', () => {
 
   it('作業場所の外を読ませない役割では、コマンドの読み取りも作業場所に絞る', () => {
     const settings = claudeOptions(request(COMMANDS), run()).settings;
-    expect(settings).toMatchObject({ permissions: { blockReadsOutsideWorkingDirectories: true } });
-    expect(claudeOptions(request({ ...COMMANDS, readAnywhere: true }), run()).settings).toBeUndefined();
+    expect(settings).toMatchObject({
+      disableSkillShellExecution: true,
+      permissions: { blockReadsOutsideWorkingDirectories: true },
+    });
+    const outside = claudeOptions(request({ ...COMMANDS, readAnywhere: true }), run()).settings;
+    expect(outside).toEqual({ disableSkillShellExecution: true });
   });
 });
 

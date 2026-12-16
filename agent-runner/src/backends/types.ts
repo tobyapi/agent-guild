@@ -5,6 +5,7 @@
 import { selectedSearch } from './api/search-provider.ts';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { t } from '../texts/index.ts';
+import { WINDOWS_BASH_OPTION } from '../protocol.ts';
 import type {
   BackendInfo,
   BackendSetup,
@@ -140,6 +141,11 @@ export function usablePermissions(
 /** 権限を、このバックエンドが使える操作に絞った依頼（アダプタにはこれを渡す。Dispatcher が呼ぶ） */
 export function usableRequest(request: RunRequest, info: BackendDescriptor): RunRequest {
   const permissions = usablePermissions(request.permissions, info, request.legacyPermissions);
+  if (
+    info.options.some((option) => option.key === WINDOWS_BASH_OPTION) &&
+    request.options[WINDOWS_BASH_OPTION] !== true
+  )
+    permissions.runCommands = false;
   if (info.options.some((option) => option.key === 'searchProvider') && !selectedSearch(request))
     permissions.webSearch = false;
   return { ...request, permissions };

@@ -4,9 +4,7 @@ import { t } from './texts/index.ts';
 
 // 理由は画面に出るので、使うときの言語で作る
 const writeRule = (): ExplainedRule => ({ when: 'writeAnywhere', requires: ['writeFiles'], reason: t('ruleWrite') });
-// Bash は Claude Code の sandbox で囲うが、コマンドは作業場所の外も読める（読み取りを作業場所に絞れない）。
-// そのため、作業場所の外も含めた読み取りを許した役割にだけ使わせる。Bash を渡す条件（sandbox.ts の offersBash:
-// コマンドと読み取り）より厳しく、この規則を満たせば offersBash も満たす。
+// コマンドは作業場所の外も読めるので、外も含めた読み取りを許した役割にだけ使わせる。
 const commandRule = (): ExplainedRule => ({
   when: 'runCommands',
   requires: ['readFiles', 'readAnywhere'],
@@ -15,7 +13,7 @@ const commandRule = (): ExplainedRule => ({
 const rules = (): readonly ExplainedRule[] => [writeRule(), commandRule()];
 
 /**
- * 申告する権限の規則（BackendInfo.permissionRules）。コマンドが使えるかどうかは capabilities（Windows では使えない）で、
+ * 申告する権限の規則（BackendInfo.permissionRules）。実行には Windows で別途同意が必要。
  * コマンドに要る許可（読み取りと作業場所の外の読み取り）はこの規則で申告する。
  */
 export function permissionRules(): PermissionRule[] {

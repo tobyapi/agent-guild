@@ -47,7 +47,7 @@ export function claudeOptions(
 ): Options {
   const { permissions } = request;
   const maxTurns = optionPositiveInt(request.options, 'maxTurns');
-  const tools = toolsFor(permissions);
+  const tools = toolsFor(permissions, request.options);
   // 操作の確認をするなら、Web ページを開くことも canUseTool を通す（judge.ts のモデルに確かめる）
   const checking = checksOperations(request);
   const preApproved = (tool: string) => PATHLESS_TOOLS.has(tool) && !(checking && tool in CHECKED_TOOLS);
@@ -65,7 +65,7 @@ export function claudeOptions(
   return {
     ...isolated,
     ...(settings === undefined ? {} : { settings }),
-    // Bash は Claude Code の sandbox の中だけで動かす（sandbox.ts）。Bash を渡さないときは付けない
+    // macOS・Linux は必ず隔離する。Windows の明示許可時は sandbox 自体を要求しない。
     ...(sandbox === undefined ? {} : { sandbox }),
     pathToClaudeCodeExecutable: executable,
     cwd: request.workspace,
@@ -92,7 +92,7 @@ export function claudeOptions(
     persistSession: false,
     ...(maxTurns === undefined ? {} : { maxTurns }),
     abortController,
-    // Claude Code 自身の認証に要るものだけは残す。この環境を継ぐコマンド道具は渡さない。
+    // Windows の隔離なし Bash では、この認証環境を隠す保証がない。
     env: { ...claudeEnv(process.env), CLAUDE_AGENT_SDK_CLIENT_APP: 'agent-guild' },
     stderr: (data) => logInfo(`[claude] ${data.trimEnd()}`),
   };

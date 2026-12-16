@@ -1,13 +1,13 @@
 // Claude の内蔵 Bash を、Claude Code の sandbox（Claude Agent SDK の sandbox オプション）で囲う。
-// コマンドの制限はギルドが自前で持たず、Claude Code の sandbox に任せる。囲いが使えなければ囲いなしで動かさず止める
+// macOS・Linux は Claude Code の sandbox に任せる。囲いが使えなければ止める
 // （failIfUnavailable）。囲いの外で動かす抜け道（dangerouslyDisableSandbox）も閉じる（allowUnsandboxedCommands: false）。
 // Claude Code の sandbox は macOS・Linux・WSL2 だけで動く（https://code.claude.com/docs/en/sandboxing）。
-// Windows（ネイティブ）では Bash を出さない。
+// Windows ネイティブでは、エージェントごとに明示した場合のみ隔離なしの Git Bash を使う。
 
 import type { Options, Settings } from '@anthropic-ai/claude-agent-sdk';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import type { Permissions } from '../../protocol.ts';
+import { WINDOWS_BASH_OPTION, type Permissions } from '../../protocol.ts';
 import { isSecretName } from '../agent-env.ts';
 import { secretRoots } from '../secret-roots.ts';
 import type { RunRequest } from '../types.ts';
@@ -20,16 +20,15 @@ export function bashSupported(platform: NodeJS.Platform = process.platform): boo
   return platform === 'darwin' || platform === 'linux';
 }
 
-/** Windows で Bash を出さない理由（画面とログに出す） */
-export const WINDOWS_BASH_REASON =
-  'Claude Code の Bash の sandbox は macOS・Linux・WSL2 だけで動くため、Windows では Claude にコマンドを渡しません。';
-
 /** 内蔵 Bash を渡すか。コマンドの許可と、作業場所の読み取り（コマンドは作業場所を読める）が前提 */
 export function offersBash(
-  permissions: Pick<Permissions, 'runCommands' | 'readFiles'>,
+  permissions: Pick<Permissions, 'runCommands' | 'readFiles' | 'readAnywhere'>,
   platform: NodeJS.Platform = process.platform,
+  options: Readonly<Record<string, unknown>> = {},
 ): boolean {
-  return permissions.runCommands && permissions.readFiles && bashSupported(platform);
+  if (!permissions.runCommands || !permissions.readFiles) return false;
+  if (platform === 'win32') return permissions.readAnywhere && options[WINDOWS_BASH_OPTION] === true;
+  return bashSupported(platform);
 }
 
 /** Claude 自身の設定と認証の場所（~/.claude と ~/.claude.json、CLAUDE_CONFIG_DIR） */
@@ -59,7 +58,7 @@ export function claudeSandbox(
   processEnv: NodeJS.ProcessEnv = process.env,
 ): Options['sandbox'] | undefined {
   const { permissions, workspace, readableDirs } = request;
-  if (!offersBash(permissions, platform)) return undefined;
+  if (!bashSupported(platform) || !offersBash(permissions, platform)) return undefined;
   return {
     enabled: true,
     failIfUnavailable: true,

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { backendInfo } from '@/shared/lib/backends.test-support';
+import { WINDOWS_BASH_OPTION } from '@/shared/lib/permissionPolicy';
 import { autonomyChannelChoices, checkIntervalMin } from './autonomy';
 import {
   applyPreset,
@@ -10,6 +12,7 @@ import {
   putHeadTag,
   changeRole,
 } from './draft';
+import { resetRoleConsent } from './backendOptions';
 import { agentFixture, BACKENDS, TEMPLATES } from './fixtures.test-support';
 import { personalities } from './personas/personalities';
 import { findPreset } from './personas/presetText';
@@ -21,6 +24,33 @@ const expert = TEMPLATES.find((template) => template.id === 'expert');
 const agent = agentFixture({ model: 'opus', backendOptions: { maxTurns: 12, unknown: 'x' }, autonomyIntervalMin: 30 });
 
 describe('newDraft / draftFromAgent', () => {
+  it('新規作成でコマンドを使うとき、未同意の Windows Claude より互換のバックエンドを優先する', () => {
+    const claude = backendInfo({
+      id: 'claude',
+      options: [
+        { key: WINDOWS_BASH_OPTION, type: 'boolean', label: 'Bash', description: '', choices: [], default: false },
+      ],
+    });
+    const codex = backendInfo({ id: 'codex' });
+    expect(worker?.defaults.permissions.runCommands).toBe(true);
+    expect(newDraft(worker, [claude, codex], 0).backend).toBe('codex');
+    expect(newDraft(worker, [{ ...claude, options: [] }, codex], 0).backend).toBe('claude');
+    expect(newDraft(undefined, [claude, codex], 0).backend).toBe('claude');
+    expect(newDraft(worker, [claude], 0)).toMatchObject({ backend: 'claude', optionValues: {} });
+  });
+  it('先頭タグを変えたときだけ隔離なし Bash の同意を消す', () => {
+    const options = { windowsUnsandboxedBash: true, maxTurns: '20' };
+    const current = {
+      ...newDraft(worker, BACKENDS, 0),
+      backend: 'claude',
+      optionValues: options,
+      storedOptions: options,
+    };
+    const changed = resetRoleConsent(current, { ...current, tags: ['専門家'] });
+    expect(changed.optionValues).toEqual({ maxTurns: '20' });
+    expect(changed.storedOptions).toEqual({ maxTurns: '20' });
+    expect(resetRoleConsent(current, { ...current, tags: [...current.tags, '追加'] }).optionValues).toEqual(options);
+  });
   it('新規は準備のできている最初のバックエンドを選び、テンプレートの既定値を入れる', () => {
     const draft = newDraft(expert, BACKENDS, 0);
     expect(draft.backend).toBe('codex');
