@@ -97,7 +97,7 @@ async function checkCommandPermissions(
   const next = requests.length;
   if (request.backend === 'codex') {
     expect(await runCodex(request, context, provider)).toBe('fixture complete');
-    expect(requests).toHaveLength(next + 1);
+    expect(requests.length).toBe(next + 1);
     expectCommandRequest(requests[next]!);
   } else {
     await expect(runCodex(request, context, provider)).rejects.toMatchObject({ code: 'unsupported_permission' });

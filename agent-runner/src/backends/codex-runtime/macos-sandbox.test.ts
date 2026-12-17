@@ -68,6 +68,21 @@ describe('内蔵の道具と起動フラグ', () => {
   const args = (permissions: Permissions) =>
     appServerArgs('/tmp/home/chat', { ...runRequest('codex'), permissions }, provider);
 
+  it('スキルと作業場の指示を CLI に自動で読み込ませない', () => {
+    for (const permissions of [NONE, WORKER]) {
+      const flags = args(permissions);
+      for (const setting of [
+        'features.skip_host_skill_discovery=true',
+        'skills.bundled.enabled=false',
+        'skills.include_instructions=false',
+        'project_doc_max_bytes=0',
+      ]) {
+        const key = setting.split('=')[0];
+        expect(flags.filter((flag) => flag.startsWith(`${key}=`))).toEqual([setting]);
+      }
+    }
+  });
+
   it('書き込み・コマンドの許可が渡っても、内蔵シェルは無効のまま。秘密らしい環境変数は渡さない', () => {
     for (const permissions of [NONE, WORKER]) {
       expect(args(permissions)).toContain('features.shell_tool=false');
