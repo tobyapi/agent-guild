@@ -49,6 +49,16 @@ export interface SkillUsage {
   } | null;
 }
 
+/** 発言の足元に付く相槌（リアクション札）。同じ人は1つの発言に1つだけ持てる。振り分けは起こさない */
+export interface Reaction {
+  /** HUMAN_ID またはエージェントID */
+  actorId: string;
+  /** 使える絵文字は shared/lib/reactions.ts の一覧（正は Rust） */
+  emoji: string;
+  /** エージェントが添えた一言（人間のリアクションは null） */
+  note: string | null;
+}
+
 export interface Message {
   id: string;
   /** 全体で単調増加する通し番号。並び順とページングのカーソルはこれを使う（createdAt は表示専用） */
@@ -71,6 +81,8 @@ export interface Message {
   depth: number;
   /** この発言（マネージャーの tasks ブロック）から作られた割り振り。なければ null */
   delegationId: string | null;
+  /** 付いた順。1つもなければ省略される */
+  reactions?: Reaction[];
   createdAt: number;
 }
 

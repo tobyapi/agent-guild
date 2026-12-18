@@ -10,6 +10,7 @@ vi.mock('@/features/agents', () => ({ TagBadge: () => null }));
 vi.mock('@/features/runtime', () => ({ BackendTag: () => null }));
 vi.mock('./MessageBody', () => ({ MessageBody: ({ content }: { content: string }) => <div>{content}</div> }));
 vi.mock('./MessageAttachments', () => ({ MessageAttachments: () => null }));
+vi.mock('./MessageReactions', () => ({ MessageReactions: () => null }));
 vi.mock('./TaskCard', () => ({ TaskCard: () => null }));
 
 afterEach(cleanup);
@@ -53,6 +54,7 @@ function show(overrides: Partial<Message> = {}, human = false) {
       taskLink={undefined}
       highlight={undefined}
       choiceGate="closed"
+      resolveAuthor={() => author}
     />,
   );
 }

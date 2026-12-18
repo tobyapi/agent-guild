@@ -119,4 +119,12 @@ export const zhHans: Messages<typeof ja> = {
   choiceUnreadable: '无法读取选项。无法通过按钮发送',
   choiceRaw: '显示原始代码块',
   choiceOther: '其他（在输入框中回复）',
+  reactionList: '回应',
+  reactionBy: '{name} 的回应 {emoji}',
+  reactionByNote: '{name} 的回应 {emoji}：{note}',
+  reactionRemove: '取消回应 {emoji}',
+  reactionBar: '添加回应',
+  reactionWith: '用 {emoji} 回应',
+  reactionButton: '回应',
+  reactionPicker: '选择回应',
 };

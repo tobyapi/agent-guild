@@ -1,9 +1,10 @@
+import { PERSONA_INSTRUCTIONS_MAX } from '@/shared/lib/persona';
 import type { BackendInfo } from '@/shared/types/domain';
 import { describe, expect, it } from 'vitest';
 import { newDraft } from './draft';
 import type { AgentDraft } from './draft';
 import { allCapabilities, BACKENDS, TEMPLATES } from './fixtures.test-support';
-import { agentErrorField, validateAgentDraft } from './validation';
+import { agentErrorField, draftToInput, validateAgentDraft } from './validation';
 
 const ctx = { backends: BACKENDS, takenNames: ['ハル', 'あなた'] };
 const draft = (overrides: Partial<AgentDraft>): AgentDraft => ({
@@ -83,11 +84,59 @@ describe('validateAgentDraft', () => {
   });
 });
 
+describe('4層ペルソナの検証と変換', () => {
+  const persona = draft({}).persona;
+
+  it('個別の仕事ルールが上限を超えたら persona の項目で知らせ、保存を止める', () => {
+    const long = { ...persona, instructions: 'あ'.repeat(PERSONA_INSTRUCTIONS_MAX + 1) };
+    expect(validateAgentDraft(draft({ persona: long }), ctx)).toMatchObject({
+      ok: false,
+      errors: { persona: '個別の仕事ルールは 4000 文字以内にしてください' },
+    });
+    const fits = { ...persona, instructions: `  ${'あ'.repeat(PERSONA_INSTRUCTIONS_MAX)}\n` };
+    const result = validateAgentDraft(draft({ persona: fits }), ctx);
+    expect(result.ok && result.input.persona.instructions).toHaveLength(PERSONA_INSTRUCTIONS_MAX);
+  });
+
+  it('保存する人格は範囲に収め、呼称の空白を整える', () => {
+    const edited = {
+      ...persona,
+      axes: { boldness: 9, empathy: -1, divergence: 0 },
+      address: { ...persona.address, firstPerson: '  ボク  ', catchphrase: '〜 なの  です' },
+    };
+    const result = validateAgentDraft(draft({ persona: edited, autonomyMode: 'consolidate' }), ctx);
+    expect(result.ok && result.input).toMatchObject({
+      autonomyMode: 'consolidate',
+      persona: {
+        axes: { boldness: 2, empathy: -1, divergence: 0 },
+        address: { firstPerson: 'ボク', catchphrase: '〜 なの です' },
+      },
+    });
+  });
+
+  it('draftToInput は検証を通らない入力でも保存と同じ変換をする', () => {
+    const valid = draft({ name: ' ミライ ', optionValues: { maxTurns: '12' } });
+    const result = validateAgentDraft(valid, ctx);
+    expect(result.ok && result.input).toEqual(draftToInput(valid, ctx.backends));
+    const long = { ...persona, instructions: 'あ'.repeat(PERSONA_INSTRUCTIONS_MAX + 1) };
+    const invalid = draft({ name: '', persona: long, optionValues: { maxTurns: 'abc' }, autonomyIntervalMin: 'x' });
+    expect(validateAgentDraft(invalid, ctx).ok).toBe(false);
+    const input = draftToInput(invalid, ctx.backends);
+    expect(input).toMatchObject({ name: '', backendOptions: {}, autonomyIntervalMin: 60 });
+    // 長すぎる仕事ルールは切らずに渡す（量る側が上限までを数える）
+    expect(input.persona.instructions).toHaveLength(PERSONA_INSTRUCTIONS_MAX + 1);
+    expect(draftToInput(draft({ backend: 'gemini', storedOptions: { a: 1 } }), ctx.backends).backendOptions).toEqual({
+      a: 1,
+    });
+  });
+});
+
 describe('agentErrorField', () => {
   it('保存のエラーの field（CommandError.field）からどの入力のことかを決める', () => {
     expect(agentErrorField('validation', 'name')).toBe('name');
     expect(agentErrorField('validation', 'tags')).toBe('tags');
     expect(agentErrorField('validation', 'permissions')).toBe('permissions');
+    expect(agentErrorField('validation', 'persona')).toBe('persona');
     expect(agentErrorField('validation', 'backendOptions')).toBeNull();
     expect(agentErrorField('validation', null)).toBeNull();
     expect(agentErrorField('conflict', 'name')).toBeNull();

@@ -3,7 +3,8 @@
 use guild_application::ports::EventPublisher;
 use guild_domain::activity::ActivityState;
 use guild_domain::delegation::Delegation;
-use guild_domain::ids::AgentId;
+use guild_domain::ids::{AgentId, ChannelId};
+use guild_domain::memory::MemoryChanged;
 use guild_domain::message::Message;
 use guild_domain::skill::SkillsChanged;
 use serde::Serialize;
@@ -15,6 +16,10 @@ pub const STATE_CHANGED: &str = "state-changed";
 pub const SKILLS_CHANGED: &str = "skills-changed";
 pub const SKILL_LIBRARY_CHANGED: &str = "skill-library-changed";
 pub const DELEGATION_CHANGED: &str = "delegation-changed";
+pub const MEMORY_CHANGED: &str = "memory-changed";
+pub const MESSAGE_UPDATED: &str = "message-updated";
+/// ペイロードは skills-changed と同じ形（{ agentId }）
+pub const EXPRESSIONS_CHANGED: &str = "expressions-changed";
 
 pub struct TauriEventPublisher {
     app: AppHandle,
@@ -59,5 +64,17 @@ impl EventPublisher for TauriEventPublisher {
 
     fn delegation_changed(&self, delegation: &Delegation) {
         self.emit(DELEGATION_CHANGED, delegation);
+    }
+
+    fn memory_changed(&self, agent: Option<&AgentId>, channel: Option<&ChannelId>) {
+        self.emit(MEMORY_CHANGED, MemoryChanged { agent_id: agent.cloned(), channel_id: channel.cloned() });
+    }
+
+    fn message_updated(&self, message: &Message) {
+        self.emit(MESSAGE_UPDATED, message);
+    }
+
+    fn expressions_changed(&self, agent: &AgentId) {
+        self.emit(EXPRESSIONS_CHANGED, SkillsChanged { agent_id: agent.clone() });
     }
 }

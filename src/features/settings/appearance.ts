@@ -38,6 +38,11 @@ export function setMascotSource(source: MascotSource): boolean {
   return controller.setMascot({ ...controller.store.getState().mascot, source });
 }
 
+/** 発言者スポットライト連動（開いているチャンネルで動いているエージェントを、マスコットの位置に映す） */
+export function setMascotSpotlight(spotlight: boolean): boolean {
+  return controller.setMascot({ ...controller.store.getState().mascot, spotlight });
+}
+
 export async function deleteGeneratedMascot(id: string): Promise<void> {
   if (!isBackgroundAssetId(id)) throw new Error('Invalid mascot image ID');
   const { mascot, readOnly } = controller.store.getState();

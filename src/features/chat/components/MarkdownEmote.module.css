@@ -1,0 +1,168 @@
+/* 気持ちの装飾（:emote）。model/emoteMarkdown.ts が書く <span class="emote" data-emote-mood="…"> の見た目。
+   - 色は意味のトークン（theme/tokens-emote.css。どれも対比を確かめてある文字色を指す）。色だけに頼らず、太さ・大きさ・字間でも見分ける
+   - 動きは届いたばかりの発言（[data-live]）で1回だけ。古い発言は動かさない。span は行内のまま（折り返せる）にして、位置・濃さ・にじみだけを動かす
+   - 表現の豊かさ（ChatView が付ける [data-expressiveness]）: 静寂は色も動きもなし、標準は色と控えめな動き、豊かは色と大きめの動き */
+.emotes {
+  --emote-lift: var(--space-0-5);
+  --emote-sway: calc(var(--space-0-5) / 2);
+  --emote-glow: var(--space-1);
+  --emote-time: calc(var(--duration-slow) * 3);
+}
+
+[data-expressiveness='rich'] .emotes {
+  --emote-lift: var(--space-1);
+  --emote-sway: var(--space-0-5);
+  --emote-glow: var(--space-3);
+  --emote-time: calc(var(--duration-slow) * 5);
+}
+
+/* ささやき: 小さく、静かに */
+.emotes :global(.emote[data-emote-mood='whisper']) {
+  color: var(--emote-whisper);
+  font-size: var(--text-sm);
+}
+
+/* 喜び: 灯の色で、少し太く */
+.emotes :global(.emote[data-emote-mood='joy']) {
+  color: var(--emote-joy);
+  font-weight: var(--weight-semibold);
+}
+
+/* ためらい: 字間をあけて、言いよどむ */
+.emotes :global(.emote[data-emote-mood='hesitate']) {
+  color: var(--emote-hesitate);
+  letter-spacing: calc(var(--tracking-wide) * 2);
+}
+
+/* ため息: ひとまわり小さく、力を抜く */
+.emotes :global(.emote[data-emote-mood='sigh']) {
+  color: var(--emote-sigh);
+  font-size: var(--text-md);
+  letter-spacing: var(--tracking-wide);
+}
+
+/* 閃き: 灯の色で、大きく太く（行の高さは変えない） */
+.emotes :global(.emote[data-emote-mood='eureka']) {
+  color: var(--emote-eureka);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+}
+
+/* 真剣: いちばん濃い文字で、太く、字間をあける */
+.emotes :global(.emote[data-emote-mood='serious']) {
+  color: var(--emote-serious);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+}
+
+/* 届いたばかりの発言だけ、行が現れたあとに1回動かす（真剣は動かさない） */
+[data-live] .emotes :global(.emote[data-emote-mood]) {
+  position: relative;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  animation-duration: var(--emote-time);
+  animation-timing-function: var(--ease-out);
+  animation-delay: var(--duration-normal);
+  animation-iteration-count: 1;
+  animation-fill-mode: backwards;
+}
+
+[data-live] .emotes :global(.emote[data-emote-mood='whisper']) {
+  animation-name: emote-whisper;
+}
+
+[data-live] .emotes :global(.emote[data-emote-mood='joy']) {
+  animation-name: emote-joy;
+  animation-timing-function: var(--ease-standard);
+}
+
+[data-live] .emotes :global(.emote[data-emote-mood='hesitate']) {
+  animation-name: emote-hesitate;
+  animation-timing-function: var(--ease-standard);
+}
+
+[data-live] .emotes :global(.emote[data-emote-mood='sigh']) {
+  animation-name: emote-sigh;
+  animation-duration: calc(var(--emote-time) * 1.25);
+}
+
+[data-live] .emotes :global(.emote[data-emote-mood='eureka']) {
+  animation-name: emote-eureka;
+}
+
+/* 静寂: ふつうの文字と同じ見た目（色も動きもなし） */
+[data-expressiveness='quiet'] .emotes :global(.emote[data-emote-mood]) {
+  position: static;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  animation: none;
+}
+
+/* 背景ありでは文字を含む動きを止める（発言の行の登場と同じ扱い）。「視差効果を減らす」でも最初から止まった姿にする */
+:global(:root[data-background='active']) [data-live] .emotes :global(.emote[data-emote-mood]) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-live] .emotes :global(.emote[data-emote-mood]) {
+    animation: none !important;
+  }
+}
+
+/* どのキーフレームも「終わりの姿 = 素の姿」（終わりは書かない）。止めても正しい見た目で残る */
+@keyframes emote-whisper {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes emote-joy {
+  30% {
+    inset-block-start: calc(var(--emote-lift) * -1);
+  }
+  55% {
+    inset-block-start: 0;
+  }
+  75% {
+    inset-block-start: calc(var(--emote-lift) * -0.5);
+  }
+}
+
+@keyframes emote-hesitate {
+  20% {
+    inset-inline-start: calc(var(--emote-sway) * -1);
+  }
+  40% {
+    inset-inline-start: var(--emote-sway);
+  }
+  60% {
+    inset-inline-start: calc(var(--emote-sway) * -1);
+  }
+  80% {
+    inset-inline-start: calc(var(--emote-sway) * 0.5);
+  }
+}
+
+@keyframes emote-sigh {
+  from {
+    opacity: 0.4;
+    inset-block-start: calc(var(--emote-lift) * -1);
+  }
+}
+
+@keyframes emote-eureka {
+  from {
+    opacity: 0.4;
+  }
+  30% {
+    opacity: 1;
+    inset-block-start: calc(var(--emote-lift) * -1);
+    text-shadow: 0 0 var(--emote-glow) currentColor;
+  }
+  60% {
+    inset-block-start: 0;
+  }
+}

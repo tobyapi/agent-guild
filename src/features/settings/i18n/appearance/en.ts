@@ -45,6 +45,9 @@ export const en: Messages<typeof ja> = {
   accentSilver: 'Silver',
   backgroundMascot: 'Mascot',
   mascotShow: 'Show mascot',
+  mascotSpotlight: 'Spotlight the active agent',
+  mascotSpotlightHint:
+    'While an agent is active in the open channel, its avatar appears in place of the mascot. Its expression changes as it thinks, works, and finishes.',
   mascotChoose: 'Choose a mascot',
   mascotAgents: 'Default and agent avatars',
   mascotDefault: 'Default owl',

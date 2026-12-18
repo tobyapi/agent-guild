@@ -14,13 +14,16 @@ pub mod guild;
 pub mod language;
 pub mod local_files;
 pub mod maintenance;
+pub mod memory;
 pub mod notifications;
+pub mod persona;
 pub mod ports;
 pub mod profile;
 pub mod services;
 pub mod skills;
 pub mod snapshot;
 pub mod storage;
+pub mod text_export;
 pub mod theme_generation;
 pub mod worktree_home;
 

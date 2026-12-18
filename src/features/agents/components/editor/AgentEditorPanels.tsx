@@ -40,11 +40,23 @@ export function AgentEditorPanels({
           onTemplate={chooseTemplate}
           onPreset={choosePreset}
           editing={agent !== null}
+          roleFollow={state.roleFollow}
+          roleTextsFollowed={state.roleTextsFollowed}
+          onRoleTexts={state.followRoleTexts}
         />
         <BasicsFields {...sectionProps} />
       </AgentEditorPanel>
       <AgentEditorPanel id={id} tab="persona" selected={selected}>
-        {personaOpened && <PersonaFields key={state.personaRevision} draft={draft} update={update} />}
+        {personaOpened && (
+          <PersonaFields
+            key={state.personaRevision}
+            draft={draft}
+            update={update}
+            agentId={agent?.id ?? null}
+            error={save.errors.persona}
+            touch={save.touch}
+          />
+        )}
       </AgentEditorPanel>
       <AgentEditorPanel id={id} tab="behavior" selected={selected}>
         <BehaviorFields draft={draft} update={update} />
@@ -81,6 +93,7 @@ export function editorErrorsByTab(
 ): EditorTab[] {
   const tabs: EditorTab[] = [];
   if (errors.name || errors.avatar || errors.color || errors.tags) tabs.push('basics');
+  if (errors.persona) tabs.push('persona');
   if (errors.autonomyIntervalMin) tabs.push('behavior');
   if (
     errors.backend ||

@@ -1,0 +1,139 @@
+/* 発言の足元のリアクション札と、発言の右上に浮かぶ「リアクションを付ける」バー（docs/design.md「リアクションと感情の表現」）。
+   札は本文の列に流し込む（行の高さは一覧が測り直す）。バーは行の外に浮かせるので、出し入れで行の高さは変わらない */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  margin: var(--space-1) 0 var(--space-0-5);
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* 札: だれが（小さなアバター）・何を（絵文字）・添えた一言。高さはアバター + 上下 2px */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  block-size: calc(var(--avatar-xs) + var(--space-1));
+  padding-inline: var(--space-0-5) var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1;
+  cursor: auto;
+}
+
+/* 自分の札は押すと外せるボタン。「選択中」の面で見分ける（色は付けない） */
+.chip[data-own] {
+  border-color: var(--border-strong);
+  --glass-ink-weight: 0%;
+  background: var(--bg-active);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.chip[data-own]:hover {
+  border-color: var(--border-hover);
+}
+
+.emoji {
+  flex: none;
+  font-size: var(--text-md);
+}
+
+.note {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* バー: 行の上の縁にまたがって右上に浮かぶ。ふだんは見せず、行にポインタがある・行の中をキーボードで操作している・
+   一覧を開いているあいだだけ見せる（見えないあいだも「リアクション」ボタンには Tab で届く。下の文字へのクリックは妨げない）。
+   よく使う絵文字のボタンは、見えないあいだは読み上げにも出さない（新着の読み上げに絵文字が並ばないように） */
+.bar {
+  --surface: var(--bg-elevated);
+  position: absolute;
+  inset-block-start: calc(var(--control-sm) * -0.5);
+  inset-inline-end: var(--space-4);
+  display: flex;
+  padding: var(--space-0-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  --glass-ink-weight: 0%;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+:hover > .bar,
+:has(:focus-visible) > .bar,
+.bar[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.quick {
+  visibility: hidden;
+  transition: visibility var(--duration-fast) var(--ease-standard);
+}
+
+:hover > .bar .quick,
+:has(:focus-visible) > .bar .quick,
+.bar[data-open] .quick {
+  visibility: visible;
+}
+
+/* 一覧を開いているあいだは、その発言を前後の行より手前に出す（一覧が次の行の下に潜らない） */
+:has(> .bar[data-open]) {
+  position: relative;
+  z-index: var(--z-popover);
+}
+
+.quick,
+.trigger {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--control-sm);
+  block-size: var(--control-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+.trigger {
+  color: var(--text-muted);
+}
+
+.quick:hover,
+.trigger:hover {
+  --glass-ink-weight: 0%;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.quick[aria-pressed='true'],
+.trigger[aria-expanded='true'] {
+  --glass-ink-weight: 0%;
+  background: var(--bg-active);
+  color: var(--text-primary);
+}
+
+:global(:root[data-background='active']) .bar,
+:global(:root[data-background='active']) .quick {
+  transition: none;
+}

@@ -70,6 +70,28 @@ fn messages() {
 }
 
 #[test]
+fn memory_ledger_and_edits() {
+    use guild_domain::memory::{CardPatch, MemoryCard, MemoryChanged, MemoryLedger, NewCard};
+    assert_round_trip::<MemoryLedger>("memory-ledger.json");
+    assert_round_trip::<Vec<MemoryCard>>("memory-board.json");
+    assert_round_trip::<NewCard>("memory-card-input.json");
+    assert_round_trip::<CardPatch>("memory-card-patch.json");
+    assert_round_trip::<MemoryChanged>("memory-changed.json");
+}
+
+#[test]
+fn persona_gauge_and_expressions() {
+    assert_round_trip::<guild_domain::prompt::PromptGauge>("prompt-gauge.json");
+    assert_round_trip::<guild_domain::agent::AgentExpressions>("agent-expressions.json");
+    let input: AgentInput = serde_json::from_value(fixture("agent-input.json")).expect("AgentInput");
+    assert_eq!(input.autonomy_mode, guild_domain::autonomy::AutonomyMode::Consolidate);
+    assert_eq!(input.persona.address.first_person, "ぼく");
+    let messages: Vec<Message> = serde_json::from_value(fixture("messages.json")).expect("Message[]");
+    assert_eq!(messages[1].reactions.len(), 2, "相槌は発言に載る");
+    assert!(messages[0].reactions.is_empty());
+}
+
+#[test]
 fn skill_and_skill_input() {
     assert_round_trip::<Skill>("skill.json");
     assert_round_trip::<SkillInput>("skill-input.json");

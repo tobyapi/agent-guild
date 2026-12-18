@@ -50,6 +50,7 @@ fn system_prompt(permissions: Permissions, worktree_home: &str) -> String {
         delegation: None,
         language: Language::Ja,
         worktree_home,
+        consolidation: &[],
     };
     build_system_prompt(&ctx)
 }

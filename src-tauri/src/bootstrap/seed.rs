@@ -110,5 +110,7 @@ fn agent_input(seed: SeedAgent) -> Result<AgentInput, String> {
         autonomy_enabled: defaults.autonomy_enabled,
         autonomy_interval_min: 60,
         autonomy_channel_id: None,
+        autonomy_mode: Default::default(),
+        persona: Default::default(),
     })
 }

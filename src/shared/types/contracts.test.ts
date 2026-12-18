@@ -13,6 +13,14 @@ import {
   skillSchema,
   skillsChangedSchema,
 } from './schemas/skills';
+import {
+  memoryCardInputSchema,
+  memoryCardPatchSchema,
+  memoryCardSchema,
+  memoryChangedSchema,
+  memoryLedgerSchema,
+} from './schemas/memory';
+import { agentExpressionsSchema, promptGaugeSchema } from './schemas/persona';
 import { channelStatisticsSchema } from './schemas/statistics';
 import { worktreeHomeSchema } from './schemas/worktreeHome';
 import {
@@ -74,6 +82,13 @@ const CASES: Record<string, Validator> = {
   'update-status.json': objectOf(updateStatusSchema),
   'boot-status-recovery.json': objectOf(bootStatusSchema),
   'command-error.json': objectOf(commandErrorSchema),
+  'memory-ledger.json': objectOf(memoryLedgerSchema),
+  'memory-board.json': arrayOf(objectOf(memoryCardSchema)),
+  'memory-card-input.json': objectOf(memoryCardInputSchema),
+  'memory-card-patch.json': objectOf(memoryCardPatchSchema),
+  'memory-changed.json': objectOf(memoryChangedSchema),
+  'prompt-gauge.json': objectOf(promptGaugeSchema),
+  'agent-expressions.json': agentExpressionsSchema,
 };
 
 const fileName = (path: string) => path.slice(path.lastIndexOf('/') + 1);

@@ -9,17 +9,7 @@ const CHOICES: &str = r#"- 人間に2〜5択を尋ねる最終返答でのみ、
 {"version":"1.0","createSurface":{"surfaceId":"s","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","dataModel":{"o":[{"t":"A. 調査だけ進める"},{"t":"B. 設計案まで作る"},{"t":"C. ここで止める"}]},"components":[{"id":"root","component":"Row","children":{"componentId":"b","path":"/o"}},{"id":"b","component":"Button","child":"t","action":{"event":{"name":"pick"}}},{"id":"t","component":"Text","text":{"@path":"t"}}]}}
 ```"#;
 
-const MEMORY: &str = r#"
-- このチャンネルで決まったことだけを記憶欄に書きます。人間の好みや作業メモは MEMORY.md へ。アプリが記憶欄を保存し、関連する話題で示します。
-- 記憶のJSONは1行で1〜8件。bodyは改行なしの1〜300字（前後の空白不可）、importanceは1〜5。
-- tasksと記憶の間に本文やa2uiは不可。途中投稿（post）の記憶は無効。記憶は相槌・[PASS] と併用不可。記憶の例
-```memory-ops
-[{"op":"ADD","scope":"channel","kind":"episode","importance":3,"body":"要点"}]
-```"#;
-
 pub(super) fn section(ctx: &PromptContext<'_>) -> String {
-    let backend = ctx.backends.iter().find(|info| info.id == ctx.agent.backend);
-    let writable = crate::agent::can_write_memory(ctx.agent, ctx.permissions, backend);
     let topic = ctx.channel.topic.trim();
     let topic = if topic.is_empty() { String::new() } else { format!("\nチャンネルの話題: {topic}") };
     format!(
@@ -50,7 +40,7 @@ pub(super) fn section(ctx: &PromptContext<'_>) -> String {
 - チャットらしく、要点から簡潔に。長い成果物は見出しや箇条書きで読みやすく。Markdown が使えます。
 - 表現用の書式も使えます。`:t[文字]{{color=red size=2.5 rotate=180}}`、`:chars[文字]{{bend=6 drift=0.3}}`、`:path[文字]{{d=M0,80C100,20,200,20,300,80}}`、`:::layout{{vertical rotate=-8}}` ～ `:::` は必要なときだけ使ってください。
 {choices}
-- 最終返答の末尾は本文・a2ui→tasks{memory_slot}→空行→notify→skill-usageの順（必要な欄だけ）。大文字・小文字厳守。{memory}
+- 最終返答の末尾は本文・a2ui→tasks→記憶→空行→notify→skill-usageの順（必要な欄だけ）。大文字・小文字厳守。{memory}
 - あなた宛ての発言への相槌は最終返答に [PASS:react=👍] 単独。相談・割り振り・まとめは無回答扱い。
 - 返答する必要がない、他のメンバーがすでに十分答えている、などの場合は [PASS] とだけ出力してください（何も投稿されません）。
 {posting}",
@@ -60,8 +50,7 @@ pub(super) fn section(ctx: &PromptContext<'_>) -> String {
         me = ctx.me.name,
         name = ctx.agent.name,
         choices = CHOICES,
-        memory_slot = if writable { "→記憶" } else { "" },
-        memory = if writable { MEMORY } else { "" },
+        memory = super::memory::ops_rules(ctx),
         posting = posting(ctx),
     )
 }

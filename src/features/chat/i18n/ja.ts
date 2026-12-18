@@ -119,4 +119,12 @@ export const ja = {
   choiceUnreadable: '選択肢を読み取れません。ボタンからは送れません',
   choiceRaw: '元のブロックを表示',
   choiceOther: 'そのほか（入力欄で答える）',
+  reactionList: 'リアクション',
+  reactionBy: '{name} のリアクション {emoji}',
+  reactionByNote: '{name} のリアクション {emoji}：{note}',
+  reactionRemove: 'リアクション {emoji} を外す',
+  reactionBar: 'リアクションを付ける',
+  reactionWith: '{emoji} でリアクション',
+  reactionButton: 'リアクション',
+  reactionPicker: 'リアクションを選ぶ',
 };

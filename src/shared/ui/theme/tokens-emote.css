@@ -1,0 +1,16 @@
+/*
+ * 気持ちの装飾 :emote[語句]{mood=…} の文字色（docs/design.md「リアクションと感情の表現」）
+ * - 生の色は置かない。両テーマ・すべての面で対比を確かめてある文字色のトークン（docs/ui-design.md §3.2 の
+ *   --text-primary / --text-secondary / --text-muted / --text-link / --accent-text）のどれかを指すだけにする
+ * - 色だけでは見分けない。太さ・大きさ・字間の違いは、使う側（chat の MarkdownEmote.module.css）が既存のトークンで付ける
+ * - ガラスの上の文字色は要素ごとに計算し直される（tokens-glass-ink.css）ので、:root に加えて装飾の要素（.emote）でも決める
+ */
+:root,
+.emote {
+  --emote-whisper: var(--text-muted); /* ささやき */
+  --emote-joy: var(--accent-text); /* 喜び */
+  --emote-hesitate: var(--text-secondary); /* ためらい */
+  --emote-sigh: var(--text-muted); /* ため息 */
+  --emote-eureka: var(--accent-text); /* 閃き */
+  --emote-serious: var(--text-primary); /* 真剣 */
+}

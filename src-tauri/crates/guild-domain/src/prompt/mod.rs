@@ -4,6 +4,10 @@
 
 mod answering;
 mod attachments;
+mod audition;
+pub use audition::{
+    audition_prompt, audition_system_prompt, measure, AuditionScene, PromptGauge, SYSTEM_PROMPT_CAPACITY,
+};
 mod capabilities;
 mod consult;
 mod conversation;
@@ -23,13 +27,14 @@ mod safeguards;
 mod skills;
 mod voice;
 mod worktree;
-pub use voice::voice_section;
+pub use voice::{voice_section, voice_section_with};
 
 pub use conversation::{
     build_conversation_prompt, ConsultSource, HISTORY_LIMIT, MESSAGE_CHAR_LIMIT, PROGRESS_LIMIT, RECENT_CHANNEL_LIMIT,
     TRIGGER_CHAR_LIMIT,
 };
 pub use intent::{build_intent, INTENT_CHAR_LIMIT, INTENT_MESSAGE_LIMIT};
+pub use memory::MEMORY_TAIL_CHARS;
 
 use crate::agent::{uses_expert_collaboration, Agent, Permissions};
 use crate::attachment::Attachment;
@@ -37,9 +42,11 @@ use crate::backend::BackendInfo;
 use crate::channel::Channel;
 use crate::delegation::Delegation;
 use crate::locale::Language;
+use crate::memory::MemoryCard;
 use crate::message::Message;
 use crate::profile::Profile;
 use crate::skill::{expert_collaboration, Skill};
+use crate::voice::Expressiveness;
 
 /// プロンプトの材料
 #[derive(Clone, Copy)]
@@ -71,6 +78,8 @@ pub struct PromptContext<'a> {
     pub language: Language,
     /// git worktree の実際の置き場（絶対パス。設定がなければ <データフォルダ>/worktrees）
     pub worktree_home: &'a str,
+    /// 記憶の棚卸しの候補（自発活動が「記憶の棚卸し」のときだけ。ほかは空）
+    pub consolidation: &'a [MemoryCard],
 }
 
 /// システムプロンプト: 会話の言語（日本語以外のとき）→ 人格 → 仕事 → ユーザーへの話し方 → 相談・レビューへの答え方 → 割り振りのしかた → 相談のしかた → スキル →
@@ -81,6 +90,15 @@ pub fn build_system_prompt(ctx: &PromptContext<'_>) -> String {
 
 /// 個別設定の後、アプリの仕事・権限・必須書式の前に共通指示を置く。
 pub fn build_system_prompt_with_global(ctx: &PromptContext<'_>, instructions: &str) -> String {
+    build_system_prompt_with_settings(ctx, instructions, Expressiveness::Standard)
+}
+
+/// 全体設定（共通指示と「表現の豊かさ」）を反映したシステムプロンプト
+pub fn build_system_prompt_with_settings(
+    ctx: &PromptContext<'_>,
+    instructions: &str,
+    expressiveness: Expressiveness,
+) -> String {
     let (consultation, delegation) = if uses_expert_collaboration(&ctx.agent.tags) {
         (expert_collaboration::body().to_owned(), String::new())
     } else {
@@ -89,7 +107,7 @@ pub fn build_system_prompt_with_global(ctx: &PromptContext<'_>, instructions: &s
     let sections = [
         language::section(ctx.language),
         persona::section(ctx.agent),
-        voice_section(ctx.agent),
+        voice_section_with(ctx.agent, ctx.language, expressiveness),
         global_instructions_section(instructions),
         answering::work_section(ctx),
         answering::manager_reply_section(ctx),

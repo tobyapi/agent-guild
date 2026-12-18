@@ -1,0 +1,94 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-16) * 2), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: grid;
+}
+
+.tileBody {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.slotName {
+  font-weight: var(--weight-semibold);
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.tileActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+/* 表情の画像: アバターと同じ大きさ・角の箱に収める（形式は描いた AI 次第なので、そのまま img で見せる） */
+.face {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--avatar-lg);
+  block-size: var(--avatar-lg);
+  overflow: hidden;
+  border-radius: var(--radius-avatar);
+  --glass-ink-weight: 0%;
+  background: var(--bg-sunken);
+}
+
+.image {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* 画像のない表情: 通常の顔の右下に、表情の印を重ねる（メッセージのアバターと同じ見せ方） */
+.fallback {
+  position: relative;
+  display: inline-grid;
+}
+
+.badge {
+  position: absolute;
+  inset-inline-end: calc(var(--space-1) * -1);
+  inset-block-end: calc(var(--space-1) * -1);
+  display: grid;
+  place-items: center;
+  inline-size: var(--control-sm);
+  block-size: var(--control-sm);
+  border-radius: var(--radius-full);
+  --glass-ink-weight: 0%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  font-size: var(--text-md);
+  line-height: 1;
+}
+
+.generator {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.generatorRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

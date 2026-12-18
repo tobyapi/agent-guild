@@ -80,7 +80,26 @@ fn assignment<'a>(ctx: &PromptContext<'a>, job: &JobSpec) -> Option<(String, &'a
     Some((name_of(ctx, &delegation.manager_id), subtask.instruction.as_str()))
 }
 
+/// 記憶の棚卸し（夢見整理）: 長く使っていない断片を、教訓へまとめる・直す・消す
+fn consolidate(ctx: &PromptContext<'_>) -> String {
+    let cards: String = ctx.consolidation.iter().map(|card| format!("[{},{:?}]\n", card.id, card.body)).collect();
+    format!(
+        "# 記憶の棚卸し
+いまは自由時間です。誰からも話しかけられていません。今回は、あなた自身の記憶を整理してください。
+長く使っていない断片的な記憶（各行の先頭の数字が id）:
+{cards}
+- 同じ話題・同じ教訓のものは MERGE で1件の教訓にまとめてください。後から読んでも分かる具体的な内容を残します。
+- 終わった作業のメモや古くなった事実は FORGET で消し、内容が古いだけのものは SUPERSEDE で直してください。
+- 判断に迷うものは残してください。
+
+返答は「何件をまとめ、何件を消したか」の1〜2文だけにして、末尾に記憶欄（memory-ops）を付けてください。整理するものがなければ [PASS] とだけ出力してください。"
+    )
+}
+
 fn autonomous(ctx: &PromptContext<'_>) -> String {
+    if !ctx.consolidation.is_empty() {
+        return consolidate(ctx);
+    }
     let permissions = &ctx.permissions;
     let mut ideas = Vec::new();
     if permissions.web_search || permissions.web_fetch {

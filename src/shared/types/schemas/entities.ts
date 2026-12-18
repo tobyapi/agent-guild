@@ -11,6 +11,7 @@ import type {
   PermissionKey,
   Permissions,
   Profile,
+  Reaction,
   UnmentionedPolicy,
   VoiceSettings,
 } from '../domain';
@@ -28,6 +29,7 @@ import {
   string,
 } from '../schema';
 import type { Schema } from '../schema';
+import { autonomyMode, personaSchema } from './persona';
 
 export const permissionKey = oneOf<PermissionKey>({
   webSearch: true,
@@ -77,6 +79,8 @@ export const agentSchema = {
   autonomyEnabled: boolean,
   autonomyIntervalMin: number,
   autonomyChannelId: nullable(string),
+  autonomyMode,
+  persona: objectOf(personaSchema),
   lastAutonomousAt: nullable(number),
   createdAt: number,
   deletedAt: nullable(number),
@@ -166,6 +170,7 @@ export const messageSchema = {
   rootId: string,
   depth: number,
   delegationId: nullable(string),
+  reactions: optional(arrayOf(objectOf<Reaction>({ actorId: string, emoji: string, note: nullable(string) }))),
   createdAt: number,
 } satisfies Schema<Message>;
 

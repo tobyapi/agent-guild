@@ -1,3 +1,4 @@
+import { useExpressiveness } from '@/features/runtime';
 import { Button, Field, SelectField, SwitchField } from '@/shared/ui';
 import { t } from '../i18n';
 import { SOUNDS } from '../model/preferences';
@@ -5,6 +6,7 @@ import type { SoundChoice } from '../model/preferences';
 import { previewSound, setSoundPreferences, useSoundStore } from '../store';
 import styles from './SoundSection.module.css';
 import { DesktopNotifications } from './DesktopNotifications';
+import { MotifExamples } from './MotifExamples';
 
 const CHOICES: readonly SoundChoice[] = ['off', ...SOUNDS];
 
@@ -59,6 +61,7 @@ function SoundChoiceField({ label, hint, value, onChange }: SoundChoiceFieldProp
 /** 通知: エージェントの発言が届いたときの音（この端末だけの好み。音は Web Audio で合成する） */
 export function SoundSection() {
   const preferences = useSoundStore((state) => state.preferences);
+  const quiet = useExpressiveness() === 'quiet';
   const percent = Math.round(preferences.volume * 100);
   return (
     <div className={styles.sounds}>
@@ -75,6 +78,13 @@ export function SoundSection() {
         value={preferences.message}
         onChange={(message) => setSoundPreferences({ message })}
       />
+      <SwitchField
+        label={t('motifSound')}
+        hint={t('motifSoundHint')}
+        checked={preferences.motif}
+        onChange={(motif) => setSoundPreferences({ motif })}
+      />
+      <MotifExamples />
       <Field label={t('volume')}>
         {(control) => (
           <div className={styles.volume}>
@@ -99,6 +109,13 @@ export function SoundSection() {
         checked={preferences.onlyWhenUnfocused}
         onChange={(onlyWhenUnfocused) => setSoundPreferences({ onlyWhenUnfocused })}
       />
+      <SwitchField
+        label={t('ambientSound')}
+        hint={t('ambientSoundHint')}
+        checked={preferences.ambient}
+        onChange={(ambient) => setSoundPreferences({ ambient })}
+      />
+      {quiet && <p className={styles.note}>{t('motifQuietNote')}</p>}
     </div>
   );
 }

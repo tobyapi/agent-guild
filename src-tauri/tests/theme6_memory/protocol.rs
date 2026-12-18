@@ -32,6 +32,7 @@ fn controls_round_trip_through_existing_domain_parsers() {
                         kind: Kind::Episode,
                         importance: 3,
                         body: "週報は短く。".into(),
+                        class: Default::default(),
                     }]
                 );
                 assert_eq!(parsed.declared.len(), usize::from(!skill.is_empty()));
@@ -148,7 +149,7 @@ fn local_model_visible_samples() {
             if let [op] = ops.as_slice() {
                 parsed += 1;
                 let correct = match op {
-                    Op::Add { scope, kind, importance, body } => {
+                    Op::Add { scope, kind, importance, body, .. } => {
                         expected == "ADD"
                             && *scope == Scope::Global
                             && *kind == Kind::Episode
@@ -157,6 +158,7 @@ fn local_model_visible_samples() {
                     }
                     Op::Supersede { id, body } => expected == "SUPERSEDE" && *id == 7 && body.contains("表形式"),
                     Op::Forget { id } => expected == "FORGET" && *id == 7,
+                    Op::Merge { .. } => false,
                 };
                 matched += usize::from(correct);
             }

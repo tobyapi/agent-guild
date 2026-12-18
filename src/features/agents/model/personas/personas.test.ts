@@ -7,6 +7,7 @@ import {
   groupHeadingAt,
   matchingPreset,
   presetGroupLabel,
+  previewPresets,
   searchPresets,
 } from './presetText';
 import { tones } from './tones';
@@ -127,6 +128,17 @@ describe('searchPresets', () => {
     expect(searchPresets(PERSONALITIES, 'ツンデレ').map((preset) => preset.id)).toEqual(['tsundere']);
     expect(searchPresets(TONES, 'ですわ').map((preset) => preset.id)).toEqual(['ojousama']);
     expect(searchPresets(TONES, 'っす').map((preset) => preset.id)).toEqual(['kouhai']);
+  });
+});
+
+describe('previewPresets', () => {
+  it('先頭の数件だけを見せ、選択中のプリセットは並びの位置のまま足す', () => {
+    const ids = (matchedId?: string) => previewPresets(PERSONALITIES, matchedId, 3).map((preset) => preset.id);
+    expect(ids()).toEqual(['curious', 'careful', 'craftsman']);
+    expect(ids('careful')).toEqual(['curious', 'careful', 'craftsman']);
+    expect(ids('tsundere')).toEqual(['curious', 'careful', 'craftsman', 'tsundere']);
+    expect(previewPresets(PERSONALITIES, undefined)).toHaveLength(6);
+    expect(previewPresets(PERSONALITIES.slice(0, 2), undefined)).toHaveLength(2);
   });
 });
 

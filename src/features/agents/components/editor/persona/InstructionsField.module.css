@@ -1,0 +1,18 @@
+/* 文字数（ラベルの行の右端）。上限を超えたら危険の色で知らせる */
+.count {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.count[data-over='true'] {
+  color: var(--danger);
+}
+
+.over {
+  font-weight: var(--weight-semibold);
+}

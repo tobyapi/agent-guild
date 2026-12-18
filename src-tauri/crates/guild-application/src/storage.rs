@@ -41,6 +41,12 @@ impl StorageService {
         self.ports.folders.reveal(Path::new(&self.ports.info.data_dir))
     }
 
+    /// 利用者が保存ダイアログで選んだ場所に、文字のファイルを書き出す（内容は text_export::prepare で検査済み）
+    pub fn write_export(&self, file: &Path, text: &str) -> AppResult<()> {
+        crate::text_export::prepare("", text)?;
+        self.ports.folders.write_text(file, text)
+    }
+
     /// 検証してから copy / open し、settings.json を書いて再起動する
     pub async fn change_data_dir(&self, path: &str, mode: DataDirMode) -> AppResult<()> {
         if self.ports.info.source == StorageSource::Env {

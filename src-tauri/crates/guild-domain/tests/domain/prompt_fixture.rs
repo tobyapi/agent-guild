@@ -133,6 +133,7 @@ pub fn build(
         delegation,
         language,
         worktree_home: "/guild/worktrees",
+        consolidation: &[],
     };
     (build_system_prompt(&ctx), build_conversation_prompt(&ctx, history, job, &[]))
 }

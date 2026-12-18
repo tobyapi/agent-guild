@@ -1,7 +1,7 @@
 use super::*;
 
 #[tokio::test]
-async fn memo_exception_matches_the_existing_prompt_and_read_gate() {
+async fn memory_is_saved_and_recalled_without_any_file_permission() {
     use guild_application::ports::AgentRepository;
     let h = Host::new();
     let agents = SqliteAgentRepository::new(h.db.clone());
@@ -9,25 +9,21 @@ async fn memo_exception_matches_the_existing_prompt_and_read_gate() {
     agent.permissions.write_files = false;
     agent.permissions.read_files = false;
     agents.update(&agent).unwrap();
-    h.send(&h.room, "例外を確認", reply(&with_ops("確認したよ。", ADD))).await;
-    let writable = !cfg!(target_os = "macos");
-    assert_eq!(h.prompt().contains("MEMORY.md だけは例外"), writable);
-    assert_eq!(!h.recall(&h.room, "読書記録").core.is_empty(), writable);
-    assert_eq!(h.work().join("MEMORY.generated.md").exists(), writable);
-    agent.permissions.write_files = true;
-    agent.permissions.read_files = true;
-    agents.update(&agent).unwrap();
+    h.send(&h.room, "覚えて", reply(&with_ops("確認したよ。", ADD))).await;
+    // 記憶はアプリが保存する。ファイルの例外は要らない
+    assert!(!h.prompt().contains("MEMORY.md だけは例外"));
+    assert!(h.prompt().contains("```memory-ops"), "書けなくても記憶欄の案内は届く");
+    assert!(h.recall(&h.room, "読書記録").core.contains("さん付け"));
+    assert!(h.work().join("MEMORY.generated.md").exists(), "人間向けの写しはアプリが書く");
+    assert!(!h.list().iter().any(|m| m.content.contains("無視")));
     let pin = crate::scenario::add("global", "core", 5, "読取制限を試す");
     h.send(&h.room, "追加", reply(&with_ops("追加しました。", &serde_json::json!([pin]).to_string()))).await;
-    assert!(h.recall(&h.room, "").core.contains("読取制限を試す"));
-    agent.permissions.read_files = false;
-    agents.update(&agent).unwrap();
     h.send(&h.room, "別の話", reply("了解。")).await;
-    assert_eq!(h.prompt().contains("読取制限を試す"), !cfg!(target_os = "macos"));
+    assert!(h.prompt().contains("読取制限を試す"), "読み取り権限がなくても、アプリが仲介する記憶は渡る");
 }
 
 #[tokio::test]
-async fn permissions_are_required_at_both_start_and_publish() {
+async fn memory_is_accepted_whatever_the_backend_can_write_at_start_or_publish() {
     for before in [false, true] {
         let h = Host::new();
         let gate = Arc::new(tokio::sync::Notify::new());
@@ -45,8 +41,31 @@ async fn permissions_are_required_at_both_start_and_publish() {
         h.app.runtime.backends.lock()[0].capabilities.write_files = !before;
         gate.notify_one();
         h.app.settle().await;
-        assert_eq!(h.recall(&h.room, "読書記録"), Recall::default());
-        assert!(h.list().iter().any(|m| m.content.contains("無視")));
+        assert!(h.recall(&h.room, "読書記録").episodes.contains("箇条書き"), "before={before}");
+        assert!(!h.list().iter().any(|m| m.content.contains("無視")));
+    }
+}
+
+#[tokio::test]
+async fn readonly_backends_and_disabled_tools_still_get_memory() {
+    for tools_off in [false, true] {
+        let h = Host::new();
+        {
+            let mut backends = h.app.runtime.backends.lock();
+            if tools_off {
+                backends[0].tools_option = Some("enableTools".into());
+            } else {
+                backends[0].capabilities.write_files = false;
+            }
+        }
+        h.send(&h.room, "保存できる？", reply(&with_ops("本文", ADD))).await;
+        let recall = h.recall(&h.room, "読書記録");
+        assert!(recall.episodes.contains("箇条書き") && recall.core.contains("さん付け"), "tools_off={tools_off}");
+        assert!(h.list().iter().any(|m| m.content == "本文"));
+        assert!(!h.list().iter().any(|m| m.content.contains("無視")));
+        assert!(h.work().join("MEMORY.generated.md").exists());
+        h.send(&h.room, "読書記録を見せて", reply("どうぞ。")).await;
+        assert!(h.prompt().contains("箇条書きにする。"), "次の実行で想起される");
     }
 }
 

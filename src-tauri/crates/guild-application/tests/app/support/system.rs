@@ -16,6 +16,8 @@ pub struct FakeWorkspace {
     pub removed: Mutex<Vec<AgentId>>,
     pub memory: Mutex<String>,
     pub memory_reads: AtomicUsize,
+    /// 人間向けの記憶の書き出し（MEMORY.generated.md）を作り直した相手
+    pub generated: Mutex<Vec<AgentId>>,
 }
 
 impl Workspace for FakeWorkspace {
@@ -42,7 +44,8 @@ impl Workspace for FakeWorkspace {
         self.memory_reads.fetch_add(1, Ordering::Relaxed);
         Ok(self.memory.lock().clone())
     }
-    fn write_generated_memory(&self, _: &AgentId, _: &str) -> AppResult<()> {
+    fn write_generated_memory(&self, agent: &AgentId, _: &str) -> AppResult<()> {
+        self.generated.lock().push(agent.clone());
         Ok(())
     }
     fn remove(&self, agent: &AgentId) -> AppResult<()> {
@@ -93,12 +96,14 @@ impl Spawner for TokioSpawner {
 pub struct FakeFolders {
     pub answer: Mutex<TargetFolder>,
     pub revealed: Mutex<Vec<PathBuf>>,
+    /// write_text で書き出したファイル（場所と内容）
+    pub written: Mutex<Vec<(PathBuf, String)>>,
 }
 
 impl Default for FakeFolders {
     fn default() -> Self {
         let empty = TargetFolder { state: FolderState::Empty, is_current: false, is_nested: false, is_default: false };
-        Self { answer: Mutex::new(empty), revealed: Mutex::default() }
+        Self { answer: Mutex::new(empty), revealed: Mutex::default(), written: Mutex::default() }
     }
 }
 
@@ -108,6 +113,10 @@ impl Folders for FakeFolders {
     }
     fn reveal(&self, dir: &Path) -> AppResult<()> {
         self.revealed.lock().push(dir.to_path_buf());
+        Ok(())
+    }
+    fn write_text(&self, file: &Path, text: &str) -> AppResult<()> {
+        self.written.lock().push((file.to_path_buf(), text.to_owned()));
         Ok(())
     }
 }

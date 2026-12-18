@@ -18,6 +18,8 @@ export interface MockEnv {
   restart: () => void;
   /** OS のブラウザで開く代わり（ブラウザでは新しいタブ） */
   openUrl: (url: string) => void;
+  /** OS の保存ダイアログで書き出す代わり（ブラウザではダウンロード） */
+  saveFile: (name: string, content: string) => void;
 }
 
 export interface MockCore {
@@ -39,6 +41,14 @@ export function defaultEnv(): MockEnv {
     },
     openUrl(url) {
       if (typeof window !== 'undefined') window.open(url, '_blank', 'noopener,noreferrer');
+    },
+    saveFile(name, content) {
+      if (typeof document === 'undefined') return;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
+      link.download = name;
+      link.click();
+      URL.revokeObjectURL(link.href);
     },
   };
 }

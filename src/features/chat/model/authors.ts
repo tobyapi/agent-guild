@@ -17,9 +17,10 @@ export interface AuthorView {
   deleted: boolean;
 }
 
+// アバターは「?」（名前の頭文字だと括弧になるため）
 const unknown = (): AuthorView => ({
   name: t('unknownMember'),
-  avatar: '',
+  avatar: '?',
   color: '',
   frame: '',
   tag: null,

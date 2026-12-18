@@ -1,0 +1,82 @@
+[
+  {
+    "name": "前後の空白を除き、呼称の連続する空白は1つにする",
+    "input": {
+      "instructions": "  必ず根拠を添える。\n結論から書く。  ",
+      "axes": { "boldness": 1, "empathy": -1, "divergence": 0 },
+      "address": { "firstPerson": "  ぼく ", "user": "マスター　 さん", "peers": "", "catchphrase": "〜だよ" },
+      "intensity": "rich",
+      "modulation": "always",
+      "motif": { "timbre": " marimba ", "notes": [0, 7] }
+    },
+    "result": {
+      "instructions": "必ず根拠を添える。\n結論から書く。",
+      "axes": { "boldness": 1, "empathy": -1, "divergence": 0 },
+      "address": { "firstPerson": "ぼく", "user": "マスター さん", "peers": "", "catchphrase": "〜だよ" },
+      "intensity": "rich",
+      "modulation": "always",
+      "motif": { "timbre": "marimba", "notes": [0, 7] }
+    }
+  },
+  {
+    "name": "思考コンパスは -2〜2 に、音色の音は 24 までに収める",
+    "input": {
+      "instructions": "",
+      "axes": { "boldness": 9, "empathy": -9, "divergence": 2 },
+      "address": { "firstPerson": "", "user": "", "peers": "", "catchphrase": "" },
+      "intensity": "standard",
+      "modulation": "smart",
+      "motif": { "timbre": "bell", "notes": [30, 12] }
+    },
+    "result": {
+      "instructions": "",
+      "axes": { "boldness": 2, "empathy": -2, "divergence": 2 },
+      "address": { "firstPerson": "", "user": "", "peers": "", "catchphrase": "" },
+      "intensity": "standard",
+      "modulation": "smart",
+      "motif": { "timbre": "bell", "notes": [24, 12] }
+    }
+  },
+  {
+    "name": "呼称は40文字まで（絵文字も1文字と数える）",
+    "input": {
+      "instructions": "",
+      "axes": { "boldness": 0, "empathy": 0, "divergence": 0 },
+      "address": {
+        "firstPerson": "あいうえおかきくけこあいうえおかきくけこあいうえおかきくけこあいうえおかきくけこ超過",
+        "user": "",
+        "peers": "",
+        "catchphrase": "🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉"
+      },
+      "intensity": "faint",
+      "modulation": "smart",
+      "motif": null
+    },
+    "result": {
+      "instructions": "",
+      "axes": { "boldness": 0, "empathy": 0, "divergence": 0 },
+      "address": {
+        "firstPerson": "あいうえおかきくけこあいうえおかきくけこあいうえおかきくけこあいうえおかきくけこ",
+        "user": "",
+        "peers": "",
+        "catchphrase": "🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉"
+      },
+      "intensity": "faint",
+      "modulation": "smart",
+      "motif": null
+    }
+  },
+  {
+    "name": "仕事ルールが4000文字を超えたら受け付けない",
+    "input": {
+      "instructions": "LONG",
+      "axes": { "boldness": 0, "empathy": 0, "divergence": 0 },
+      "address": { "firstPerson": "", "user": "", "peers": "", "catchphrase": "" },
+      "intensity": "standard",
+      "modulation": "smart",
+      "motif": null
+    },
+    "repeatInstructions": 1001,
+    "result": null
+  }
+]

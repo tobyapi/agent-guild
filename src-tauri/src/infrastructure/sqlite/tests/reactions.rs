@@ -2,6 +2,7 @@ use super::channels_messages::{add_root, lobby, member_database};
 use super::temp_dir;
 use crate::infrastructure::sqlite::{schema, Database, SqliteChannelRepository, SqliteMessageRepository};
 use guild_application::ports::{ChannelRepository, MessageRepository};
+use guild_domain::author::MemberId;
 use guild_domain::ids::{AgentId, MessageId};
 use rusqlite::Connection;
 
@@ -12,13 +13,23 @@ fn upsert_cascade_and_missing_target() {
     add_root(&db);
     let repo = SqliteMessageRepository::new(db.clone());
     let id = MessageId::new("m0");
-    let a = AgentId::new("a");
-    repo.react(&id, &a, "👀", Some("見た")).unwrap();
-    repo.react(&id, &a, "👍", None).unwrap();
-    repo.react(&id, &AgentId::new("b"), "✨", Some("確認")).unwrap();
+    let a = MemberId::Agent(AgentId::new("a"));
+    repo.react(&id, &a, Some("👀"), Some("見た")).unwrap();
+    repo.react(&id, &a, Some("👍"), None).unwrap();
+    let b = MemberId::Agent(AgentId::new("b"));
+    let seen = repo.react(&id, &b, Some("✨"), Some("確認")).unwrap().unwrap();
+    let on_message: Vec<_> = seen.reactions.iter().map(|r| (r.actor_id.as_str(), r.emoji.as_str())).collect();
+    assert_eq!(on_message, [("a", "👍"), ("b", "✨")], "付けた順に発言へ載る");
     let count =
         || db.with(|c| c.query_row("SELECT count(*) FROM message_reactions", [], |r| r.get::<_, i64>(0))).unwrap();
     assert_eq!(count(), 2);
+    // 人間も同じ札を返せて、外すこともできる
+    let human = repo.react(&id, &MemberId::Human, Some("👍"), None).unwrap().unwrap();
+    assert_eq!(human.reactions.len(), 3);
+    assert_eq!(human.reactions[2].actor_id, MemberId::Human);
+    let removed = repo.react(&id, &MemberId::Human, None, None).unwrap().unwrap();
+    assert_eq!(removed.reactions.len(), 2);
+    assert_eq!(repo.get(&id).unwrap().unwrap().reactions, removed.reactions);
     db.with(|c| {
         c.query_row(
             "SELECT 1 FROM message_reactions WHERE actor_id='a' AND emoji='👍' AND note IS NULL",
@@ -30,7 +41,7 @@ fn upsert_cascade_and_missing_target() {
     })
     .unwrap();
     assert_eq!(count(), 0);
-    repo.react(&id, &a, "👀", None).unwrap();
+    assert!(repo.react(&id, &a, Some("👀"), None).unwrap().is_none(), "消えた発言には付けない");
     assert_eq!(count(), 0);
 }
 

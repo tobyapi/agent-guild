@@ -32,8 +32,8 @@ use crate::infrastructure::skill_library::FsSkillLibrary;
 use crate::infrastructure::spawner::TauriSpawner;
 use crate::infrastructure::sqlite::{
     SqliteAgentRepository, SqliteChannelRepository, SqliteDelegationRepository, SqliteFrameRepository,
-    SqliteGuildStateRepository, SqliteMessageRepository, SqliteProfileRepository, SqliteSkillRecordRepository,
-    SqliteSkillRepository, SqliteStatisticsRepository,
+    SqliteGuildStateRepository, SqliteMemoryRepository, SqliteMessageRepository, SqliteProfileRepository,
+    SqliteSkillRecordRepository, SqliteSkillRepository, SqliteStatisticsRepository,
 };
 use crate::infrastructure::workspace::FsWorkspace;
 use crate::interface::state::AppState;
@@ -77,6 +77,7 @@ pub fn ready(
         agents: Arc::new(SqliteAgentRepository::new(db.clone())),
         channels: Arc::new(SqliteChannelRepository::new(db.clone())),
         messages: Arc::new(SqliteMessageRepository::new(db.clone())),
+        memory: Arc::new(SqliteMemoryRepository::new(db.clone())),
         attachments: Arc::new(FsAttachments::new(&paths.data_dir)),
         delegations: Arc::new(SqliteDelegationRepository::new(db.clone())),
         statistics: Arc::new(SqliteStatisticsRepository::new(db.clone())),
@@ -86,6 +87,8 @@ pub fn ready(
         profile: Arc::new(SqliteProfileRepository::new(db.clone())),
         frames: Arc::new(SqliteFrameRepository::new(db.clone())),
         frame_images: Arc::new(FsFrameImages::new(&paths.data_dir)),
+        expressions: Arc::new(crate::infrastructure::sqlite::SqliteExpressionRepository::new(db.clone())),
+        expression_sheets: Arc::new(crate::infrastructure::expressions::ImageExpressionSheets),
         guild_state: state.clone(),
         runtime: runtime.clone(),
         events,
@@ -106,7 +109,7 @@ pub fn ready(
     app.manage(LanguageService::new(storage.settings.clone(), Some(runner)));
     let services = AppServices::new(ports.clone(), storage, exporter);
     manage_local_files(app, paths);
-    scheduler::start(services.autonomy.clone(), clock, spawner.as_ref());
+    scheduler::start(services.autonomy.clone(), services.memory.clone(), clock, spawner.as_ref());
     manage_image_libraries(app, &paths.data_dir);
     app.manage(runtime);
     app.manage(opened.lock);

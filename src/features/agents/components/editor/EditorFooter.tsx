@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { openMemoryLedger } from '@/features/memory';
 import { Button, ConfirmDialog, Icon, notifyInfo, reportError } from '@/shared/ui';
 import type { Agent } from '@/shared/types/domain';
 import { tEditor } from '../../i18n/editor';
+import { tRecipe } from '../../i18n/recipe';
 import { closeAgentEditor, deleteAgent, openAgentWorkspace } from '../../store';
 import styles from './EditorFooter.module.css';
 
@@ -17,7 +19,7 @@ function submitLabel(saving: boolean, isNew: boolean): string {
   return isNew ? tEditor('create') : tEditor('save');
 }
 
-/** 足元: 左に補助操作と削除、右に［キャンセル］［作成・保存］ */
+/** 足元: 左に補助操作（作業フォルダ・記憶の手帳）と削除、右に［キャンセル］［作成・保存］ */
 export function EditorFooter({ agent, formId, saving }: EditorFooterProps) {
   const [deleting, setDeleting] = useState(false);
   return (
@@ -27,6 +29,10 @@ export function EditorFooter({ agent, formId, saving }: EditorFooterProps) {
           <Button variant="ghost" onClick={() => void openAgentWorkspace(agent.id).catch(reportError)}>
             <Icon name="folder" />
             {tEditor('openWorkspace')}
+          </Button>
+          <Button variant="ghost" onClick={() => openMemoryLedger({ agentId: agent.id, name: agent.name })}>
+            <Icon name="book" />
+            {tRecipe('memoryNotebook')}
           </Button>
           <Button variant="danger" onClick={() => setDeleting(true)}>
             <Icon name="trash" />

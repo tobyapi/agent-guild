@@ -1,12 +1,14 @@
 // 初期データ（docs/design.md §13）、画面確認用のデモ、復旧モード。
 import starter from '@/shared/assets/starter.json';
 import { DEFAULT_GUILD } from '@/shared/lib/guild';
+import { defaultPersona } from '@/shared/lib/persona';
 import { HUMAN_ID } from '@/shared/types/domain';
 import type { Agent, AgentTemplate, BootReason } from '@/shared/types/domain';
 import { MOCK_LIBRARY_DIRS } from './library';
 import { MOCK_BACKENDS } from './seedCatalog';
 import { demoDelegation } from './seedDelegation';
 import { MOCK_BROKEN_DATA_DIR, MOCK_DEFAULT_DATA_DIR, SEED_IDS } from './seedIds';
+import { demoMemory } from './seedMemory';
 import { demoMessages, welcomeMessage } from './seedMessages';
 import { roleSkills } from './defaultSkills';
 import { seedSkills } from './seedSkills';
@@ -116,6 +118,8 @@ function toAgent({ template, ...seed }: AgentSeed, index: number, createdAt: num
     autonomyEnabled: defaults.autonomyEnabled,
     autonomyIntervalMin: 60,
     autonomyChannelId: null,
+    autonomyMode: 'activity',
+    persona: defaultPersona(),
     lastAutonomousAt: null,
     deletedAt: null,
     ...seed,
@@ -187,5 +191,6 @@ export function createSeedState(
       : { dataDir: MOCK_DEFAULT_DATA_DIR, defaultDataDir: MOCK_DEFAULT_DATA_DIR, source: 'default' },
     update: { currentVersion: '0.1.0', latest: null },
     nextSeq: messages.length + 1,
+    memory: demo ? demoMemory(createdAt) : [],
   };
 }

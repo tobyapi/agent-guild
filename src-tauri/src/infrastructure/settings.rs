@@ -11,10 +11,14 @@ use std::path::{Path, PathBuf};
 
 use guild_application::ports::{LaunchSettings, SettingsEdit, SettingsStore};
 use guild_application::{AppError, AppResult};
-use guild_domain::locale::{self, Language};
+use guild_domain::locale::Language;
 use guild_domain::run_limits::{RunLimits, MAX_CONCURRENT_JOBS, RUN_TIMEOUT_MINUTES};
+use guild_domain::voice::Expressiveness;
 use parking_lot::Mutex;
 use serde_json::{Map, Value};
+
+mod texts;
+use texts::{malformed, newer_version, not_saved, unreadable};
 
 pub const SETTINGS_FILE: &str = "settings.json";
 const VERSION: u64 = 1;
@@ -90,6 +94,7 @@ fn settings_of(object: &Map<String, Value>) -> LaunchSettings {
         backend_auth_modes: auth_modes_of(object),
         desktop_notifications: object.get("desktopNotifications").and_then(Value::as_bool),
         worktree_home: object.get("worktreeHome").and_then(Value::as_str).filter(|p| !p.is_empty()).map(str::to_owned),
+        expressiveness: object.get("expressiveness").and_then(Value::as_str).and_then(Expressiveness::parse),
     }
 }
 
@@ -97,16 +102,7 @@ impl SettingsFile {
     fn save_to(&self, mut object: Map<String, Value>, settings: &LaunchSettings) -> AppResult<()> {
         let version = object.get("version").and_then(Value::as_u64).unwrap_or(VERSION);
         if version > VERSION {
-            return Err(AppError::Storage(
-                locale::pick([
-                    "新しい版のアプリの設定ファイルなので、書き換えません",
-                    "The settings file was made by a newer version of the app, so it was left unchanged",
-                    "设置文件由较新版本的应用创建，因此未改写",
-                    "設定檔由較新版本的應用程式建立，因此未改寫",
-                    "더 새로운 버전의 앱이 만든 설정 파일이라 덮어쓰지 않았습니다",
-                ])
-                .to_owned(),
-            ));
+            return Err(AppError::Storage(newer_version().to_owned()));
         }
         object.insert("version".to_owned(), Value::from(VERSION));
         let data_dir = settings.data_dir.as_ref().map(|dir| Value::String(dir.display().to_string()));
@@ -117,6 +113,9 @@ impl SettingsFile {
         object.insert("setupDone".to_owned(), Value::Bool(settings.setup_done));
         if let Some(enabled) = settings.desktop_notifications {
             object.insert("desktopNotifications".to_owned(), Value::Bool(enabled));
+        }
+        if let Some(level) = settings.expressiveness {
+            object.insert("expressiveness".to_owned(), Value::String(level.as_str().to_owned()));
         }
         if let Some(language) = settings.language {
             object.insert("language".to_owned(), Value::String(language.code().to_owned()));
@@ -172,38 +171,6 @@ fn auth_modes_of(object: &Map<String, Value>) -> std::collections::BTreeMap<Stri
                 .collect()
         })
         .unwrap_or_default()
-}
-
-fn unreadable(path: &Path, error: &str) -> String {
-    let path = path.display();
-    locale::pick([
-        format!("{path} を読めません: {error}"),
-        format!("Cannot read {path}: {error}"),
-        format!("无法读取 {path}：{error}"),
-        format!("無法讀取 {path}：{error}"),
-        format!("{path}을(를) 읽을 수 없습니다: {error}"),
-    ])
-}
-
-fn malformed(path: &Path) -> String {
-    let path = path.display();
-    locale::pick([
-        format!("{path} の形が正しくありません"),
-        format!("{path} is not in the expected format"),
-        format!("{path} 的格式不正确"),
-        format!("{path} 的格式不正確"),
-        format!("{path}의 형식이 올바르지 않습니다"),
-    ])
-}
-
-fn not_saved(error: &str) -> String {
-    locale::pick([
-        format!("設定を保存できませんでした: {error}"),
-        format!("Could not save the settings: {error}"),
-        format!("无法保存设置：{error}"),
-        format!("無法儲存設定：{error}"),
-        format!("설정을 저장할 수 없습니다: {error}"),
-    ])
 }
 
 fn data_dir_of(object: &Map<String, Value>) -> Option<PathBuf> {

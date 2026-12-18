@@ -31,4 +31,6 @@ export const chatApi = {
   /** 本文のリンクを OS の既定のブラウザで開く（http・https だけ） */
   openUrl: (url: string) => invoke('open_url', { url }),
   openLocalPath: (path: string, reveal: boolean) => invoke('open_local_path', { path, reveal }),
+  /** 人間のリアクションを付ける・付け替える（emoji が null なら外す） */
+  react: (messageId: string, emoji: string | null) => invoke('react_to_message', { messageId, emoji }),
 };

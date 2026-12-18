@@ -45,6 +45,8 @@ export const zhHant: Messages<typeof ja> = {
   accentSilver: '銀色',
   backgroundMascot: '吉祥物',
   mascotShow: '顯示吉祥物',
+  mascotSpotlight: '聚焦正在活動的代理人',
+  mascotSpotlightHint: '代理人在目前開啟的頻道中活動時，以它的頭像取代吉祥物。思考時、工作時和完成後，表情會隨之變化。',
   mascotChoose: '選擇吉祥物',
   mascotAgents: '預設及代理人頭像',
   mascotDefault: '預設貓頭鷹',

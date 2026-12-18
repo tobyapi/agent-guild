@@ -33,6 +33,7 @@ fn settings_keep_unknown_fields_and_write_null_for_the_default() {
         setup_done: true,
         language: Some(Language::ZhHant),
         desktop_notifications: None,
+        expressiveness: None,
         backend_auth_modes: [("claude".to_owned(), "api".to_owned())].into_iter().collect(),
         worktree_home: Some("E:\\worktrees".to_owned()),
     };

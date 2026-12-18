@@ -13,6 +13,7 @@ import { LocalImageView } from './LocalImageView';
 import { MermaidDiagram } from './MermaidDiagram';
 import markdownStyles from './Markdown.module.css';
 import codeStyles from './MarkdownCode.module.css';
+import emoteStyles from './MarkdownEmote.module.css';
 import styles from './BodyEmbeds.module.css';
 
 const NO_EMBEDS: Embed[] = [];
@@ -61,7 +62,7 @@ export function MessageBody({ content, render, agentId = null }: MessageBodyProp
       <div
         key={html}
         ref={attach}
-        className={cx(markdownStyles.markdown, codeStyles.code)}
+        className={cx(markdownStyles.markdown, codeStyles.code, emoteStyles.emotes)}
         onClick={handleLinkClick}
         onAuxClick={handleLinkClick}
         dangerouslySetInnerHTML={{ __html: html }}

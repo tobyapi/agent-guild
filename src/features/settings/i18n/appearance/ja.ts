@@ -43,6 +43,9 @@ export const ja = {
   accentSilver: '銀',
   backgroundMascot: 'マスコット',
   mascotShow: 'マスコットを表示する',
+  mascotSpotlight: '動いている仲間を映す',
+  mascotSpotlightHint:
+    '開いているチャンネルでエージェントが動いているあいだ、マスコットの代わりにそのアバターを映します。考え中・作業中・終えたあとで表情が変わります。',
   mascotChoose: 'マスコットを選ぶ',
   mascotAgents: '既定とエージェントのアバター',
   mascotDefault: '既定のフクロウ',

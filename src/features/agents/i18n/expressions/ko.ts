@@ -1,0 +1,33 @@
+import type { Messages } from '@/shared/i18n';
+import type { ja } from './ja';
+
+export const ko: Messages<typeof ja> = {
+  tab: '표정',
+  heading: '표정 차분',
+  lead: '메시지의 아바타와 마스코트는 기분과 작업 상태에 맞춰 여기의 표정으로 바뀝니다.',
+  slotsLabel: '표정 목록',
+  slotNormal: '보통',
+  slotThinking: '생각',
+  slotJoy: '기쁨',
+  slotFocus: '집중',
+  slotConfused: '당황',
+  slotEureka: '번뜩임',
+  normalNote: '지금의 아바타입니다. "{tab}"에서 바꿀 수 있습니다.',
+  fallbackNote: '이미지가 없는 동안에는 보통 얼굴에 작은 표시를 붙여 나타냅니다.',
+  unset: '미설정',
+  choose: '이미지 선택',
+  remove: '제거',
+  saving: '저장 중…',
+  set: '{slot} 이미지를 설정했습니다',
+  removed: '{slot} 이미지를 제거했습니다',
+  generate: '표정 한꺼번에 생성',
+  generateHint: '{backend}이(가) 지금의 아바타를 견본으로 다섯 가지 표정을 그립니다.',
+  generateReplaces: '이미 설정한 이미지도 생성한 이미지로 바뀝니다.',
+  generating: '{backend}이(가) 표정을 그리고 있습니다. 최대 10분 정도 걸릴 수 있습니다.',
+  cancel: '중지',
+  cancelled: '생성을 중지했습니다. 이미지는 그대로입니다.',
+  generated: '표정을 한꺼번에 생성했습니다',
+  noPainter: '이미지를 그릴 수 있는 AI가 없어 한꺼번에 생성할 수 없습니다. 이미지는 하나씩 선택해 설정할 수 있습니다.',
+  painterNotReady: '{backends}을(를) 사용할 수 있게 되면 표정을 한꺼번에 생성할 수 있습니다.',
+  painterSeparator: ', ',
+};

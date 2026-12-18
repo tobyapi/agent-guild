@@ -31,7 +31,7 @@ const EVERY_GRANT: Permissions[] = Array.from(
   { length: 2 ** KEYS.length },
   (_, mask) => Object.fromEntries(KEYS.map((key, bit) => [key, Boolean(mask & (1 << bit))])) as Permissions,
 );
-const BACKENDS = ['claude', 'codex', 'grok', 'muse', 'ollama', 'deepseek', 'gemini', 'agy'];
+const BACKENDS = ['claude', 'codex', 'grok', 'muse', 'ollama', 'deepseek', 'gemini', 'agy', 'grok-build'];
 const info = (id: string) => createBuiltinRegistry().find(id)!.info();
 
 describe('役割の権限と、バックエンドで使える操作（Rust・画面と共有の実例）', () => {

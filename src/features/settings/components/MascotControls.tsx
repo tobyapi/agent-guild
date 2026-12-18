@@ -3,7 +3,7 @@ import { AvatarPresetPicker } from '@/features/agents';
 import { useBackends } from '@/features/runtime';
 import { Button, SwitchField } from '@/shared/ui';
 import type { Scheme } from '@/shared/theme/types';
-import { setMascotEnabled, setMascotSource, useAppearanceStore } from '../appearance';
+import { setMascotEnabled, setMascotSource, setMascotSpotlight, useAppearanceStore } from '../appearance';
 import { tAppearance as t } from '../i18n/appearance';
 import { canGenerateBackground } from '../useBackgroundGeneration';
 import { GenerateBackgroundDialog } from './GenerateBackgroundDialog';
@@ -13,6 +13,7 @@ import styles from './MascotControls.module.css';
 
 export function MascotControls({ scheme }: { scheme: Scheme }) {
   const enabled = useAppearanceStore((state) => state.mascot.enabled);
+  const spotlight = useAppearanceStore((state) => state.mascot.spotlight);
   const reason = useId();
   const [dialog, setDialog] = useState<'select' | 'generate' | null>(null);
   const [cancelled, setCancelled] = useState(false);
@@ -51,6 +52,14 @@ export function MascotControls({ scheme }: { scheme: Scheme }) {
         </p>
       )}
       {cancelled && <p role="status">{t('mascotCancelled')}</p>}
+      {enabled && (
+        <SwitchField
+          label={t('mascotSpotlight')}
+          hint={t('mascotSpotlightHint')}
+          checked={spotlight}
+          onChange={setMascotSpotlight}
+        />
+      )}
       {enabled && <MascotLayoutEditor scheme={scheme} />}
       {dialog === 'select' && <MascotChoicesDialog onClose={() => setDialog(null)} />}
       {dialog === 'generate' && (

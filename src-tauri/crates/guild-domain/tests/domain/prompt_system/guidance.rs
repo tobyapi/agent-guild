@@ -14,18 +14,41 @@ fn pass_condition_matches_the_original_in_full() {
 }
 
 #[test]
-fn memory_purpose_and_limits_are_only_shown_when_writable() {
-    let purpose =
+fn everyone_gets_the_memory_rules_and_the_purpose_follows_file_access() {
+    let writer =
         "- このチャンネルで決まったことだけを記憶欄に書きます。人間の好みや作業メモは MEMORY.md へ。アプリが記憶欄を保存し、関連する話題で示します。";
     let read_only = BackendInfo { capabilities: Permissions::default(), ..backend("claude") };
     for template in guild_domain::agent::templates() {
         let agents = [agent("haru", &template.id, "ハル")];
         let prompt = system_prompt_with_agents("haru", &[], "", &[], &agents);
         assert!(prompt.contains("MEMORY.md に追記してください"));
-        assert!(prompt.lines().any(|line| line == purpose), "{}", template.id);
+        assert!(prompt.lines().any(|line| line == writer), "{}", template.id);
+        // ファイルを書けなくても記憶欄は使える（保存するのはアプリ）。メモの代わりになると伝える
         let prompt = system_prompt_with_agents("haru", &[], "", std::slice::from_ref(&read_only), &agents);
-        assert!(!prompt.contains("記憶欄") && !prompt.contains("importance") && !prompt.contains("memory-ops"));
+        assert!(prompt.contains("```memory-ops") && prompt.contains("importance"), "{}", template.id);
+        assert!(prompt.contains("これがあなたのメモです") && !prompt.lines().any(|line| line == writer));
+        assert!(!prompt.contains("MEMORY.md に追記してください"));
     }
+}
+
+#[test]
+fn the_memory_rules_explain_the_board_classes_and_the_edit_operations() {
+    use guild_domain::memory::{parse_ops, Kind, Op};
+    let prompt = system_prompt("haru", &[], "");
+    for word in ["board", "scratch", "lesson", "SUPERSEDE", "FORGET", "MERGE"] {
+        assert!(prompt.contains(word), "{word}");
+    }
+    // 案内に書いた形は、そのまま読み取れる
+    let line = prompt.lines().find(|line| line.contains("SUPERSEDE")).unwrap();
+    let examples: Vec<&str> =
+        line.split('{').skip(1).filter_map(|rest| rest.split_once('}')).map(|(json, _)| json).collect();
+    assert_eq!(examples.len(), 3);
+    for json in examples {
+        assert!(parse_ops(&format!("[{{{json}}}]")).is_ok(), "{json}");
+    }
+    let board = r#"[{"op":"ADD","scope":"channel","kind":"board","importance":3,"body":"目的"}]"#;
+    assert!(matches!(parse_ops(board).unwrap()[0], Op::Add { kind: Kind::Board, .. }));
+    assert!(parse_ops(&board.replace("channel", "global")).is_err(), "黒板はチャンネルにだけ書ける");
 }
 
 #[test]
@@ -66,10 +89,10 @@ fn advertised_memory_limits_match_the_parser() {
 }
 
 #[test]
-fn memory_example_is_writable_only_and_parses_in_the_advertised_order() {
+fn memory_example_parses_in_the_advertised_order_for_every_agent() {
     let read_only = BackendInfo { capabilities: Permissions::default(), ..backend("claude") };
     let prompt = system_prompt_with_backends("haru", &[], "", &[read_only]);
-    assert!(!prompt.contains("memory-ops") && !prompt.contains("→記憶"));
+    assert!(prompt.contains("memory-ops") && prompt.contains("→記憶"), "読み取り専用でも記憶欄を使える");
     let prompt = system_prompt("haru", &[], "");
     for rule in [
         "大文字・小文字厳守",

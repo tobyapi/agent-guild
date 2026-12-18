@@ -1,6 +1,5 @@
 import { memo, useMemo } from 'react';
 import { TagBadge } from '@/features/agents';
-import { MemberAvatar } from '@/features/frames';
 import { BackendTag } from '@/features/runtime';
 import { formatDateTime, formatTime, isoTime } from '@/shared/lib/time';
 import { Badge, Icon } from '@/shared/ui';
@@ -13,7 +12,9 @@ import type { TaskLink } from '../model/delegations';
 import { choiceSource, readChoiceView, type ChoiceGate } from '../model/choiceRead';
 import { ChoiceBlock } from './ChoiceBlock';
 import { MessageAttachments } from './MessageAttachments';
+import { MessageAvatar } from './MessageAvatar';
 import { MessageBody } from './MessageBody';
+import { MessageReactions } from './MessageReactions';
 import { TaskCard } from './TaskCard';
 import { t } from '../i18n';
 import { SkillUsageLabels } from './SkillUsageLabels';
@@ -42,13 +43,18 @@ export interface MessageItemProps {
   choiceGate: ChoiceGate;
   /** 回答済みの提案なら選んだ番号（一致しなければ null）。未回答なら undefined */
   choiceAnswer?: number | null;
+  /** リアクションを付けた人の表示（発言者と同じ引き方。参照は変えないこと） */
+  resolveAuthor: (authorId: string) => AuthorView;
 }
 
-/** 1件の発言。先頭ならアバターと見出し、続きなら左の列に時刻（ホバーで見える） */
+/**
+ * 1件の発言。先頭ならアバター（本文の :emote の気分に合う表情）と見出し、続きなら左の列に時刻（ホバーで見える）。
+ * 足元にリアクションの札、右上にリアクションを付けるバー
+ */
 export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
   // memo で親の描き直しを飛ばすので、言語が変わったら自分で描き直す
   useLanguage();
-  const { message, author, head, live, mentionsMe, highlight, taskLink, timeZone } = props;
+  const { message, author, head, live, mentionsMe, highlight, taskLink, timeZone, resolveAuthor } = props;
   return (
     <article
       id={messageElementId(message.id)}
@@ -61,15 +67,7 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
       data-highlight={highlight}
     >
       {head ? (
-        <MemberAvatar
-          avatar={author.avatar}
-          name={author.name}
-          color={author.color}
-          frame={author.frame}
-          human={author.human}
-          deleted={author.deleted}
-          className={styles.avatar}
-        />
+        <MessageAvatar message={message} author={author} className={styles.avatar} />
       ) : (
         <time
           className={styles.gutter}
@@ -81,6 +79,7 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
       )}
       {head && <MessageHeader message={message} author={author} taskLink={taskLink} timeZone={timeZone} />}
       <MessageContent {...props} />
+      <MessageReactions messageId={message.id} reactions={message.reactions} resolveAuthor={resolveAuthor} />
     </article>
   );
 });

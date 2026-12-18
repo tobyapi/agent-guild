@@ -7,6 +7,7 @@ mod choice_answers;
 mod delegations;
 mod frame_kinds;
 mod frames;
+mod memory_ledger;
 mod memory_store;
 mod opening;
 mod permissions;
@@ -61,6 +62,8 @@ pub(super) fn input(template: &str, name: &str) -> AgentInput {
         autonomy_enabled: defaults.autonomy_enabled,
         autonomy_interval_min: 60,
         autonomy_channel_id: None,
+        autonomy_mode: Default::default(),
+        persona: Default::default(),
     }
 }
 

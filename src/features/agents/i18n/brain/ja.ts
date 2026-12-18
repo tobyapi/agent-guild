@@ -62,6 +62,15 @@ export const ja = {
   firstChannel: '参加している最初のチャンネル',
   runNow: '今すぐ動いてもらう',
   runStarted: '{name} が動き始めます',
+  autonomyHintConsolidate: '{minutes} 分ごとに、記憶の棚卸しが必要かを確かめます。',
+  autonomyModeLegend: '動いたときにすること',
+  autonomyModeActivity: '会話を見て動く',
+  autonomyModeActivityHint: 'チャンネルの新しい発言を見て、必要なら調べものや提案をします。',
+  autonomyModeConsolidate: '記憶の棚卸し',
+  autonomyModeConsolidateHint:
+    '長く使っていない記憶の断片を教訓にまとめます。断片が {min} 件以上たまり、新しい断片が増えたときに動きます。',
+  runNowConsolidateHint: '今すぐ動いてもらうには、まとめられる断片が {min} 件以上必要です。',
+  runNowSavedHint: '「今すぐ動いてもらう」は保存してある設定で動きます。この動き方を試すには、先に保存してください。',
   intervalNotNumber: '分の数を入力してください',
   intervalTooShort: '{min} 分以上にしてください',
   // 振る舞いの要約（プレビューの札）

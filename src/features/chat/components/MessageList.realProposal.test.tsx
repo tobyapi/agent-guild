@@ -24,6 +24,7 @@ vi.mock('@/features/runtime', () => ({ BackendTag: () => null }));
 vi.mock('@/features/profile', () => ({ useProfile: () => ({ name: 'あなた' }) }));
 vi.mock('./MessageBody', () => ({ MessageBody: ({ content }: { content: string }) => <pre>{content}</pre> }));
 vi.mock('./MessageAttachments', () => ({ MessageAttachments: () => null }));
+vi.mock('./MessageReactions', () => ({ MessageReactions: () => null }));
 vi.mock('./TaskCard', () => ({ TaskCard: () => null }));
 vi.mock('../hooks/useChannelLog', () => ({
   useChannelLog: () => ({

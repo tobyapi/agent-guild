@@ -31,6 +31,7 @@ fn prompts(language: Language) -> (String, String) {
         delegation: None,
         language,
         worktree_home: "/guild/worktrees",
+        consolidation: &[],
     };
     let human = message(1, Author::Human, "調べて");
     let job = JobSpec::respond(AgentId::new("haru"), &human, JobMode::Reply, Vec::new());

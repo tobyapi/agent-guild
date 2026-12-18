@@ -1,0 +1,24 @@
+/* 発言者スポットライト連動（MascotScene）の見た目。現れる動きはここだけに置く（MascotScene.module.css は作業中の動きだけを持つ） */
+.stage {
+  position: relative;
+}
+
+/* 表情の絵がないときに、顔の右上へ重ねる印 */
+.badge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  font-size: 0.32em;
+  line-height: 1;
+}
+
+/* 映す相手や表情が替わったとき、ふわっと現れる（終わりの姿 = 素の姿） */
+.appear {
+  animation: var(--animation-fade);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appear {
+    animation: none;
+  }
+}

@@ -4,49 +4,19 @@ import { presetColor } from '@/shared/lib/colors';
 import { accessProgramFrom, checkAccessProgram, checkEffort, effortFrom } from '@/shared/lib/models';
 import { PERMISSION_ORDER, permissionRuleProblem } from '@/shared/lib/permissions';
 import { hasBashConsent, missingRequiredPermissions } from '@/shared/lib/permissionPolicy';
+import { defaultPersona } from '@/shared/lib/persona';
 import type { Agent, AgentTemplate, AgentTemplateDefaults, BackendInfo } from '@/shared/types/domain';
 import { tagKey, templateOfTag } from './accent';
 import { DEFAULT_INTERVAL_MIN } from './autonomy';
 import { optionValuesFrom } from './backendOptions';
-import type { OptionValues } from './backendOptions';
+import type { AgentDraft } from './draftTypes';
 import { presetPersona } from './presets';
 import type { AgentPreset } from './presets';
 
-export interface AgentDraft {
-  name: string;
-  avatar: string;
-  color: string;
-  /** アイコンの枠の ID（空は枠なし） */
-  frame: string;
-  tags: string[];
-  role: string;
-  personality: string;
-  tone: string;
-  voice: Agent['voice'];
-  expertise: string;
-  backend: string;
-  model: string;
-  /** 推論の深さ（空なら既定。backendOptions の effort に保存する） */
-  effort: string;
-  /** 利用枠（空なら既定。backendOptions の accessProgram に保存する） */
-  accessProgram: string;
-  /** バックエンド固有設定の入力値（OptionSpec.key → 値） */
-  optionValues: OptionValues;
-  /** 保存されていた backendOptions（バックエンドの一覧が届いていないときにそのまま保つ） */
-  storedOptions: Record<string, unknown>;
-  permissions: Agent['permissions'];
-  explicitPermissions: NonNullable<Agent['explicitPermissions']>;
-  legacyPermissions: boolean;
-  unmentioned: Agent['unmentioned'];
-  consultable: boolean;
-  canDelegate: boolean;
-  autonomyEnabled: boolean;
-  /** 入力中は文字列で持つ */
-  autonomyIntervalMin: string;
-  autonomyChannelId: string | null;
-}
-
-export type DraftUpdate = <K extends keyof AgentDraft>(key: K, value: AgentDraft[K]) => void;
+export type { AgentDraft, DraftUpdate } from './draftTypes';
+// 役割を変えたあとに担当・得意分野も合わせるかの選択（中身は roleFollow.ts）
+export { followsRoleTexts, offerRoleTexts, releaseRoleTexts, setRoleTextsFollowed } from './roleFollow';
+export type { RoleFollow, RoleTexts } from './roleFollow';
 
 /** テンプレートが届いていないときの既定値（何も許さず、話しかけられたら答える） */
 const BLANK_DEFAULTS: AgentTemplateDefaults = {
@@ -106,7 +76,10 @@ export function applyTemplate(
   return withCompatibleBackend({ ...draft, ...fromDefaults(template?.defaults ?? BLANK_DEFAULTS) }, backends);
 }
 
-/** 編集時の役割変更。人格・モデル・追加タグ・権限を保ち、基本の応答方法を切り替える。 */
+/**
+ * 編集時の役割変更。人格・モデル・追加タグ・権限を保ち、基本の応答方法を切り替える。
+ * 担当・得意分野は書いてある文面を保つ（新しい役割の初期値に合わせるかは offerRoleTexts で尋ねる）
+ */
 export function changeRole(
   draft: AgentDraft,
   template: AgentTemplate,
@@ -149,6 +122,8 @@ export function newDraft(
     legacyPermissions: false,
     autonomyIntervalMin: String(DEFAULT_INTERVAL_MIN),
     autonomyChannelId: null,
+    autonomyMode: 'activity',
+    persona: defaultPersona(),
     ...fromDefaults(BLANK_DEFAULTS),
   };
   return applyTemplate(blank, template, backends);
@@ -182,6 +157,8 @@ export function draftFromAgent(agent: Agent, backends: readonly BackendInfo[]): 
     autonomyEnabled: agent.autonomyEnabled,
     autonomyIntervalMin: String(agent.autonomyIntervalMin),
     autonomyChannelId: agent.autonomyChannelId,
+    autonomyMode: agent.autonomyMode,
+    persona: structuredClone(agent.persona),
   };
 }
 

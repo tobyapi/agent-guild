@@ -2,7 +2,7 @@
 //! マネージャーの返答の tasks ブロックからの割り振り（delegate.rs）。
 
 use guild_domain::agent::Agent;
-use guild_domain::author::Author;
+use guild_domain::author::{Author, MemberId};
 use guild_domain::conversation::{
     parse_mentions,
     reply::{parse_output, Reply},
@@ -29,7 +29,7 @@ pub(crate) fn commit(ports: &Ports, job: &JobSpec, outcome: RunOutcome) -> AppRe
     let ready = posting::ready_backends(ports);
     let ctx = RoutingContext { channel: &channel, agents: &agents, ready_backends: &ready };
     match outcome {
-        RunOutcome::Reply(raw, usage, writable) => commit_reply(ports, job, &agent, &raw, usage, &ctx, writable),
+        RunOutcome::Reply(raw, usage) => commit_reply(ports, job, &agent, &raw, usage, &ctx),
         RunOutcome::Failed(message) => {
             let error = post_error(ports, job, &agent, message)?;
             Ok(no_answer(job, &agent, NoAnswer::Failed, &ctx, Ending::Failed(error)))
@@ -45,7 +45,6 @@ fn commit_reply(
     raw: &str,
     mut usage: guild_domain::skill_usage::SkillUsage,
     ctx: &RoutingContext<'_>,
-    writable: bool,
 ) -> AppResult<Committed> {
     let mut parsed = parse_output(raw, &agent.name);
     if !guild_domain::agent::role_can_notify(&agent.tags) {
@@ -60,7 +59,6 @@ fn commit_reply(
                 .filter(|_| agent.behavior().can_delegate)
                 .map(|block| plan_tasks(block, &agent.id, ctx.agents));
             let reply = build_reply(ports, job, agent, content, usage, ctx.agents);
-            let ops = memory::authorize(ports, agent, writable, ops);
             let committed = replied(ports, job, agent, reply, plan, ctx, ops)?;
             if let (Some(request), Ending::Replied { message, .. }) = (parsed.notify, &committed.ending) {
                 super::notification::submit(ports, agent, message, &request.body);
@@ -75,8 +73,10 @@ fn commit_reply(
         }
         Reply::Reaction { emoji, note } => {
             if let Some(target) = job.latest_trigger() {
-                if let Err(error) = ports.messages.react(&target.id, &agent.id, emoji, note) {
-                    log::error!("反応を保存できませんでした: {error}");
+                match ports.messages.react(&target.id, &MemberId::Agent(agent.id.clone()), Some(emoji), note) {
+                    Ok(Some(updated)) => ports.events.message_updated(&updated),
+                    Ok(None) => {}
+                    Err(error) => log::error!("反応を保存できませんでした: {error}"),
                 }
             }
             // 割り振り外の相談も呼び出し元に一度だけ返す。Return 自身の return_to は空。
@@ -108,7 +108,8 @@ fn replied(
         ports.events.delegation_changed(d);
     }
     let origin = Origin::of(&reply);
-    memory::after_publish(ports, agent, &origin, ops.and(saved));
+    let wrote = ops.as_ref().is_ok_and(|ops| !ops.is_empty());
+    memory::after_publish(ports, agent, &origin, ops.and(saved), wrote);
     let mut routing = route_reply(&reply, job, ctx);
     carry_subtask(job, &mut routing);
     let consulted = starts_consultation(&routing);

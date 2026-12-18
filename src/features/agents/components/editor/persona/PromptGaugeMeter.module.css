@@ -1,0 +1,105 @@
+/* プロンプトの容量ゲージ。帯は「役割と共通の指示」（控えめな色）と「人格と文体」（金）の2つに分ける */
+.gauge {
+  --gauge-accent: var(--accent);
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.gauge[data-state='warning'] {
+  --gauge-accent: var(--warning);
+}
+
+.gauge[data-state='over'] {
+  --gauge-accent: var(--danger);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.label {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.value {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge[data-state='over'] .value {
+  color: var(--danger);
+  font-weight: var(--weight-semibold);
+}
+
+.track {
+  display: flex;
+  block-size: var(--space-2);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  --glass-ink-weight: 0%;
+  background: var(--bg-sunken);
+}
+
+.other,
+.persona {
+  flex: none;
+  transition: inline-size var(--duration-normal) var(--ease-standard);
+}
+
+.other {
+  inline-size: var(--gauge-other);
+  background: var(--border-hover);
+}
+
+.persona {
+  inline-size: var(--gauge-persona);
+  background: var(--gauge-accent);
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  min-block-size: calc(var(--text-sm) * var(--leading-snug));
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* 凡例の印（帯と同じ色の小さな丸） */
+.legend::before {
+  content: '';
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--border-hover);
+}
+
+.legend[data-part='persona']::before {
+  background: var(--gauge-accent);
+}
+
+.alert {
+  flex-basis: 100%;
+  color: var(--gauge-accent);
+}
+
+:global(:root[data-background='active']) .other,
+:global(:root[data-background='active']) .persona {
+  transition: none;
+}

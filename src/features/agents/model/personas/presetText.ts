@@ -21,6 +21,18 @@ export function searchPresets<T extends AnyPreset>(presets: readonly T[], query:
   });
 }
 
+/** たたんだ一覧に見せる数（2列で3段） */
+export const PRESET_PREVIEW_COUNT = 6;
+
+/** たたんだ一覧: 先頭の limit 件と、選択中のプリセット（先頭に入っていなければ、並びの位置のまま足す） */
+export function previewPresets<T extends PersonaPreset>(
+  presets: readonly T[],
+  matchedId: string | undefined,
+  limit = PRESET_PREVIEW_COUNT,
+): T[] {
+  return presets.filter((preset, index) => index < limit || preset.id === matchedId);
+}
+
 /** 一覧の index 行の前に挟む組の見出し。組が変わる行（定番以外で始まるなら先頭も）だけ返し、ほかは null */
 export function groupHeadingAt(items: readonly AnyPreset[], index: number): string | null {
   const group = items[index]?.group;

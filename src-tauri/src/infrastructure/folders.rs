@@ -72,6 +72,18 @@ impl Folders for FsFolders {
             ]))
         })
     }
+
+    fn write_text(&self, file: &Path, text: &str) -> AppResult<()> {
+        fs::write(file, text).map_err(|e| {
+            AppError::Storage(locale::pick([
+                format!("ファイルを書き出せませんでした（{e}）"),
+                format!("Could not write the file ({e})"),
+                format!("无法写入文件（{e}）"),
+                format!("無法寫入檔案（{e}）"),
+                format!("파일을 쓸 수 없습니다({e})"),
+            ]))
+        })
+    }
 }
 
 fn folder_state(dir: &Path, current: bool) -> AppResult<FolderState> {

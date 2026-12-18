@@ -3,18 +3,18 @@ import { checkTheme } from '@/shared/theme/checkTheme';
 import { defaultAppearance, safeAppearance } from '@/shared/theme/registry';
 import type { AppearancePreference, ThemeRegistry } from '@/shared/theme/types';
 import type { AppearancePersistence } from './appearancePersistence';
-import { DEFAULT_MASCOT_SETTINGS, readMascotSettings, type MascotSettings } from '@/shared/theme/mascot';
 import { parseAppearance } from './model/appearance';
+import { DEFAULT_MASCOT_OPTIONS, readMascotOptions, type MascotOptions } from './model/mascotOptions';
 
 export const LIBRARY_KEY = 'agent-guild.appearance.v3';
 export interface ThemeLibrary {
   themes: SavedTheme[];
   active: AppearancePreference;
   previous: AppearancePreference | null;
-  mascot: MascotSettings;
+  mascot: MascotOptions;
 }
 export function emptyLibrary(): ThemeLibrary {
-  return { themes: [], active: defaultAppearance(), previous: null, mascot: DEFAULT_MASCOT_SETTINGS };
+  return { themes: [], active: defaultAppearance(), previous: null, mascot: DEFAULT_MASCOT_OPTIONS };
 }
 
 export function libraryRegistry(base: ThemeRegistry, themes: SavedTheme[]): ThemeRegistry {
@@ -72,7 +72,7 @@ function decodeLibrary(raw: string, base: ThemeRegistry) {
   };
   const active = readPreference(rawActive, registry, themes);
   const previous = readPreference(rawPrevious, registry, themes);
-  const mascot = readMascotSettings(rawMascot);
+  const mascot = readMascotOptions(rawMascot);
   return {
     library: { themes, active: active ?? safeAppearance(), previous, mascot },
     readOnly: data.themes.some(isFuture),
@@ -84,7 +84,7 @@ export function encodeLibrary({ themes, active, previous, mascot }: ThemeLibrary
     themes,
     active,
     previous,
-    mascot: mascot === DEFAULT_MASCOT_SETTINGS ? undefined : mascot,
+    mascot: mascot === DEFAULT_MASCOT_OPTIONS ? undefined : mascot,
   });
 }
 

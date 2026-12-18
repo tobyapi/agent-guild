@@ -1,0 +1,20 @@
+{
+  "iwkf": { "title": "中立报告", "usage": "沉稳的汇报", "aliases": ["目击报告", "中立叙述"] },
+  "mivg": { "title": "随手速记", "usage": "简短的汇报", "aliases": ["草草几笔"] },
+  "onxy": { "title": "一问一答", "usage": "逐一问清", "aliases": ["问答", "逐一问清"] },
+  "xrsz": { "title": "预先指引", "usage": "引导下一步行动", "aliases": ["下一步", "后续安排"] },
+  "em6k": { "title": "排除法", "usage": "先否定再点明", "aliases": ["用否定勾勒轮廓"] },
+  "rwrm": { "title": "舞台台词", "usage": "配上自己动作的台词", "aliases": ["剧本化"] },
+  "f368": { "title": "片段式对话", "usage": "动作与简短台词", "aliases": ["快切式对话", "片段场景"] },
+  "hs0y": { "title": "隐喻叙述", "usage": "打比方", "aliases": ["隐喻", "比喻式讲述"] },
+  "t9ju": { "title": "以草木为喻", "usage": "用草木打比方", "aliases": ["满纸草木", "借新芽作比"] },
+  "oftg": { "title": "术语拆解", "usage": "用定义换个说法", "aliases": ["从作用说起", "绕弯子的解释"] },
+  "zuaf": { "title": "同义反复", "usage": "再三强调", "aliases": ["同义连用"] },
+  "tazi": { "title": "累积反复", "usage": "仔细确认", "aliases": ["啰嗦的确认"] },
+  "g34x": { "title": "一词到底", "usage": "认准同一个称呼", "aliases": ["对称呼的执着", "同一个称呼"] },
+  "o24l": { "title": "心声插播", "usage": "心里话", "aliases": ["心声", "说漏真心话"] },
+  "y1xx": { "title": "感叹连发", "usage": "简短的感叹", "aliases": ["感叹式实况", "反应连发"] },
+  "mr5d": { "title": "叹词回应", "usage": "简短的反应", "aliases": ["只用叹词", "反应的声音"] },
+  "s861": { "title": "说不上来", "usage": "说不清的感受", "aliases": ["难以言表", "不知怎么说"] },
+  "y7hn": { "title": "朴素自述", "usage": "朴实地讲亲身经历", "aliases": ["平淡地讲述经历"] }
+}

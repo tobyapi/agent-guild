@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use guild_application::ports::{MessageFilter, MessageRepository};
 use guild_application::AppResult;
-use guild_domain::author::Author;
+use guild_domain::author::{Author, MemberId};
 use guild_domain::delegation::Delegation;
 use guild_domain::ids::{AgentId, ChannelId, DelegationId, MessageId};
 use guild_domain::memory::{Op, Problem, Recall};
@@ -25,7 +25,9 @@ const COLUMNS: &str = "seq,id,channel_id,author_id,content,
      FROM (SELECT * FROM message_attachments WHERE message_id=messages.id ORDER BY position)),
     kind,(SELECT json_group_array(actor_id) FROM
           (SELECT actor_id FROM message_mentions WHERE message_id=messages.id ORDER BY position)),
-    reply_to_id,root_id,depth,(SELECT id FROM delegations WHERE source_message_id=messages.id),created_at,skill_usage_json";
+    reply_to_id,root_id,depth,(SELECT id FROM delegations WHERE source_message_id=messages.id),created_at,skill_usage_json,
+    (SELECT json_group_array(json_object('actorId',actor_id,'emoji',emoji,'note',note))
+     FROM (SELECT * FROM message_reactions WHERE message_id=messages.id ORDER BY rowid))";
 
 pub struct SqliteMessageRepository {
     db: Arc<Database>,
@@ -38,8 +40,15 @@ impl SqliteMessageRepository {
 }
 
 impl MessageRepository for SqliteMessageRepository {
-    fn react(&self, target: &MessageId, actor: &AgentId, emoji: &str, note: Option<&str>) -> AppResult<()> {
-        reactions::save(&self.db, target, actor, emoji, note)
+    fn react(
+        &self,
+        target: &MessageId,
+        actor: &MemberId,
+        emoji: Option<&str>,
+        note: Option<&str>,
+    ) -> AppResult<Option<Message>> {
+        reactions::save(&self.db, target, actor, emoji, note)?;
+        self.get(target)
     }
 
     fn publish_with_memory(
@@ -179,5 +188,6 @@ fn read_message(row: &Row<'_>) -> rusqlite::Result<Message> {
         depth: row.get(10)?,
         delegation_id: row.get::<_, Option<String>>(11)?.map(DelegationId::new),
         created_at: row.get(12)?,
+        reactions: json_column(row, 14)?,
     })
 }

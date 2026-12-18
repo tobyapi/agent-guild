@@ -77,6 +77,10 @@
   animation: mascot-working 1.15s ease-in-out infinite;
   animation-play-state: var(--mascot-play-state, running);
 }
+/* 表現の豊かさが静寂のときは、作業中も揺らさない */
+.scene[data-calm] .float {
+  animation-name: none;
+}
 .cardSlot {
   --item-width: min(100%, max(8rem, min(calc(var(--item-scale) * 11rem), 62cqw)));
   --item-height: min(100%, max(3rem, calc(var(--item-scale) * 3.8rem)));

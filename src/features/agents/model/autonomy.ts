@@ -5,6 +5,10 @@ import { tBrain } from '../i18n/brain';
 
 /** 新しく作るときの間隔（分） */
 export const DEFAULT_INTERVAL_MIN = 60;
+/** 記憶の棚卸しが自分から動き出す、長く使っていない断片の数（正は Rust の autonomy.rs） */
+export const CONSOLIDATE_AUTO_MIN = 4;
+/** 「今すぐ動いてもらう」で記憶の棚卸しを頼むのに要る、まとめられる断片の数（正は Rust の autonomy.rs） */
+export const CONSOLIDATE_RUN_MIN = 2;
 
 export interface ChannelChoice {
   id: string;

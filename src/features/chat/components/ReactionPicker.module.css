@@ -1,0 +1,81 @@
+/* リアクションの候補の一覧（バーの上に開く浮いた面。上に収まらなければ下に開く）。素材はメンション候補・スタンプの一覧と同じ */
+.popover {
+  --surface: var(--bg-elevated);
+  position: absolute;
+  inset-block-end: calc(100% + var(--space-1));
+  inset-inline-end: 0;
+  z-index: var(--z-popover);
+  padding: var(--space-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  --glass-ink-weight: 0%;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+  animation: var(--animation-rise);
+}
+
+.popover[data-placement='below'] {
+  inset-block: calc(100% + var(--space-1)) auto;
+}
+
+/* 列の数は model/reactions.ts の PICKER_COLUMNS（上下の矢印キーの動きと合わせるため、style で受け取る） */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--reaction-columns), var(--control-md));
+}
+
+.option {
+  display: grid;
+  place-items: center;
+  inline-size: var(--control-md);
+  block-size: var(--control-md);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xl);
+  line-height: 1;
+  outline-offset: -2px;
+}
+
+.option:hover,
+.option:focus-visible {
+  --glass-ink-weight: 0%;
+  background: var(--bg-hover);
+}
+
+/* いま付けているもの: 「選択中」の面と細い縁（もう一度選ぶと外れる） */
+.option[aria-checked='true'] {
+  --glass-ink-weight: 0%;
+  background: var(--bg-active);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+:global(:root[data-background='active']) .popover {
+  opacity: 1;
+  transform: none;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .popover {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  :global(:root[data-background='active'][data-glass='frosted']) .popover {
+    --glass-ink-weight: 100%;
+    background: var(--glass-veil);
+    backdrop-filter: var(--glass-card-filter);
+    border-color: transparent;
+    box-shadow: var(--glass-shadow);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :global(:root[data-background='active'][data-glass='frosted']) .popover {
+    --glass-ink-weight: 0%;
+    background: var(--bg-elevated);
+    backdrop-filter: none;
+    border-color: var(--border-subtle);
+    box-shadow: var(--shadow-md);
+  }
+}

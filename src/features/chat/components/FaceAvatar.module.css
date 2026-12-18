@@ -1,0 +1,36 @@
+/* 表情の絵がないときの印: 通常の顔の右下に、小さな絵文字を重ねる（docs/design.md「表情の差分」）。
+   包みはアバターと同じ大きさに保つ（グリッドの中でも伸びない）。印は枠を付けていても枠の上に出し、操作は受けない */
+.face {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  inline-size: fit-content;
+  block-size: fit-content;
+}
+
+.badge {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: calc(var(--space-1) * -1);
+  inset-block-end: calc(var(--space-1) * -1);
+  display: grid;
+  place-items: center;
+  inline-size: var(--badge-height);
+  block-size: var(--badge-height);
+  border-radius: var(--radius-full);
+  --glass-ink-weight: 0%;
+  background: var(--surface);
+  font-size: var(--text-xs);
+  line-height: 1;
+  letter-spacing: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 動作中表示の小さなアバター（20px）では、面を付けず絵文字だけを角に添える */
+.face[data-size='xs'] .badge {
+  inset-block-end: calc(var(--space-0-5) * -1);
+  inline-size: auto;
+  block-size: auto;
+  background: none;
+}

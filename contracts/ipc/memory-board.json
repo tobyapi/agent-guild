@@ -1,0 +1,16 @@
+[
+  {
+    "id": 21,
+    "agentId": null,
+    "channelId": "c0000000-0000-4000-8000-000000000001",
+    "kind": "board",
+    "class": "note",
+    "importance": 3,
+    "body": "目的: 11月の問い合わせ集計を金曜までに出す",
+    "chars": 28,
+    "createdAt": 1793322000000,
+    "recallCount": 0,
+    "lastRecalledAt": null,
+    "archivedAt": null
+  }
+]

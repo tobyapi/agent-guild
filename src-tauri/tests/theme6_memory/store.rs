@@ -59,11 +59,13 @@ impl Memory {
         let last: i64 = tx.query_row("SELECT coalesce(max(id),0) FROM cards", [], |r| r.get(0))?;
         for op in ops {
             match op {
-                Op::Add { scope, kind, importance, body } => {
+                Op::Add { scope, kind, importance, body, .. } => {
                     let channel = (scope == Scope::Channel).then_some(ctx.channel);
+                    // この比較用の模型は、刻印とエピソードだけを扱う（黒板と MERGE は本体の試験で確かめる）
                     let kind = match kind {
                         Kind::Core => "core",
                         Kind::Episode => "episode",
+                        Kind::Board => return Err(Error::Invalid),
                     };
                     insert(&tx, ctx, channel, kind, importance, &body)?;
                 }
@@ -74,6 +76,7 @@ impl Memory {
                 Op::Forget { id } => {
                     retire(&tx, ctx, id, last)?;
                 }
+                Op::Merge { .. } => return Err(Error::Invalid),
             }
         }
         // A global pin must also fit in the channel with the most local pins.

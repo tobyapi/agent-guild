@@ -180,6 +180,13 @@ export function receiveMessage(message: Message): void {
   patch(message.channelId, (log) => ({ messages: mergeMessages(log.messages, [message]) }));
 }
 
+/** message-updated: 読み込んである発言だけを差し替える（リアクションが付いた・外れた） */
+export function receiveMessageUpdate(message: Message): void {
+  const current = useChatStore.getState().logs[message.channelId];
+  if (!current?.messages.some((item) => item.id === message.id)) return;
+  patch(message.channelId, (log) => ({ messages: mergeMessages(log.messages, [message]) }));
+}
+
 /** 送信の失敗の伝え方: 理由が分かればそれを、分からなければ「もう一度お試しください」 */
 function sendFailureMessage(error: unknown): string {
   const code = errorCode(error);

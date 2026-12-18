@@ -122,3 +122,26 @@ async fn setup_is_needed_until_it_is_completed_and_keeps_other_settings() {
     let last = app.settings.saved.lock().last().cloned().unwrap_or_default();
     assert_eq!(last.skill_library_dirs, vec![PathBuf::from(SKILLS)], "ほかの項目はそのまま");
 }
+
+/// 書き出しは、内容の大きさを確かめてから、選ばれた場所にそのまま書く
+#[tokio::test]
+async fn text_export_checks_the_size_and_cleans_the_suggested_name() {
+    use guild_application::text_export::{prepare, safe_file_name, EXPORT_TEXT_MAX};
+    let app = TestApp::new();
+    assert_eq!(safe_file_name("ハル.guild-persona.json"), "ハル.guild-persona.json");
+    assert_eq!(safe_file_name(r#" ..\secret/a:b*c?"d<e>f|g.json. "#), ".._secret_a_b_c__d_e_f_g.json");
+    assert_eq!(safe_file_name("\u{0}\n"), "__");
+    assert_eq!(safe_file_name("  . "), "export.txt");
+    assert_eq!(safe_file_name(&"あ".repeat(200)).chars().count(), 80);
+    assert_eq!(prepare("a/b.json", "{}").unwrap(), "a_b.json");
+    let too_large = "x".repeat(EXPORT_TEXT_MAX + 1);
+    assert!(
+        matches!(prepare("a.json", &too_large), Err(AppError::Validation(error)) if error.field() == Some("content"))
+    );
+
+    let file = std::path::Path::new("recipes").join("haru.guild-persona.json");
+    app.services.storage.write_export(&file, "{\"format\":\"agent-guild.persona.v1\"}").unwrap();
+    assert!(app.services.storage.write_export(&file, &too_large).is_err());
+    let written = app.folders.written.lock().clone();
+    assert_eq!(written, vec![(file, "{\"format\":\"agent-guild.persona.v1\"}".to_owned())]);
+}

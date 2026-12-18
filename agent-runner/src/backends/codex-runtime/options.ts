@@ -1,7 +1,7 @@
 // run 要求 → Codex SDK の設定（Codex の config の上書きとスレッドのオプション）と、守れない権限の判定。
 // 権限の判断は Windows で実際に確かめた Codex の sandbox の挙動に基づく（workspace-write は作業場所の外への書き込みを
-// 拒否する。ただし既定では一時フォルダにも書けるので除外する）。書き込みを許していなくても workspace-write にする
-// （作業場所の MEMORY.md はいつでも書けるようにし、ほかのファイルを書かないことはエージェントがルールを守ることに任せる）。
+// 拒否する。ただし既定では一時フォルダにも書けるので除外する）。書き込みを許していなければ read-only にする
+// （どこにも書けない。記憶はアプリが返答の memory-ops から保存するので、作業場所の MEMORY.md を書かせる必要はない）。
 // 作業場所の外への書き込み（writeAnywhere）は sandbox を外して行う（danger-full-access）。外すとネットワークも止められない。
 
 import type { CodexOptions, Input, ThreadOptions } from '@openai/codex-sdk';
@@ -114,12 +114,12 @@ export function threadInput(request: RunRequest): Input {
 }
 
 /**
- * 作業場所の中は workspace-write、作業場所の外にも書くなら sandbox を外す。書き込みを許していなくても workspace-write にする:
- * 作業場所の MEMORY.md はいつでも書けるようにしたいが、sandbox は1ファイルに絞れないので、ほかのファイルを書かないことは
- * エージェントがルール（プロンプト）を守ることに任せる
+ * 書き込みを許していなければ read-only（sandbox がどこにも書かせない）。許していれば作業場所の中は workspace-write、
+ * 作業場所の外にも書くなら sandbox を外す
  */
 function sandboxModeOf(permissions: Permissions): ThreadOptions['sandboxMode'] {
-  return permissions.writeFiles && permissions.writeAnywhere ? 'danger-full-access' : 'workspace-write';
+  if (!permissions.writeFiles) return 'read-only';
+  return permissions.writeAnywhere ? 'danger-full-access' : 'workspace-write';
 }
 
 /**
@@ -142,10 +142,10 @@ export const PERMISSION_RULES: readonly PermissionRule[] = declaredRules(rules()
 export const LEAK_RISKS: readonly (readonly PermissionKey[])[] = [['webFetch']];
 
 /**
- * 役割で許可していなくても止められない操作（BackendInfo.unrestricted）。Codex は作業にシェルを使い、sandbox は作業場所への
- * 書き込みを許す（MEMORY.md のため）。読み取り先は、macOS・Linux と Windows の elevated 版の隔離でしか絞れない
- * （Windows の標準の隔離では「Restricted read-only access requires the elevated Windows sandbox backend」で拒否される）
- * ので、絞らない。外への書き込みとネットワークは sandbox が止める
+ * 役割で許可していなくても止められない操作（BackendInfo.unrestricted）。Codex は作業にシェルを使う。読み取り先は、
+ * macOS・Linux と Windows の elevated 版の隔離でしか絞れない（Windows の標準の隔離では「Restricted read-only access
+ * requires the elevated Windows sandbox backend」で拒否される）ので、絞らない。書き込み（許していなければ read-only）と
+ * ネットワークは sandbox が止める
  */
 const requiredPermissionErrors = [
   ['readFiles', 'cannotStopReads'],
@@ -154,11 +154,11 @@ const requiredPermissionErrors = [
 
 export const REQUIRED_PERMISSIONS: readonly PermissionKey[] = requiredPermissionErrors.map(([key]) => key);
 
-export const UNRESTRICTED: readonly PermissionKey[] = ['readAnywhere', 'writeFiles', 'runCommands'];
+export const UNRESTRICTED: readonly PermissionKey[] = ['readAnywhere', 'runCommands'];
 
 /**
- * Codex で守れない権限の組み合わせなら、その理由。Codex は作業にシェルを使うので、コマンドの実行そのものは止められない。
- * 書き込みを許していないときも、MEMORY.md のために作業場所へは書ける（ほかのファイルを書かないのはエージェントに任せる）。
+ * Codex で守れない権限の組み合わせなら、その理由。Codex は作業にシェルを使うので、コマンドの実行そのものは止められない
+ * （書き込みを許していなければ、コマンドも read-only の sandbox の中で動く）。
  */
 export function unenforceableReason(permissions: Permissions): string | null {
   const denied = requiredPermissionErrors.find(([key]) => !permissions[key]);

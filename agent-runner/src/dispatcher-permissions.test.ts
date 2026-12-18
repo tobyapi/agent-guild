@@ -80,7 +80,7 @@ describe('バックエンドの制約がスイッチに反する場合', () => {
     try {
       await mkdir(stateDir, { recursive: true });
       await writeFile(keep, 'original');
-      const keys = ['readFiles', 'readAnywhere', 'writeFiles', 'runCommands', 'skills'] as const;
+      const keys = ['readFiles', 'readAnywhere', 'runCommands', 'skills'] as const;
       for (const key of keys) {
         const { seen, events, run } = setup([descriptor]);
         run(
@@ -105,6 +105,20 @@ describe('バックエンドの制約がスイッチに反する場合', () => {
     } finally {
       await rm(dataRoot, { recursive: true, force: true });
     }
+  });
+
+  it.each([codexAdapter, museAdapter])('書き込みの明示オフは守れるので拒否せずに渡す %#', async (adapter) => {
+    const descriptor = adapter.info();
+    const { seen, events, run } = setup([descriptor]);
+    run(descriptor.id, { ...ALL, writeFiles: false }, { explicitPermissions: ['writeFiles'] });
+    await settle();
+    expect(events.filter((event) => event.type === 'error')).toEqual([]);
+    // 書き込みに依存する外への書き込みも外れる（sandbox は read-only になる）
+    expect(seen.get(descriptor.id)?.permissions).toMatchObject({
+      writeFiles: false,
+      writeAnywhere: false,
+      runCommands: true,
+    });
   });
 
   it('旧設定のオフを互換実行し、別のスイッチを変更してもオフを要求したことにはしない', async () => {

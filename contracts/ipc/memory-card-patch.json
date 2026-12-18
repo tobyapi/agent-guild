@@ -1,0 +1,11 @@
+{
+  "body": null,
+  "kind": "core",
+  "class": null,
+  "importance": 5,
+  "scope": {
+    "type": "channel",
+    "channelId": "c0000000-0000-4000-8000-000000000001"
+  },
+  "archived": false
+}

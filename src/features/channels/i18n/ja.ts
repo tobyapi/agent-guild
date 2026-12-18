@@ -36,6 +36,7 @@ export const ja = {
   addMembers: 'メンバーを追加',
   privateSearch: 'Google で自分だけ検索',
   editAgent: '{name} を編集',
+  openMemory: '{name} の記憶の手帳を開く',
   removeMember: '{name} をチャンネルから外す',
   pickerHelp: 'あなたは必ず入ります。あとから @ で呼びかけて加えることもできます。',
   noAgents: 'エージェントはまだいません。',

@@ -42,6 +42,7 @@ fn intent_with(history: &[Message], job: &JobSpec, permissions: Option<Permissio
         delegation: None,
         language: Language::Ja,
         worktree_home: "/guild/worktrees",
+        consolidation: &[],
     };
     build_intent(&ctx, history, job)
 }

@@ -31,6 +31,8 @@ pub fn input(template: &str, name: &str) -> AgentInput {
         autonomy_enabled: defaults.autonomy_enabled,
         autonomy_interval_min: 60,
         autonomy_channel_id: None,
+        autonomy_mode: Default::default(),
+        persona: Default::default(),
     }
 }
 
@@ -76,6 +78,7 @@ pub fn message(seq: i64, author: Author, content: &str) -> Message {
         depth: 0,
         delegation_id: None,
         created_at: 0,
+        reactions: Vec::new(),
     }
 }
 

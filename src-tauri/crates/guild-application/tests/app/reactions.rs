@@ -1,5 +1,6 @@
 use crate::support::runtime::{reply, Script};
 use crate::support::TestApp;
+use guild_domain::author::MemberId;
 use guild_domain::delegation::{DelegationStatus, SubtaskStatus};
 
 const TASK: &str = "```tasks\n@ハル: 検証\n```";
@@ -36,7 +37,7 @@ async fn delegated_consultation_returns_to_the_worker_before_settlement() {
     let rows = app.store.reactions.lock();
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].target, question);
-    assert_eq!(rows[0].actor, b.id);
+    assert_eq!(rows[0].actor, MemberId::Agent(b.id.clone()));
     assert_eq!(rows[0].emoji, "👀");
     assert_eq!(rows[0].note.as_deref(), Some("@別人 保存だけ"));
 }

@@ -12,6 +12,7 @@ import { tWorktreeHome } from '../i18n/worktreeHome';
 import { closeSettings, useSettingsStore } from '../store';
 import { AppearanceSection } from './AppearanceSection';
 import { BackendsSection } from './BackendsSection';
+import { ExpressivenessSection } from './ExpressivenessSection';
 import { GalleryLicensesSection } from './GalleryLicensesSection';
 import { GlobalInstructionsSection } from './GlobalInstructionsSection';
 import { LanguageSection } from './LanguageSection';
@@ -25,7 +26,7 @@ const groups = ['personal', 'display', 'ai', 'app'] as const;
 type Group = (typeof groups)[number];
 const groupLabels = { personal: 'groupPersonal', display: 'groupDisplay', ai: 'groupAi', app: 'groupApp' } as const;
 
-/** 設定ダイアログ: ギルド・プロフィール・言語・外観・通知・バックエンド・スキルのフォルダ・データの保存先・作業用フォルダの置き場・アプリの更新 */
+/** 設定ダイアログ: ギルド・プロフィール・言語・表現の豊かさ・外観・通知・バックエンド・スキルのフォルダ・データの保存先・作業用フォルダの置き場・アプリの更新 */
 export function SettingsDialog() {
   const open = useSettingsStore((state) => state.open);
   const focus = useSettingsStore((state) => state.focus);
@@ -71,6 +72,9 @@ function SettingsContent({ focus }: { focus: 'skillLibrary' | 'update' | null })
               <>
                 <Section title={t('languageSection')}>
                   <LanguageSection />
+                </Section>
+                <Section title={t('expressivenessSection')}>
+                  <ExpressivenessSection />
                 </Section>
                 <Section title={tAppearance('sectionTitle')}>
                   <AppearanceSection />

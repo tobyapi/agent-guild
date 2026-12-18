@@ -1,0 +1,28 @@
+/* プレビューの欄のいちばん下に、控えめに置く */
+.recipe {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.heading {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+/* 狭い欄なので、1行に1つずつ並べる（ボタンの内側の余白の分だけ左へ寄せ、アイコンを見出しの頭にそろえる） */
+.actions {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-0-5);
+  margin-inline-start: calc(var(--space-3) * -1);
+}

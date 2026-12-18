@@ -22,6 +22,7 @@ vi.mock('@/features/sounds', () => ({ SoundSection: () => <div>sound form</div>,
 vi.mock('@/features/update', () => ({ UpdateSection: () => <div>update form</div> }));
 vi.mock('./AppearanceSection', () => ({ AppearanceSection: () => <div>appearance form</div> }));
 vi.mock('./BackendsSection', () => ({ BackendsSection: () => <div>backends form</div> }));
+vi.mock('./ExpressivenessSection', () => ({ ExpressivenessSection: () => <div>expressiveness form</div> }));
 vi.mock('./GlobalInstructionsSection', () => ({
   GlobalInstructionsSection: () => <div>shared instructions form</div>,
 }));
@@ -51,7 +52,7 @@ it('4グループを切り替え、表示する区画を絞り、入力途中の
   expect(screen.getByRole('tab', { selected: true }).textContent).toBe('ギルドとあなた');
   fireEvent.change(screen.getByLabelText('guild draft'), { target: { value: 'draft' } });
   for (const [name, headings] of [
-    ['表示と通知', ['言語', '外観', '通知']],
+    ['表示と通知', ['言語', '表現の豊かさ', '外観', '通知']],
     ['AI', ['実行の上限', '全エージェント共通の指示', 'バックエンド', 'スキルのフォルダ']],
     ['アプリ', ['データの保存先', '作業用フォルダの置き場', 'アプリの更新', 'ライセンス表記']],
   ] as const) {

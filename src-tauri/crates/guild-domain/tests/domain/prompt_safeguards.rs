@@ -43,6 +43,7 @@ fn system_prompt(permissions: Permissions, can_delegate: bool) -> String {
         delegation: None,
         language: Language::Ja,
         worktree_home: "/guild/worktrees",
+        consolidation: &[],
     };
     build_system_prompt(&ctx)
 }

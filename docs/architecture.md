@@ -21,27 +21,29 @@ src-tauri/
       boot.rs                  データフォルダを開く（ロック → guild-data.json → DB）。失敗したら復旧モードの理由を返す
       assemble.rs              サービスの組み立て（通常時と、保存先の操作だけの復旧モード）
       seed.rs                  初期データ（初回だけ）
-      scheduler.rs             自発活動のスケジューラ（30秒ごと）
+      scheduler.rs             自発活動のスケジューラ（30秒ごと）と、記憶の忘却（1時間ごと）
     infrastructure/            ports の実装
-      sqlite/                  接続・schema-v1.sql＋schema-v9.sql・0.1.28 の判定と変換と版 8→9（convert028/）・各リポジトリ
+      sqlite/                  接続・schema-v1.sql に schema-v9.sql〜schema-v13.sql を重ねた定義・0.1.28 の判定と変換（convert028/）・各リポジトリ
+        memory/                記憶: 返答の memory-ops の適用（ops.rs）・想起（recall.rs）・手帳からの編集（ledger.rs）・忘却の沈降（sweep.rs）
       runtime/                 AgentRuntime を runner-client で実装（Launch の組み立てもここ）
-      workspace.rs             作業場所（work/・state/ の用意、エージェントに属さない実行の tools/<用途>/、MEMORY.md、削除の再試行、ファイラで開く）
+      workspace.rs             作業場所（work/・state/ の用意、エージェントに属さない実行の tools/<用途>/、MEMORY.md の読み取りと MEMORY.generated.md の書き出し、削除の再試行、ファイラで開く）
       attachments.rs           発言に添えた画像・ファイルの置き場所（attachments/<channelId>/<id>.<拡張子>。ID は data_dir.rs の safe_component を通す）
       backgrounds/             背景画像ストア（PNG/JPEG/WebPを検査・縮小・PNG化し、UUIDだけで読み出す）。BackgroundServiceはLanguageServiceと同様に独立したStateとして組み立てる。background_generationは背景専用ランナーから画像バイト列を受け、既存のimportへ渡す
       frame_images/            生成した枠の絵（PNG）の置き場所 frames/ と、取り込むときの検査と加工（raster = PNG の読み書き、matte = 透明でない背景のキーの色を透明に、fit = 描かれた穴を決まった穴に合わせる、shape = 帯の確かめ・穴の中ほどのくり抜き・縮小。png クレートは本体クレートだけが使う）
+      expressions/             表情シート（3列×2行の PNG）を5つの表情に切り出す。見本にするアバター画像を作業場所へ置く
       skill_library.rs         スキルライブラリのフォルダの走査と SKILL.md の読み取り（読むだけで書き換えない）
       events.rs                EventPublisher を Tauri の emit で実装
       settings.rs              settings.json（version 付き・未知フィールド保持）
       data_dir.rs              guild-data.json（ギルドのデータである印）と .lock（多重起動防止）、ID をフォルダ名にするときの safe_component
       export.rs                今のデータの書き出し（VACUUM INTO とフォルダのコピー）
-      folders.rs, file_manager.rs  保存先の候補の調査と、OS のファイラで開くこと
+      folders.rs, file_manager.rs  保存先の候補の調査、OS のファイラで開くこと、利用者が選んだ場所への文字のファイルの書き出し
       plain_path.rs            Windows の `\\?\C:\...` のパスを、Node やランナーが扱える普通の形に直す
       logging.rs               ログの出し先（配布版は <app_log_dir>/agent-guild.log）
       spawner.rs               タスクの生成（Tauri の非同期ランタイムの上で動かす）
       app_control.rs           再起動
       clock.rs, ids.rs         SystemClock（現在日時の表示用文字列も）、UuidGenerator
     interface/
-      commands/                Tauri コマンド（薄い）: 引数 → サービス → CommandError（open_url と choose_folder は OS の機能を、check_update と install_update は更新プラグインを直接呼ぶ）
+      commands/                Tauri コマンド（薄い）: 引数 → サービス → CommandError（open_url・choose_folder・export_text_file の保存ダイアログは OS の機能を、check_update と install_update は更新プラグインを直接呼ぶ）
       state.rs                 Tauri の State として持つもの（通常時は AppServices、復旧モードでは BootStatus と最小限のサービス。更新を入れる直前の片付け BeforeUpdate）
 ```
 
@@ -54,9 +56,11 @@ src-tauri/
 - `conversation/`（`mentions` 解析、`routing` = design.md §7 を純粋関数で、`job` = JobSpec（agent・channel・mode・きっかけ集合・returnTo 集合・depth・rootId・注記）とレーンでの合流規則・ジョブが関わる会話の判定、`reply` = 返答の整形、`notices` = システム発言と注記の文面、`attachments` = プロンプトに渡す添付の選び方）
 - `delegation/`（割り振り。design.md §7.1: `tasks` = tasks ブロックの読み取り、`state` = Delegation とサブタスクの状態、`verdict` = サブタスクの決着の判定）
 - `autonomy`（判定と投稿先の選択）、`prompt/`（システムプロンプトと会話プロンプトの組み立て。現在日時の文字列・MEMORY.md・スキル一覧などは引数で受け取る）
+- `memory/`（記憶: memory-ops の `Op` の検証、層 `Kind` と種別 `Class`、想起した記憶の渡し方 `Recall`、忘却の式 `decay.rs`、手帳の型 `card.rs`。design.md「記憶」）
+- `agent/persona.rs`（4層ペルソナと正規化）、`agent/expression.rs`（表情のスロットと表情シートの依頼文）、`voice/expressiveness.rs`（全体設定「表現の豊かさ」）、`prompt/persona.rs`・`prompt/audition.rs`（人格の節、容量ゲージ、実声テストの指示文）
 
 ### guild-application（依存: guild-domain, async-trait, tokio（sync・time・rt・macros）, parking_lot, log, thiserror, serde_json）
-- `ports/`: 外界とのトレイト（`repositories`・`runtime`・`storage`・`system`・`attachments`・`frame_images`・`library` に分けてある。下は主なものの抜粋で、正はそれぞれのファイル）
+- `ports/`: 外界とのトレイト（`repositories`・`runtime`・`storage`・`system`・`attachments`・`frame_images`・`library`・`memory`・`expressions` に分けてある。下は主なものの抜粋で、正はそれぞれのファイル）
   ```rust
   AgentRepository / ChannelRepository / MessageRepository / SkillRepository / ProfileRepository / FrameRepository / MetaRepository
   #[async_trait] AgentRuntime { status() -> RuntimeStatus; backends() -> Vec<BackendInfo>;
@@ -64,16 +68,18 @@ src-tauri/
       async generate_image(job_id, ImageRuntimeRequest, ActivitySink) -> Result<(), RuntimeError>;   // 枠の画像を1枚（PNG は request.output に）
       async cancel(job_id); async probe() -> Result<(), RuntimeError>; }
   FrameImageStore { import(frame_id, source) -> Result<(), FrameImportError>; read(frame_id); delete(frame_id) }   // 枠の絵の検査・加工・保存
-  EventPublisher { message_created / activity_changed / state_changed / skills_changed }
-  Workspace { prepare(agent, backend) -> WorkspacePaths{work, state}; prepare_scratch(purpose, backend); work_dir(agent); read_memory; remove; reveal }
-  Folders { inspect(dir) -> 空・ギルドのフォルダ・その他; reveal(dir) }   // 保存先の検証とファイラ
+  EventPublisher { message_created / message_updated / activity_changed / state_changed / skills_changed / memory_changed / expressions_changed }
+  MemoryRepository { list / board / get / stale / stale_mark / insert / update / delete / forget_topic / sweep }   // 記憶の手帳と忘却。返答の memory-ops の適用（publish_with_memory）と想起（recall）は、投稿と同じトランザクションで行うので MessageRepository が持つ
+  ExpressionRepository { list / set / replace }   ExpressionSheets { stage(avatar, work) / slice(sheet) }   // 表情の差分の保存と、表情シートの切り出し
+  Workspace { prepare(agent, backend) -> WorkspacePaths{work, state}; prepare_scratch(purpose, backend); work_dir(agent); read_memory; write_generated_memory; remove; reveal }
+  Folders { inspect(dir) -> 空・ギルドのフォルダ・その他; reveal(dir); write_text(file, text) }   // 保存先の検証とファイラ、文字のファイルの書き出し
   DataExporter { export_to(dir) }   SettingsStore { load / save }   Maintenance { enter / leave }
   StoragePorts（保存先変更に使うポートの束）   AppControl { request_restart }   // restart() は呼んだスレッドを止めるので使わない
   Clock { now_ms; local_label(ms) }   IdGenerator { new_id }   Spawner { spawn(future) }
   SkillLibraryScanner { scan(dir, limit); read_skill_file(folder); is_folder(path) }   // スキルライブラリ（design.md §14）。全体の上限はアプリ側が残り件数を渡して守る
   ```
 - `error.rs`（AppError → CommandError の code と field に対応）、`services.rs`（AppServices）
-- ユースケース: `agents`, `channels`, `skills/`（アプリ内のスキル・内蔵スキル・ライブラリ・参照しているスキルの読み直し）, `profile`, `guild`（`guild_profile` 表）, `frames`（アイコンの枠の生成・取り消し・画像の読み出し・削除。権限を持たない画像の依頼に内蔵スキル ornate-avatar-frame をそのまま添えて PNG を描かせ、FrameImageStore で検査して整えて保存する）, `snapshot`, `storage`, `autonomy`, `backends`（状態の確認し直しとログイン）, `maintenance`（保存先の変更中は送信と自発活動を止める）
+- ユースケース: `agents`, `channels`, `skills/`（アプリ内のスキル・内蔵スキル・ライブラリ・参照しているスキルの読み直し）, `profile`, `guild`（`guild_profile` 表）, `frames`（アイコンの枠の生成・取り消し・画像の読み出し・削除。権限を持たない画像の依頼に内蔵スキル ornate-avatar-frame をそのまま添えて PNG を描かせ、FrameImageStore で検査して整えて保存する）, `snapshot`, `storage`, `autonomy`, `backends`（状態の確認し直しとログイン）, `maintenance`（保存先の変更中は送信と自発活動を止める）, `memory/`（記憶の手帳: 人間からの追加・変更・削除・話題ごとの忘却と、忘却の沈降）, `persona/`（容量ゲージ・実声テスト・表情の差分の保存と生成）, `text_export`（書き出す文字のファイルの検査）
 - `conversation/`: `ConversationService`（入口）、`dispatcher`（**単一タスクのアクター**。レーン・割り振りの枠・エージェント排他・同時実行上限・世代・進行中の割り振りの記録を持ち、mpsc で Enqueue / Finished / Stop / RemoveAgent などを受ける。共有ロック不要。受け入れと合流は `intake`、選び方は `pick`（レーンの中は会話ごとに直列）、割り振りの記録は `tracking`、決着と打ち切りは `delegation`、停止と取り消しは `stopping`、毎回の処理のあとの見直しは `reconcile`、終了で消えるジョブの記録は `inflight`）、`executor`（1ジョブの実行: プロンプト組み立て → ランタイム → 保存 → イベント → 振り分け。依頼の組み立ては `request`、プロンプトに入れる発言の選び方は `history`、結果の確定は `commit` が結末（`ending`）と結果を返し、tasks ブロックからの割り振りの作成は `delegate`、作業の途中の投稿の保存は `interim`。実行中の知らせ（途中経過・途中の投稿）はアクターの `reporting` がコマンドにして受け取る）、`posting`（発言の保存と message-created の発行、参加とお知らせ）、`attachments`、`interrupted`（終了で中断された返答の知らせ）、`activity`
 - テスト: ポートのフェイク（インメモリ）で、振り分けの一連の流れ・合流・排他・停止と世代・削除・長時間実行・自発活動・保存先変更を検証する。時間は Clock のフェイクと tokio の時間停止で制御する。
 
@@ -129,6 +135,11 @@ agent-runner/src/
     codex-runtime.ts, codex-runtime/  Codex 互換の CLI を動かす共通の実行部（イベント・実行ファイル・モデル・オプション・スキルの置き場所 skills.ts・画像の依頼 image.ts）。codex・muse が使う。
                        画像の依頼（image.ts・image-options.ts・generated-images.ts）は codex だけが使う
     grok.ts, grok/    xAI Responses 直接接続。検索・読取専用（docs/grok.md）
+    grok-build.ts, grok-build/  Grok Build（xAI の CLI「grok」）。ACP で会話だけを行う。道具は渡さず、呼ばれたら実行を止める。認証は保存した API キー → grok login → 環境変数
+                       人格は既定のシステムプロンプトと置き換え、モデルの一覧は ACP のセッションで読む（probe.ts）。会話のセッションと発言の履歴は終わったら消す
+    agy.ts, agy/      Antigravity（Google の CLI「agy」）。print モードの専用エージェントで会話し、役割が許したときだけ Web 検索の道具を渡す。一時 HOME で動かす。
+                       保存済みの Google ログインとモデルの一覧は ACP で確かめる（probe.ts）
+    acp/              ACP（Agent Client Protocol。標準入出力の JSON-RPC）の共通部品。接続（connection.ts）と会話1回の進行（turn.ts）。agy と grok-build が使う
     deepseek.ts, deepseek/  DeepSeek Chat Completions API（docs/deepseek-gemini.md）
     gemini.ts, gemini/  Gemini Developer API の GenerateContent（docs/deepseek-gemini.md）
     api/              直接API接続の共通部品。SSE・HTTP・継続ループと、Grokとも共有する読取専用の道具。wire形式は各アダプタに置く
@@ -149,7 +160,7 @@ src/
   main.tsx
   app/                       組み立て（AppShell、起動処理: 先に購読 → get_boot_status → 通常なら get_snapshot、復旧なら復旧画面）
   features/
-    agents/ channels/ chat/ skills/ profile/ guild/ frames/ settings/ sounds/ recovery/ runtime/ update/
+    agents/ channels/ chat/ skills/ profile/ guild/ frames/ memory/ settings/ sounds/ recovery/ runtime/ update/
       index.ts               公開 API（他から使ってよいのはここだけ）
       api.ts                 この feature が使うコマンド（shared/api の型付きクライアント経由）
       store.ts               zustand のストア
@@ -172,7 +183,9 @@ src/
 - `features/settings/themeLibrary.ts` が v3 の読み込み、定義の検証、カタログと直前のスナップショットを管理する。`appearanceStore.ts` は v3 の書き込みが成功してからストアと HTML を更新する。起動時の復元、OS の明暗変更、背景描画は同じカタログを参照する。旧保存キーは読み込まない。
 - `ThemeGenerationDialog` の下書きは `useThemeDraft` が保持する。画像ライブラリに生成した UUID を受け取り、保存操作でテーマに紐づける。`ThemeDraftPreview` は iframe の初期文書に CSS と React の見本を描画する。ホストとプレビューは同じトークンと解決処理を使う。
 - テーマのテキスト要求は `generate_theme` → `ThemeGenerationService` → `AgentRuntime.generate_theme` → runner-client → ランナーの `theme` と流れる。アダプターが `themeGeneration` を申告し、画像は既存の `backgroundGeneration` の経路で受け取る。
-- 通知の音は sounds feature が持つ（好みは localStorage）。`app/` が message-created を chat に渡したあと `playMessageSound()` を呼び、鳴らすかは `sounds/model/incoming.ts` の純粋な関数で決める。
+- 通知の音は sounds feature が持つ（好みは localStorage）。`app/` が message-created を chat に渡したあと `playMessageSound()` に話し手（エージェントの ID と `persona.motif`）を添えて呼び、鳴らすか・どの音か（返信の音・エージェントごとの音色・アンビエント）は `sounds/model/incoming.ts` の純粋な関数で決める。音色の合成は `sounds/audio/`（Web Audio）。全体設定「表現の豊かさ」は runtime feature が持ち、sounds・chat・マスコットが読む（静寂では音色を鳴らさない）。
+- 記憶の手帳と黒板は memory feature が持つ（`MemoryLedgerDialog` は `app/` の AppShell が1つだけ置き、チャンネルのメンバーの一覧（channels）と編集画面の足元（agents）から `openMemoryLedger()` で開く）。`memory-changed` は `app/` が `receiveMemoryChanged()` に渡す。
+- マスコットの「動いている仲間を映す」は `app/` が組み立てる（`spotlight.ts` の純粋な関数で、動いている仲間・表情・余韻を決める。`spotlightSpeech.ts` は届いた発言の気分を覚える）。agents と settings の両方を使うので、feature ではなく `app/` に置く。
 - 画面の振る舞い（押す → 状態が変わる → 表示が変わる）は `src/app/App.*.test.tsx` で検査する。アプリ全体（`<App />`）を、ブラウザで動かすときと同じモックのバックエンドにつないで jsdom に描き、偽のタイマーで時間を進める（組み立ては `src/app/appFlow.test-support.tsx`）。jsdom を使うテストは先頭に `// @vitest-environment jsdom` を書き、ほかのテストは node のまま動かす。
 - テストだけで使う部品（モックの組み立て・共通の値）は `<名前>.test-support.ts` に置く。vitest を import してよいのはテストとこれだけで、本番のコードからは import しない（ハーネスが検査）。
 - エージェント作成のテンプレートと「バックエンド固有設定」は、それぞれ `Snapshot.templates` と `BackendInfo.options` から汎用的に描く（テンプレートやバックエンドを足しても React の変更は不要）。

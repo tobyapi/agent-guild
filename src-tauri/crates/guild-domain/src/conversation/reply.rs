@@ -159,8 +159,13 @@ fn classify<'a>(raw: &'a str, agent_name: &str) -> (Reply<'a>, bool) {
 const NOTE_LIMIT: usize = 24;
 
 // 試作の相槌は許可リスト方式。複数の記号や、単独の漢字などを通さない。
-const REACTIONS: &[&str] =
+pub const REACTIONS: &[&str] =
     &["👍", "👀", "✨", "✅", "🙏", "👏", "🎉", "❤️", "😊", "🙂", "🤔", "🙌", "💡", "👍🏻", "👍🏼", "👍🏽", "👍🏾", "👍🏿"];
+
+/// 相槌に使える絵文字か（人間のリアクションも同じ一覧から選ぶ）
+pub fn is_reaction_emoji(emoji: &str) -> bool {
+    REACTIONS.contains(&emoji)
+}
 
 fn reaction(value: &str) -> Option<Reply<'_>> {
     let (emoji, note) = match value.split_once(" note=\"") {

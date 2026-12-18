@@ -1,34 +1,40 @@
 import type { ReactNode } from 'react';
 import { tEditor } from '../../i18n/editor';
+import { tExpressions } from '../../i18n/expressions';
 import styles from './AgentEditorTabs.module.css';
 
-export const EDITOR_TABS = ['basics', 'persona', 'behavior', 'brain', 'skills'] as const;
+export const EDITOR_TABS = ['basics', 'persona', 'behavior', 'brain', 'skills', 'expressions'] as const;
 export type EditorTab = (typeof EDITOR_TABS)[number];
 
-const labels: Record<EditorTab, Parameters<typeof tEditor>[0]> = {
-  basics: 'tabBasics',
-  persona: 'tabPersona',
-  behavior: 'tabBehavior',
-  brain: 'tabBrain',
-  skills: 'tabSkills',
+/** 保存済みのエージェントにだけあるタブ（保存すると即座に反映され、フォームの外に置く） */
+const SAVED_ONLY: readonly EditorTab[] = ['skills', 'expressions'];
+
+const labels: Record<EditorTab, () => string> = {
+  basics: () => tEditor('tabBasics'),
+  persona: () => tEditor('tabPersona'),
+  behavior: () => tEditor('tabBehavior'),
+  brain: () => tEditor('tabBrain'),
+  skills: () => tEditor('tabSkills'),
+  expressions: () => tExpressions('tab'),
 };
 
 export function AgentEditorTabs({
   errorTabs,
-  showSkills,
+  editing,
   tabsLabel,
   selected,
   onSelect,
   id,
 }: {
   errorTabs: readonly EditorTab[];
-  showSkills: boolean;
+  /** 保存済みのエージェントを編集中か（スキル・表情のタブを出す） */
+  editing: boolean;
   tabsLabel: string;
   selected: EditorTab;
   onSelect: (tab: EditorTab) => void;
   id: string;
 }) {
-  const tabs = showSkills ? EDITOR_TABS : EDITOR_TABS.filter((tab) => tab !== 'skills');
+  const tabs = editing ? EDITOR_TABS : EDITOR_TABS.filter((tab) => !SAVED_ONLY.includes(tab));
   return (
     <div className={styles.tablist} role="tablist" aria-label={tabsLabel}>
       {tabs.map((tab, index) => {
@@ -58,7 +64,7 @@ export function AgentEditorTabs({
               document.getElementById(`${id}-${nextTab}-tab`)?.focus();
             }}
           >
-            {tEditor(labels[tab])}
+            {labels[tab]()}
             {hasError && <span className={styles.errorDot} aria-hidden="true" />}
             {hasError && <span className={styles.srOnly}>{tEditor('tabHasErrors')}</span>}
           </button>

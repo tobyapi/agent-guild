@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use guild_application::ports::EventPublisher;
 use guild_domain::activity::ActivityState;
 use guild_domain::delegation::Delegation;
-use guild_domain::ids::AgentId;
+use guild_domain::ids::{AgentId, ChannelId};
 use guild_domain::message::Message;
 use guild_domain::operation_approval::OperationApproval;
 use parking_lot::Mutex;
@@ -20,6 +20,11 @@ pub struct FakeEvents {
     pub library_changes: AtomicUsize,
     /// delegation-changed のペイロード（届いた順）
     pub delegations: Mutex<Vec<Delegation>>,
+    /// memory-changed のペイロード（持ち主, 黒板のチャンネル）
+    pub memory_changes: Mutex<Vec<(Option<AgentId>, Option<ChannelId>)>>,
+    /// message-updated のペイロード
+    pub updated_messages: Mutex<Vec<Message>>,
+    pub expressions_changed: Mutex<Vec<AgentId>>,
 }
 
 impl EventPublisher for FakeEvents {
@@ -44,5 +49,14 @@ impl EventPublisher for FakeEvents {
     }
     fn delegation_changed(&self, delegation: &Delegation) {
         self.delegations.lock().push(delegation.clone());
+    }
+    fn memory_changed(&self, agent: Option<&AgentId>, channel: Option<&ChannelId>) {
+        self.memory_changes.lock().push((agent.cloned(), channel.cloned()));
+    }
+    fn message_updated(&self, message: &Message) {
+        self.updated_messages.lock().push(message.clone());
+    }
+    fn expressions_changed(&self, agent: &AgentId) {
+        self.expressions_changed.lock().push(agent.clone());
     }
 }

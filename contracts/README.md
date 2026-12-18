@@ -15,8 +15,8 @@
 |---|---|
 | ipc/snapshot.json | Snapshot（エージェントと me の frame、生成したアイコンの枠 frames を含む。frames の要素は generate_avatar_frame の戻り値 CustomFrame と同じ形。kind が svg なら svg を持ち、png なら絵は get_frame_image で取る） |
 | ipc/templates-ko.json | AgentTemplate[]（韓国語で取得した役割テンプレート） |
-| ipc/agent-input.json | AgentInput |
-| ipc/messages.json | Message[] |
+| ipc/agent-input.json | AgentInput（自発活動の種類 autonomyMode と、4層ペルソナ persona を含む） |
+| ipc/messages.json | Message[]（リアクション reactions の付いた発言を含む。react_to_message の戻り値と message-updated のペイロードも Message） |
 | ipc/skill.json / ipc/skill-linked.json / ipc/skill-builtin.json / ipc/skill-input.json | Skill（アプリ内）/ Skill（ライブラリにリンク）/ Skill（内蔵スキルを参照）/ SkillInput |
 | ipc/builtin-skills.json | BuiltinSkill[]（list_builtin_skills） |
 | ipc/skill-library.json | SkillLibrary |
@@ -33,6 +33,12 @@
 | ipc/worktree-home.json | WorktreeHome（git worktree の置き場。path が null なら既定の defaultPath） |
 | ipc/desktop-notifications.json | boolean（通知の有効／無効。Rust と TS の IPC 契約テスト） |
 | ipc/open-local-path.json | Markdown のローカルリンク、クリックで渡す `open_local_path` の引数、成功時の `null` |
+| ipc/memory-ledger.json | MemoryLedger（get_memory_ledger。本人の刻印・エピソード・氷室と、各層の容量、MEMORY.md の字数） |
+| ipc/memory-board.json | MemoryCard[]（list_board。チャンネルの黒板。人間が書いたものは agentId が null） |
+| ipc/memory-card-input.json / ipc/memory-card-patch.json | MemoryCardInput（add_memory の input）/ MemoryCardPatch（update_memory の patch。null の項目は変えない） |
+| ipc/memory-changed.json | { agentId, channelId }（memory-changed のペイロード） |
+| ipc/prompt-gauge.json | PromptGauge（measure_agent_prompt） |
+| ipc/agent-expressions.json | AgentExpressions（get_agent_expressions・set_agent_expression・generate_agent_expressions。スロット → data URL） |
 | runner/requests.jsonl | RunnerRequest（run / image / login / cancel / probe / setLanguage / shutdown / apiKey） |
 | runner/events.jsonl | RunnerEvent（ready / backends / activity / post / result / error）。ready の BackendInfo は permissionRules・midRunPost と、バックエンドごとの違いの申告（toolsOption・local・frameGeneration・backgroundGeneration・themeGeneration・setup）を含む |
 
@@ -43,6 +49,8 @@
 | behavior/notices.json | システム発言と注記の文面（言語のコードごと: `{ "ja": {...}, "en": {...}, ... }`）。Rust `conversation::notices`・`delegation::SubtaskNote` / TS `mock/notices.ts` |
 | behavior/notifies.json | 最終返答の notify ブロックの入力と期待値。解析・実行は Rust のみ。ブラウザモックはOS通知を実装しないため、TSにパーサは複製しない。 |
 | behavior/channel-icons.json | チャンネルのアイコンの規則: 入力 → 正規化したアイコン（空は「なし」）、不正なら null。Rust `normalize_channel_icon`（`tests/domain/channel_icon.rs`）/ TS `normalizeChannelIcon`（`shared/lib/channelIcon.ts`。画面とモック） |
+| behavior/reactions.json | 相槌と人間のリアクションに使える絵文字の一覧（順番も含めて一致）と、使えない例。Rust `REACTIONS`・`is_reaction_emoji`（`tests/domain/pass_react.rs`）/ TS `REACTION_EMOJIS`・`isReactionEmoji`（`src/shared/lib/reactions.ts`） |
+| behavior/persona.json | 人格の正規化: 入力 → 保存する形（仕事ルールが長すぎれば null）。`repeatInstructions` は、その回数だけ文字を並べた仕事ルールに置き換える。Rust `Persona::normalize`（`tests/domain/persona.rs`）/ TS `normalizePersona`（`src/shared/lib/persona.ts`） |
 
 契約を変えたら、この表とフィクスチャを同じ変更で直すこと。規則（メンション・tasks ブロック・お知らせの文面）を変えたら、
 `behavior/` の実例と、Rust・TS の両方の実装を同じ変更で直すこと。

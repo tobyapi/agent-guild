@@ -1,26 +1,19 @@
+//! 返答に付いた記憶操作の後始末。記憶はアプリが仲介するので、ファイルの権限に関係なく全員が使える。
 //! 記憶を拒否したときも投稿や決着は止めない。注記に操作内容や対象 ID を載せない。
 use super::super::posting::{self, Origin};
 use crate::services::Ports;
-use guild_domain::agent::{can_write_memory, effective_permissions, Agent};
+use guild_domain::agent::Agent;
 use guild_domain::conversation::JobSpec;
 use guild_domain::locale;
 use guild_domain::memory::{Op, Problem};
 
 pub(super) type Batch = Result<Vec<Op>, Problem>;
 
-pub(super) fn authorize(ports: &Ports, agent: &Agent, writable: bool, ops: Batch) -> Batch {
-    let ops = ops?;
-    if !ops.is_empty() {
-        let backends = ports.runtime.backends();
-        let backend = backends.iter().find(|info| info.id == agent.backend);
-        if !writable || !can_write_memory(agent, effective_permissions(agent, backend), backend) {
-            return Err(Problem::Denied);
-        }
+/// wrote は記憶操作が付いていたか（保存できたら、開いている手帳と黒板に知らせる）
+pub(super) fn after_publish(ports: &Ports, agent: &Agent, origin: &Origin, saved: Result<bool, Problem>, wrote: bool) {
+    if wrote && saved.is_ok() {
+        ports.events.memory_changed(Some(&agent.id), Some(&origin.channel_id));
     }
-    Ok(ops)
-}
-
-pub(super) fn after_publish(ports: &Ports, agent: &Agent, origin: &Origin, saved: Result<bool, Problem>) {
     let problem = match saved {
         Ok(false) => return,
         Ok(true) => {
@@ -43,7 +36,7 @@ pub(super) fn after_publish(ports: &Ports, agent: &Agent, origin: &Origin, saved
 pub(super) fn note_unpublished(ports: &Ports, job: &JobSpec, agent: &Agent, problem: Problem) {
     if let Some(root_id) = &job.root_id {
         let origin = Origin { channel_id: job.channel_id.clone(), root_id: root_id.clone(), depth: job.depth };
-        after_publish(ports, agent, &origin, Err(problem));
+        after_publish(ports, agent, &origin, Err(problem), false);
     } else if let Err(error) = posting::post_system(ports, &job.channel_id, &note(agent, problem)) {
         log::warn!("記憶の注記を保存できませんでした: {error}");
     }
@@ -66,11 +59,11 @@ fn note(agent: &Agent, problem: Problem) -> String {
             "무응답(PASS)이나 이모지 반응과 함께 사용할 수 없어 기억 작업을 무시했습니다.",
         ],
         Problem::Denied => [
-            "MEMORY.md に書き込めないため記憶操作を無視しました。",
-            "Ignored memory operations because MEMORY.md is not writable.",
-            "无法写入 MEMORY.md，已忽略记忆操作。",
-            "無法寫入 MEMORY.md，已忽略記憶操作。",
-            "MEMORY.md에 쓸 수 없어 기억 작업을 무시했습니다.",
+            "この発言には記憶操作を付けられないため無視しました。",
+            "Ignored memory operations because this message cannot carry them.",
+            "此发言不能附带记忆操作，已忽略。",
+            "此發言不能附帶記憶操作，已忽略。",
+            "이 발언에는 기억 작업을 붙일 수 없어 무시했습니다.",
         ],
         Problem::Missing => [
             "対象の記憶が見つからず、記憶の変更を取り消しました。",

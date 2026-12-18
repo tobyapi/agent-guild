@@ -1,4 +1,4 @@
-//! 版 8～11 の更新。データディレクトリのロックと単一トランザクション内で行う。
+//! 版 8～12 の更新。データディレクトリのロックと単一トランザクション内で行う。
 use super::identity::{classify, Generation};
 use crate::infrastructure::sqlite::schema;
 use rusqlite::{Connection, OpenFlags, TransactionBehavior};
@@ -19,13 +19,16 @@ pub(super) fn run(path: &Path) -> super::Result<()> {
             super::agent_permissions::upgrade(&tx)?;
         }
         Generation::V9 => super::agent_permissions::upgrade(&tx)?,
-        Generation::V10 | Generation::V11 => (),
-        _ => return Err(super::fail("Expected schema version 8 to 11")),
+        Generation::V10 | Generation::V11 | Generation::V12 => (),
+        _ => return Err(super::fail("Expected schema version 8 to 12")),
     }
-    if !matches!(generation, Generation::V11) {
+    if !matches!(generation, Generation::V11 | Generation::V12) {
         schema::upgrade_v11(&tx)?;
     }
-    schema::upgrade_v12(&tx)?;
+    if !matches!(generation, Generation::V12) {
+        schema::upgrade_v12(&tx)?;
+    }
+    schema::upgrade_v13(&tx)?;
     if agent_rows(&tx)? != before {
         return Err(super::fail("Agent rows changed during the upgrade"));
     }

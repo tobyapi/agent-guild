@@ -63,8 +63,15 @@ impl MessageFilter {
 }
 
 pub trait MessageRepository: Send + Sync {
-    /// 同じ発言・実行者の反応を更新。対象の発言が消えていたら何もしない。
-    fn react(&self, target: &MessageId, actor: &AgentId, emoji: &str, note: Option<&str>) -> AppResult<()>;
+    /// 同じ発言・メンバーの相槌を置き換える（emoji が None なら外す）。相槌を付け直した発言を返す。
+    /// 対象の発言が消えていたら何もせず None
+    fn react(
+        &self,
+        target: &MessageId,
+        actor: &MemberId,
+        emoji: Option<&str>,
+        note: Option<&str>,
+    ) -> AppResult<Option<Message>>;
     /// 保存して seq を振った発言を返す
     fn insert(&self, message: NewMessage) -> AppResult<Message> {
         self.publish(message, None)

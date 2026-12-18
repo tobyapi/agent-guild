@@ -45,6 +45,8 @@ export const zhHans: Messages<typeof ja> = {
   accentSilver: '银色',
   backgroundMascot: '吉祥物',
   mascotShow: '显示吉祥物',
+  mascotSpotlight: '聚焦正在活动的智能体',
+  mascotSpotlightHint: '智能体在当前打开的频道中活动时，用它的头像代替吉祥物。思考时、工作时和完成后，表情会随之变化。',
   mascotChoose: '选择吉祥物',
   mascotAgents: '默认及智能体头像',
   mascotDefault: '默认猫头鹰',

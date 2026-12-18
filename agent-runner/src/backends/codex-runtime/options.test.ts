@@ -19,12 +19,12 @@ describe('threadOptions', () => {
     });
   });
 
-  it('専門家も MEMORY.md のために workspace-write。Web の権限がなければ検索もネットワークも閉じる。readableDirs は渡さない', () => {
+  it('書き込みを許していない専門家は read-only。Web の権限がなければ検索もネットワークも閉じる。readableDirs は渡さない', () => {
     const options = threadOptions(
       request({ ...EXPERT, webSearch: false, webFetch: false }, { effort: 'deepest' }, 'gpt-x'),
     );
     expect(options).toMatchObject({
-      sandboxMode: 'workspace-write',
+      sandboxMode: 'read-only',
       webSearchMode: 'disabled',
       networkAccessEnabled: false,
       model: 'gpt-x',
@@ -57,15 +57,15 @@ describe('threadOptions', () => {
 });
 
 describe('threadOptions の sandbox', () => {
-  it('作業場所の外にも書くなら sandbox を外す。書き込みがなければ外さない', () => {
+  it('作業場所の外にも書くなら sandbox を外す。書き込みがなければ外さず、どこにも書かせない', () => {
     const anywhere = { ...WORKER, writeAnywhere: true };
     expect(threadOptions(request(anywhere))).toMatchObject({
       sandboxMode: 'danger-full-access',
       networkAccessEnabled: true,
     });
-    expect(threadOptions(request({ ...EXPERT, writeAnywhere: true }))).toMatchObject({
-      sandboxMode: 'workspace-write',
-    });
+    expect(threadOptions(request({ ...EXPERT, writeAnywhere: true }))).toMatchObject({ sandboxMode: 'read-only' });
+    // コマンドだけ許した構成（書き込みなし）も read-only の中で動く
+    expect(threadOptions(request({ ...WORKER, writeFiles: false }))).toMatchObject({ sandboxMode: 'read-only' });
   });
 });
 

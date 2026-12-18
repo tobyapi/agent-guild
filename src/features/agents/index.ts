@@ -11,3 +11,5 @@ export type { MemberAccent } from './model/accent';
 export { groupByPrimaryTag } from './model/groups';
 export type { TagGroup } from './model/groups';
 export { applyAgentsSnapshot, getAllAgents, openAgentEditor } from './store';
+export { reloadExpressionsIfLoaded } from './expressionsStore';
+export { useAgentExpression, useAgentExpressions } from './hooks/useExpressions';

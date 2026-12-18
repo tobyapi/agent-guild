@@ -122,4 +122,12 @@ export const en: Messages<typeof ja> = {
   choiceUnreadable: 'Could not read the choices. They cannot be sent with buttons',
   choiceRaw: 'Show the original block',
   choiceOther: 'Other (reply in the box)',
+  reactionList: 'Reactions',
+  reactionBy: '{name} reacted with {emoji}',
+  reactionByNote: '{name} reacted with {emoji}: {note}',
+  reactionRemove: 'Remove your {emoji} reaction',
+  reactionBar: 'React to this message',
+  reactionWith: 'React with {emoji}',
+  reactionButton: 'Add reaction',
+  reactionPicker: 'Choose a reaction',
 };

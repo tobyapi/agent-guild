@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::attachment::Attachment;
-use super::author::Author;
+use super::author::{Author, MemberId};
 use super::error::{ensure_max_chars, ValidationError};
 use super::ids::{AgentId, ChannelId, DelegationId, MessageId};
 use crate::locale;
@@ -56,6 +56,18 @@ impl MessageKind {
     }
 }
 
+/// 発言への相槌（TS の Reaction）。振り分けの対象にならない
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Reaction {
+    /// 相槌を付けたメンバー（人間かエージェント）
+    pub actor_id: MemberId,
+    pub emoji: String,
+    /// 一言（エージェントだけが添えられる）
+    #[serde(default)]
+    pub note: Option<String>,
+}
+
 /// メッセージ（TS の Message）
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -82,6 +94,9 @@ pub struct Message {
     pub delegation_id: Option<DelegationId>,
     /// 表示専用（並びには seq を使う）
     pub created_at: i64,
+    /// 付いた相槌（付けた順）。なければ JSON に出さない
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reactions: Vec<Reaction>,
 }
 
 /// 保存前のメッセージ（seq は保存したときに決まる）
@@ -119,6 +134,7 @@ impl NewMessage {
             depth: self.depth,
             delegation_id: self.delegation_id,
             created_at: self.created_at,
+            reactions: Vec::new(),
         }
     }
 }

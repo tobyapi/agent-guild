@@ -1,0 +1,20 @@
+.content {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+/* 2列（一人称とあなた・仲間と口癖）。狭いときは1列に戻す */
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}

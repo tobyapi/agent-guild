@@ -27,7 +27,7 @@ fn insert(h: &Host, agent: &Agent, room: &Channel, scope: Scope, body: &str) {
         delegation_id: None,
         created_at: 1_000_000,
     };
-    let op = Op::Add { scope, kind: Kind::Episode, body: body.to_owned(), importance: 3 };
+    let op = Op::Add { scope, kind: Kind::Episode, body: body.to_owned(), importance: 3, class: Default::default() };
     let (_, result) =
         h.repo().publish_with_memory(message, None, &[op]).unwrap_or_else(|error| panic!("合成の発言: {error:?}"));
     result.unwrap_or_else(|error| panic!("記憶操作: {error:?}"));

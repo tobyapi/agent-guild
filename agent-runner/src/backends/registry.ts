@@ -9,6 +9,7 @@ import { codexAdapter } from './codex.ts';
 import { codexTheme } from '../themes/codex.ts';
 import { codexBackground, codexBackgroundReady } from '../backgrounds/codex.ts';
 import { grokAdapter } from './grok.ts';
+import { grokBuildAdapter } from './grok-build.ts';
 import { museAdapter } from './muse.ts';
 import { ollamaAdapter } from './ollama.ts';
 import { deepseekAdapter } from './deepseek.ts';
@@ -25,6 +26,7 @@ const BUILTIN_ADAPTERS: readonly BackendAdapter[] = [
   deepseekAdapter,
   geminiAdapter,
   agyAdapter,
+  grokBuildAdapter,
 ];
 
 export class BackendRegistry {

@@ -15,6 +15,10 @@ export interface SoundPreferences {
   volume: number;
   /** ウィンドウを見ていない（フォーカスがない）ときだけ鳴らす */
   onlyWhenUnfocused: boolean;
+  /** 返信の音を、発言したエージェントごとの音色（モチーフ）で鳴らす */
+  motif: boolean;
+  /** アンビエント: ウィンドウを見ているあいだも、エージェントの音色をごく小さな音量で鳴らす */
+  ambient: boolean;
 }
 
 export const SOUND_STORAGE_KEY = 'agent-guild.sounds';
@@ -24,6 +28,8 @@ export const DEFAULT_SOUND_PREFERENCES: SoundPreferences = {
   mention: 'chime',
   volume: 0.6,
   onlyWhenUnfocused: true,
+  motif: false,
+  ambient: false,
 };
 
 const CHOICES: readonly SoundChoice[] = ['off', ...SOUNDS];
@@ -35,6 +41,10 @@ function parseChoice(value: unknown, fallback: SoundChoice): SoundChoice {
 function parseVolume(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULT_SOUND_PREFERENCES.volume;
   return Math.min(1, Math.max(0, value));
+}
+
+function parseFlag(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback;
 }
 
 function parseObject(stored: string | null): Record<string, unknown> {
@@ -57,8 +67,15 @@ export function parseSoundPreferences(stored: string | null): SoundPreferences {
     message: parseChoice(raw.message, defaults.message),
     mention: parseChoice(raw.mention, defaults.mention),
     volume: parseVolume(raw.volume),
-    onlyWhenUnfocused: typeof raw.onlyWhenUnfocused === 'boolean' ? raw.onlyWhenUnfocused : defaults.onlyWhenUnfocused,
+    onlyWhenUnfocused: parseFlag(raw.onlyWhenUnfocused, defaults.onlyWhenUnfocused),
+    motif: parseFlag(raw.motif, defaults.motif),
+    ambient: parseFlag(raw.ambient, defaults.ambient),
   };
+}
+
+/** エージェントごとの音色が鳴る設定か（返信の音を音色に替えているか、アンビエントがオン。音量 0 では鳴らない） */
+export function motifAudible({ volume, message, motif, ambient }: SoundPreferences): boolean {
+  return volume > 0 && ((motif && message !== 'off') || ambient);
 }
 
 export function serializeSoundPreferences(preferences: SoundPreferences): string {

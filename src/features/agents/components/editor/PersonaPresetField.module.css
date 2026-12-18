@@ -63,3 +63,8 @@
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
+
+/* 「すべて表示」「折りたたむ」: 一覧のすぐ下の左端 */
+.more {
+  justify-self: start;
+}

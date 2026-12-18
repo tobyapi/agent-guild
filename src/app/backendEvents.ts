@@ -20,6 +20,9 @@ export function subscribeBackendEvents(handlers: BackendEventHandlers): Subscrip
   };
   const ready = Promise.all([
     listen('message-created', (payload) => handlers['message-created'](payload)).then(keep),
+    listen('message-updated', (payload) => handlers['message-updated'](payload)).then(keep),
+    listen('memory-changed', (payload) => handlers['memory-changed'](payload)).then(keep),
+    listen('expressions-changed', (payload) => handlers['expressions-changed'](payload)).then(keep),
     listen('activity-changed', (payload) => handlers['activity-changed'](payload)).then(keep),
     listen('state-changed', (payload) => handlers['state-changed'](payload)).then(keep),
     listen('skills-changed', (payload) => handlers['skills-changed'](payload)).then(keep),

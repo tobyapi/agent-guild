@@ -1,16 +1,38 @@
 import { MemberAvatar } from '@/features/frames';
 import { BackendTag, useBackend } from '@/features/runtime';
+import type { Agent } from '@/shared/types/domain';
 import { Badge } from '@/shared/ui';
 import { tEditor } from '../../i18n/editor';
 import { behaviorSummary } from '../../model/behavior';
 import type { AgentDraft } from '../../model/draft';
+import type { DraftUpdate } from '../../model/draftTypes';
 import { modelPermissions } from '@/shared/lib/permissionPolicy';
 import { leakRisk, permissionText, riskyGrants } from '../../model/permissions';
 import { TagBadge } from '../TagBadge';
+import { AuditionBooth } from './audition/AuditionBooth';
+import { RecipeActions } from './recipe/RecipeActions';
 import styles from './AgentPreview.module.css';
 
-/** 編集ダイアログの左のプレビュー。入力するとすぐに変わる */
-export function AgentPreview({ draft }: { draft: AgentDraft }) {
+export interface AgentPreviewProps {
+  draft: AgentDraft;
+  update: DraftUpdate;
+  /** 保存済みのエージェント（新規作成中は null） */
+  agent: Agent | null;
+}
+
+/** 編集ダイアログの左の欄: 身元のプレビュー・台本プレビュー・人格レシピ。入力するとすぐに変わる */
+export function AgentPreview({ draft, update, agent }: AgentPreviewProps) {
+  return (
+    <aside className={styles.preview} aria-label={tEditor('previewLabel')}>
+      <Identity draft={draft} />
+      <AuditionBooth draft={draft} />
+      <RecipeActions draft={draft} update={update} agent={agent} />
+    </aside>
+  );
+}
+
+/** 身元: アバター・名前・タグ・担当・口調・振る舞いと、注意の札 */
+function Identity({ draft }: { draft: AgentDraft }) {
   const name = draft.name.trim();
   // 注意の札は、エージェントの権限のうちこの AI で実際に使える操作について出す
   const backend = useBackend(draft.backend);
@@ -20,7 +42,7 @@ export function AgentPreview({ draft }: { draft: AgentDraft }) {
   const leaky = leakRisk(backend, usable) !== null;
   const behaviors = behaviorSummary(draft);
   return (
-    <aside className={styles.preview} aria-label={tEditor('previewLabel')}>
+    <div className={styles.identity}>
       <MemberAvatar
         avatar={draft.avatar}
         name={name || tEditor('unnamedInitial')}
@@ -61,6 +83,6 @@ export function AgentPreview({ draft }: { draft: AgentDraft }) {
           {leaky && <Badge tone="warning">{tEditor('leakRisk')}</Badge>}
         </div>
       )}
-    </aside>
+    </div>
   );
 }

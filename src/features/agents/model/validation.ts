@@ -1,4 +1,5 @@
 // エージェントの入力の検証と AgentInput への変換（docs/design.md §2 入力規則。正はサーバの validation）。
+import { normalizePersona } from '@/shared/lib/persona';
 import { normalizeVoice } from '@/shared/lib/voice';
 import { checkAvatar } from '@/shared/lib/avatar';
 import { isHexColor } from '@/shared/lib/colors';
@@ -10,10 +11,20 @@ import { tBrain } from '../i18n/brain';
 import { checkIntervalMin, DEFAULT_INTERVAL_MIN, parseIntervalMin } from './autonomy';
 import { parseOptionValues } from './backendOptions';
 import type { AgentDraft } from './draft';
+import { checkInstructions } from './personaEdit';
 import { toolsEnabled, toolsRequested } from '@/shared/lib/permissionPolicy';
 
 export type AgentField =
-  'name' | 'avatar' | 'color' | 'tags' | 'backend' | 'effort' | 'accessProgram' | 'permissions' | 'autonomyIntervalMin';
+  | 'name'
+  | 'avatar'
+  | 'color'
+  | 'tags'
+  | 'backend'
+  | 'effort'
+  | 'accessProgram'
+  | 'permissions'
+  | 'autonomyIntervalMin'
+  | 'persona';
 
 const AGENT_FIELDS: readonly AgentField[] = [
   'name',
@@ -23,6 +34,7 @@ const AGENT_FIELDS: readonly AgentField[] = [
   'backend',
   'permissions',
   'autonomyIntervalMin',
+  'persona',
 ];
 export type AgentErrors = Partial<Record<AgentField, string>>;
 
@@ -46,6 +58,7 @@ function fieldErrors(draft: AgentDraft, ctx: ValidationContext): AgentErrors {
     ['effort', checkEffort(backend, draft.model.trim(), draft.effort)],
     ['accessProgram', checkAccessProgram(backend, draft.model.trim(), draft.accessProgram)],
     ['autonomyIntervalMin', checkIntervalMin(draft.autonomyIntervalMin)],
+    ['persona', checkInstructions(draft.persona.instructions)],
   ];
   return Object.fromEntries(entries.filter((entry): entry is [AgentField, string] => entry[1] !== null));
 }
@@ -74,7 +87,19 @@ function toInput(draft: AgentDraft, backendOptions: Record<string, unknown>): Ag
     autonomyEnabled: draft.autonomyEnabled,
     autonomyIntervalMin: parseIntervalMin(draft.autonomyIntervalMin) ?? DEFAULT_INTERVAL_MIN,
     autonomyChannelId: draft.autonomyChannelId,
+    autonomyMode: draft.autonomyMode,
+    persona: normalizePersona(draft.persona) ?? draft.persona,
   };
+}
+
+/**
+ * 入力中の値を、検証を通っていなくても AgentInput の形にする（プロンプトの計測や試聴など、保存しない確認用）。
+ * 変換は保存と同じ。型の合わない固有設定は入れず、長すぎる仕事ルールはそのまま渡す（保存には validateAgentDraft を使う）
+ */
+export function draftToInput(draft: AgentDraft, backends: readonly BackendInfo[]): AgentInput {
+  const backend = backends.find((candidate) => candidate.id === draft.backend);
+  // バックエンドの一覧が届いていなければ、保存されていた設定をそのまま保つ
+  return toInput(draft, backend ? parseOptionValues(backend.options, draft.optionValues).options : draft.storedOptions);
 }
 
 /** 入力を検証し、問題がなければ保存する形（AgentInput）にする */
@@ -83,12 +108,10 @@ export function validateAgentDraft(draft: AgentDraft, ctx: ValidationContext): D
   const toolError = toolModelError(draft, ctx);
   if (toolError) errors.permissions = toolError;
   const backend = ctx.backends.find((candidate) => candidate.id === draft.backend);
-  const parsed = backend ? parseOptionValues(backend.options, draft.optionValues) : null;
-  const optionErrors = parsed?.errors ?? {};
+  const optionErrors = backend ? parseOptionValues(backend.options, draft.optionValues).errors : {};
   if (Object.keys(errors).length > 0 || Object.keys(optionErrors).length > 0)
     return { ok: false, errors, optionErrors };
-  // バックエンドの一覧が届いていなければ、保存されていた設定をそのまま保つ
-  return { ok: true, input: toInput(draft, parsed?.options ?? draft.storedOptions) };
+  return { ok: true, input: draftToInput(draft, ctx.backends) };
 }
 
 /** 保存で返ったエラー（CommandError.field）がどの入力のことか（分からなければ null。ダイアログの先頭の帯に出す） */

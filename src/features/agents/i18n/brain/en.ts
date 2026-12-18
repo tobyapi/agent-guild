@@ -62,6 +62,16 @@ export const en: Messages<typeof ja> = {
   firstChannel: 'First channel it has joined',
   runNow: 'Run now',
   runStarted: '{name} is getting started',
+  autonomyHintConsolidate: 'Every {minutes} minutes, it checks whether its memories need tidying.',
+  autonomyModeLegend: 'What it does',
+  autonomyModeActivity: 'Follow the conversation',
+  autonomyModeActivityHint:
+    'Reads the new messages in its channel and, if needed, looks into things or makes suggestions.',
+  autonomyModeConsolidate: 'Memory consolidation',
+  autonomyModeConsolidateHint:
+    'Merges memory fragments it has not used for a while into lessons. It runs once {min} or more have piled up and new ones have been added.',
+  runNowConsolidateHint: 'To run it now, at least {min} fragments must be ready to merge.',
+  runNowSavedHint: '"Run now" uses the saved settings. Save first to try this mode.',
   intervalNotNumber: 'Enter a number of minutes',
   intervalTooShort: 'Must be at least {min} minutes',
   summaryLead: 'Takes it first',

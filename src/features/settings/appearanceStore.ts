@@ -15,7 +15,7 @@ import {
   type ThemeLibrary,
 } from './themeLibrary';
 import { paintTheme } from './themeDocument';
-import type { MascotSettings } from '@/shared/theme/mascot';
+import type { MascotOptions } from './model/mascotOptions';
 import type { AppearancePersistence } from './appearancePersistence';
 
 const LIGHT_QUERY = '(prefers-color-scheme: light)';
@@ -160,7 +160,7 @@ export function createAppearanceStore(
     setPreference(active: AppearancePreference) {
       return commit({ ...store.getState(), active });
     },
-    setMascot(mascot: MascotSettings) {
+    setMascot(mascot: MascotOptions) {
       return commit({ ...store.getState(), mascot });
     },
     select(id: string) {

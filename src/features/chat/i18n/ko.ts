@@ -121,4 +121,12 @@ export const ko: Messages<typeof ja> = {
   choiceUnreadable: '선택지를 읽을 수 없습니다. 버튼으로 보낼 수 없습니다',
   choiceRaw: '원래 블록 보기',
   choiceOther: '기타 (입력란에서 답하기)',
+  reactionList: '반응',
+  reactionBy: '{name} 님의 반응 {emoji}',
+  reactionByNote: '{name} 님의 반응 {emoji}: {note}',
+  reactionRemove: '내 반응 {emoji} 취소',
+  reactionBar: '반응 남기기',
+  reactionWith: '{emoji} 반응 남기기',
+  reactionButton: '반응',
+  reactionPicker: '반응 선택',
 };

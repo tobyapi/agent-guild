@@ -19,4 +19,27 @@ export const en: Messages<typeof ja> = {
   volume: 'Volume',
   onlyWhenUnfocused: 'Only when the window isn’t focused',
   onlyWhenUnfocusedHint: 'Only messages that arrive while you’re using another app make a sound.',
+  motifSound: 'Play each agent’s own tone',
+  motifSoundHint:
+    'Replaces the reply sound with the speaking agent’s tone, a two-note motif. Nothing plays while the reply sound is None.',
+  motifExamples: 'Hear example tones',
+  ambientSound: 'Ambient',
+  ambientSoundHint: 'Also plays the speaking agent’s tone, very quietly, while you’re looking at the window.',
+  motifQuietNote: 'Agents’ own tones don’t play while Expressiveness is set to Quiet.',
+  motifOffNote:
+    'This tone won’t play with your current notification settings. You can change them under Notifications in Settings.',
+  timbreMarimba: 'Marimba',
+  timbreBell: 'Bell',
+  timbrePizzicato: 'Pizzicato',
+  timbreXylophone: 'Xylophone',
+  motifField: 'Signature tone',
+  motifAuto: 'Automatic',
+  motifAutoHint: 'Plays when a message from this agent arrives. Automatic gives {motif}.',
+  motifAutoPendingHint:
+    'Plays when a message from this agent arrives. With Automatic, the sound is picked for this agent when you save it.',
+  motifCustomHint: 'Plays when a message from this agent arrives, as two notes in a row.',
+  motifSummary: '{timbre}, {first} → {second}',
+  motifFirstNote: 'First note',
+  motifSecondNote: 'Second note',
+  motifPreviewLabel: 'Preview signature tone',
 };

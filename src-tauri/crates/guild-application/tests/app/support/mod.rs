@@ -5,8 +5,11 @@ pub mod backends;
 pub mod backgrounds;
 mod choice_records;
 pub mod events;
+pub mod expressions;
 pub mod frames;
+pub mod inputs;
 pub mod library;
+pub mod memory;
 pub mod notifications;
 pub mod records;
 pub mod runtime;
@@ -20,7 +23,7 @@ use std::time::Duration;
 use guild_application::global_instructions::GlobalInstructionsService;
 use guild_application::worktree_home::WorktreeHomeService;
 use guild_application::{AppServices, Ports, StoragePorts};
-use guild_domain::agent::{find_template, Agent, AgentInput};
+use guild_domain::agent::Agent;
 use guild_domain::author::{Author, MemberId};
 use guild_domain::channel::Channel;
 use guild_domain::message::Message;
@@ -29,6 +32,7 @@ use guild_domain::storage::{StorageInfo, StorageSource};
 use attachments::FakeAttachments;
 use events::FakeEvents;
 use frames::FakeFrameImages;
+pub use inputs::input;
 use library::FakeLibrary;
 use runtime::FakeRuntime;
 use store::MemoryStore;
@@ -54,6 +58,15 @@ pub struct TestApp {
     pub exporter: Arc<FakeExporter>,
     pub settings: Arc<FakeSettings>,
     pub control: Arc<FakeControl>,
+}
+
+fn notification_service(
+    settings: &Arc<FakeSettings>,
+    store: &Arc<MemoryStore>,
+    notifier: &Arc<notifications::FakeNotifier>,
+) -> Arc<guild_application::notifications::NotificationService> {
+    let service = guild_application::notifications::NotificationService::new;
+    Arc::new(service(settings.clone(), store.clone(), notifier.clone()))
 }
 
 impl TestApp {
@@ -84,17 +97,14 @@ impl TestApp {
         let frame_images = Arc::new(FakeFrameImages::default());
         let settings = Arc::new(FakeSettings::default());
         let notifier = Arc::new(notifications::FakeNotifier::default());
-        let notifications = Arc::new(guild_application::notifications::NotificationService::new(
-            settings.clone(),
-            store.clone(),
-            notifier.clone(),
-        ));
+        let notifications = notification_service(&settings, &store, &notifier);
         let mut ports = Ports {
             global_instructions: GlobalInstructionsService::new(settings.clone()),
             worktree_home: WorktreeHomeService::new(settings.clone(), Path::new(DATA_DIR)),
             agents: store.clone(),
             channels: store.clone(),
             messages: store.clone(),
+            memory: store.clone(),
             attachments: attachments.clone(),
             delegations: store.clone(),
             statistics: store.clone(),
@@ -104,6 +114,8 @@ impl TestApp {
             profile: store.clone(),
             frames: store.clone(),
             frame_images: frame_images.clone(),
+            expressions: store.clone(),
+            expression_sheets: Arc::new(expressions::FakeSheets),
             guild_state: store.clone(),
             runtime: runtime.clone(),
             events: events.clone(),
@@ -181,33 +193,5 @@ impl TestApp {
     pub fn messages(&self, channel: &Channel) -> Vec<Message> {
         let messages = self.store.messages.lock();
         messages.iter().filter(|m| m.channel_id == channel.id).cloned().collect()
-    }
-}
-
-/// テンプレートの既定値から作る入力
-pub fn input(template: &str, name: &str) -> AgentInput {
-    let defaults = find_template(template).unwrap_or_else(|| panic!("テンプレート {template} がありません")).defaults;
-    AgentInput {
-        name: name.to_owned(),
-        tags: defaults.tags,
-        avatar: "🙂".to_owned(),
-        color: "#cb9d2a".to_owned(),
-        frame: String::new(),
-        role: format!("{name}の役割"),
-        voice: Default::default(),
-        personality: String::new(),
-        tone: String::new(),
-        expertise: format!("{name}の専門"),
-        backend: "claude".to_owned(),
-        model: String::new(),
-        backend_options: serde_json::Map::new(),
-        permissions: None,
-        explicit_permissions: None,
-        unmentioned: defaults.unmentioned,
-        consultable: defaults.consultable,
-        can_delegate: defaults.can_delegate,
-        autonomy_enabled: defaults.autonomy_enabled,
-        autonomy_interval_min: 60,
-        autonomy_channel_id: None,
     }
 }

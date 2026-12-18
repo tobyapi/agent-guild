@@ -38,6 +38,7 @@ export const ko: Messages<typeof ja> = {
   addMembers: '멤버 추가',
   privateSearch: 'Google로 비공개 검색',
   editAgent: '{name} 편집',
+  openMemory: '{name}의 기억 수첩 열기',
   removeMember: '{name}을(를) 채널에서 빼기',
   pickerHelp: '나는 항상 포함됩니다. 나중에 @로 불러서 추가할 수도 있습니다.',
   noAgents: '아직 에이전트가 없습니다.',

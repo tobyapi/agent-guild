@@ -39,6 +39,8 @@ pub trait Folders: Send + Sync {
     fn inspect(&self, dir: &Path) -> AppResult<TargetFolder>;
     /// OS のファイラで開く
     fn reveal(&self, dir: &Path) -> AppResult<()>;
+    /// 利用者が OS の保存ダイアログで選んだ場所に、文字のファイルを書き出す（人格レシピ）
+    fn write_text(&self, file: &Path, text: &str) -> AppResult<()>;
 }
 
 /// 今のデータの書き出し（保存先の変更の copy）
@@ -67,6 +69,8 @@ pub struct LaunchSettings {
     pub backend_auth_modes: BTreeMap<String, String>,
     /// git worktree の置き場（絶対パス。None なら <データフォルダ>/worktrees）
     pub worktree_home: Option<String>,
+    /// 表現の豊かさ（None = まだ選んでいない。標準として扱う）
+    pub expressiveness: Option<guild_domain::voice::Expressiveness>,
 }
 
 pub type SettingsEdit<'a> = Box<dyn FnOnce(&mut LaunchSettings) + 'a>;

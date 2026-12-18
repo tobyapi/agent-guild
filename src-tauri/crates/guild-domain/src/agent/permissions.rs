@@ -65,7 +65,8 @@ pub struct Permissions {
 }
 
 impl Permissions {
-    /// macOS では作業場所の MEMORY.md にも通常の読み取り権限を適用する。
+    /// 作業場所の MEMORY.md をプロンプトに入れてよいか。macOS では通常の読み取り権限を適用する。
+    /// アプリが仲介する記憶（刻印・エピソード・黒板）は、この権限に関係なく渡す。
     pub fn can_read_memory(&self) -> bool {
         self.read_files || !cfg!(target_os = "macos")
     }
@@ -118,15 +119,6 @@ impl Permissions {
             skills: self.skills && other.skills,
         }
     }
-}
-
-/// MEMORY.md の通常の書き込みと macOS 以外でのメモ例外。usable は effective_permissions の結果。
-pub fn can_write_memory(agent: &Agent, usable: Permissions, backend: Option<&BackendInfo>) -> bool {
-    usable.write_files
-        || (!cfg!(target_os = "macos")
-            && backend.is_none_or(|info| {
-                info.capabilities.write_files && info.tools_enabled(&agent.backend_options, &agent.model)
-            }))
 }
 
 /// 保存した権限のうち、このエージェントのバックエンドが使える操作。

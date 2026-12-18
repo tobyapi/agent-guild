@@ -5,7 +5,11 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { advance, bootApp, closeApp, openDialog } from './appFlow.test-support';
 
-beforeAll(bootApp);
+// どのテストも編集画面（全タブのパネル）を開くので、全体の実行で負荷が高いと時間がかかる。
+// ほかの画面の流れ（App.permissions・App.persona）と同じく長めに待つ
+const SLOW = { timeout: 30_000 };
+
+beforeAll(bootApp, 30_000);
 afterAll(closeApp);
 
 const sidebarText = () => screen.getByRole('navigation', { name: 'チャンネルとエージェント' }).textContent ?? '';
@@ -21,7 +25,7 @@ async function submitName(name: string): Promise<void> {
   await advance(1000);
 }
 
-it('名前が空か、ほかのエージェントと同じなら、作成せずに名前の欄で知らせる', async () => {
+it('名前が空か、ほかのエージェントと同じなら、作成せずに名前の欄で知らせる', SLOW, async () => {
   fireEvent.click(screen.getByRole('button', { name: 'エージェントを追加' }));
   await advance(500);
   expect(within(openDialog()).getByRole('heading', { name: '新しいエージェント' })).toBeTruthy();
@@ -36,7 +40,7 @@ it('名前が空か、ほかのエージェントと同じなら、作成せず�
   expect(within(openDialog()).getByRole('heading', { name: '新しいエージェント' })).toBeTruthy();
 });
 
-it('キャラ図鑑から全15種の顔を読み込み、選んだ顔をアバターにする', async () => {
+it('キャラ図鑑から全15種の顔を読み込み、選んだ顔をアバターにする', SLOW, async () => {
   const headers = { 'content-type': 'image/webp' };
   const fetchImage = vi.fn<typeof fetch>(() => Promise.resolve(new Response('image', { headers })));
   vi.stubGlobal('fetch', fetchImage);
@@ -64,7 +68,7 @@ it('キャラ図鑑から全15種の顔を読み込み、選んだ顔をアバ�
   }
 });
 
-it('Ollama のモデルと選んだアバターを保存し、サイドバーに出す', async () => {
+it('Ollama のモデルと選んだアバターを保存し、サイドバーに出す', SLOW, async () => {
   expect(sidebarText()).not.toContain('ミナ');
   fireEvent.click(within(openDialog()).getByRole('tab', { name: 'AI と権限' }));
   fireEvent.change(within(openDialog()).getByRole('combobox', { name: 'バックエンド' }), {
@@ -90,7 +94,7 @@ it('Ollama のモデルと選んだアバターを保存し、サイドバーに
   expect(within(openDialog()).getByRole<HTMLSelectElement>('combobox', { name: 'モデル' }).value).toBe('gemma4:26b');
 });
 
-it('keeps the auto-selected basics tab after the validation error is fixed', async () => {
+it('keeps the auto-selected basics tab after the validation error is fixed', SLOW, async () => {
   fireEvent.click(screen.getByRole('button', { name: '作業者を作成' }));
   await advance(500);
   const dialog = within(openDialog());
@@ -118,7 +122,7 @@ const enabledPermissions = () =>
     .map((item) => item.querySelector('[id$="-label"]')?.textContent);
 const switchNamed = (name: string) => within(openDialog()).getByRole('switch', { name });
 
-it('役割は4つで、発案者は呼ばれたときだけ答える設定で作成・保存できる', async () => {
+it('役割は4つで、発案者は呼ばれたときだけ答える設定で作成・保存できる', SLOW, async () => {
   fireEvent.click(screen.getByRole('button', { name: 'エージェントを追加' }));
   const roles = within(openDialog()).getByRole('radiogroup', { name: 'どんな役割を任せますか' });
   const cards = within(roles).getAllByRole('radio');

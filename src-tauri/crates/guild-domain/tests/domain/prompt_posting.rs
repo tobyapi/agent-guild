@@ -49,6 +49,7 @@ fn prompts(mid_run_post: Option<MidRunPost>, history: &[Message]) -> (String, St
         delegation: None,
         language: Language::Ja,
         worktree_home: "/guild/worktrees",
+        consolidation: &[],
     };
     let conversation = match history.last() {
         Some(trigger) => {

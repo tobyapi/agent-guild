@@ -1,17 +1,53 @@
 //! 選択された文体の順序と、共通ルール付きのシステムプロンプト。
 
-use guild_domain::prompt::voice_section;
-use guild_domain::voice::{mode_card, voice_modes};
+use guild_domain::agent::{Modulation, VoiceIntensity};
+use guild_domain::locale::Language;
+use guild_domain::prompt::{voice_section, voice_section_with};
+use guild_domain::voice::{mode_card, voice_modes, Expressiveness};
 
 use super::voice::{person, prompt};
 
 #[test]
-fn voice_uses_every_chosen_style_in_every_reply_in_order() {
+fn voice_uses_every_chosen_style_in_order_and_follows_the_scene_by_default() {
     let selected = ["mivg", "hs0y", "o24l"];
     let text = prompt(&selected);
     assert!(text.contains("性格: 控えめな司書") && text.contains("口調: 一人称は私。丁寧語"));
-    assert!(text.contains("毎回の返答で以下の文体をすべて使い、語彙や構文で特徴が分かるように"));
+    assert!(text.contains("挨拶・雑談・完了の報告では以下の文体をすべて使い、語彙や構文で特徴が分かるように"));
+    assert!(text.contains("エラーや失敗の報告・数値やコードの説明では文体を弱め"));
     assert_chosen_cards(&text, &selected);
+}
+
+#[test]
+fn modulation_and_intensity_change_how_strongly_the_voice_shows() {
+    let mut always = person(&["mivg"]);
+    always.persona.modulation = Modulation::Always;
+    let text = voice_section(&always);
+    assert!(text.contains("毎回の返答で以下の文体をすべて使い、語彙や構文で特徴が分かるように"));
+    assert!(!text.contains("文体を弱め") && !text.contains("「ほのか」") && !text.contains("「濃いめ」"));
+    let mut plain = person(&[]);
+    assert!(voice_section(&plain).contains("挨拶・雑談・完了の報告では個性を豊かに"));
+    plain.persona.modulation = Modulation::Always;
+    assert!(!voice_section(&plain).contains("個性を豊かに"), "常時なら、これまでと同じ案内");
+    for (level, word) in [(VoiceIntensity::Faint, "「ほのか」"), (VoiceIntensity::Rich, "「濃いめ」")] {
+        always.persona.intensity = level;
+        assert_eq!(voice_section(&always).matches(word).count(), 1, "{word}");
+    }
+}
+
+#[test]
+fn expressiveness_turns_the_display_syntax_off_or_up() {
+    let agent = person(&["o24l"]);
+    let quiet = voice_section_with(&agent, Language::Ja, Expressiveness::Quiet);
+    assert!(quiet.contains("全体設定が「静寂」") && !quiet.contains(":chars[") && !quiet.contains(":emote["));
+    assert!(quiet.contains("# 割り込む本音"), "文体そのものは静寂でも使う");
+    let standard = voice_section_with(&agent, Language::Ja, Expressiveness::Standard);
+    assert_eq!(standard, voice_section(&agent));
+    assert!(standard.contains(":emote[語句]{mood=joy}") && !standard.contains("全体設定が"));
+    for mood in ["whisper", "joy", "hesitate", "sigh", "eureka", "serious"] {
+        assert!(standard.contains(mood), "{mood}");
+    }
+    let rich = voice_section_with(&agent, Language::Ja, Expressiveness::Rich);
+    assert!(rich.contains("全体設定が「豊か」") && rich.len() > standard.len());
 }
 
 #[test]

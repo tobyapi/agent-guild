@@ -1,9 +1,10 @@
 import DOMPurify from 'dompurify';
 import type { Config } from 'dompurify';
 import { escapeHtml } from '@/shared/lib/html';
+import { installEmoteSanitizer } from './emoteSanitize';
 import { installTypographySanitizer } from './typographySanitize';
 
-let typographySanitizerInstalled = false;
+let hooksInstalled = false;
 
 const CONFIG: Config = {
   // DOMPurify はこの正規表現を、URL を持つ属性だけでなく「値を問わない」と分かっている属性以外のすべてに当てる
@@ -21,9 +22,11 @@ const CONFIG: Config = {
  */
 export function sanitizeHtml(html: string): string {
   if (!DOMPurify.isSupported) return escapeHtml(html);
-  if (!typographySanitizerInstalled) {
+  if (!hooksInstalled) {
+    // 属性の検証は足した順に動く: 文字の装飾（style の組み立て）→ 気持ちの装飾（印の確認）
     installTypographySanitizer();
-    typographySanitizerInstalled = true;
+    installEmoteSanitizer();
+    hooksInstalled = true;
   }
   return DOMPurify.sanitize(html, CONFIG);
 }

@@ -1,9 +1,10 @@
+import type { MemoryCommands } from './memoryContract';
 import type { MessageCommands } from './messageContract';
+import type { PersonaCommands } from './personaContract';
 import type { RunLimits } from '@/shared/types/domain';
 // React ⇄ Rust の IPC 契約の型表。docs/design.md §3（コマンド）・§4（イベント）の表と常に一致させる。
 // コマンドを足すときはここに1行足し、contractSchemas.ts に戻り値の検証を足し、使う feature の api.ts から呼ぶ。
 import type {
-  ActivityState,
   ApprovalDecision,
   OperationApproval,
   Agent,
@@ -18,7 +19,6 @@ import type {
   Delegation,
   GuildProfile,
   LibraryAddMode,
-  Message,
   Profile,
   Skill,
   SkillInput,
@@ -36,7 +36,7 @@ export type LocalImage =
   { status: 'ok'; mime: string; base64: string } | { status: 'notFound' } | { status: 'unsupported' };
 
 /** コマンド名 → 引数（JS 側は camelCase）と戻り値。失敗はすべて CommandError で reject される */
-export interface CommandMap extends MessageCommands {
+export interface CommandMap extends MessageCommands, MemoryCommands, PersonaCommands {
   get_run_limits: { args: NoArgs; result: RunLimits };
   set_run_limits: { args: { limits: RunLimits }; result: null };
   get_global_instructions: { args: NoArgs; result: string };
@@ -137,6 +137,8 @@ export interface CommandMap extends MessageCommands {
   login_backend: { args: { backendId: string }; result: null };
   get_storage_info: { args: NoArgs; result: StorageInfo };
   choose_folder: { args: NoArgs; result: string | null };
+  /** 文字のファイルを、OS の保存ダイアログで選んだ場所に書き出す（人格レシピ）。保存した場所を返す。キャンセルなら null */
+  export_text_file: { args: { fileName: string; content: string }; result: string | null };
   /** 成功するとアプリが再起動する */
   change_data_dir: { args: { path: string; mode: DataDirMode }; result: null };
   reveal_data_dir: { args: NoArgs; result: null };
@@ -171,37 +173,4 @@ export const RECOVERY_COMMANDS = [
   'install_update',
 ] as const satisfies readonly CommandName[];
 
-export interface SkillsChanged {
-  agentId: string;
-}
-
-/** イベント名 → ペイロード（Rust → React） */
-export interface EventMap {
-  /** 新しい発言が保存されるたび（人間の発言も含めてすべて） */
-  'message-created': Message;
-  /** 実行中の表示・待機数が変わるたび（全体の最新状態） */
-  'activity-changed': ActivityState;
-  /** エージェント・チャンネル・プロフィール・バックエンド・ランナー状態が変わった。get_snapshot を取り直す */
-  'state-changed': null;
-  /** そのエージェントのスキルが変わった */
-  'skills-changed': SkillsChanged;
-  /** ライブラリのフォルダ指定が変わった。get_skill_library を取り直す（フォルダの中身の変化は監視しない） */
-  'skill-library-changed': null;
-  /** 割り振りが作られた・サブタスクや全体の状態が変わった（全体の最新の値。React は id で置き換える） */
-  'delegation-changed': Delegation;
-  'operation-approval-changed': OperationApproval;
-}
-
-export type EventName = keyof EventMap;
-export type EventPayload<E extends EventName> = EventMap[E];
-
-/** 先に購読しておくイベントの一覧（起動時に全部購読してから get_boot_status を呼ぶ） */
-export const EVENT_NAMES = [
-  'message-created',
-  'activity-changed',
-  'state-changed',
-  'skills-changed',
-  'skill-library-changed',
-  'delegation-changed',
-  'operation-approval-changed',
-] as const satisfies readonly EventName[];
+export * from './eventContract';

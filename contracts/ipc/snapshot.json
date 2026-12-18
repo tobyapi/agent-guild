@@ -51,6 +51,30 @@
       "deletedAt": null,
       "voice": {
         "styles": []
+      },
+      "autonomyMode": "activity",
+      "persona": {
+        "instructions": "",
+        "axes": {
+          "boldness": 0,
+          "empathy": 0,
+          "divergence": 2
+        },
+        "address": {
+          "firstPerson": "わたし",
+          "user": "",
+          "peers": "",
+          "catchphrase": ""
+        },
+        "intensity": "faint",
+        "modulation": "smart",
+        "motif": {
+          "timbre": "bell",
+          "notes": [
+            4,
+            9
+          ]
+        }
       }
     },
     {
@@ -91,6 +115,24 @@
       "deletedAt": null,
       "voice": {
         "styles": []
+      },
+      "autonomyMode": "consolidate",
+      "persona": {
+        "instructions": "",
+        "axes": {
+          "boldness": 0,
+          "empathy": 0,
+          "divergence": 0
+        },
+        "address": {
+          "firstPerson": "",
+          "user": "",
+          "peers": "",
+          "catchphrase": ""
+        },
+        "intensity": "standard",
+        "modulation": "smart",
+        "motif": null
       }
     },
     {
@@ -133,6 +175,24 @@
       "deletedAt": 1793325000000,
       "voice": {
         "styles": []
+      },
+      "autonomyMode": "activity",
+      "persona": {
+        "instructions": "",
+        "axes": {
+          "boldness": 0,
+          "empathy": 0,
+          "divergence": 0
+        },
+        "address": {
+          "firstPerson": "",
+          "user": "",
+          "peers": "",
+          "catchphrase": ""
+        },
+        "intensity": "standard",
+        "modulation": "smart",
+        "motif": null
       }
     }
   ],
@@ -347,7 +407,6 @@
       ],
       "unrestricted": [
         "readAnywhere",
-        "writeFiles",
         "runCommands"
       ],
       "midRunPost": "text",

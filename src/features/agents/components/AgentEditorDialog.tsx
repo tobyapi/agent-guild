@@ -15,6 +15,7 @@ import { editorErrorsByTab } from './editor/AgentEditorPanels';
 import { AgentEditorPanel, AgentEditorTabs } from './editor/AgentEditorTabs';
 import type { EditorTab } from './editor/AgentEditorTabs';
 import { EditorFooter } from './editor/EditorFooter';
+import { ExpressionsPanel } from './editor/expressions/ExpressionsPanel';
 import styles from './AgentEditorDialog.module.css';
 
 type ChannelChoiceSource = ReadonlyArray<Pick<Channel, 'id' | 'name' | 'memberIds'>>;
@@ -30,15 +31,20 @@ export interface AgentEditorDialogProps {
 export function AgentEditorDialog({ channels, onOpenSkillLibrarySettings }: AgentEditorDialogProps) {
   const target = useEditorTarget();
   if (!target) return null;
-  const key = target.mode === 'edit' ? target.agentId : `new-${target.templateId ?? ''}-${target.headTag ?? ''}`;
   return (
     <AgentEditor
-      key={key}
+      key={editorKey(target)}
       target={target}
       channels={channels}
       onOpenSkillLibrarySettings={onOpenSkillLibrarySettings}
     />
   );
+}
+
+/** 対象が変わったら作り直す（下書きを初めから作る）。レシピから開いた作成は、レシピの名前でも見分ける */
+function editorKey(target: EditorTarget): string {
+  if (target.mode === 'edit') return target.agentId;
+  return `new-${target.templateId ?? ''}-${target.headTag ?? ''}-${target.recipe?.name ?? ''}`;
 }
 
 function AgentEditor({
@@ -71,12 +77,12 @@ function AgentEditor({
       footer={<EditorFooter agent={agent} formId={formId} saving={save.saving} />}
     >
       <div className={styles.layout}>
-        <AgentPreview draft={draft} />
+        <AgentPreview draft={draft} update={state.update} agent={agent} />
         <div className={styles.main}>
           <AgentEditorTabs
             id={tabsId}
             errorTabs={errorTabs}
-            showSkills={agent !== null}
+            editing={agent !== null}
             tabsLabel={agent?.name ?? tEditor('newTitle')}
             selected={selected}
             onSelect={(tab) => setSelection({ tab, submitAttempt })}
@@ -94,13 +100,18 @@ function AgentEditor({
             <AgentEditorPanels state={state} save={save} channels={channels} selected={selected} id={tabsId} />
           </form>
           {agent && (
-            <AgentEditorPanel id={tabsId} tab="skills" selected={selected}>
-              <SkillManager
-                agentId={agent.id}
-                defaultOpen={agent.consultable}
-                onOpenLibrarySettings={onOpenSkillLibrarySettings}
-              />
-            </AgentEditorPanel>
+            <>
+              <AgentEditorPanel id={tabsId} tab="skills" selected={selected}>
+                <SkillManager
+                  agentId={agent.id}
+                  defaultOpen={agent.consultable}
+                  onOpenLibrarySettings={onOpenSkillLibrarySettings}
+                />
+              </AgentEditorPanel>
+              <AgentEditorPanel id={tabsId} tab="expressions" selected={selected}>
+                <ExpressionsPanel agent={agent} />
+              </AgentEditorPanel>
+            </>
           )}
         </div>
       </div>

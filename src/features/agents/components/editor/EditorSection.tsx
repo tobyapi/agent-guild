@@ -12,14 +12,31 @@ export interface SectionProps {
   touch: (field: AgentField) => void;
 }
 
+export interface EditorSectionProps {
+  title: string;
+  /** 小見出しの下に添える一言（この区画で何を決めるか） */
+  description?: string;
+  children: ReactNode;
+}
+
 /** 編集ダイアログの区画（小見出し＋入力） */
-export function EditorSection({ title, children }: { title: string; children: ReactNode }) {
+export function EditorSection({ title, description, children }: EditorSectionProps) {
   const headingId = useId();
+  const heading = (
+    <h3 id={headingId} className={styles.sectionTitle}>
+      {title}
+    </h3>
+  );
   return (
     <section className={styles.section} aria-labelledby={headingId}>
-      <h3 id={headingId} className={styles.sectionTitle}>
-        {title}
-      </h3>
+      {description ? (
+        <div className={styles.sectionHead}>
+          {heading}
+          <p className={styles.help}>{description}</p>
+        </div>
+      ) : (
+        heading
+      )}
       {children}
     </section>
   );

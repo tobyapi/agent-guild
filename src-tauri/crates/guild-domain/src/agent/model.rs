@@ -3,7 +3,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use super::{PermissionKey, Permissions, UnmentionedPolicy};
+use super::{PermissionKey, Permissions, Persona, UnmentionedPolicy};
+use crate::autonomy::AutonomyMode;
 use crate::ids::{AgentId, ChannelId};
 
 /// 作成・更新で受け取る項目（TS の AgentInput）
@@ -36,6 +37,12 @@ pub struct AgentInput {
     pub autonomy_enabled: bool,
     pub autonomy_interval_min: u32,
     pub autonomy_channel_id: Option<ChannelId>,
+    /// 自発活動で何をするか（古い入力にはないので既定は activity）
+    #[serde(default)]
+    pub autonomy_mode: AutonomyMode,
+    /// 4層ペルソナの追加設定（古い入力にはないので既定は空）
+    #[serde(default)]
+    pub persona: Persona,
 }
 
 /// エージェント（TS の Agent）
@@ -80,6 +87,14 @@ pub struct Agent {
     pub autonomy_enabled: bool,
     pub autonomy_interval_min: u32,
     pub autonomy_channel_id: Option<ChannelId>,
+    #[serde(default)]
+    pub autonomy_mode: AutonomyMode,
+    /// 前回の自発活動で見た位置（活動: チャンネルの最新の発言の seq、棚卸し: 候補の最新の ID）。
+    /// アプリの中だけで使う記録なので、IPC には出さない
+    #[serde(skip)]
+    pub autonomy_seen_seq: i64,
+    #[serde(default)]
+    pub persona: Persona,
     pub last_autonomous_at: Option<i64>,
     pub created_at: i64,
     /// 論理削除。Some なら削除済み（過去の発言の表示にだけ使う）
@@ -111,6 +126,8 @@ impl Agent {
             autonomy_enabled,
             autonomy_interval_min,
             autonomy_channel_id,
+            autonomy_mode,
+            persona,
         } = input;
         let permissions = permissions.unwrap_or_else(|| super::role_permissions(&tags));
         let mut explicit_permissions = explicit_permissions.unwrap_or_default();
@@ -140,6 +157,9 @@ impl Agent {
             autonomy_enabled,
             autonomy_interval_min,
             autonomy_channel_id,
+            autonomy_mode,
+            autonomy_seen_seq: 0,
+            persona,
             last_autonomous_at: None,
             created_at,
             deleted_at: None,
@@ -157,6 +177,14 @@ impl Agent {
                 && next.permissions == self.permissions
                 && next.explicit_permissions.is_empty(),
             last_autonomous_at: self.last_autonomous_at,
+            // 見た位置は活動と棚卸しで意味が違い、チャンネルごとの話でもあるので、どちらかを変えたら最初から
+            autonomy_seen_seq: if next.autonomy_mode == self.autonomy_mode
+                && next.autonomy_channel_id == self.autonomy_channel_id
+            {
+                self.autonomy_seen_seq
+            } else {
+                0
+            },
             deleted_at: self.deleted_at,
             ..next
         };

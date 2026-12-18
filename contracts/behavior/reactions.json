@@ -1,0 +1,13 @@
+{
+  "emojis": ["👍", "👀", "✨", "✅", "🙏", "👏", "🎉", "❤️", "😊", "🙂", "🤔", "🙌", "💡", "👍🏻", "👍🏼", "👍🏽", "👍🏾", "👍🏿"],
+  "cases": [
+    { "name": "一覧にある絵文字", "emoji": "👍", "allowed": true },
+    { "name": "異体字セレクタ付きの絵文字", "emoji": "❤️", "allowed": true },
+    { "name": "肌の色を変えた絵文字", "emoji": "👍🏽", "allowed": true },
+    { "name": "一覧にない絵文字", "emoji": "🔥", "allowed": false },
+    { "name": "絵文字2つは不可", "emoji": "👍👍", "allowed": false },
+    { "name": "漢字は不可", "emoji": "了", "allowed": false },
+    { "name": "前後の空白は不可", "emoji": " 👍", "allowed": false },
+    { "name": "空は不可", "emoji": "", "allowed": false }
+  ]
+}

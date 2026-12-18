@@ -10,6 +10,7 @@ import {
   withEffort,
 } from '@/shared/lib/models';
 import { checkMemberName } from '@/shared/lib/names';
+import { normalizePersona, PERSONA_INSTRUCTIONS_MAX } from '@/shared/lib/persona';
 import { rolePermissions } from '@/shared/lib/permissionPolicy';
 import { checkTags, cleanTags } from '@/shared/lib/tags';
 import type { AgentInput, BackendInfo, OptionSpec } from '@/shared/types/domain';
@@ -41,6 +42,14 @@ function pickOptions(backend: BackendInfo, input: AgentInput): Record<string, un
   return withAccessProgram(withEffort(picked, effort), program);
 }
 
+/** 人格を範囲に収める。仕事ルールが長すぎれば受け付けない */
+function checkedPersona(input: AgentInput): AgentInput['persona'] {
+  return (
+    normalizePersona(input.persona) ??
+    fail('validation', `個別の仕事ルールは${PERSONA_INSTRUCTIONS_MAX}文字以内にしてください`, 'persona')
+  );
+}
+
 /** 問題があれば validation で失敗させ、保存してよい形にそろえた入力を返す */
 export function validateAgentInput(
   core: MockCore,
@@ -68,6 +77,7 @@ export function validateAgentInput(
     fail('validation', '道具に対応したモデルを選んでください', 'permissions');
   return {
     ...input,
+    persona: checkedPersona(input),
     voice: normalizeVoice(input.voice),
     name: input.name.trim(),
     frame: checkFrameId(input.frame),

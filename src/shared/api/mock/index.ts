@@ -12,7 +12,9 @@ import { channelHandlers } from './handlers/channels';
 import { frameHandlers } from './handlers/frames';
 import { backgroundHandlers } from './handlers/backgrounds';
 import { guildHandlers } from './handlers/guild';
+import { memoryHandlers } from './handlers/memory';
 import { messageHandlers } from './handlers/messages';
+import { personaHandlers } from './handlers/persona';
 import { builtinSkillHandlers } from './handlers/builtinSkills';
 import { skillLibraryHandlers } from './handlers/skillLibrary';
 import { skillHandlers } from './handlers/skills';
@@ -35,6 +37,8 @@ const handlers: MockHandlers = {
   ...skillLibraryHandlers,
   ...channelHandlers,
   ...messageHandlers,
+  ...memoryHandlers,
+  ...personaHandlers,
 };
 
 type BootFailure = Exclude<BootReason, 'none'>;

@@ -62,10 +62,23 @@ pub fn normalize_agent_input(
             ]),
         ));
     }
+    if let Err(over) = input.persona.normalize() {
+        return Err(ValidationError::on("persona", instructions_too_long(over)));
+    }
     if let Some(info) = backend {
         input.backend_options = validated_backend_options(input.backend_options, info, &input.model)?;
     }
     Ok(input)
+}
+
+fn instructions_too_long(over: usize) -> String {
+    locale::pick([
+        format!("個別の仕事ルールが長すぎます（{over} 字超過）"),
+        format!("The custom work rules are too long ({over} characters over)"),
+        format!("个人工作规则过长（超出 {over} 字）"),
+        format!("個人工作規則過長（超出 {over} 字）"),
+        format!("개별 업무 규칙이 너무 깁니다({over}자 초과)"),
+    ])
 }
 
 fn validated_backend_options(

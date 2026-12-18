@@ -1,6 +1,17 @@
 // コマンドの戻り値とイベントのペイロードの検証表（開発時に、受け取った値が契約に合うかを確かめる）。
 // 型は { [C in CommandName]: Validator } なので、コマンドを足して検証を書き忘れるとコンパイルエラーになる。
-import { anyOf, arrayOf, boolean, nullable, nullValue, objectOf, recordOf, oneOf, string } from '@/shared/types/schema';
+import {
+  anyOf,
+  arrayOf,
+  boolean,
+  nullable,
+  nullValue,
+  number,
+  objectOf,
+  recordOf,
+  oneOf,
+  string,
+} from '@/shared/types/schema';
 import type { Validator } from '@/shared/types/schema';
 import { operationApprovalSchema } from '@/shared/types/schemas/operationApproval';
 import { delegationSchema } from '@/shared/types/schemas/delegation';
@@ -12,6 +23,8 @@ import {
   skillSchema,
   skillsChangedSchema,
 } from '@/shared/types/schemas/skills';
+import { memoryCardSchema, memoryChangedSchema, memoryLedgerSchema } from '@/shared/types/schemas/memory';
+import { agentExpressionsSchema, expressiveness, promptGaugeSchema } from '@/shared/types/schemas/persona';
 import { channelStatisticsSchema } from '@/shared/types/schemas/statistics';
 import { worktreeHomeSchema } from '@/shared/types/schemas/worktreeHome';
 import {
@@ -30,6 +43,7 @@ const message = objectOf(messageSchema);
 const skill = objectOf(skillSchema);
 const skillLibrary = objectOf(skillLibrarySchema);
 const delegation = objectOf(delegationSchema);
+const memoryCard = objectOf(memoryCardSchema);
 const localImage = anyOf(
   objectOf({ status: oneOf({ ok: true }), mime: string, base64: string }),
   objectOf({ status: oneOf({ notFound: true }) }),
@@ -108,6 +122,7 @@ export const RESULT_VALIDATORS: { readonly [C in CommandName]: Validator } = {
   login_backend: nullValue,
   get_storage_info: objectOf(storageInfoSchema),
   choose_folder: nullable(string),
+  export_text_file: nullable(string),
   change_data_dir: nullValue,
   reveal_data_dir: nullValue,
   restart_app: nullValue,
@@ -117,16 +132,34 @@ export const RESULT_VALIDATORS: { readonly [C in CommandName]: Validator } = {
   open_local_path: nullValue,
   check_update: objectOf(updateStatusSchema),
   install_update: nullValue,
+  get_memory_ledger: objectOf(memoryLedgerSchema),
+  list_board: arrayOf(memoryCard),
+  add_memory: memoryCard,
+  update_memory: memoryCard,
+  delete_memory: nullValue,
+  forget_memory_topic: number,
+  measure_agent_prompt: objectOf(promptGaugeSchema),
+  test_agent_voice: string,
+  get_expressiveness: expressiveness,
+  set_expressiveness: nullValue,
+  get_agent_expressions: agentExpressionsSchema,
+  set_agent_expression: agentExpressionsSchema,
+  generate_agent_expressions: agentExpressionsSchema,
+  cancel_expression_generation: nullValue,
+  react_to_message: message,
 };
 
 export const EVENT_VALIDATORS: { readonly [E in EventName]: Validator } = {
   'message-created': message,
+  'message-updated': message,
   'activity-changed': objectOf(activityStateSchema),
   'state-changed': nullValue,
   'skills-changed': objectOf(skillsChangedSchema),
   'skill-library-changed': nullValue,
   'delegation-changed': delegation,
   'operation-approval-changed': operationApprovalSchema,
+  'memory-changed': objectOf(memoryChangedSchema),
+  'expressions-changed': objectOf(skillsChangedSchema),
 };
 
 /** 契約に合わない値を受け取ったら開発者向けに警告する（動作は止めない） */

@@ -2,6 +2,7 @@ use std::sync::OnceLock;
 
 use serde::Deserialize;
 
+use crate::locale::Language;
 use crate::skill::{bundled_skills, Skill};
 
 const SKILL_NAME: &str = "character-voice";
@@ -55,6 +56,19 @@ pub fn voice_modes() -> &'static [VoiceMode] {
 
 pub fn mode_card(mode: &VoiceMode) -> &'static str {
     resource(&format!("references/{}", mode.card))
+}
+
+/// その言語で書いた文体カード（`references/modes/<言語>/<id>.md`）。なければ日本語のカード
+pub fn mode_card_in(mode: &VoiceMode, language: Language) -> &'static str {
+    let localized = match language {
+        Language::Ja => "",
+        _ => resource(&format!("references/modes/{}/{}.md", language.code(), mode.id)),
+    };
+    if localized.is_empty() {
+        mode_card(mode)
+    } else {
+        localized
+    }
 }
 
 pub fn runtime_guide() -> &'static str {

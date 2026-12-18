@@ -9,6 +9,7 @@ import {
   useMemberPanelOpen,
 } from '@/features/channels';
 import { ChatView, ChoiceQueueButton } from '@/features/chat';
+import { MemoryLedgerDialog } from '@/features/memory';
 import { RuntimeBanner } from '@/features/runtime';
 import { openSettings, SettingsDialog, SetupDialog } from '@/features/settings';
 import { Button, EmptyState, Icon } from '@/shared/ui';
@@ -91,12 +92,13 @@ function NoChannel() {
 /** エージェント編集のスキルから、ライブラリが未設定のときに設定の「スキルのフォルダ」へ案内する */
 const openSkillLibrarySettings = () => openSettings('skillLibrary');
 
-/** ダイアログ類（エージェント編集の自発活動の投稿先には、チャンネルの一覧を渡す） */
+/** ダイアログ類（エージェント編集の自発活動の投稿先と、記憶の手帳の範囲には、チャンネルの一覧を渡す） */
 function Dialogs() {
   const channels = useChannels();
   return (
     <>
       <AgentEditorDialog channels={channels} onOpenSkillLibrarySettings={openSkillLibrarySettings} />
+      <MemoryLedgerDialog channels={channels} />
       <ChannelDialog />
       <SettingsDialog />
       <SetupDialog />

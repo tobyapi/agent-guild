@@ -16,17 +16,18 @@ const mascotSources = [
   { kind: 'preset', avatar: 'data:image/png;base64,AA==', fullBody: true },
 ] satisfies MascotSource[];
 
-it.each(mascotSources)('restores mascot mode, source %j and layout across restarts and theme undo', (source) => {
+it.each(mascotSources)('restores mascot spotlight, source %j and layout across restarts and theme undo', (source) => {
   const active = { ...defaultAppearance(), backgroundOverride: { kind: 'mascot' } };
   const h = appearanceHarness({ [LIBRARY_KEY]: storedLibrary(active) });
   const c = h.controller;
   c.init();
   expect(c.store.getState()).toMatchObject({
     active: { backgroundOverride: { kind: 'none' } },
-    mascot: { enabled: true, layout: DEFAULT_MASCOT_LAYOUT },
+    mascot: { enabled: true, spotlight: false, layout: DEFAULT_MASCOT_LAYOUT },
   });
   const mascot = {
     enabled: true,
+    spotlight: true,
     source,
     layout: { ...DEFAULT_MASCOT_LAYOUT, mascot: { x: 12, y: 85, size: 120 } },
   };

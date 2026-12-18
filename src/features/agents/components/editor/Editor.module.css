@@ -8,6 +8,11 @@
   border-block-start: 1px solid var(--border-subtle);
 }
 
+.sectionHead {
+  display: grid;
+  gap: var(--space-1);
+}
+
 .sectionTitle {
   color: var(--text-muted);
   font-size: var(--text-sm);
@@ -48,6 +53,12 @@
 
 .inlineAction {
   justify-self: start;
+}
+
+/* 「今すぐ動いてもらう」と、その添え書き */
+.runNow {
+  display: grid;
+  gap: var(--space-2);
 }
 
 .optionBlock {

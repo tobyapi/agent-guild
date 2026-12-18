@@ -1,5 +1,6 @@
 import type { BackendId } from './backend';
 import type { PermissionKey, Permissions } from './permissions';
+import type { Persona } from './persona';
 import type { VoiceSettings } from './voice';
 
 /**
@@ -10,6 +11,9 @@ import type { VoiceSettings } from './voice';
  * - ignore: 答えない（メンションされたとき・割り振られたときだけ話す）
  */
 export type UnmentionedPolicy = 'lead' | 'answer' | 'fallback' | 'ignore';
+
+/** 自発活動で何をするか。activity: 最近の会話を見て必要なら動く。consolidate: 記憶の棚卸し（古い断片をまとめ直す） */
+export type AutonomyMode = 'activity' | 'consolidate';
 
 export interface Agent {
   id: string;
@@ -46,6 +50,9 @@ export interface Agent {
   /** 5 以上 */
   autonomyIntervalMin: number;
   autonomyChannelId: string | null;
+  autonomyMode: AutonomyMode;
+  /** 4層ペルソナのうち、仕事ルール・思考コンパス・呼称・濃さ・場面の使い分け・音色 */
+  persona: Persona;
   lastAutonomousAt: number | null;
   createdAt: number;
   /** 論理削除。null 以外は削除済み（一覧には出さず、過去の発言の表示にだけ使う） */

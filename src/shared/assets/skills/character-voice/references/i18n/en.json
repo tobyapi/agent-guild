@@ -1,0 +1,20 @@
+{
+  "iwkf": { "title": "Neutral report", "usage": "Calm reports", "aliases": ["Eyewitness report", "Neutral narration"] },
+  "mivg": { "title": "Quick notes", "usage": "Short reports", "aliases": ["Jottings"] },
+  "onxy": { "title": "Q&A record", "usage": "One question at a time", "aliases": ["Q&A", "One question at a time"] },
+  "xrsz": { "title": "A step ahead", "usage": "Next-step guidance", "aliases": ["The next step", "What's lined up next"] },
+  "em6k": { "title": "Not this, not that", "usage": "Pinpointing by ruling out", "aliases": ["Outlined by negation"] },
+  "rwrm": { "title": "Stage script", "usage": "Lines with your own actions", "aliases": ["Turned into a play"] },
+  "f368": { "title": "Fragmented dialogue", "usage": "Actions and short lines", "aliases": ["Quick-cut conversation", "Scene in fragments"] },
+  "hs0y": { "title": "Speaking in metaphor", "usage": "Figurative language", "aliases": ["Metaphor", "Figurative narration"] },
+  "t9ju": { "title": "Plant imagery", "usage": "Botanical metaphors", "aliases": ["All things botanical", "Likened to budding"] },
+  "oftg": { "title": "Unpacking terms", "usage": "Definition-style rephrasing", "aliases": ["Explained by role", "Roundabout explanation"] },
+  "zuaf": { "title": "Synonym pairs", "usage": "Making doubly sure", "aliases": ["Saying it twice"] },
+  "tazi": { "title": "Cumulative repetition", "usage": "Thorough confirmation", "aliases": ["Long-winded confirmation"] },
+  "g34x": { "title": "One-word fixation", "usage": "Clinging to one name", "aliases": ["Insisting on a name", "The same name"] },
+  "o24l": { "title": "Candid asides", "usage": "Inner voice", "aliases": ["Inner voice", "True feelings slip out"] },
+  "y1xx": { "title": "Burst of exclamations", "usage": "Short exclamations", "aliases": ["Excited play-by-play", "Rapid-fire reactions"] },
+  "mr5d": { "title": "Interjection replies", "usage": "Short reactions", "aliases": ["Emotive sounds only", "Voiced reactions"] },
+  "s861": { "title": "Searching for words", "usage": "Hard-to-name feelings", "aliases": ["Can't put it into words", "Fumbling for words"] },
+  "y7hn": { "title": "Plain first person", "usage": "Simple personal account", "aliases": ["Telling it matter-of-factly"] }
+}

@@ -72,7 +72,7 @@ describe('contracts/runner', () => {
     if (!example) return;
     expect(sortedKeys(example.models[0] ?? {})).toEqual(['defaultEffort', 'description', 'efforts', 'id', 'label']);
     const registry = createBuiltinRegistry();
-    for (const id of ['claude', 'codex', 'grok', 'muse', 'ollama']) {
+    for (const id of ['claude', 'codex', 'grok', 'muse', 'ollama', 'agy', 'grok-build']) {
       // 状態やモデルは実行環境で変わるので、ここでは形だけを合わせる
       const descriptor = registry.find(id)?.info();
       expect(descriptor).toBeDefined();

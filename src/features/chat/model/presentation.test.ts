@@ -95,6 +95,8 @@ describe('createAuthorResolver', () => {
       const en = resolve('ghost');
       expect(ja.name).toBe('（不明なメンバー）');
       expect(en.name).toBe('(Unknown member)');
+      // アバターは名前の頭文字（括弧）ではなく「?」
+      expect([ja.avatar, en.avatar]).toEqual(['?', '?']);
       expect(resolve('ghost')).toBe(en);
       applyLanguage('ja');
       expect(resolve('ghost').name).toBe(ja.name);

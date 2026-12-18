@@ -1,11 +1,24 @@
 // エージェントとテンプレート（Snapshot.agents / templates）と、編集ダイアログの対象。
 import { create } from 'zustand';
+import { currentProfile } from '@/features/profile';
+import { permissionRole } from '@/shared/lib/permissionPolicy';
 import type { Agent, AgentInput, AgentTemplate } from '@/shared/types/domain';
 import { agentsApi } from './api';
+import { tRecipe } from './i18n/recipe';
+import type { AgentDraft } from './model/draftTypes';
+import { recipeFromDraft, type PersonaRecipe, type RecipeSource } from './model/recipe';
+import { copyName } from './model/recipeCopy';
 
-/** 作成はテンプレートを選んだ状態で始める（null は白紙）。headTag はサイドバーの区画の「＋」から来たとき先頭に入れるタグ */
+/** 作成の下書きに target.recipe を当てはめるとき（hooks/useAgentDraft の initialDraft）に使う */
+export { applyRecipe } from './model/recipe';
+
+/**
+ * 作成はテンプレートを選んだ状態で始める（null は白紙）。headTag はサイドバーの区画の「＋」から来たとき先頭に入れるタグ。
+ * recipe は下書きに当てはめる人格レシピ（複製・読み込みから来たとき）
+ */
 export type EditorTarget =
-  { mode: 'create'; templateId: string | null; headTag: string | null } | { mode: 'edit'; agentId: string };
+  | { mode: 'create'; templateId: string | null; headTag: string | null; recipe?: PersonaRecipe }
+  | { mode: 'edit'; agentId: string };
 
 interface AgentsStoreState {
   /** 削除済み（deletedAt あり）も含む。過去の発言の作者表示に使う */
@@ -35,8 +48,34 @@ export function applyAgentsSnapshot(agents: Agent[], templates: AgentTemplate[])
   }));
 }
 
-export function openAgentCreator(templateId: string | null, headTag: string | null = null): void {
-  useAgentsStore.setState({ editor: { mode: 'create', templateId, headTag } });
+export function openAgentCreator(
+  templateId: string | null,
+  headTag: string | null = null,
+  recipe?: PersonaRecipe,
+): void {
+  useAgentsStore.setState({ editor: { mode: 'create', templateId, headTag, ...(recipe ? { recipe } : {}) } });
+}
+
+/** 複製の元（保存済みのエージェントでも、編集中の下書きでもよい） */
+export type DuplicateSource = RecipeSource & Pick<AgentDraft, 'tags'>;
+
+/**
+ * 複製: 元の人格と見た目を当てはめた作成画面を開く。名前は「〜のコピー」（使われていない名前）。
+ * 役割は元の先頭のタグから選び、AI・権限・振る舞いはその役割の既定にする（レシピと同じく引き継がない）。
+ * この端末の中の複製なので、画像のアバターも引き継ぐ。開いた下書きの名前を返す
+ */
+export function openAgentDuplicate(source: DuplicateSource): string {
+  const { agents, templates } = useAgentsStore.getState();
+  const taken = [
+    ...agents.filter((agent) => agent.deletedAt === null).map((agent) => agent.name),
+    currentProfile().name,
+  ];
+  const name = copyName(source.name, taken, { first: tRecipe('copyName'), numbered: tRecipe('copyNameNumbered') });
+  const avatar = source.avatar.trim();
+  const recipe: PersonaRecipe = { ...recipeFromDraft(source), name, ...(avatar ? { avatar } : {}) };
+  const template = permissionRole(templates, source.tags);
+  openAgentCreator(template?.id ?? null, template ? null : (source.tags[0] ?? null), recipe);
+  return name;
 }
 
 export function openAgentEditor(agentId: string): void {

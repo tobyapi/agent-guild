@@ -186,6 +186,7 @@ function useRenderRow(
         delegation={message.delegationId === null ? undefined : delegations.byId[message.delegationId]}
         taskLink={delegations.links.get(message.id)}
         highlight={highlight?.messageId === message.id ? highlight.phase : undefined}
+        resolveAuthor={resolveAuthor}
         {...choiceFor(message, author)}
       />
     );

@@ -3,12 +3,14 @@
 // - Web リンクとローカルの絶対パスを識別し、クリックしたときだけ OS に渡す
 // - 画像・動画とコードブロックは、あとから部品を差し込む口にする（markdownEmbeds.ts）。画像はここでは読み込まない
 // - 「@名前」はメンションのチップにする（コードの中は対象外。NFKC・大文字小文字無視、名前の長い順に照合）
+// - 気持ちの装飾 :emote[語句]{mood=…} は emoteMarkdown.ts（壊れた書き方は語句だけを出す）
 import { Marked } from 'marked';
 import type { Tokens, TokenizerAndRendererExtension } from 'marked';
 import { accentStyleText } from '@/shared/lib/accent';
 import { escapeHtml } from '@/shared/lib/html';
 import { matchMentionAt, sortByNameLength } from '@/shared/lib/mentions';
 import type { MentionTarget } from '@/shared/lib/mentions';
+import { emoteInline } from './emoteMarkdown';
 import { codeBlockHtml, mediaHtml } from './markdownEmbeds';
 import { localLinkPath } from './localLinkPath';
 import { typographyInline, typographyLayout } from './typographyMarkdown';
@@ -70,7 +72,7 @@ export function createMarkdownRenderer(targets: readonly ChipTarget[]): (markdow
     gfm: true,
     breaks: true,
     async: false,
-    extensions: [typographyLayout, typographyInline, mentionExtension(targets)],
+    extensions: [typographyLayout, typographyInline, emoteInline, mentionExtension(targets)],
     renderer: {
       html: ({ text }) => escapeHtml(text),
       link({ href, title, tokens, raw }) {

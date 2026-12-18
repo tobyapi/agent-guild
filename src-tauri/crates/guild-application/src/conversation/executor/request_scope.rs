@@ -1,11 +1,13 @@
-//! エージェント共通の権限・作業場所・メモと、旧版で保存した会話の境界。
+//! エージェント共通の権限・作業場所・メモと、旧版で保存した会話の境界、記憶の棚卸しの候補。
 use crate::error::AppResult;
 use crate::ports::WorkspacePaths;
 use crate::services::Ports;
 use guild_domain::agent::{effective_permissions, Agent, Permissions};
+use guild_domain::autonomy::{AutonomyMode, CONSOLIDATION_BATCH};
 use guild_domain::backend::BackendInfo;
 use guild_domain::channel::Channel;
-use guild_domain::conversation::JobSpec;
+use guild_domain::conversation::{JobMode, JobSpec};
+use guild_domain::memory::{MemoryCard, MERGE_SOURCES};
 
 pub(super) struct RunScope {
     /// ランナーに渡すエージェントの権限（バックエンドやチャンネルでは変わらない）。
@@ -41,4 +43,19 @@ pub(super) fn prepare(ports: &Ports, agent: &Agent, backend: Option<&BackendInfo
         String::new()
     };
     RunScope { permissions, usable, paths, memory }
+}
+
+/// 自発活動が「記憶の棚卸し」のエージェントに渡す、長く使っていない記憶。足りなければ空（ふつうの自発活動になる）
+pub(super) fn consolidation(ports: &Ports, job: &JobSpec, agent: &Agent) -> Vec<MemoryCard> {
+    if job.mode != JobMode::Autonomous || agent.autonomy_mode != AutonomyMode::Consolidate {
+        return Vec::new();
+    }
+    match ports.memory.stale(&agent.id, &job.channel_id, CONSOLIDATION_BATCH) {
+        Ok(cards) if cards.len() >= *MERGE_SOURCES.start() => cards,
+        Ok(_) => Vec::new(),
+        Err(error) => {
+            log::warn!("{} の棚卸しの候補を読めませんでした: {error}", agent.name);
+            Vec::new()
+        }
+    }
 }

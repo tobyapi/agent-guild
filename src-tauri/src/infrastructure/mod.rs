@@ -7,6 +7,7 @@ pub mod clock;
 pub mod data_dir;
 pub mod events;
 pub mod export;
+pub mod expressions;
 pub mod file_manager;
 pub mod folders;
 pub mod frame_images;

@@ -76,6 +76,7 @@ fn system_prompt_with_agents(
         delegation: None,
         language: Language::Ja,
         worktree_home: "/guild/worktrees",
+        consolidation: &[],
     };
     let original = build_system_prompt(&ctx);
     assert_eq!(original.as_bytes(), guild_domain::prompt::build_system_prompt_with_global(&ctx, "").as_bytes());
@@ -147,14 +148,15 @@ fn everyone_sees_the_active_consultants_and_the_return_flow() {
 }
 
 #[test]
-fn a_consultable_reader_answers_consultations_and_keeps_memory_md_only() {
+fn a_consultable_reader_answers_consultations_and_remembers_through_the_app() {
     let prompt = system_prompt("reader", &[], "前回のメモ");
     assert!(prompt.contains("## 相談・レビューへの答え方"));
     assert!(prompt.contains("- 得意分野: 参照係の専門"));
     assert!(prompt.contains("ファイルの読み取り"));
     assert!(prompt.contains("ファイルの作成・編集はできません"));
-    assert_eq!(prompt.contains("作業場所の MEMORY.md だけは例外として"), !cfg!(target_os = "macos"));
-    assert_eq!(prompt.contains("MEMORY.md に追記してください"), !cfg!(target_os = "macos"));
+    assert!(!prompt.contains("MEMORY.md だけは例外"), "メモの例外はなく、記憶はアプリが仲介する");
+    assert!(!prompt.contains("MEMORY.md に追記してください"));
+    assert!(prompt.contains("MEMORY.md は読むだけです") && prompt.contains("これがあなたのメモです"));
     assert!(prompt.contains("### MEMORY.md の現在の内容（末尾）\n前回のメモ"), "書けなくても前回のメモは届く");
     assert!(!prompt.contains("自由にファイルを置けます"), "作業場所に自由に置けるのは書き込める人だけ");
     assert!(prompt.contains("- @ギア: ギアの専門") && !prompt.contains("- @参照係: "), "自分以外の相談相手だけ");

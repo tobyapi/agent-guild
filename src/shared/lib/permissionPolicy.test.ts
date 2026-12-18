@@ -132,11 +132,8 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
     const claude = snapshot.backends.find((item) => item.id === 'claude') as BackendInfo;
     // 作業者・発案者の初期値は外の読み取りも許すので、Codex で制限できない操作は残らない
     expect(unrestrictedPermissions(rolePermissions(templates, ['発案者']), codex)).toEqual([]);
-    expect(unrestrictedPermissions(rolePermissions(templates, []), codex)).toEqual([
-      'readAnywhere',
-      'writeFiles',
-      'runCommands',
-    ]);
+    // 書き込みを許していなければ Codex は read-only で動くので、書き込みは止められる操作に入らない
+    expect(unrestrictedPermissions(rolePermissions(templates, []), codex)).toEqual(['readAnywhere', 'runCommands']);
     expect(unrestrictedPermissions(rolePermissions(templates, ['専門家']), codex)).toEqual([]);
     expect(unrestrictedPermissions(rolePermissions(templates, ['作業者']), codex)).toEqual([]);
     expect(unrestrictedPermissions(rolePermissions(templates, ['発案者']), claude)).toEqual([]);

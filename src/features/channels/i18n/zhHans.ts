@@ -38,6 +38,7 @@ export const zhHans: Messages<typeof ja> = {
   addMembers: '添加成员',
   privateSearch: '使用 Google 私密搜索',
   editAgent: '编辑 {name}',
+  openMemory: '打开 {name} 的记忆手账',
   removeMember: '将 {name} 移出频道',
   pickerHelp: '你一定会在频道中。之后也可以用 @ 呼叫来添加成员。',
   noAgents: '还没有智能体。',

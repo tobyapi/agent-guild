@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { backendInfo } from '@/shared/lib/backends.test-support';
 import { DEFAULT_MASCOT_LAYOUT } from '@/shared/theme/mascot';
 import { settingsApi } from '../api';
-import { setMascotEnabled, setMascotSource } from '../appearance';
+import { setMascotEnabled, setMascotSource, setMascotSpotlight } from '../appearance';
 import { tAppearance as t } from '../i18n/appearance';
 import { LIBRARY_KEY, type ThemeLibrary } from '../themeLibrary';
 import { MascotControls } from './MascotControls';
@@ -31,6 +31,7 @@ beforeEach(() => {
   localStorage.clear();
   setMascotEnabled(true);
   setMascotSource({ kind: 'default' });
+  setMascotSpotlight(false);
   runtime.backends = [];
   vi.spyOn(settingsApi, 'listMascots').mockResolvedValue([]);
   vi.spyOn(settingsApi, 'getMascot').mockResolvedValue(image);
@@ -62,6 +63,22 @@ it('selects existing agent avatars and reuses the preset picker in Appearance', 
   expect(preview.querySelector('[data-full-body] img')).toBeTruthy();
   expect(stored().mascot.source).toEqual({ kind: 'preset', avatar: 'data:image/webp;base64,cGl4ZWw=', fullBody: true });
   await waitFor(() => expect(settingsApi.listMascots).toHaveBeenCalledOnce());
+});
+
+it('switches the speaker spotlight with its explanation, saves it, and keeps it while the mascot is hidden', () => {
+  render(<MascotControls scheme="dark" />);
+  const spotlight = screen.getByRole('switch', { name: t('mascotSpotlight'), checked: false });
+  const hint = document.getElementById(spotlight.getAttribute('aria-describedby') ?? '');
+  expect(hint?.textContent).toBe(t('mascotSpotlightHint'));
+  fireEvent.click(spotlight);
+  expect(spotlight.getAttribute('aria-checked')).toBe('true');
+  expect(stored().mascot).toMatchObject({ enabled: true, spotlight: true });
+
+  fireEvent.click(screen.getByRole('switch', { name: t('mascotShow') }));
+  expect(screen.queryByRole('switch', { name: t('mascotSpotlight') })).toBeNull();
+  expect(stored().mascot).toMatchObject({ enabled: false, spotlight: true });
+  fireEvent.click(screen.getByRole('switch', { name: t('mascotShow') }));
+  expect(screen.getByRole('switch', { name: t('mascotSpotlight'), checked: true })).toBeTruthy();
 });
 
 it('exposes independent position and size controls and resets both items', () => {

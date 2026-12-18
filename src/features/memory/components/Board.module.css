@@ -1,0 +1,93 @@
+/* チャンネルの黒板: 量の目安 → 行（古い順）→ 書き足す欄 */
+.board {
+  display: grid;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+
+/* 読み込み中・読み込めなかったとき */
+.state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+}
+
+.detail {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-0-5) var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.body {
+  grid-column: 1;
+  padding-block-start: var(--space-1);
+  line-height: var(--leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  grid-column: 1;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-items: flex-start;
+}
+
+.editing {
+  display: grid;
+}
+
+/* 書き足す欄と、行をその場で直すフォーム */
+.form {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.editing > .form {
+  padding: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* 消す行の本文を、確認の中に引いて見せる */
+.quote {
+  margin-block-end: var(--space-3);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid var(--border-strong);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}

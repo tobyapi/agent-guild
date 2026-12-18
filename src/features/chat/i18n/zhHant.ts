@@ -119,4 +119,12 @@ export const zhHant: Messages<typeof ja> = {
   choiceUnreadable: '無法讀取選項。無法透過按鈕傳送',
   choiceRaw: '顯示原始區塊',
   choiceOther: '其他（在輸入框中回覆）',
+  reactionList: '回應',
+  reactionBy: '{name} 的回應 {emoji}',
+  reactionByNote: '{name} 的回應 {emoji}：{note}',
+  reactionRemove: '取消回應 {emoji}',
+  reactionBar: '新增回應',
+  reactionWith: '用 {emoji} 回應',
+  reactionButton: '回應',
+  reactionPicker: '選擇回應',
 };

@@ -1,3 +1,4 @@
+import { defaultPersona } from '@/shared/lib/persona';
 import type { AgentInput } from '@/shared/types/domain';
 
 export const allowAll = {
@@ -31,5 +32,7 @@ export const agentInput = (overrides: Partial<AgentInput> = {}): AgentInput => (
   autonomyEnabled: false,
   autonomyIntervalMin: 60,
   autonomyChannelId: null,
+  autonomyMode: 'activity',
+  persona: defaultPersona(),
   ...overrides,
 });

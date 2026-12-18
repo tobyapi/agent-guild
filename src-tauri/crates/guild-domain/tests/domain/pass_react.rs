@@ -179,3 +179,17 @@ fn mixed_reactions_keep_examples_and_drop_notes_even_with_delimiters() {
         assert_eq!(format_reply(raw, "ハル").as_deref(), Some(expected));
     }
 }
+
+/// TS の REACTION_EMOJIS（src/shared/lib/reactions.ts）と同じ実例で、使える絵文字を確かめる
+#[test]
+fn the_reaction_list_matches_the_shared_examples() {
+    use guild_domain::conversation::{is_reaction_emoji, REACTIONS};
+    let fixture: serde_json::Value =
+        serde_json::from_str(include_str!("../../../../../contracts/behavior/reactions.json")).unwrap();
+    let emojis: Vec<&str> = fixture["emojis"].as_array().unwrap().iter().filter_map(|emoji| emoji.as_str()).collect();
+    assert_eq!(emojis, REACTIONS);
+    for case in fixture["cases"].as_array().unwrap() {
+        let emoji = case["emoji"].as_str().unwrap();
+        assert_eq!(Some(is_reaction_emoji(emoji)), case["allowed"].as_bool(), "{}", case["name"]);
+    }
+}

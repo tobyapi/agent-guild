@@ -1,0 +1,160 @@
+/* 記憶の手帳の本文: 量の目安 → 足す → 刻印 → エピソード → 氷室（畳む）→ 話題ごとに忘れる */
+.view {
+  display: grid;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+/* 読み込み中・読み込めなかったとき */
+.state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+}
+
+/* 区画の見出しは小見出しのラベル（docs/ui-design.md §5.11） */
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+}
+
+.count {
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.gauges {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.gaugeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-10) * 4), 1fr));
+  gap: var(--space-4) var(--space-5);
+}
+
+/* 取り直しに失敗して、少し前の内容を見せているとき（注意: 柿の文字 + 淡い柿の面） */
+.stale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  --glass-ink-weight: 0%;
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list:empty {
+  display: none;
+}
+
+.archive {
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+/* 氷室の見出し: 押して開く（標準の三角は flex で消えるので、ほかの開閉と同じ下向きの山形を添える） */
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: fit-content;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  list-style: none;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:hover {
+  color: var(--text-primary);
+}
+
+.chevron {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.archive[open] > .summary {
+  margin-block-end: var(--space-2);
+}
+
+.archive[open] > .summary .chevron {
+  transform: rotate(180deg);
+}
+
+:global(:root[data-background='active']) .summary,
+:global(:root[data-background='active']) .chevron {
+  transition: none;
+}
+
+.forget {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.forgetForm {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-start: var(--space-1);
+}
+
+.forgetSubmit {
+  justify-self: start;
+}
+
+/* 削除の確認で、消す記憶の本文を引いて見せる */
+.quote {
+  margin-block-end: var(--space-3);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid var(--border-strong);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}

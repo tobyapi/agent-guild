@@ -38,6 +38,7 @@ fn prompt_for(agent_id: &str, history: &[Message], job: &JobSpec, sources: &[Con
         delegation: None,
         language: Language::Ja,
         worktree_home: "/guild/worktrees",
+        consolidation: &[],
     };
     build_conversation_prompt(&ctx, history, job, sources)
 }

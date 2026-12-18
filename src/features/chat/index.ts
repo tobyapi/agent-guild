@@ -3,4 +3,4 @@ export { ChoiceQueueButton } from './components/ChoiceQueue';
 export { ChatView } from './components/ChatView';
 export { receiveDelegation } from './delegationStore';
 export { receiveOperationApproval } from './operationApprovalStore';
-export { receiveMessage } from './store';
+export { receiveMessage, receiveMessageUpdate } from './store';

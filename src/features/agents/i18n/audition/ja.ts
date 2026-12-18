@@ -1,0 +1,27 @@
+// agents の台本プレビューブース（場面の見本の台詞と実声テスト）の文言（日本語。キーの正）
+export const ja = {
+  heading: '台本プレビュー',
+  scenesLabel: '場面',
+  sceneGreeting: '挨拶',
+  sceneReport: '報告',
+  sceneCritique: 'ダメ出し',
+  sceneRecovery: 'リカバリー',
+  titleGreeting: '初対面の挨拶',
+  titleReport: '調査完了の報告',
+  titleCritique: '専門家としての率直なダメ出し',
+  titleRecovery: '失敗時のリカバリー',
+  directionTone: '（口調: {text}）',
+  directionPersonality: '（性格: {text}）',
+  style: '演出: {title}',
+  styleMore: '演出: {title} ほか{count}件',
+  plain: 'Smart Work Mode のため、この場面では個性を抑えて簡潔に話します。',
+  madeByApp: 'アプリが組み立てた見本です。AI は使っていません。',
+  // 実声テスト
+  test: '実声テスト',
+  testing: '実声テスト中…',
+  testHint: '選んでいる AI に、この場面の一言を実際に話してもらいます。保存はしません。',
+  testBusy: '{backend} に話してもらっています。最長で2分ほどかかります。',
+  testNoBackend: '「{tab}」で AI を選ぶと、実際の声を試せます。',
+  testUnready: '{backend} はいま使えません（{status}）。',
+  testAnswer: '{backend} の返答（保存はしません）',
+};

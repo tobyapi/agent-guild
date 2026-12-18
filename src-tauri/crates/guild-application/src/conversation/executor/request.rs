@@ -1,4 +1,4 @@
-//! 実行の依頼（RuntimeRequest）を組み立てる: 作業場所・権限・スキル・MEMORY.md・履歴（history.rs）・割り振り・プロンプト。
+//! 実行の依頼（RuntimeRequest）を組み立てる: 作業場所・権限・スキル・MEMORY.md・記憶の想起・履歴（history.rs）・割り振り・プロンプト。
 //! ランナーに渡す権限はエージェントの保存値。プロンプトの「できること」は、そのうちこのバックエンドで実際に使える操作。
 
 use std::path::PathBuf;
@@ -20,11 +20,7 @@ use crate::services::Ports;
 use crate::skills::sources;
 
 /// エージェントが削除・除外されているか、チャンネルがなければ None（実行しない）
-pub(super) fn build(
-    ports: &Ports,
-    job: &JobSpec,
-    timeout_minutes: Option<u16>,
-) -> AppResult<Option<(RuntimeRequest, bool)>> {
+pub(super) fn build(ports: &Ports, job: &JobSpec, timeout_minutes: Option<u16>) -> AppResult<Option<RuntimeRequest>> {
     let Some((agent, channel)) = participants(ports, job)? else {
         return Ok(None);
     };
@@ -47,6 +43,7 @@ pub(super) fn build(
     let attachment_path = |message: &Message, attachment: &Attachment| {
         ports.attachments.path(&message.channel_id, attachment).display().to_string()
     };
+    let consolidation = super::request_scope::consolidation(ports, job, &agent);
     let ctx = PromptContext {
         agent: &agent,
         permissions: usable,
@@ -62,8 +59,8 @@ pub(super) fn build(
         delegation: delegation.as_ref(),
         language: locale::current(),
         worktree_home: &worktree_home,
+        consolidation: &consolidation,
     };
-    let can_write = guild_domain::agent::can_write_memory(&agent, usable, backend);
     let request = RuntimeRequest {
         timeout_minutes,
         backend: agent.backend.clone(),
@@ -82,7 +79,7 @@ pub(super) fn build(
         images: image_payloads(ports, job, &history),
         options: agent.backend_options.clone(),
     };
-    Ok(Some((request, can_write)))
+    Ok(Some(request))
 }
 
 fn conversation_prompt(
@@ -93,10 +90,8 @@ fn conversation_prompt(
     sources: &[ConsultSource],
 ) -> String {
     let prompt = build_conversation_prompt(ctx, history, job, sources);
-    if !ctx.permissions.can_read_memory() {
-        return prompt;
-    }
-    let query = job.latest_trigger().map_or("", |m| m.content.as_str());
+    // 記憶はアプリが仲介するので、ファイルの権限に関係なく渡す。話しかけられていないときは、チャンネルの話題で探す
+    let query = job.latest_trigger().map_or(ctx.channel.topic.as_str(), |m| m.content.as_str());
     match ports.messages.recall(&job.agent_id, &job.channel_id, query, ports.clock.now_ms()) {
         Ok(recall) => recall.prefix(prompt),
         Err(error) => {

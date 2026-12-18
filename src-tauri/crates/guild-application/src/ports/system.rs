@@ -6,7 +6,7 @@ use std::pin::Pin;
 
 use guild_domain::activity::ActivityState;
 use guild_domain::delegation::Delegation;
-use guild_domain::ids::AgentId;
+use guild_domain::ids::{AgentId, ChannelId};
 use guild_domain::message::Message;
 
 use crate::error::AppResult;
@@ -21,6 +21,12 @@ pub trait EventPublisher: Send + Sync {
     fn operation_approval_changed(&self, _approval: &guild_domain::operation_approval::OperationApproval) {}
     /// 割り振りが作られた・サブタスクや全体の状態が変わった（全体の最新の値）
     fn delegation_changed(&self, delegation: &Delegation);
+    /// 記憶が変わった（agent はその持ち主、channel は黒板が変わったチャンネル。どちらも None は全体の整理）
+    fn memory_changed(&self, _agent: Option<&AgentId>, _channel: Option<&ChannelId>) {}
+    /// 発言への相槌が変わった（その発言の最新の値）
+    fn message_updated(&self, _message: &Message) {}
+    /// そのエージェントの表情の差分が変わった
+    fn expressions_changed(&self, _agent: &AgentId) {}
 }
 
 /// エージェントの作業場所（agents/<id>/work、全チャンネル共通）とアダプタの管理領域

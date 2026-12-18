@@ -1,24 +1,41 @@
+/*
+ * 入力欄をスクロールしても見えているように固定する。台本プレビューとレシピで背が高くなるので、
+ * ダイアログの本文に収まる高さまでにして、あふれた分はこの欄の中でスクロールする
+ */
 .preview {
   --surface: var(--bg-app);
+  /* ダイアログの見出し・足元・余白の分（説明文や足元のボタンが2段になっても収まるよう、多めに見る） */
+  --dialog-chrome: calc(var(--space-16) * 4);
   position: sticky;
   inset-block-start: 0;
   display: grid;
   align-self: start;
-  justify-items: center;
-  gap: var(--space-2);
+  align-content: start;
+  gap: var(--space-4);
+  max-block-size: calc(100dvh - var(--dialog-chrome));
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: var(--space-6) var(--space-4);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   --glass-ink-weight: 0%;
   background: var(--bg-app);
-  text-align: center;
 }
 
 /* 1 列ではプレビューと入力欄が同じ幅に並び、固定するとスクロール中に重なる */
 @media (max-width: 720px) {
   .preview {
     position: static;
+    max-block-size: none;
+    overflow: visible;
   }
+}
+
+.identity {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
 }
 
 /* 名前の幅が打鍵ごとに変わっても、外側のグリッドには常に 1 行分を確保する */

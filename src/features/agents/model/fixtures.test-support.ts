@@ -1,3 +1,4 @@
+import { defaultPersona } from '@/shared/lib/persona';
 import snapshot from '../../../../contracts/ipc/snapshot.json';
 // agents/model のテスト用の値（契約の実例 contracts/ipc/snapshot.json に合わせる）。
 import type { Agent, AgentTemplate, BackendInfo } from '@/shared/types/domain';
@@ -92,6 +93,8 @@ export function agentFixture(overrides: Partial<Agent> = {}): Agent {
     autonomyEnabled: false,
     autonomyIntervalMin: 60,
     autonomyChannelId: null,
+    autonomyMode: 'activity',
+    persona: defaultPersona(),
     lastAutonomousAt: null,
     createdAt: 0,
     deletedAt: null,

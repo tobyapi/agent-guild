@@ -1,6 +1,8 @@
 // 性格のプリセット（文面の正は docs/persona-presets.md。足すときは表と同じ変更で直し、id は一度出したら変えない）。
 // 名前と文面は翻訳表（i18n/personalities。日本語が正）から、いまの言語で引く。text はそのままシステムプロンプトの「性格」に入る。
-import { tPersonality } from '../../i18n/personalities';
+import { currentLanguage } from '@/shared/i18n';
+import type { Language } from '@/shared/types/domain';
+import { personalityTextIn } from '../../i18n/personalities';
 import type { PersonaPreset, PresetGroup } from './types';
 
 const ENTRIES = [
@@ -30,11 +32,16 @@ const ENTRIES = [
 
 export type PersonalityId = (typeof ENTRIES)[number]['id'];
 
-/** 性格のプリセット（いまの言語の名前と文面） */
-export function personalities(): PersonaPreset[] {
+/** その言語での性格のプリセット（言語を切り替えたとき、同じプリセットの文面へ移すために使う） */
+export function personalitiesIn(language: Language): PersonaPreset[] {
   return ENTRIES.map((entry) => ({
     ...entry,
-    label: tPersonality(`${entry.id}.label`),
-    text: tPersonality(`${entry.id}.text`),
+    label: personalityTextIn(language, `${entry.id}.label`),
+    text: personalityTextIn(language, `${entry.id}.text`),
   }));
+}
+
+/** 性格のプリセット（いまの言語の名前と文面） */
+export function personalities(): PersonaPreset[] {
+  return personalitiesIn(currentLanguage());
 }

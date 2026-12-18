@@ -1,0 +1,37 @@
+{
+  "cards": [
+    {
+      "id": 12,
+      "agentId": "a0000000-0000-4000-8000-000000000001",
+      "channelId": null,
+      "kind": "core",
+      "class": "lesson",
+      "importance": 5,
+      "body": "数値には必ず出典を添える",
+      "chars": 18,
+      "createdAt": 1793320000000,
+      "recallCount": 4,
+      "lastRecalledAt": 1793328000000,
+      "archivedAt": null
+    },
+    {
+      "id": 15,
+      "agentId": "a0000000-0000-4000-8000-000000000001",
+      "channelId": "c0000000-0000-4000-8000-000000000001",
+      "kind": "episode",
+      "class": "scratch",
+      "importance": 2,
+      "body": "金曜日の定例は15時に変更",
+      "chars": 20,
+      "createdAt": 1793321000000,
+      "recallCount": 0,
+      "lastRecalledAt": null,
+      "archivedAt": 1793900000000
+    }
+  ],
+  "coreLimit": 1200,
+  "episodeLimit": 1800,
+  "boardLimit": 800,
+  "memoryFileChars": 420,
+  "memoryFileLimit": 4000
+}

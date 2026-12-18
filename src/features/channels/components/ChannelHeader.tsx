@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useAllAgents } from '@/features/agents';
+import { ChannelBoardButton } from '@/features/memory';
 import { useChannelActivities, useChannelQueue } from '@/features/runtime';
 import { channelMark } from '@/shared/lib/channelIcon';
 import { Icon, IconButton, Lamp, reportError } from '@/shared/ui';
@@ -12,7 +13,7 @@ import { ChannelStatisticsButton } from './ChannelStatistics';
 import { t } from '../i18n';
 import styles from './ChannelHeader.module.css';
 
-/** チャンネルヘッダー: #名前（アイコンがあれば # の代わりに出す）・話題・作業中の表示と停止・編集・メンバーパネルの開閉 */
+/** チャンネルヘッダー: #名前（アイコンがあれば # の代わりに出す）・話題・作業中の表示と停止・黒板・編集・メンバーパネルの開閉 */
 export function ChannelHeader({ channel, extraActions }: { channel: Channel; extraActions?: ReactNode }) {
   const membersOpen = useMemberPanelOpen();
   return (
@@ -32,6 +33,7 @@ export function ChannelHeader({ channel, extraActions }: { channel: Channel; ext
       <WorkingStatus channelId={channel.id} />
       <div className={styles.actions}>
         {extraActions}
+        <BoardButton channel={channel} />
         <ChannelStatisticsButton key={channel.id} channel={channel} />
         <IconButton label={t('editChannel')} onClick={() => openChannelEditor(channel.id)}>
           <Icon name="edit" />
@@ -47,6 +49,15 @@ export function ChannelHeader({ channel, extraActions }: { channel: Channel; ext
       </div>
     </header>
   );
+}
+
+/**
+ * チャンネルの黒板（行を書いたエージェントの名前は、削除済みも含めた一覧から引く）。
+ * チャンネルを切り替えたら、開いていた黒板は閉じる（key で状態を作り直す）
+ */
+function BoardButton({ channel }: { channel: Channel }) {
+  const agents = useAllAgents();
+  return <ChannelBoardButton key={channel.id} channel={channel} agents={agents} />;
 }
 
 /** 実行中・待機中のジョブがあるときだけ: 灯＋「ハル が作業中 · 待機 1」＋停止 */

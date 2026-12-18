@@ -3,6 +3,7 @@ import { AccentMark, HUMAN_ACCENT, openAgentEditor, useActiveAgents, useTemplate
 import { useProfile } from '@/features/profile';
 import { BackendTag, useAgentActivity, useBackend } from '@/features/runtime';
 import { MemberAvatar } from '@/features/frames';
+import { openMemoryLedger } from '@/features/memory';
 import { Button, Icon, IconButton, reportError, SideSection } from '@/shared/ui';
 import type { Agent, Channel } from '@/shared/types/domain';
 import { memberGroups } from '../model/channels';
@@ -125,6 +126,13 @@ function MemberRow({ agent, channelId }: { agent: Agent; channelId: string }) {
         <PrivateSearchButton key={channelId} agentId={agent.id} channelId={channelId} />
       )}
       <div className={styles.rowActions}>
+        <IconButton
+          label={t('openMemory', { name: agent.name })}
+          aria-haspopup="dialog"
+          onClick={() => openMemoryLedger({ agentId: agent.id, name: agent.name })}
+        >
+          <Icon name="book" />
+        </IconButton>
         <IconButton label={t('editAgent', { name: agent.name })} onClick={() => openAgentEditor(agent.id)}>
           <Icon name="edit" />
         </IconButton>

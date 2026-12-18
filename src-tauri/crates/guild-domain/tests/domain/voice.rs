@@ -73,6 +73,7 @@ pub fn prompt(ids: &[&str]) -> String {
         delegation: None,
         language: Language::Ja,
         worktree_home: "/guild/worktrees",
+        consolidation: &[],
     })
 }
 

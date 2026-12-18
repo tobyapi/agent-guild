@@ -32,11 +32,18 @@ fn counts_from_app_start_plus_the_jitter() {
 }
 
 #[test]
-fn the_base_is_the_later_of_the_last_run_and_app_start() {
+fn the_schedule_survives_a_restart_but_waits_for_the_startup_grace() {
     let mut worker = autonomous_worker(10);
     let jitter = jitter_ms(&worker.id);
+    // 前回から十分に経っていても、起動直後の猶予（1分＋揺らぎ）の間は動かない
     worker.last_autonomous_at = Some(STARTED_AT - 30 * MINUTE);
-    assert!(!is_autonomy_due(&worker, STARTED_AT + 5 * MINUTE, STARTED_AT), "起動直後に一斉に動かない");
+    assert!(!is_autonomy_due(&worker, STARTED_AT + MINUTE + jitter - 1, STARTED_AT), "起動直後に一斉に動かない");
+    assert!(is_autonomy_due(&worker, STARTED_AT + MINUTE + jitter, STARTED_AT), "再起動しても予定は続きから");
+    // 前回が起動の少し前なら、残りの時間だけ待つ
+    worker.last_autonomous_at = Some(STARTED_AT - 4 * MINUTE);
+    assert!(!is_autonomy_due(&worker, STARTED_AT + 6 * MINUTE + jitter - 1, STARTED_AT));
+    assert!(is_autonomy_due(&worker, STARTED_AT + 6 * MINUTE + jitter, STARTED_AT));
+    // 前回が起動の後なら、そこから間隔を数える
     worker.last_autonomous_at = Some(STARTED_AT + 5 * MINUTE);
     assert!(!is_autonomy_due(&worker, STARTED_AT + 10 * MINUTE + jitter, STARTED_AT));
     assert!(is_autonomy_due(&worker, STARTED_AT + 15 * MINUTE + jitter, STARTED_AT));

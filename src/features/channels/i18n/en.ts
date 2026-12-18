@@ -38,6 +38,7 @@ export const en: Messages<typeof ja> = {
   addMembers: 'Add members',
   privateSearch: 'Search privately with Google',
   editAgent: 'Edit {name}',
+  openMemory: 'Open {name}’s memory notebook',
   removeMember: 'Remove {name} from the channel',
   pickerHelp: 'You are always included. You can also add agents later by mentioning them with @.',
   noAgents: 'No agents yet.',

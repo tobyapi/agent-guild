@@ -40,6 +40,7 @@ impl Host {
             ports.channels = Arc::new(SqliteChannelRepository::new(db.clone()));
             ports.messages = Arc::new(SqliteMessageRepository::new(db.clone()));
             ports.delegations = Arc::new(SqliteDelegationRepository::new(db.clone()));
+            ports.memory = Arc::new(SqliteMemoryRepository::new(db.clone()));
             ports.workspace = workspace.clone();
         });
         let manager = app.agent("manager", "カナメ");
@@ -137,26 +138,6 @@ async fn full_core_rolls_back_the_whole_batch_and_keeps_reply() {
 }
 
 #[tokio::test]
-async fn readonly_backend_and_disabled_tools_ignore_operations_with_notice() {
-    for tools_off in [false, true] {
-        let h = Host::new();
-        {
-            let mut backends = h.app.runtime.backends.lock();
-            if tools_off {
-                backends[0].tools_option = Some("enableTools".into());
-            } else {
-                backends[0].capabilities.write_files = false;
-            }
-        }
-        h.send(&h.room, "保存できる？", reply(&with_ops("本文", ADD))).await;
-        assert_eq!(h.recall(&h.room, "読書記録"), Recall::default());
-        assert!(h.list().iter().any(|m| m.content == "本文"));
-        assert!(h.list().iter().any(|m| m.content.contains("MEMORY.md") && m.content.contains("無視")));
-        assert!(!h.work().join("MEMORY.generated.md").exists());
-    }
-}
-
-#[tokio::test]
 async fn five_conditions_and_generated_file_is_output_only() {
     let h = Host::new();
     let manual = h.work().join("MEMORY.md");
@@ -209,5 +190,6 @@ async fn pass_reaction_and_interim_never_apply_or_expose_controls() {
     assert!(h.list().iter().all(|m| !m.content.contains("[PASS") && !m.content.contains("memory-ops")));
 }
 
+mod consolidation;
 mod integration;
 mod permissions;

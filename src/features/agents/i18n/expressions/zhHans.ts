@@ -1,0 +1,33 @@
+import type { Messages } from '@/shared/i18n';
+import type { ja } from './ja';
+
+export const zhHans: Messages<typeof ja> = {
+  tab: '表情',
+  heading: '表情差分',
+  lead: '消息里的头像和吉祥物会根据心情和工作状态，切换成这里的表情。',
+  slotsLabel: '表情列表',
+  slotNormal: '平常',
+  slotThinking: '思索',
+  slotJoy: '喜悦',
+  slotFocus: '专注',
+  slotConfused: '困惑',
+  slotEureka: '灵光一闪',
+  normalNote: '这是当前的头像，可以在“{tab}”中更改。',
+  fallbackNote: '没有图片时，会在平常的脸上加一个小标记来表示。',
+  unset: '未设置',
+  choose: '选择图片',
+  remove: '移除',
+  saving: '正在保存…',
+  set: '已设置“{slot}”的图片',
+  removed: '已移除“{slot}”的图片',
+  generate: '一次生成全部表情',
+  generateHint: '请 {backend} 以当前头像为样本，画出五种表情。',
+  generateReplaces: '已设置的图片也会被生成的图片替换。',
+  generating: '{backend} 正在画表情，最多可能需要 10 分钟。',
+  cancel: '中止',
+  cancelled: '已中止生成，图片保持不变。',
+  generated: '已一次生成全部表情',
+  noPainter: '没有能画图的 AI，无法一次生成。你仍然可以逐个选择图片。',
+  painterNotReady: '等 {backends} 可以使用后，就能一次生成全部表情。',
+  painterSeparator: '、',
+};

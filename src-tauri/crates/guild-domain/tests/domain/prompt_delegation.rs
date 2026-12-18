@@ -74,6 +74,7 @@ fn prompts(subject: &str, job: &JobSpec, delegation: Option<&Delegation>) -> (St
         delegation,
         language: Language::Ja,
         worktree_home: "/guild/worktrees",
+        consolidation: &[],
     };
     (build_system_prompt(&ctx), build_conversation_prompt(&ctx, &[], job, &[]))
 }

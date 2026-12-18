@@ -1,9 +1,15 @@
-import { useState } from 'react';
-import { Button, Icon, notifyInfo, reportError, SelectField, SwitchField, TextField } from '@/shared/ui';
-import type { Agent, Channel } from '@/shared/types/domain';
+import { useId, useState } from 'react';
+import { Button, Icon, notifyInfo, RadioGroup, reportError, SelectField, SwitchField, TextField } from '@/shared/ui';
+import type { RadioOption } from '@/shared/ui';
+import type { Agent, AutonomyMode, Channel } from '@/shared/types/domain';
 import { AUTONOMY_INTERVAL_MIN } from '@/shared/lib/limits';
 import { tBrain } from '../../i18n/brain';
-import { autonomyChannelChoices, parseIntervalMin } from '../../model/autonomy';
+import {
+  autonomyChannelChoices,
+  CONSOLIDATE_AUTO_MIN,
+  CONSOLIDATE_RUN_MIN,
+  parseIntervalMin,
+} from '../../model/autonomy';
 import { runAutonomous } from '../../store';
 import { EditorSection } from './EditorSection';
 import type { SectionProps } from './EditorSection';
@@ -15,17 +21,37 @@ export interface AutonomyFieldsProps extends SectionProps {
   channels: ReadonlyArray<Pick<Channel, 'id' | 'name' | 'memberIds'>>;
 }
 
-/** 自発活動: 有効化・間隔・投稿先・今すぐ動いてもらう */
+/** 動いたときにすること: 会話を見て動く／記憶の棚卸し（正は Rust の autonomy.rs） */
+function modeOptions(): ReadonlyArray<RadioOption<AutonomyMode>> {
+  return [
+    { value: 'activity', label: tBrain('autonomyModeActivity'), description: tBrain('autonomyModeActivityHint') },
+    {
+      value: 'consolidate',
+      label: tBrain('autonomyModeConsolidate'),
+      description: tBrain('autonomyModeConsolidateHint', { min: CONSOLIDATE_AUTO_MIN }),
+    },
+  ];
+}
+
+/** 自発活動: 有効化・動いたときにすること・間隔・投稿先・今すぐ動いてもらう */
 export function AutonomyFields({ agent, channels, draft, update, errors, touch }: AutonomyFieldsProps) {
   const choices = autonomyChannelChoices(channels, agent?.id ?? null);
   const minutes = parseIntervalMin(draft.autonomyIntervalMin) ?? AUTONOMY_INTERVAL_MIN;
+  const consolidate = draft.autonomyMode === 'consolidate';
   return (
     <EditorSection title={tBrain('autonomySection')}>
       <SwitchField
         label={tBrain('autonomyLabel')}
-        hint={tBrain('autonomyHint', { minutes })}
+        hint={tBrain(consolidate ? 'autonomyHintConsolidate' : 'autonomyHint', { minutes })}
         checked={draft.autonomyEnabled}
         onChange={(on) => update('autonomyEnabled', on)}
+      />
+      <RadioGroup
+        legend={tBrain('autonomyModeLegend')}
+        value={draft.autonomyMode}
+        options={modeOptions()}
+        columns={2}
+        onChange={(mode) => update('autonomyMode', mode)}
       />
       <div className={styles.row}>
         <TextField
@@ -52,13 +78,21 @@ export function AutonomyFields({ agent, channels, draft, update, errors, touch }
           ))}
         </SelectField>
       </div>
-      {agent && <RunNowButton agent={agent} />}
+      {agent && <RunNowButton agent={agent} mode={draft.autonomyMode} />}
     </EditorSection>
   );
 }
 
-function RunNowButton({ agent }: { agent: Agent }) {
+/** 「今すぐ動いてもらう」の添え書き。保存してある動き方で動くので、変えたまま保存していなければその旨を出す */
+function runNowHint(agent: Agent, mode: AutonomyMode): string | null {
+  if (agent.autonomyMode !== mode) return tBrain('runNowSavedHint');
+  return mode === 'consolidate' ? tBrain('runNowConsolidateHint', { min: CONSOLIDATE_RUN_MIN }) : null;
+}
+
+function RunNowButton({ agent, mode }: { agent: Agent; mode: AutonomyMode }) {
+  const hintId = useId();
   const [busy, setBusy] = useState(false);
+  const hint = runNowHint(agent, mode);
   const run = () => {
     setBusy(true);
     void runAutonomous(agent.id)
@@ -66,9 +100,22 @@ function RunNowButton({ agent }: { agent: Agent }) {
       .finally(() => setBusy(false));
   };
   return (
-    <Button size="sm" className={styles.inlineAction} onClick={run} disabled={busy}>
-      <Icon name="play" />
-      {tBrain('runNow')}
-    </Button>
+    <div className={styles.runNow}>
+      <Button
+        size="sm"
+        className={styles.inlineAction}
+        onClick={run}
+        disabled={busy}
+        aria-describedby={hint ? hintId : undefined}
+      >
+        <Icon name="play" />
+        {tBrain('runNow')}
+      </Button>
+      {hint && (
+        <p id={hintId} className={styles.help}>
+          {hint}
+        </p>
+      )}
+    </div>
   );
 }

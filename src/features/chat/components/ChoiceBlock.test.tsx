@@ -24,6 +24,7 @@ vi.mock('@/features/channels', () => ({ useChannelsStore: { getState: () => ({ c
 vi.mock('@/features/runtime', () => ({ BackendTag: () => null }));
 vi.mock('./MessageBody', () => ({ MessageBody: ({ content }: { content: string }) => <pre>{content}</pre> }));
 vi.mock('./MessageAttachments', () => ({ MessageAttachments: () => null }));
+vi.mock('./MessageReactions', () => ({ MessageReactions: () => null }));
 vi.mock('./TaskCard', () => ({ TaskCard: () => null }));
 vi.mock('../choiceStore', async (original) => ({ ...(await original<object>()), ...sending }));
 
@@ -52,6 +53,7 @@ function show(item: Message, gate: ChoiceGate = 'open', human = false, answer?: 
       highlight={undefined}
       choiceGate={gate}
       choiceAnswer={answer}
+      resolveAuthor={() => author}
     />,
   );
 }

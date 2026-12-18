@@ -8,6 +8,7 @@ mod dispatcher;
 mod executor;
 mod interrupted;
 pub(crate) mod posting;
+mod reactions;
 
 use std::sync::Arc;
 

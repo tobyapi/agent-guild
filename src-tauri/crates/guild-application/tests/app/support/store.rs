@@ -19,7 +19,7 @@ use parking_lot::Mutex;
 #[derive(Debug, PartialEq)]
 pub struct Reaction {
     pub target: guild_domain::ids::MessageId,
-    pub actor: AgentId,
+    pub actor: MemberId,
     pub emoji: String,
     pub note: Option<String>,
 }
@@ -30,6 +30,12 @@ pub struct MemoryStore {
     pub channels: Mutex<Vec<Channel>>,
     pub reactions: Mutex<Vec<Reaction>>,
     pub messages: Mutex<Vec<Message>>,
+    /// 記憶の手帳（memory.rs）
+    pub memory: Mutex<Vec<guild_domain::memory::MemoryCard>>,
+    /// 表情の差分（expressions.rs）
+    pub expressions: Mutex<std::collections::HashMap<AgentId, guild_domain::agent::AgentExpressions>>,
+    /// 次の沈降が返す結果
+    pub next_sweep: Mutex<guild_application::ports::MemorySweep>,
     pub reject_next_progress: Mutex<bool>,
     pub skill_cutoffs: Mutex<Vec<String>>,
     pub reject_next_cutoff: Mutex<bool>,

@@ -127,7 +127,7 @@ export const MOCK_BACKENDS: BackendInfo[] = [
       { when: 'writeAnywhere', requires: ['writeFiles', 'webFetch'] },
     ],
     leakRisks: [['webFetch']],
-    unrestricted: ['readAnywhere', 'writeFiles', 'runCommands'],
+    unrestricted: ['readAnywhere', 'runCommands'],
     requiredPermissions: ['readFiles', 'skills'],
     midRunPost: 'text',
 

@@ -45,6 +45,9 @@ export const ko: Messages<typeof ja> = {
   accentSilver: '은색',
   backgroundMascot: '마스코트',
   mascotShow: '마스코트 표시',
+  mascotSpotlight: '활동 중인 에이전트 비추기',
+  mascotSpotlightHint:
+    '열려 있는 채널에서 에이전트가 활동하는 동안 마스코트 대신 그 아바타를 보여 줍니다. 생각할 때, 작업할 때, 마친 뒤에 표정이 바뀝니다.',
   mascotChoose: '마스코트 선택',
   mascotAgents: '기본 및 에이전트 아바타',
   mascotDefault: '기본 올빼미',

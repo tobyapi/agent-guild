@@ -5,7 +5,16 @@ import { RESTART_DELAY_MS } from './types';
 import type { HandlerGroup } from './types';
 
 type StorageCommands =
-  'get_storage_info' | 'choose_folder' | 'change_data_dir' | 'reveal_data_dir' | 'check_update' | 'install_update';
+  | 'get_storage_info'
+  | 'choose_folder'
+  | 'export_text_file'
+  | 'change_data_dir'
+  | 'reveal_data_dir'
+  | 'check_update'
+  | 'install_update';
+
+/** 書き出せる文字のファイルの上限（Rust の EXPORT_TEXT_MAX と同じ。UTF-8 のバイト数） */
+const EXPORT_TEXT_MAX = 256 * 1024;
 
 const ABSOLUTE_PATH = /^(?:[a-z]:\\|\\\\|\/)/i;
 
@@ -13,6 +22,16 @@ export const storageHandlers: HandlerGroup<StorageCommands> = {
   get_storage_info: (_args, runtime) => runtime.state.storage,
 
   choose_folder: () => MOCK_CHOSEN_FOLDER,
+
+  /** 保存ダイアログの代わりに、ブラウザのダウンロードとして渡す */
+  export_text_file({ fileName, content }, runtime) {
+    if (new TextEncoder().encode(content).length > EXPORT_TEXT_MAX) {
+      fail('validation', '書き出す内容が大きすぎます', 'content');
+    }
+    const name = fileName.replace(/[\\/:*?"<>|\p{Cc}]/gu, '_').trim() || 'export.txt';
+    runtime.env.saveFile(name, content);
+    return name;
+  },
 
   change_data_dir({ path, mode }, runtime) {
     const { storage } = runtime.state;

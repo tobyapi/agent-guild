@@ -38,6 +38,7 @@ export const zhHant: Messages<typeof ja> = {
   addMembers: '新增成員',
   privateSearch: '使用 Google 私密搜尋',
   editAgent: '編輯 {name}',
+  openMemory: '開啟 {name} 的記憶手帳',
   removeMember: '將 {name} 移出頻道',
   pickerHelp: '你一定會在頻道中。之後也可以用 @ 呼叫來新增成員。',
   noAgents: '還沒有代理人。',

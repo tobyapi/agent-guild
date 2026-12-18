@@ -1,13 +1,16 @@
 import type { RunLimits } from '@/shared/types/domain';
 import type {
   Agent,
+  AgentExpressions,
   AgentTemplate,
   BackendInfo,
   BootStatus,
   Channel,
   CustomFrame,
   Delegation,
+  Expressiveness,
   GuildProfile,
+  MemoryCard,
   Message,
   Profile,
   RuntimeStatus,
@@ -48,4 +51,10 @@ export interface MockState {
   update: UpdateStatus;
   /** 次に保存する発言の seq */
   nextSeq: number;
+  /** 記憶の手帳（Rust では memory_cards 表）。ID の昇順 */
+  memory?: MemoryCard[];
+  /** 全体設定「表現の豊かさ」（Rust では settings.json の expressiveness） */
+  expressiveness?: Expressiveness;
+  /** 表情の差分（エージェント ID → スロット → data URL。Rust では agent_expressions 表） */
+  expressions?: Record<string, AgentExpressions>;
 }

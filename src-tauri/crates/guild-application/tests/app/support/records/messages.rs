@@ -1,6 +1,7 @@
 //! 試験用の発言・相槌。記憶の保存を伴う試験には SQLite を使う。
 use guild_application::ports::{MessageFilter, MessageRepository};
 use guild_application::AppResult;
+use guild_domain::author::MemberId;
 use guild_domain::delegation::Delegation;
 use guild_domain::ids::{AgentId, ChannelId, MessageId};
 use guild_domain::memory::{Op, Problem, Recall};
@@ -12,18 +13,33 @@ use super::super::{
 };
 
 impl MessageRepository for MemoryStore {
-    fn react(&self, target: &MessageId, actor: &AgentId, emoji: &str, note: Option<&str>) -> AppResult<()> {
-        if MessageRepository::get(self, target)?.is_some() {
-            let mut rows = self.reactions.lock();
-            rows.retain(|r| &r.target != target || &r.actor != actor);
+    fn react(
+        &self,
+        target: &MessageId,
+        actor: &MemberId,
+        emoji: Option<&str>,
+        note: Option<&str>,
+    ) -> AppResult<Option<Message>> {
+        let mut messages = self.messages.lock();
+        let Some(message) = messages.iter_mut().find(|message| &message.id == target) else { return Ok(None) };
+        let mut rows = self.reactions.lock();
+        rows.retain(|r| &r.target != target || &r.actor != actor);
+        message.reactions.retain(|reaction| &reaction.actor_id != actor);
+        if let Some(emoji) = emoji {
+            let note = note.map(str::to_owned);
             rows.push(Reaction {
                 target: target.clone(),
                 actor: actor.clone(),
                 emoji: emoji.into(),
-                note: note.map(str::to_owned),
+                note: note.clone(),
+            });
+            message.reactions.push(guild_domain::message::Reaction {
+                actor_id: actor.clone(),
+                emoji: emoji.into(),
+                note,
             });
         }
-        Ok(())
+        Ok(Some(message.clone()))
     }
     fn publish_with_memory(
         &self,

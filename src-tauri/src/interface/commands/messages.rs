@@ -83,6 +83,16 @@ pub async fn reveal_attachment(
     state.services()?.conversation.reveal_attachment(&message_id, &attachment_id).map_err(reject)
 }
 
+/// 人間のリアクションを付ける・替える・外す（emoji が null なら外す）。message-updated でも届く
+#[tauri::command]
+pub async fn react_to_message(
+    state: State<'_, AppState>,
+    message_id: MessageId,
+    emoji: Option<String>,
+) -> CommandResult<Message> {
+    state.services()?.conversation.react(&message_id, emoji.as_deref()).map_err(reject)
+}
+
 /// 待機を破棄し、実行中を中断し、割り振りを打ち切って、終端を待ってから「停止しました」を出す
 #[tauri::command]
 pub async fn stop_channel(state: State<'_, AppState>, channel_id: ChannelId) -> CommandResult<()> {

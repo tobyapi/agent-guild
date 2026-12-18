@@ -61,6 +61,18 @@ pub mod subject {
     pub fn agent() -> &'static str {
         locale::pick(["エージェント", "Agent", "智能体", "代理人", "에이전트"])
     }
+
+    pub fn channel() -> &'static str {
+        locale::pick(["チャンネル", "Channel", "频道", "頻道", "채널"])
+    }
+
+    pub fn message() -> &'static str {
+        locale::pick(["発言", "Message", "消息", "訊息", "메시지"])
+    }
+
+    pub fn memory() -> &'static str {
+        locale::pick(["記憶", "Memory", "记忆", "記憶", "기억"])
+    }
 }
 
 fn not_found(subject: &str) -> String {
