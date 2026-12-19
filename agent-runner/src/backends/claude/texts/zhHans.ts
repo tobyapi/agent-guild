@@ -18,11 +18,13 @@ export const zhHans: Messages<typeof ja> = {
   windowsBashLabel: '允许此智能体在 Windows 上不经沙盒运行 Bash',
   windowsBashWarning:
     '警告。需要 Git for Windows 以及执行命令、读取文件和读取工作区外文件的权限。公会的文件和网络限制及操作检查不适用于 Bash。命令以 Windows 用户的权限运行，可以读取、修改或删除工作区外的文件，也可以读取机密文件和用于身份验证的环境变量并发送到外部。命令还可以读取和修改公会数据，包括所有频道的对话以及其他智能体的设置、权限和授权同意记录，因此影响范围不限于此智能体。',
-  windowsBashStatus: 'Windows 上的 Bash 默认关闭。可在 Claude 高级设置中为每个智能体单独允许不经沙盒运行。',
+  windowsBashStatus:
+    'Windows 上的 Bash 默认关闭。在智能体的“AI 与权限”中打开“运行命令”正下方的同意后，即可为该智能体单独允许不经沙盒运行。',
   operationCheckDescription:
     '在打开网页或写入工作文件夹之外之前，用小模型（Haiku）确认是否符合请求，可疑时停止（不询问人类）',
   runFailed: '无法执行 Claude（{detail}）',
   hintAuth: 'Claude 认证失败。请在终端中运行 `claude` 登录，或设置环境变量 ANTHROPIC_API_KEY。',
+  hintAuthWindows: 'Claude 认证失败。请在终端中运行 `claude auth login` 登录，或设置环境变量 ANTHROPIC_API_KEY。',
   hintRateLimit: '由于 Claude 的使用上限、速率限制或拥堵，无法执行。请稍候再发送消息。',
   hintModelNotFound: '找不到指定的模型。请检查智能体设置中的模型名称。',
   hintDetail: '{hint}（{detail}）',

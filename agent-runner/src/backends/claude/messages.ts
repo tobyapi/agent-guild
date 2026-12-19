@@ -29,11 +29,15 @@ const ASSISTANT_ERROR_CODES: Readonly<Record<SDKAssistantMessageError, ErrorCode
   unknown: 'internal',
 };
 
-const HINTS: Partial<Record<ErrorCode, 'hintAuth' | 'hintRateLimit' | 'hintModelNotFound'>> = {
-  auth: 'hintAuth',
-  rate_limit: 'hintRateLimit',
-  model_not_found: 'hintModelNotFound',
-};
+type HintKey = 'hintAuth' | 'hintAuthWindows' | 'hintRateLimit' | 'hintModelNotFound';
+
+/** 失敗の種類に添える案内のキー。認証の案内だけ OS で分ける（Windows は `claude auth login`） */
+export function hintKey(code: ErrorCode, platform: NodeJS.Platform = process.platform): HintKey | undefined {
+  if (code === 'auth') return platform === 'win32' ? 'hintAuthWindows' : 'hintAuth';
+  if (code === 'rate_limit') return 'hintRateLimit';
+  if (code === 'model_not_found') return 'hintModelNotFound';
+  return undefined;
+}
 
 const textOf = (message: SDKAssistantMessage): string =>
   message.message.content
@@ -44,7 +48,7 @@ const textOf = (message: SDKAssistantMessage): string =>
 function assistantError(message: SDKAssistantMessage, error: SDKAssistantMessageError): BackendError {
   const code = ASSISTANT_ERROR_CODES[error] ?? 'internal';
   const detail = textOf(message) || error;
-  const hint = HINTS[code];
+  const hint = hintKey(code);
   return new BackendError(code, hint ? t('hintDetail', { hint: t(hint), detail }) : t('failed', { detail }));
 }
 

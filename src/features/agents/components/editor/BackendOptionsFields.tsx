@@ -3,7 +3,8 @@ import { useId } from 'react';
 import { Button, FieldError, Segment, SelectField, SwitchField, TextField } from '@/shared/ui';
 import type { BackendInfo, OptionSpec } from '@/shared/types/domain';
 import { tBrain } from '../../i18n/brain';
-import { defaultLabel, isCustomized } from '../../model/backendOptions';
+import { WINDOWS_BASH_OPTION } from '@/shared/lib/permissionPolicy';
+import { defaultLabel, isCustomized, withOptionValue } from '../../model/backendOptions';
 import type { OptionValue, OptionValues } from '../../model/backendOptions';
 import styles from './Editor.module.css';
 
@@ -14,18 +15,20 @@ export interface BackendOptionsFieldsProps {
   onChange: (values: OptionValues) => void;
 }
 
-/** 「{label} の詳細設定」。すべて既定なら畳み、既定と違う値（かエラー）があれば開いておく */
+/**
+ * 「{label} の詳細設定」。すべて既定なら畳み、既定と違う値（かエラー）があれば開いておく。
+ * Windows の Bash の同意は、コマンド実行の許可の下（PermissionFields）に出すので、ここには並べない
+ */
 export function BackendOptionsFields({ backend, values, errors, onChange }: BackendOptionsFieldsProps) {
-  const open = backend.options.some((spec) => isCustomized(spec, values)) || Object.keys(errors).length > 0;
-  const set = (key: string, value: OptionValue | undefined) => {
-    const rest = Object.fromEntries(Object.entries(values).filter(([candidate]) => candidate !== key));
-    onChange(value === undefined ? rest : { ...rest, [key]: value });
-  };
+  const specs = backend.options.filter((spec) => spec.key !== WINDOWS_BASH_OPTION);
+  const open = specs.some((spec) => isCustomized(spec, values)) || Object.keys(errors).length > 0;
+  const set = (key: string, value: OptionValue | undefined) => onChange(withOptionValue(values, key, value));
+  if (specs.length === 0) return null;
   return (
     <details className={styles.details} open={open}>
       <summary className={styles.summary}>{tBrain('optionsSummary', { label: backend.label })}</summary>
       <div className={styles.detailsBody}>
-        {backend.options.map((spec) => (
+        {specs.map((spec) => (
           <OptionField
             key={spec.key}
             spec={spec}

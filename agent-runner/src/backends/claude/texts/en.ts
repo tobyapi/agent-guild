@@ -20,12 +20,14 @@ export const en: Messages<typeof ja> = {
   windowsBashWarning:
     'Warning. Requires Git for Windows and permission to run commands and read files inside and outside the workspace. Guild file and network limits and operation checks do not apply to Bash. Commands run with your Windows permissions and can read, modify, or delete files outside the workspace. They can read secrets and authentication environment variables and send them over the network. They can also read and change guild data, including conversations in all channels and other agents’ settings, permissions, and consent choices. The impact extends beyond this agent.',
   windowsBashStatus:
-    "Windows Bash is off by default. You can allow unsandboxed execution per agent in Claude's advanced settings.",
+    'Windows Bash is off by default. To allow unsandboxed execution for an agent, turn on the consent just below “Run commands” in its AI and permissions tab.',
   operationCheckDescription:
     'Before opening web pages or writing outside the workspace, a small model (Haiku) checks that the action matches the request and stops it if suspicious (without asking a human)',
   runFailed: 'Could not run Claude ({detail})',
   hintAuth:
     'Claude authentication failed. Run `claude` in a terminal to sign in, or set the ANTHROPIC_API_KEY environment variable.',
+  hintAuthWindows:
+    'Claude authentication failed. Run `claude auth login` in a terminal to sign in, or set the ANTHROPIC_API_KEY environment variable.',
   hintRateLimit:
     'Could not run because of Claude usage limits, rate limits, or high load. Wait a moment and send your message again.',
   hintModelNotFound: 'The specified model was not found. Check the model name in the agent settings.',

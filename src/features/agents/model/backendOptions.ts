@@ -18,6 +18,12 @@ export function resetRoleConsent(current: AgentDraft, next: AgentDraft): AgentDr
   return { ...next, optionValues, storedOptions };
 }
 
+/** 入力値の1項目を value にする（undefined なら消す = 既定値） */
+export function withOptionValue(values: OptionValues, key: string, value: OptionValue | undefined): OptionValues {
+  const rest = Object.fromEntries(Object.entries(values).filter(([candidate]) => candidate !== key));
+  return value === undefined ? rest : { ...rest, [key]: value };
+}
+
 /** 保存されている backendOptions を入力値にする（スキーマにないキー・型の合わない値は捨てる） */
 export function optionValuesFrom(
   specs: readonly OptionSpec[],

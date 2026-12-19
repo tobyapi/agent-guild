@@ -1,5 +1,6 @@
 import { useBackend } from '@/features/runtime';
 import {
+  hasBashConsent,
   missingRequiredPermissions,
   modelPermissions,
   unrestrictedPermissions,
@@ -7,7 +8,7 @@ import {
   windowsBashOption,
 } from '@/shared/lib/permissionPolicy';
 import { Button, Icon, SwitchField } from '@/shared/ui';
-import type { PermissionKey, Permissions } from '@/shared/types/domain';
+import type { BackendInfo, PermissionKey, Permissions } from '@/shared/types/domain';
 import { tBrain } from '../../i18n/brain';
 import { PERMISSION_ORDER, permissionText } from '../../model/permissions';
 import { EditorSection } from './EditorSection';
@@ -21,6 +22,8 @@ interface PermissionFieldsProps {
   legacy: boolean;
   explicitPermissions: readonly PermissionKey[];
   onChange: (key: PermissionKey, value: boolean) => void;
+  /** バックエンド固有設定の1項目を変える（Windows の Bash の同意） */
+  onOption: (key: string, value: boolean) => void;
   onReset: () => void;
   error?: string;
 }
@@ -33,6 +36,7 @@ export function PermissionFields({
   legacy,
   explicitPermissions,
   onChange,
+  onOption,
   onReset,
   error,
 }: PermissionFieldsProps) {
@@ -84,10 +88,13 @@ export function PermissionFields({
             <li key={key} className={styles.grant}>
               <SwitchField
                 label={permissionText(key).label}
-                hint={status}
+                hint={consentPending(backend, key, permissions, options) ? tBrain('bashConsentNeeded') : status}
                 checked={permissions[key]}
                 onChange={(checked) => onChange(key, checked)}
               />
+              {key === 'runCommands' && permissions.runCommands && (
+                <BashConsentField backend={backend} options={options} onOption={onOption} />
+              )}
             </li>
           );
         })}
@@ -97,6 +104,38 @@ export function PermissionFields({
       </Button>
     </EditorSection>
   );
+}
+
+/** Windows の Claude の、隔離なしの Bash への同意（「コマンドを実行」のすぐ下）。同意したら警告は欄の上に出す */
+function BashConsentField({
+  backend,
+  options,
+  onOption,
+}: Pick<PermissionFieldsProps, 'options' | 'onOption'> & { backend: BackendInfo | undefined }) {
+  const bash = windowsBashOption(backend);
+  if (!bash) return null;
+  const granted = options[bash.key] === true;
+  return (
+    <div className={styles.consent}>
+      <SwitchField
+        label={bash.label}
+        hint={granted ? undefined : bash.description}
+        checked={granted}
+        onChange={(checked) => onOption(bash.key, checked)}
+      />
+    </div>
+  );
+}
+
+/** コマンド実行を許していて、Windows の Bash の同意だけがまだのとき（すぐ下の同意のスイッチへ案内する） */
+function consentPending(
+  backend: BackendInfo | undefined,
+  key: PermissionKey,
+  permissions: Permissions,
+  options: Readonly<Record<string, unknown>>,
+): boolean {
+  if (key !== 'runCommands' || !permissions.runCommands || !backend || !windowsBashOption(backend)) return false;
+  return !hasBashConsent(backend, options);
 }
 
 function permissionStatus(

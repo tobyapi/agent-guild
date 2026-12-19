@@ -35,6 +35,7 @@ export const ko: Messages<typeof ja> = {
   permissionsPreventRun: '{backend}에서 이 제한을 적용할 수 없어 실행을 시작할 수 없습니다.',
   permissionRunBlocked: '실행 차단됨',
   permissionDeniedByBackend: '설정에서 끔 · {backend}에서 제한할 수 없어 실행을 차단함',
+  bashConsentNeeded: '켬 · Windows에서는 바로 아래의 동의를 켜야 사용할 수 있음',
   permissionMemory:
     'macOS에서는 파일 읽기·쓰기 권한이 에이전트 메모(MEMORY.md)에도 적용됩니다. 다른 운영체제에서는 메모가 대화에 포함되며 일부 백엔드는 쓰기를 꺼도 메모를 수정할 수 있습니다.',
   noBackendYet: 'AI가 준비되면 사용할 수 있는 작업을 확인합니다.',

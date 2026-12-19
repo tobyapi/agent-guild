@@ -35,6 +35,7 @@ export const ja = {
   permissionsPreventRun: 'この設定では {backend} が制限を適用できないため、実行を開始できません。',
   permissionRunBlocked: '実行停止中',
   permissionDeniedByBackend: 'オフ設定・{backend}では制限できないため実行を停止します',
+  bashConsentNeeded: 'オン・Windows ではすぐ下の同意をオンにすると使えます',
   permissionMemory:
     'Mac では専用メモ（MEMORY.md）にもファイルの読み書き設定が適用されます。他の OS ではメモの内容が会話に入り、一部の AI は書き込みオフでも更新できます。',
   noBackendYet: 'AI の準備ができると、使える操作を確認します。',

@@ -21,12 +21,14 @@ export const ko: Messages<typeof ja> = {
   windowsBashWarning:
     '경고. Git for Windows와 명령 실행, 파일 읽기, 작업 폴더 외부 읽기 권한이 필요합니다. 길드의 파일 및 통신 제한과 작업 확인은 Bash에 적용되지 않습니다. 명령은 Windows 사용자 권한으로 실행되며 작업 폴더 밖의 파일을 읽고 수정하거나 삭제할 수 있습니다. 기밀 파일과 인증용 환경 변수를 읽어 외부로 전송할 수도 있습니다. 모든 채널의 대화와 다른 에이전트의 설정, 권한, 동의 여부를 포함한 길드 데이터도 읽고 변경할 수 있으므로 이 권한의 영향은 이 에이전트에만 국한되지 않습니다.',
   windowsBashStatus:
-    'Windows Bash는 기본적으로 꺼져 있습니다. Claude 고급 설정에서 에이전트별로 격리 없는 실행을 허용할 수 있습니다.',
+    'Windows Bash는 기본적으로 꺼져 있습니다. 에이전트의 "AI 및 권한"에서 "명령 실행" 바로 아래의 동의를 켜면 에이전트별로 격리 없이 사용할 수 있습니다.',
   operationCheckDescription:
     '웹 페이지 열기와 작업 폴더 밖에 쓰기 전에 작은 모델(Haiku)로 요청에 맞는지 확인하고, 의심스러우면 중지합니다(사람에게 묻지 않습니다)',
   runFailed: 'Claude를 실행할 수 없습니다({detail})',
   hintAuth:
     'Claude 인증에 실패했습니다. 터미널에서 `claude`를 실행해 로그인하거나 환경 변수 ANTHROPIC_API_KEY를 설정하십시오.',
+  hintAuthWindows:
+    'Claude 인증에 실패했습니다. 터미널에서 `claude auth login`을 실행해 로그인하거나 환경 변수 ANTHROPIC_API_KEY를 설정하십시오.',
   hintRateLimit:
     'Claude 사용 한도, 속도 제한 또는 혼잡으로 실행할 수 없습니다. 잠시 기다린 후 다시 메시지를 보내십시오.',
   hintModelNotFound: '지정한 모델을 찾을 수 없습니다. 에이전트 설정의 모델 이름을 확인하십시오.',

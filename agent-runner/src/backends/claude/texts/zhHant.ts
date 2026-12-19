@@ -18,11 +18,13 @@ export const zhHant: Messages<typeof ja> = {
   windowsBashLabel: '允許此代理人在 Windows 上不經沙盒執行 Bash',
   windowsBashWarning:
     '警告。需要 Git for Windows 以及執行命令、讀取檔案和讀取工作區外檔案的權限。公會的檔案和網路限制及操作檢查不適用於 Bash。命令以 Windows 使用者的權限執行，可以讀取、修改或刪除工作區外的檔案，也可以讀取機密檔案和用於身分驗證的環境變數並傳送到外部。命令還可以讀取和修改公會資料，包括所有頻道的對話以及其他代理人的設定、權限和授權同意紀錄，因此影響範圍不限於此代理人。',
-  windowsBashStatus: 'Windows 上的 Bash 預設為關閉。可在 Claude 進階設定中為每個代理人個別允許不經沙盒執行。',
+  windowsBashStatus:
+    'Windows 上的 Bash 預設為關閉。在代理人的「AI 與權限」中開啟「執行命令」正下方的同意後，即可為該代理人個別允許不經沙盒執行。',
   operationCheckDescription:
     '在開啟網頁或寫入工作資料夾之外之前，用小模型（Haiku）確認是否符合請求，可疑時停止（不詢問人類）',
   runFailed: '無法執行 Claude（{detail}）',
   hintAuth: 'Claude 驗證失敗。請在終端機中執行 `claude` 登入，或設定環境變數 ANTHROPIC_API_KEY。',
+  hintAuthWindows: 'Claude 驗證失敗。請在終端機中執行 `claude auth login` 登入，或設定環境變數 ANTHROPIC_API_KEY。',
   hintRateLimit: '由於 Claude 的使用上限、速率限制或壅塞，無法執行。請稍候再傳送訊息。',
   hintModelNotFound: '找不到指定的模型。請檢查代理人設定中的模型名稱。',
   hintDetail: '{hint}（{detail}）',

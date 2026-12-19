@@ -35,6 +35,7 @@ export const zhHans: Messages<typeof ja> = {
   permissionsPreventRun: '{backend} 无法执行这些限制，运行将被阻止。',
   permissionRunBlocked: '运行已阻止',
   permissionDeniedByBackend: '设置已关闭 · {backend} 无法执行此限制，运行将被阻止',
+  bashConsentNeeded: '已开启 · 在 Windows 上需打开下方的同意后才能使用',
   permissionMemory:
     '在 macOS 上，文件读写权限也适用于智能体的笔记（MEMORY.md）。在其他系统上，笔记会加入对话，部分后端在关闭写入后仍能更新笔记。',
   noBackendYet: 'AI 准备就绪后，会确认可用的操作。',

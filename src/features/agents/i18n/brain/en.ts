@@ -35,6 +35,7 @@ export const en: Messages<typeof ja> = {
   permissionsPreventRun: '{backend} cannot enforce these settings. Runs will be blocked.',
   permissionRunBlocked: 'Run blocked',
   permissionDeniedByBackend: 'Off in settings · {backend} blocks the run because it cannot enforce this restriction',
+  bashConsentNeeded: 'On · On Windows, turn on the consent just below to use it',
   permissionMemory:
     'On macOS, file permissions also control reading and writing the agent’s notes (MEMORY.md). On other systems, conversations include the notes and some backends can update them with writing off.',
   noBackendYet: 'Usable operations are checked once the AI is ready.',

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Channel } from '@/shared/types/domain';
 import { useAgentDraft } from '../../hooks/useAgentDraft';
 import { useAgentSave } from '../../hooks/useAgentSave';
+import { withOptionValue } from '../../model/backendOptions';
 import { AgentEditorPanel } from './AgentEditorTabs';
 import type { EditorTab } from './AgentEditorTabs';
 import { AutonomyFields } from './AutonomyFields';
@@ -79,6 +80,7 @@ export function AgentEditorPanels({
           legacy={draft.legacyPermissions}
           explicitPermissions={draft.explicitPermissions}
           onChange={state.setPermission}
+          onOption={(key, value) => update('optionValues', withOptionValue(draft.optionValues, key, value))}
           onReset={state.resetPermissions}
           error={save.errors.permissions}
         />

@@ -35,6 +35,7 @@ export const zhHant: Messages<typeof ja> = {
   permissionsPreventRun: '{backend} 無法執行這些限制，執行將會被阻擋。',
   permissionRunBlocked: '執行已阻擋',
   permissionDeniedByBackend: '設定已關閉 · {backend} 無法執行此限制，執行將會被阻擋',
+  bashConsentNeeded: '已開啟 · 在 Windows 上需開啟下方的同意後才能使用',
   permissionMemory:
     '在 macOS 上，檔案讀寫權限也適用於代理人的筆記（MEMORY.md）。在其他系統上，筆記會加入對話，部分後端在關閉寫入後仍能更新筆記。',
   noBackendYet: 'AI 準備就緒後，會確認可用的操作。',
