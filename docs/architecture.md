@@ -137,7 +137,8 @@ agent-runner/src/
     grok.ts, grok/    xAI Responses 直接接続。検索・読取専用（docs/grok.md）
     grok-build.ts, grok-build/  Grok Build（xAI の CLI「grok」）。ACP で会話だけを行う。道具は渡さず、呼ばれたら実行を止める。認証は保存した API キー → grok login → 環境変数
                        人格は既定のシステムプロンプトと置き換え、モデルの一覧は ACP のセッションで読む（probe.ts）。会話のセッションと発言の履歴は終わったら消す
-    agy.ts, agy/      Antigravity（Google の CLI「agy」）。print モードの専用エージェントで会話し、役割が許したときだけ Web 検索の道具を渡す。一時 HOME で動かす。
+    agy.ts, agy/      Antigravity（Google の CLI「agy」）。print モードの専用エージェントで会話し、役割が許したときだけ Web 検索と作業場所を読む道具を渡す。一時 HOME で動かす。
+                       読む場所の見張りは print.ts、agy 自身の権限の設定は config.ts（agySettings）
                        保存済みの Google ログインとモデルの一覧は ACP で確かめる（probe.ts）
     acp/              ACP（Agent Client Protocol。標準入出力の JSON-RPC）の共通部品。接続（connection.ts）と会話1回の進行（turn.ts）。agy と grok-build が使う
     deepseek.ts, deepseek/  DeepSeek Chat Completions API（docs/deepseek-gemini.md）

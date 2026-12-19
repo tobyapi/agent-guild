@@ -1,7 +1,7 @@
 // Antigravity（agy）のアダプタ: 申告・認証の手段の選び方・実行のたびの一時 HOME（本物の agy は呼ばない）。
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { credentialStore } from '../../credentials/store.ts';
 import { agyAdapter, modelSlug } from '../agy.ts';
@@ -62,10 +62,20 @@ function captureHome(): { spec?: AgyPrint; agent?: string; settings?: string | n
 describe('Windows（保存済みの Google ログインを使える）', () => {
   pretendPlatform('win32');
 
-  it('会話と Web 検索だけを申告し、ログインと API キーをアプリから設定できる', () => {
+  it('会話・Web 検索・作業場所の読み取りだけを申告し、ログインと API キーをアプリから設定できる', () => {
     const info = agyAdapter.info();
     expect(info.label).toBe('Antigravity');
-    expect(info.capabilities).toMatchObject({ webSearch: true, webFetch: false, readFiles: false, runCommands: false });
+    expect(info.capabilities).toEqual({
+      webSearch: true,
+      webFetch: false,
+      readFiles: true,
+      readAnywhere: false,
+      writeFiles: false,
+      writeAnywhere: false,
+      runCommands: false,
+      skills: false,
+    });
+    expect(info.leakRisks).toEqual([['readFiles', 'webSearch']]);
     expect(info.setup.apiKey).toEqual({ envVar: 'GEMINI_API_KEY' });
     expect(info.setup.login).not.toBeNull();
   });
@@ -84,7 +94,11 @@ describe('Windows（保存済みの Google ログインを使える）', () => {
     await agyAdapter.run(request(), runContext());
     expect(seen.spec?.env.GEMINI_API_KEY).toBe('saved-key');
     expect(seen.spec?.secrets).toEqual(['saved-key']);
-    expect(JSON.parse(seen.settings ?? '{}')).toEqual({ modelProvider: 'gemini' });
+    expect(JSON.parse(seen.settings ?? '{}')).toMatchObject({
+      modelProvider: 'gemini',
+      agentMode: 'default',
+      allowNonWorkspaceAccess: false,
+    });
   });
 
   it('ログインも環境変数のキーもなければ、認証が必要とする。キーがあればそれで動かす', async () => {
@@ -110,18 +124,37 @@ describe('Windows（保存済みの Google ログインを使える）', () => {
     expect(home.startsWith(join(state, 'agy-home-'))).toBe(true);
     expect(spec.cwd.startsWith(home)).toBe(true);
     expect(spec.args).toContain('gemini-4-neon-low');
-    expect(spec.allowedTools).toEqual(['manage_task', 'search_web']);
+    expect(spec.allowedTools).toEqual(['manage_task', 'search_web', 'read_file']);
     expect(seen.agent).toContain('あなたはハルです');
     expect(seen.agent).toContain('  - search_web');
-    expect(seen.settings).toBeNull();
+    // 権限の設定はログインでも書く（modelProvider だけは API キーのとき）
+    expect(JSON.parse(seen.settings ?? '{}')).toMatchObject({ agentMode: 'default', allowNonWorkspaceAccess: false });
+    expect(JSON.parse(seen.settings ?? '{}')).not.toHaveProperty('modelProvider');
     await expect(stat(home)).rejects.toThrow();
   });
 
-  it('Web 検索を許していなければ道具を渡さない。画像は受け付けない', async () => {
+  it('読み取りを許したら read_file を渡し、作業場所は --add-dir で足す（起動するフォルダは空のまま）', async () => {
     const seen = captureHome();
     await agyAdapter.run(request(), runContext());
+    const spec = seen.spec!;
+    const workspace = resolve('/work');
+    expect(seen.agent).toContain('  - read_file');
+    expect(spec.allowedTools).toEqual(['manage_task', 'read_file']);
+    expect(spec.args.slice(0, 2)).toEqual(['--add-dir', workspace]);
+    expect(spec.readRoots).toContain(workspace);
+    expect(spec.readRoots).toHaveLength(2);
+    expect(spec.cwd).not.toBe(workspace);
+  });
+
+  it('Web 検索も読み取りも許していなければ道具を渡さない。画像は受け付けない', async () => {
+    const seen = captureHome();
+    const bare = request();
+    bare.permissions.readFiles = false;
+    await agyAdapter.run(bare, runContext());
     expect(seen.agent).toContain('tools: []');
     expect(seen.spec?.allowedTools).toEqual(['manage_task']);
+    expect(seen.spec?.args).not.toContain('--add-dir');
+    expect(seen.spec?.readRoots).toEqual([]);
     const withImage = { ...request(), images: [{ path: '/a.png', mediaType: 'image/png' }] };
     await expect(agyAdapter.run(withImage as never, runContext())).rejects.toMatchObject({ code: 'bad_request' });
   });

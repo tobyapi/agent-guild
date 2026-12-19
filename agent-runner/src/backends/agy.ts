@@ -1,11 +1,12 @@
 // Antigravity（Google の agy = Antigravity CLI）。agy の print モードで、専用エージェント（人格と道具の一覧）として話す。
-// 既存の gemini.ts（Developer API を直接呼ぶ）とは別。会話と Web 検索だけ: ファイルとコマンドの道具は渡さない
-// （agy の囲いの効き方は scripts/agy-sandbox-boundary-probe.py で確かめてから広げる）。渡していない道具の呼び出しを見たら止める。
+// 既存の gemini.ts（Developer API を直接呼ぶ）とは別。会話・Web 検索・作業場所のファイルを読むことだけ: 書く道具・
+// コマンド・skills は渡さない。守りは agy 自身の設定（作業場所の外は触らない・書く/コマンドは deny）とアプリの見張り
+// （渡していない道具・作業場所の外を読む道具を見たら止める）の2段。OS の囲いは使わない。
 // 認証は、アプリに保存した Gemini API キー → 保存済みの Google ログイン（Windows。Antigravity のアプリと共有）→ 環境変数のキーの順。
 // 利用者の ~/.gemini は使わず、実行ごとに一時 HOME を作る。
 
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { credentialStore } from '../credentials/store.ts';
 import { errorMessage } from '../log.ts';
 import { EFFORT_OPTION } from '../protocol.ts';
@@ -14,6 +15,7 @@ import {
   AGY_BUILTIN_TOOLS,
   AGY_KEY_ENV,
   AGY_PATH_ENV,
+  AGY_READ_TOOL,
   AGY_SEARCH_TOOL,
   agyEnv,
   agyHome,
@@ -101,11 +103,20 @@ async function preflight(request: RunRequest): Promise<{ executable: string; aut
   return { executable, auth };
 }
 
+/** 専用エージェントに渡す道具と、読ませる作業場所（実際のパス。読み取りを許していなければ null） */
+async function toolGrants(request: RunRequest): Promise<{ tools: string[]; workspace: string | null }> {
+  const { webSearch, readFiles } = request.permissions;
+  const tools = [...(webSearch ? [AGY_SEARCH_TOOL] : []), ...(readFiles ? [AGY_READ_TOOL] : [])];
+  // 読ませるのは作業場所だけ（実際のパスで比べる。PC 全体の読み取り readAnywhere はこの版では申告しない）
+  const workspace = readFiles ? await realpath(request.workspace).catch(() => resolve(request.workspace)) : null;
+  return { tools, workspace };
+}
+
 async function run(request: RunRequest, context: Parameters<BackendAdapter['run']>[1]): Promise<string> {
   context.signal.throwIfAborted();
   const { executable, auth } = await preflight(request);
   const model = modelSlug(request, (auth.key === null && account?.catalog) || fallbackCatalog());
-  const tools = request.permissions.webSearch ? [AGY_SEARCH_TOOL] : [];
+  const { tools, workspace } = await toolGrants(request);
   const secrets = auth.key ? [auth.key] : [];
   await mkdir(request.stateDir, { recursive: true });
   const paths = agyHome(await mkdtemp(join(request.stateDir, 'agy-home-')));
@@ -113,16 +124,20 @@ async function run(request: RunRequest, context: Parameters<BackendAdapter['run'
     await prepareAgyHome(paths, { systemPrompt: request.systemPrompt, tools, apiKey: auth.key !== null });
     context.signal.throwIfAborted();
     context.onSkillRead?.(null);
+    const work = await realpath(paths.work);
     return await runAgyPrint(
       {
         command: executable,
-        args: agyPrintArgs(model),
+        // 作業場所は --add-dir で足す（起動するフォルダにはしない）
+        args: agyPrintArgs(model, process.platform, workspace === null ? [] : [workspace]),
         env: agyEnv(paths, auth.key),
-        // 作業フォルダでは動かさない（agy は作業フォルダの AGENTS.md などを指示として読むため。道具がないので場所は要らない）
+        // 作業フォルダでは動かさない（agy は起動したフォルダと親の AGENTS.md などを指示として読むため）
         cwd: paths.work,
         prompt: request.prompt,
         model,
         allowedTools: [...AGY_BUILTIN_TOOLS, ...tools],
+        // 相対パスは起動したフォルダ（空）か作業場所から解かれるので、両方を起点として確かめる
+        readRoots: workspace === null ? [] : [work, workspace],
         secrets,
       },
       context,
@@ -141,11 +156,11 @@ export const agyAdapter: BackendAdapter = {
   info: () => ({
     id: ID,
     label: 'Antigravity',
-    // ファイルとコマンドの道具は渡さない。Web 検索は、役割が許したときだけ専用エージェントに渡す
+    // Web 検索と作業場所のファイルを読む道具は、役割が許したときだけ専用エージェントに渡す。書く道具・コマンド・skills は渡さない
     capabilities: {
       webSearch: true,
       webFetch: false,
-      readFiles: false,
+      readFiles: true,
       readAnywhere: false,
       writeFiles: false,
       writeAnywhere: false,
@@ -154,7 +169,8 @@ export const agyAdapter: BackendAdapter = {
     },
     options: [],
     permissionRules: [],
-    leakRisks: [],
+    // 作業場所で読んだ中身を、検索の問い合わせに乗せて外へ送れる
+    leakRisks: [['readFiles', 'webSearch']],
     unrestricted: [],
     midRunPost: null,
     toolsOption: null,

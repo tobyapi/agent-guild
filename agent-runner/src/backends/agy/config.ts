@@ -5,7 +5,7 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join, win32 } from 'node:path';
+import { isAbsolute, join, win32 } from 'node:path';
 import { findInDirs, overridePath, pathDirs } from '../executables.ts';
 
 /** 実行ファイルの指定（テスト・利用者の上書き用） */
@@ -18,6 +18,11 @@ export const AGY_AGENT = 'guild-chat';
 export const AGY_BUILTIN_TOOLS: readonly string[] = ['manage_task'];
 /** Web 検索の道具（役割が Web 検索を許したときだけ専用エージェントに渡す） */
 export const AGY_SEARCH_TOOL = 'search_web';
+/**
+ * ファイルを読む道具（役割がファイルの読み取りを許したときだけ渡す）。agy 1.5.x で読むだけの道具はこれだけ
+ * （list_dir・grep_search・find_by_name は「廃止・効かない」扱い: google-antigravity/antigravity-cli#1525）
+ */
+export const AGY_READ_TOOL = 'read_file';
 
 /** 公式のインストーラーが入れる場所（Windows は %LOCALAPPDATA%\agy\bin、ほかは ~/.local/bin） */
 function installDirs(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string[] {
@@ -68,9 +73,24 @@ function checkedModel(model: string): string {
   return model;
 }
 
-/** 会話（print モード）の引数。発言は標準入力に stream-json で渡す（コマンドラインの長さの上限に触れない） */
-export function agyPrintArgs(model: string, platform: NodeJS.Platform = process.platform): string[] {
+/** 作業場所に足すフォルダ。絶対パスだけ（- で始まる値を引数として読ませない） */
+function checkedDir(dir: string): string {
+  if (!isAbsolute(dir) || dir.startsWith('-') || /[\0\r\n]/.test(dir)) throw new Error(`invalid agy workspace: ${dir}`);
+  return dir;
+}
+
+/**
+ * 会話（print モード）の引数。発言は標準入力に stream-json で渡す（コマンドラインの長さの上限に触れない）。
+ * readDirs は読ませるフォルダ。起動するフォルダ（cwd）ではなく --add-dir で作業場所に足す
+ * （agy は起動したフォルダと親の AGENTS.md・GEMINI.md を指示として読むため。cwd は空のまま）
+ */
+export function agyPrintArgs(
+  model: string,
+  platform: NodeJS.Platform = process.platform,
+  readDirs: readonly string[] = [],
+): string[] {
   return [
+    ...readDirs.flatMap((dir) => ['--add-dir', checkedDir(dir)]),
     '--agent',
     AGY_AGENT,
     '--model',
@@ -155,14 +175,35 @@ export interface AgyProfile {
   apiKey: boolean;
 }
 
-/** 一時 HOME に設定と専用エージェントを書く（{"modelProvider":"gemini"} は API キーで動かすときの公式の設定） */
+/**
+ * agy 自身の権限の設定（一時 HOME の settings.json。API キーでも Google ログインでも同じものを書く）。
+ * - agentMode を書かないと、使える環境では auto（作業場所の外も読める）になるので default を明示する
+ * - 作業場所の外のファイルには触らせない（allowNonWorkspaceAccess。既定も off だが明示する）
+ * - 書き込み・コマンド・URL・MCP は deny（deny はどのモードでも効く）。道具も渡していないので二重の止め
+ * {"modelProvider":"gemini"} は API キーで動かすときの公式の設定
+ */
+export function agySettings(apiKey: boolean): Record<string, unknown> {
+  return {
+    ...(apiKey ? { modelProvider: 'gemini' } : {}),
+    agentMode: 'default',
+    toolPermission: 'request-review',
+    allowNonWorkspaceAccess: false,
+    enableTerminalSandbox: false,
+    permissions: {
+      allow: [],
+      ask: [],
+      deny: ['write_file(*)', 'command(*)', 'read_url(*)', 'execute_url(*)', 'mcp(*)'],
+    },
+  };
+}
+
+/** 一時 HOME に設定と専用エージェントを書く */
 export async function prepareAgyHome(paths: AgyHome, profile: AgyProfile): Promise<void> {
   for (const dir of [paths.home, paths.tmp, paths.work, paths.settingsDir, paths.agentsDir])
     await mkdir(dir, { recursive: true, mode: 0o700 });
-  if (profile.apiKey)
-    await writeFile(join(paths.settingsDir, 'settings.json'), JSON.stringify({ modelProvider: 'gemini' }) + '\n', {
-      mode: 0o600,
-    });
+  await writeFile(join(paths.settingsDir, 'settings.json'), JSON.stringify(agySettings(profile.apiKey)) + '\n', {
+    mode: 0o600,
+  });
   await writeFile(join(paths.agentsDir, `${AGY_AGENT}.md`), agentDefinition(profile.systemPrompt, profile.tools), {
     mode: 0o600,
   });

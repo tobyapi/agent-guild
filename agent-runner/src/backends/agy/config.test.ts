@@ -10,6 +10,7 @@ import {
   agyEnv,
   agyHome,
   agyPrintArgs,
+  agySettings,
   findAgy,
   prepareAgyHome,
 } from './config.ts';
@@ -67,6 +68,14 @@ describe('起動の引数と環境変数', () => {
     expect(() => agyPrintArgs('bad\nmodel')).toThrow();
   });
 
+  it('読ませるフォルダは --add-dir で足す（絶対パスだけ。- で始まる値や相対パスは受けない）', () => {
+    const dir = join(root, 'ws');
+    expect(agyPrintArgs('gemini-4-neon', 'linux', [dir]).slice(0, 4)).toEqual(['--add-dir', dir, '--agent', AGY_AGENT]);
+    expect(agyPrintArgs('gemini-4-neon', 'linux')).not.toContain('--add-dir');
+    expect(() => agyPrintArgs('gemini-4-neon', 'linux', ['--dangerously-skip-permissions'])).toThrow();
+    expect(() => agyPrintArgs('gemini-4-neon', 'linux', ['relative'])).toThrow();
+  });
+
   it('ログインの確認は ACP で、テレメトリとログを切る', () => {
     expect(agyAcpArgs('darwin')).toEqual(['acp', '--disable-telemetry', '--log-file', '/dev/null']);
     expect(agyAcpArgs('win32')).toEqual(['acp', '--disable-telemetry', '--log-file', 'NUL']);
@@ -105,14 +114,29 @@ describe('専用エージェントと一時 HOME', () => {
     expect(() => agentDefinition('p', ['bad tool'])).toThrow();
   });
 
-  it('API キーで動かすときだけ modelProvider を書く', async () => {
+  it('権限の設定はログインでも API キーでも書く。modelProvider は API キーのときだけ', async () => {
     const paths = agyHome(join(root, 'home'));
+    const settings = async (): Promise<Record<string, unknown>> =>
+      JSON.parse(await readFile(join(paths.settingsDir, 'settings.json'), 'utf8')) as Record<string, unknown>;
     await prepareAgyHome(paths, { systemPrompt: 'あなたはハルです', tools: [], apiKey: false });
     expect(await readFile(join(paths.agentsDir, `${AGY_AGENT}.md`), 'utf8')).toContain('あなたはハルです');
-    await expect(stat(join(paths.settingsDir, 'settings.json'))).rejects.toThrow();
+    expect((await stat(join(paths.settingsDir, 'settings.json'))).isFile()).toBe(true);
+    expect(await settings()).toEqual(agySettings(false));
+    expect(await settings()).not.toHaveProperty('modelProvider');
     await prepareAgyHome(paths, { systemPrompt: 'p', tools: [], apiKey: true });
-    expect(JSON.parse(await readFile(join(paths.settingsDir, 'settings.json'), 'utf8'))).toEqual({
-      modelProvider: 'gemini',
+    expect(await settings()).toMatchObject({ modelProvider: 'gemini' });
+  });
+
+  it('agy の設定: default モード（auto にしない）・作業場所の外は触らない・書き込みとコマンドは deny', () => {
+    const settings = agySettings(true);
+    expect(settings).toMatchObject({
+      agentMode: 'default',
+      toolPermission: 'request-review',
+      allowNonWorkspaceAccess: false,
     });
+    const deny = (settings.permissions as { deny: string[] }).deny;
+    expect(deny).toEqual(expect.arrayContaining(['write_file(*)', 'command(*)']));
+    expect(deny.some((rule) => rule.startsWith('read_file'))).toBe(false);
+    expect(agentDefinition('p', ['read_file'])).toContain('\ntools:\n  - read_file\n---\np\n');
   });
 });
