@@ -20,12 +20,14 @@ export function AgentEditorPanels({
   save,
   channels,
   selected,
+  onOpenConnection,
   id,
 }: {
   state: ReturnType<typeof useAgentDraft>;
   save: ReturnType<typeof useAgentSave>;
   channels: Channels;
   selected: EditorTab;
+  onOpenConnection?: (id: string) => void;
   id: string;
 }) {
   const { agent, draft, templateId, replaced, update, setBackend, setModel, chooseTemplate, choosePreset } = state;
@@ -65,6 +67,7 @@ export function AgentEditorPanels({
       </AgentEditorPanel>
       <AgentEditorPanel id={id} tab="brain" selected={selected}>
         <BrainFields
+          onOpenConnection={onOpenConnection}
           draft={draft}
           errors={save.errors}
           optionErrors={save.optionErrors}

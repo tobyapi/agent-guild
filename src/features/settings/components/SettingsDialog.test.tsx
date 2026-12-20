@@ -21,7 +21,9 @@ vi.mock('@/features/skills', () => ({ SkillLibrarySection: () => <div>skills for
 vi.mock('@/features/sounds', () => ({ SoundSection: () => <div>sound form</div>, soundSectionTitle: () => '通知' }));
 vi.mock('@/features/update', () => ({ UpdateSection: () => <div>update form</div> }));
 vi.mock('./AppearanceSection', () => ({ AppearanceSection: () => <div>appearance form</div> }));
-vi.mock('./BackendsSection', () => ({ BackendsSection: () => <div>backends form</div> }));
+vi.mock('./BackendsSection', () => ({
+  BackendsSection: ({ initialId }: { initialId?: string | null }) => <div>{initialId ?? 'backends form'}</div>,
+}));
 vi.mock('./ExpressivenessSection', () => ({ ExpressivenessSection: () => <div>expressiveness form</div> }));
 vi.mock('./GlobalInstructionsSection', () => ({
   GlobalInstructionsSection: () => <div>shared instructions form</div>,
@@ -45,15 +47,17 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it('4グループを切り替え、表示する区画を絞り、入力途中の内容を保つ', () => {
+it('5グループを切り替え、表示する区画を絞り、入力途中の内容を保つ', () => {
   openSettings();
   render(<SettingsDialog />);
-  expect(screen.getAllByRole('tab')).toHaveLength(4);
+  expect(screen.getAllByRole('tab')).toHaveLength(5);
   expect(screen.getByRole('tab', { selected: true }).textContent).toBe('ギルドとあなた');
   fireEvent.change(screen.getByLabelText('guild draft'), { target: { value: 'draft' } });
+  fireEvent.click(screen.getByRole('tab', { name: 'AI 接続' }));
+  expect(within(screen.getByRole('tabpanel')).getByText('backends form')).toBeTruthy();
   for (const [name, headings] of [
     ['表示と通知', ['言語', '表現の豊かさ', '外観', '通知']],
-    ['AI', ['実行の上限', '全エージェント共通の指示', 'バックエンド', 'スキルのフォルダ']],
+    ['AI の動作', ['実行の上限', '全エージェント共通の指示', 'スキルのフォルダ']],
     ['アプリ', ['データの保存先', '作業用フォルダの置き場', 'アプリの更新', 'ライセンス表記']],
   ] as const) {
     fireEvent.click(screen.getByRole('tab', { name }));
@@ -121,7 +125,7 @@ it('矢印キー・Home・Endで選択とフォーカスが移る', () => {
 });
 
 it.each([
-  ['skillLibrary', 'AI', 'スキルのフォルダ'],
+  ['skillLibrary', 'AI の動作', 'スキルのフォルダ'],
   ['update', 'アプリ', 'アプリの更新'],
 ] as const)('%sを直接開くと対象グループと区画が表示される', (focus, group, heading) => {
   openSettings(focus);
@@ -132,6 +136,13 @@ it.each([
   act(() => closeSettings());
   act(() => openSettings());
   expect(screen.getByRole('tab', { selected: true }).textContent).toBe('ギルドとあなた');
+});
+
+it('エージェントで選択中のツールを指定して AI 接続を開く', () => {
+  openSettings('connections', 'codex');
+  render(<SettingsDialog />);
+  expect(screen.getByRole('tab', { selected: true }).textContent).toBe('AI 接続');
+  expect(within(screen.getByRole('tabpanel')).getByText('codex')).toBeTruthy();
 });
 
 it('開いた状態で別の直接表示を求められた場合も切り替える', () => {

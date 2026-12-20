@@ -44,6 +44,7 @@ describe('contracts/runner', () => {
       'setLanguage',
       'shutdown',
       'apiKey',
+      'backendAuthMode',
       'background',
       'backgroundCancel',
       'theme',

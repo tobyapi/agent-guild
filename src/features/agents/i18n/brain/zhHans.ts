@@ -3,6 +3,7 @@ import type { ja } from './ja';
 
 export const zhHans: Messages<typeof ja> = {
   brainSection: '大脑',
+  connect: '{backend} 的连接设置',
   backendLabel: '后端',
   backendWaiting: '智能体的运行环境启动后即可选择。',
   chooseOption: '请选择',

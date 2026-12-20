@@ -2,11 +2,11 @@ import type { Messages } from '../../../i18n.ts';
 import type { ja } from './ja.ts';
 
 export const ko: Messages<typeof ja> = {
-  notFound: 'Claude 설정이 필요합니다. AI 길드의 "설정 → 백엔드 → Claude"에서 진행하십시오.',
+  notFound: 'Claude Code을(를) 찾을 수 없습니다.',
   loginAtRun: '로그인 상태는 실행할 때 확인합니다',
   needsLogin: 'Claude를 사용하려면 브라우저에서 Claude 계정에 로그인하십시오.',
-  needsLoginTerminal:
-    'Claude에 로그인하지 않았습니다. 터미널에서 `claude auth login`을 실행하거나 환경 변수 ANTHROPIC_API_KEY를 설정하십시오.',
+  needsLoginTerminal: '터미널에서 `claude auth login`을(를) 실행하세요.',
+  needsApiKey: 'API 키를 설정하거나 ANTHROPIC_API_KEY 환경 변수를 사용하세요.',
   loginFailed: 'Claude에 로그인할 수 없습니다. 브라우저를 확인하고 다시 시도하십시오.',
   loginWindowFailed: '로그인 창을 열 수 없습니다({reason})',
   loginIncomplete: 'Claude 로그인이 완료되지 않았습니다. 열린 창과 브라우저에서 로그인을 끝까지 진행하십시오',

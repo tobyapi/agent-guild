@@ -25,20 +25,14 @@ export interface AgentEditorDialogProps {
   channels: ChannelChoiceSource;
   /** スキルライブラリが未設定のとき、設定の「スキルのフォルダ」を開く（設定は settings feature が持つ） */
   onOpenSkillLibrarySettings: () => void;
+  onOpenConnection?: (id: string) => void;
 }
 
 /** エージェントの作成・編集ダイアログ。対象は agents のストア（openAgentCreator / openAgentEditor）で決まる */
-export function AgentEditorDialog({ channels, onOpenSkillLibrarySettings }: AgentEditorDialogProps) {
+export function AgentEditorDialog(props: AgentEditorDialogProps) {
   const target = useEditorTarget();
   if (!target) return null;
-  return (
-    <AgentEditor
-      key={editorKey(target)}
-      target={target}
-      channels={channels}
-      onOpenSkillLibrarySettings={onOpenSkillLibrarySettings}
-    />
-  );
+  return <AgentEditor key={editorKey(target)} target={target} {...props} />;
 }
 
 /** 対象が変わったら作り直す（下書きを初めから作る）。レシピから開いた作成は、レシピの名前でも見分ける */
@@ -51,6 +45,7 @@ function AgentEditor({
   target,
   channels,
   onOpenSkillLibrarySettings,
+  onOpenConnection,
 }: AgentEditorDialogProps & { target: EditorTarget }) {
   const state = useAgentDraft(target);
   const { agent, draft } = state;
@@ -97,7 +92,14 @@ function AgentEditor({
             noValidate
           >
             {save.formError && <FormAlert>{save.formError}</FormAlert>}
-            <AgentEditorPanels state={state} save={save} channels={channels} selected={selected} id={tabsId} />
+            <AgentEditorPanels
+              onOpenConnection={onOpenConnection}
+              state={state}
+              save={save}
+              channels={channels}
+              selected={selected}
+              id={tabsId}
+            />
           </form>
           {agent && (
             <>

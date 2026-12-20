@@ -4,16 +4,19 @@ import { homedir } from 'node:os';
 import { promisify } from 'node:util';
 import { codexNotFound, findCodex, type CodexExecutable } from '../codex-runtime/executable.ts';
 import { t } from '../codex-runtime/texts/index.ts';
+import { withoutSecrets } from '../agent-env.ts';
 import { withPathDirs } from '../executables.ts';
 import { BackendError, type LoginContext } from '../types.ts';
 
-export const CAN_LOGIN = process.platform === 'darwin';
+export const CAN_LOGIN = process.platform === 'darwin' || process.platform === 'win32';
 const exec = promisify(execFile);
 
 function loginCommand(executable: CodexExecutable, args: string[], timeout: number, signal?: AbortSignal) {
+  const env = withoutSecrets(process.env, () => false);
   return exec(executable.path, args, {
     cwd: homedir(),
-    env: withPathDirs(executable.pathDirs),
+    env: withPathDirs(executable.pathDirs, env) ?? env,
+    windowsHide: true,
     timeout,
     signal,
   });

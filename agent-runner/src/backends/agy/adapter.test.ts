@@ -76,7 +76,7 @@ describe('Windows（保存済みの Google ログインを使える）', () => {
       skills: false,
     });
     expect(info.leakRisks).toEqual([['readFiles', 'webSearch']]);
-    expect(info.setup.apiKey).toEqual({ envVar: 'GEMINI_API_KEY' });
+    expect(info.setup.apiKey).toMatchObject({ envVar: 'GEMINI_API_KEY' });
     expect(info.setup.login).not.toBeNull();
   });
 

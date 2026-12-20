@@ -184,6 +184,7 @@ export function createSeedState(
         }),
     skillLibraryDirs: demo ? [MOCK_LIBRARY_DIRS.personal, MOCK_LIBRARY_DIRS.team, MOCK_LIBRARY_DIRS.usb] : [],
     backends: structuredClone(MOCK_BACKENDS),
+    signedIn: MOCK_BACKENDS.filter((b) => b.setup.login && b.status === 'ready').map((b) => b.id),
     templates: structuredClone(MOCK_TEMPLATES),
     runtime: { state: 'starting', message: '' },
     storage: bootFailure

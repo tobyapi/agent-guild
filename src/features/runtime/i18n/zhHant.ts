@@ -3,6 +3,8 @@ import type { ja } from './ja';
 
 export const zhHant: Messages<typeof ja> = {
   statusReady: '已就緒',
+  statusNeedsKey: '需要 API 金鑰',
+  statusAuthChoice: '需要驗證',
   statusNeedsAuth: '需要登入',
   statusStopped: '已停止',
   statusUnavailable: '無法使用',
@@ -17,5 +19,5 @@ export const zhHant: Messages<typeof ja> = {
   runtimeUnavailable: '無法執行代理人',
   restart: '重新啟動',
   runtimeReady: '執行環境已就緒',
-  recheckDone: '後端重新檢查已完成。請查看各後端的狀態。',
+  recheckDone: '已更新 AI 工具狀態。',
 };

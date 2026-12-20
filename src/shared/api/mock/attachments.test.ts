@@ -67,18 +67,23 @@ describe('モックのログイン', () => {
     const { backends } = await mock.transport.invoke('get_snapshot', {});
     expect(backends.map((backend) => [backend.id, backend.setup.login !== null])).toEqual([
       ['claude', true],
-      ['codex', false],
+      ['codex', true],
       ['ollama', false],
+      ['agy', true],
+      ['muse', false],
+      ['grok', false],
+      ['grok-build', true],
     ]);
-    await expect(mock.transport.invoke('login_backend', { backendId: 'codex' })).rejects.toMatchObject({
+    await expect(mock.transport.invoke('login_backend', { backendId: 'muse' })).rejects.toMatchObject({
       code: 'validation',
     });
     await expect(mock.transport.invoke('login_backend', { backendId: 'nope' })).rejects.toMatchObject({
       code: 'not_found',
     });
     const before = mock.stateChanges.length;
-    await expect(mock.transport.invoke('login_backend', { backendId: 'claude' })).resolves.toBeNull();
+    const login = mock.transport.invoke('login_backend', { backendId: 'codex' });
     await mock.settle();
+    await expect(login).resolves.toBeNull();
     expect(mock.stateChanges.length).toBeGreaterThan(before);
   });
 });

@@ -1,5 +1,6 @@
 // Muse Spark uses the existing Codex tool executor with a per-run Meta provider.
 import { macSearchOptions, selectedSearch } from './api/search-provider.ts';
+import { codexInstall } from './codex-runtime/install.ts';
 import { apiKeyEnvironment } from '../credentials/store.ts';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -40,7 +41,7 @@ const catalog = (): ModelCatalog => ({
 });
 
 /** アプリに保存した API キーがなければ、この環境変数のキーを使う */
-const API_KEY = { envVar: 'MODEL_API_KEY' };
+const API_KEY = { envVar: 'MODEL_API_KEY', issuer: 'Meta', url: 'https://dev.meta.ai/docs/coding-agents' };
 
 async function probe(): Promise<BackendProbe> {
   const executable = findCodex();
@@ -56,7 +57,7 @@ async function probe(): Promise<BackendProbe> {
         }
       : {
           status: 'needs_auth',
-          statusMessage: t('providerNeedsKey', { envVar: API_KEY.envVar, name: NAME }),
+          statusMessage: t('providerNeedsKey', { name: NAME }),
         },
   );
 }
@@ -138,7 +139,7 @@ export const museAdapter: BackendAdapter = {
     toolsOption: null,
     local: false,
     frameGeneration: false,
-    setup: { ...NO_SETUP, apiKey: API_KEY },
+    setup: { ...NO_SETUP, install: codexInstall, apiKey: API_KEY },
   }),
   probe,
   catalog: () => Promise.resolve(catalog()),

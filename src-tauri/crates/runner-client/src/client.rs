@@ -97,10 +97,7 @@ impl RunnerClient {
 
     pub async fn set_backend_auth_mode(&self, id: &str, backend: &str, mode: &str) -> Result<(), RunnerError> {
         self.shared.set_backend_auth_mode(backend, mode);
-        if let Some(connection) = self.shared.current() {
-            connection.send(&Request::BackendAuthMode { id, backend, mode }).await?;
-        }
-        Ok(())
+        self.wait_for_probe(id, run::Work::AuthMode { backend, mode }).await
     }
 
     /// 言語（"ja"・"en"・"zh-Hans"・"zh-Hant"・"ko"）を変える。以後の起動の環境変数とこのクレートの文面に使い、
@@ -140,7 +137,11 @@ impl RunnerClient {
     pub async fn probe(&self) -> Result<(), RunnerError> {
         static NEXT_PROBE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
         let id = format!("runner-probe-{}", NEXT_PROBE.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
-        let refresh = run::run(&self.shared, &id, run::Work::Probe, Box::new(|_| {}));
+        self.wait_for_probe(&id, run::Work::Probe).await
+    }
+
+    async fn wait_for_probe(&self, id: &str, work: run::Work<'_>) -> Result<(), RunnerError> {
+        let refresh = run::run(&self.shared, id, work, Box::new(|_| {}));
         tokio::time::timeout(std::time::Duration::from_secs(30), refresh)
             .await
             .map_err(|_| RunnerError::Unavailable(self.probe_timed_out()))?

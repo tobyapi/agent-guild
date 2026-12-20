@@ -27,7 +27,7 @@ export const zhHant: Messages<typeof ja> = {
   name: '名稱',
   nameHint: '留空則用題材命名',
   backendHint: '使用已登入「{backend}」的帳戶產生圖像（部分帳戶或方案可能無法使用）',
-  noReadyBackends: '能夠產生頭像框的後端目前無法使用。請在設定的「後端」中檢查連線或登入。',
+  noReadyBackends: '能夠產生頭像框的後端目前無法使用。請在「設定 → AI 連線」中檢查連線或登入。',
   generating: '正在繪製…（可能需要幾分鐘；按「中止」可取消）',
   cancel: '取消',
   stop: '中止',

@@ -40,11 +40,14 @@ Use a size of 0.5–5, an angle of -360 to 360, and a per-character offset of -2
 
 The packaged app includes Node.js for the runner. Follow the setup instructions for the backend you want to use.
 
-For DeepSeek or Gemini, save your API key in Settings → Backends and choose a model for your agent. Gemini uses the Developer API. Both backends can read files and web pages with permission. On macOS, they also support web search via Ollama Web Search when permitted and configured. Neither supports images, file writes, or commands. For supported features and what the connection check tests, see [DeepSeek / Gemini](docs/deepseek-gemini.md) (Japanese).
+Select a tool in Settings → AI connections. Windows can save API keys in Credential Manager. On other systems, set the environment variable shown for the tool and restart the app.
 
-- Claude: [Claude Code](https://code.claude.com/docs/en/quickstart). On macOS, set it up in Settings → Backends → Claude, and if needed, sign in through the browser that Claude Code opens.
-- Codex: [Codex CLI](https://learn.chatgpt.com/docs/codex/cli#install-codex). On macOS, set it up in Settings → Backends → Codex, and if needed, sign in to ChatGPT in the browser. On other OSes, the same screen opens the instructions.
-- **Ollama**. Choose **Ollama (this PC)** in "Add agent" to pick from installed chat models such as Gemma and DeepSeek. On a Mac, if Ollama is stopped, press **Start Ollama** and the model list refreshes automatically. Models that support images can also receive attached images. Right after adding a model, you can refresh the list with Settings → Backends → Recheck all. [Ollama](https://ollama.com/)
+For DeepSeek or Gemini, configure your API key in Settings → AI connections and choose a model for your agent. Gemini uses the Developer API. Both backends can read files and web pages with permission. On macOS, they also support web search via Ollama Web Search when permitted and configured. Neither supports images, file writes, or commands. For supported features and what the connection check tests, see [DeepSeek / Gemini](docs/deepseek-gemini.md) (Japanese).
+
+- [Claude Code](https://code.claude.com/docs/en/quickstart) and [Codex CLI](https://learn.chatgpt.com/docs/codex/cli#install-codex) support account sign-in or an API key. On macOS you can install the CLI from the app. On Windows and macOS the sign-in button starts browser authentication.
+- Antigravity (agy) and Grok Build (grok) use their CLIs. On Windows you can sign in or supply an API key. Choose Grok to use the xAI API directly.
+- [Muse Spark](docs/muse.md) uses the Codex CLI and a Meta API key. Support is experimental and has not been tested with the live API.
+- **Ollama**. Choose **Ollama (this PC)** in "Add agent" to pick from installed chat models such as Gemma and DeepSeek. On a Mac, if Ollama is stopped, press **Start Ollama** and the model list refreshes automatically. Models that support images can also receive attached images. Right after adding a model, you can refresh the list with Settings → AI connections → Recheck all. [Ollama](https://ollama.com/)
 
 Claude and Codex charge usage fees to your account with each service.
 
@@ -62,7 +65,7 @@ npm run app
 
 The development runner and `npm test` use `GUILD_NODE` when set to an absolute Node executable path, then the official Node.js v22.23.4 installed by `node scripts/stage-node.mjs`. Without either, they warn and use `node` from PATH.
 
-On first launch, enter your name, choose your skill folders, and pick a location for your data. You can change these in Settings. The lobby ("ロビー") starts with one worker, ミナト. Set up Codex in Settings → Backends to talk to ミナト.
+On first launch, enter your name, choose your skill folders, and pick a location for your data. You can change these in Settings. The lobby ("ロビー") starts with one worker, ミナト. Set up Codex in Settings → AI connections to talk to ミナト.
 
 ### Commands
 

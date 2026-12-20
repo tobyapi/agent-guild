@@ -1,86 +1,93 @@
-import { useEffect, useState } from 'react';
-import { BackendStatus, refreshBackends, useBackends, useCheckingBackends } from '@/features/runtime';
-import { Button, reportError, Tag } from '@/shared/ui';
+import { useEffect, useId, useRef, useState } from 'react';
+import {
+  backendStatusWord,
+  refreshBackends,
+  useBackends,
+  useCheckingBackends,
+  useRuntimeStatus,
+} from '@/features/runtime';
+import type { BackendInfo } from '@/shared/types/domain';
+import { Button, Icon, reportError } from '@/shared/ui';
 import { tBackends as t } from '../i18n/backends';
-import { ApiKeySettings } from './ApiKeySettings';
-import { BackendInstallGuide } from './BackendInstallGuide';
-import { settingsApi } from '../api';
-import styles from './SettingsDialog.module.css';
+import { BackendConnection } from './BackendConnection';
+import styles from './BackendsSection.module.css';
 
-/**
- * バックエンド: すべてのバックエンドの状態と［すべて再確認］（docs/ui-design.md §6.2）。インストールの案内と API キーの欄は、
- * バックエンドが申告している（setup）ときだけ出す
- */
-export function BackendsSection() {
+// CLI を使うツール、直接 API を使うツール、ローカルアプリの順。状態が変わっても行は移動しない。
+function order({ setup, local }: BackendInfo) {
+  if (setup.authMode) return 0;
+  if (setup.manualCli) return 1;
+  if (setup.install) return 2;
+  return local ? 4 : 3;
+}
+
+function method({ setup, local, id }: BackendInfo) {
+  if (local) return t('local');
+  if (setup.authMode) return t(setup.authMode === 'api' ? 'authApi' : 'authDesktop');
+  if (setup.manualCli) return 'CLI (' + setup.manualCli.binary + ')';
+  if (setup.install && setup.apiKey) return setup.install.cli + ' + ' + t('authApi');
+  if (setup.apiKey) return setup.apiKey.issuer ? setup.apiKey.issuer + ' API' : t('authApi');
+  return id;
+}
+
+export function BackendsSection({ initialId = null }: { initialId?: string | null }) {
   const backends = useBackends();
   const checking = useCheckingBackends();
-  const [authModes, setAuthModes] = useState<Record<string, 'desktop' | 'api'>>({});
-  useEffect(() => {
-    let active = true;
-    void settingsApi
-      .backendAuthModes()
-      .then((modes) => {
-        if (active) setAuthModes(modes);
-      })
-      .catch(reportError);
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  async function changeAuthMode(backendId: string, mode: 'desktop' | 'api') {
-    await settingsApi.setBackendAuthMode(backendId, mode);
-    setAuthModes((current) => ({ ...current, [backendId]: mode }));
-    await refreshBackends();
-  }
+  const runtime = useRuntimeStatus();
+  const [selected, select] = useState(initialId);
+  const ready = backends.filter(({ status }) => status === 'ready').length;
+  if (!backends.length) return <p role="status">{runtime.message || t('waitingForRuntime')}</p>;
   return (
-    <>
-      <div className={styles.sectionAction}>
+    <div className={styles.connections}>
+      <div className={styles.header}>
+        <div>
+          <h3>
+            {t('heading')} <span role="status">{t('count', { ready, total: backends.length })}</span>
+          </h3>
+          <p>{t('intro')}</p>
+        </div>
         <Button size="sm" onClick={() => void refreshBackends().catch(reportError)} disabled={checking}>
+          <Icon name="refresh" />
           {checking ? t('checking') : t('recheckAll')}
         </Button>
       </div>
-      {backends.length === 0 && <p className={styles.help}>{t('waitingForRuntime')}</p>}
-      <ul className={styles.backends}>
-        {backends.map((backend) => (
-          <li key={backend.id} className={styles.backend}>
-            <div className={styles.backendName}>
-              <b>{backend.label}</b>
-              <Tag>{backend.id}</Tag>
-            </div>
-            <BackendStatus backend={backend} />
-            {backend.setup.install && backend.status === 'unavailable' && (
-              <BackendInstallGuide backend={backend} guide={backend.setup.install} />
-            )}
-            {['claude', 'codex'].includes(backend.id) && (
-              <div>
-                <div
-                  className={styles.authMode}
-                  role="group"
-                  aria-label={t('authModeLabel', { backend: backend.label })}
-                >
-                  {(['desktop', 'api'] as const).map((mode) => (
-                    <Button
-                      key={mode}
-                      size="sm"
-                      aria-pressed={(authModes[backend.id] ?? 'desktop') === mode}
-                      onClick={() => void changeAuthMode(backend.id, mode).catch(reportError)}
-                    >
-                      {t(mode === 'desktop' ? 'authDesktop' : 'authApi')}
-                    </Button>
-                  ))}
-                </div>
-                {(authModes[backend.id] ?? 'desktop') === 'api' && backend.setup.apiKey && (
-                  <ApiKeySettings backend={backend} envVar={backend.setup.apiKey.envVar} />
-                )}
-              </div>
-            )}
-            {!['claude', 'codex'].includes(backend.id) && backend.setup.apiKey && (
-              <ApiKeySettings backend={backend} envVar={backend.setup.apiKey.envVar} />
-            )}
-          </li>
-        ))}
+      <ul className={styles.list}>
+        {[...backends]
+          .sort((a, b) => order(a) - order(b))
+          .map((backend) => (
+            <ConnectionRow
+              key={backend.id}
+              backend={backend}
+              open={selected === backend.id}
+              toggle={() => select(selected === backend.id ? null : backend.id)}
+            />
+          ))}
       </ul>
-    </>
+    </div>
+  );
+}
+
+function ConnectionRow({ backend, open, toggle }: { backend: BackendInfo; open: boolean; toggle: () => void }) {
+  const panelId = useId();
+  const row = useRef<HTMLLIElement>(null);
+  const { setup, status } = backend;
+  const label = setup.authMode && setup.install ? setup.install.cli : backend.label;
+  useEffect(() => {
+    if (open) row.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, setup.authMode]);
+  return (
+    <li className={styles.row} ref={row} data-open={open}>
+      <button type="button" className={styles.toggle} onClick={toggle} aria-expanded={open} aria-controls={panelId}>
+        <span className={styles.name}>{label}</span>
+        <span className={styles.method}>{method(backend)}</span>
+        <span className={styles.status} data-status={status}>
+          <span className={styles.dot} />
+          {status === 'unavailable' ? t('review') : backendStatusWord(status, setup)}
+        </span>
+        <Icon className={styles.chevron} name="chevron" />
+      </button>
+      <div hidden={!open} id={panelId}>
+        {open && <BackendConnection backend={backend} />}
+      </div>
+    </li>
   );
 }

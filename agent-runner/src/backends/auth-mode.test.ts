@@ -7,13 +7,27 @@ vi.mock('../credentials/store.ts', () => ({
 }));
 
 import { apiKeyEnvironment } from '../credentials/store.ts';
-import { backendAuthMode, claudeAuthEnvironment, codexAuthEnvironment, setBackendAuthMode } from './auth-mode.ts';
+import {
+  backendAuthMode,
+  initializeAuthModes,
+  claudeAuthEnvironment,
+  codexAuthEnvironment,
+  setBackendAuthMode,
+} from './auth-mode.ts';
 
 describe('backend authentication mode', () => {
   afterEach(() => {
     setBackendAuthMode('claude', 'desktop');
     setBackendAuthMode('codex', 'desktop');
     vi.unstubAllEnvs();
+  });
+
+  it('restores supported modes before the first probe and ignores malformed settings', () => {
+    initializeAuthModes('invalid');
+    initializeAuthModes('{"codex":"api","claude":"wrong","other":"api"}');
+    expect(backendAuthMode('codex')).toBe('api');
+    expect(backendAuthMode('claude')).toBe('desktop');
+    expect(backendAuthMode('other')).toBe('desktop');
   });
 
   it('defaults to desktop and excludes provider API keys from child environments', async () => {

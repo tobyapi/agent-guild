@@ -28,7 +28,7 @@ export const BACKEND = {
 
   toolsOption: null,
   local: false,
-  setup: { install: null, start: null, login: { label: 'ログイン', waiting: 'ログインを待っています' }, apiKey: null },
+  setup: { authMode: JSON.parse(process.env.GUILD_BACKEND_AUTH_MODES ?? '{}').fake, install: null, start: null, login: { label: 'ログイン', waiting: 'ログインを待っています' }, apiKey: null },
   addedLater: true, // 未知のフィールドは無視されるはず
 };
 
@@ -126,6 +126,10 @@ export function startFakeRunner({ protocolVersion = 8, sendReady = true, probeMo
     theme: ({ id, subject }) => send({ type: 'result', id, text: subject }),
     background: ({ id, prompt }) => send({ type: 'result', id, text: prompt }),
     cancel: ({ id }) => cancelJob(id, waiting),
+    backendAuthMode: ({ id, mode }) => {
+      send({ type: 'backends', backends: [{ ...BACKEND, setup: { ...BACKEND.setup, authMode: mode } }] });
+      send({ type: 'result', id, text: '' });
+    },
     login: ({ id }) => {
       send({ type: 'backends', backends: [{ ...BACKEND, status: 'ready' }] });
       send({ type: 'result', id, text: '' });

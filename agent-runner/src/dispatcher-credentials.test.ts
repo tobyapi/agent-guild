@@ -67,6 +67,10 @@ describe('credential IPC', () => {
       send: (event) => events.push(event),
       exit: vi.fn(),
     });
+    dispatcher.receive(parseLine(JSON.stringify({ type: 'apiKey', id: 'read', backend: 'grok', action: 'status' })));
+    await settle();
+    expect(events.map((event) => event.type)).toEqual(['result']);
+    events.length = 0;
     dispatcher.receive(
       parseLine(JSON.stringify({ type: 'apiKey', id: 'key', backend: 'muse', action: 'set', key: 'dummy-secret' })),
     );

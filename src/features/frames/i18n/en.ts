@@ -30,7 +30,7 @@ export const en: Messages<typeof ja> = {
   backendHint:
     'The image is generated with the account signed in to {backend} (it may be unavailable for some accounts or plans)',
   noReadyBackends:
-    'No backend that can generate frames is ready. Check its connection or sign-in under Backends in Settings.',
+    'No backend that can generate frames is ready. Check its connection or sign-in under Settings → AI connections.',
   generating: 'Painting… (this can take a few minutes; Stop cancels it)',
   cancel: 'Cancel',
   stop: 'Stop',

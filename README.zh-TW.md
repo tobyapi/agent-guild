@@ -40,11 +40,14 @@
 
 發行版內建了執行器使用的 Node.js。請依所用的後端做好準備。
 
-DeepSeek 與 Gemini 需要在「設定 → 後端」中儲存 API 金鑰，再於代理人中選擇模型。Gemini 支援 Developer API。這兩個後端在獲得許可後都能讀取檔案和網頁。在 macOS 上，允許網路搜尋並完成相關設定後，還能使用 Ollama Web Search。兩者均不支援圖片、寫入檔案或執行命令。支援範圍與連線檢查的意義請參閱 [DeepSeek / Gemini](docs/deepseek-gemini.md)（日文）。
+在「設定 → AI 連線」中選擇工具。Windows 支援將 API 金鑰儲存至認證管理員。其他系統請設定畫面顯示的環境變數，然後重新啟動應用程式。
 
-- Claude：[Claude Code](https://code.claude.com/docs/zh-TW/quickstart)。在 macOS 上可透過「設定 → 後端 → Claude」完成設定，必要時可在 Claude Code 開啟的瀏覽器中登入。
-- Codex：[Codex CLI](https://learn.chatgpt.com/docs/codex/cli#install-codex)。在 macOS 上可透過「設定 → 後端 → Codex」完成設定，必要時可在瀏覽器中登入 ChatGPT。在其他作業系統上，可在同一個畫面開啟操作步驟。
-- **Ollama**。在「新增代理人」中選擇 **Ollama（本機）**，就能選擇 Gemma、DeepSeek 等已安裝的對話模型。在 Mac 上如果 Ollama 處於停止狀態，按下 **啟動 Ollama** 後模型清單會自動更新。支援圖片的模型也能接收附加的圖片。剛新增模型後，可以透過「設定 → 後端 → 全部重新檢查」更新清單。[Ollama](https://ollama.com/)
+DeepSeek 與 Gemini 需要在「設定 → AI 連線」中設定 API 金鑰，再於代理人中選擇模型。Gemini 支援 Developer API。這兩個後端在獲得許可後都能讀取檔案和網頁。在 macOS 上，允許網路搜尋並完成相關設定後，還能使用 Ollama Web Search。兩者均不支援圖片、寫入檔案或執行命令。支援範圍與連線檢查的意義請參閱 [DeepSeek / Gemini](docs/deepseek-gemini.md)（日文）。
+
+- [Claude Code](https://code.claude.com/docs/zh-TW/quickstart) 與 [Codex CLI](https://learn.chatgpt.com/docs/codex/cli#install-codex) 支援帳號登入或 API 金鑰。在 macOS 上可直接安裝 CLI。在 Windows 和 macOS 上可按下登入按鈕啟動瀏覽器驗證。
+- Antigravity（agy）和 Grok Build（grok）使用 CLI，在 Windows 上支援登入或 API 金鑰。選擇 Grok 可直接使用 xAI API。
+- [Muse Spark](docs/muse.md) 使用 Codex CLI 和 Meta API 金鑰。此功能為實驗性支援，尚未透過實際 API 驗證。
+- **Ollama**。在「新增代理人」中選擇 **Ollama（本機）**，就能選擇 Gemma、DeepSeek 等已安裝的對話模型。在 Mac 上如果 Ollama 處於停止狀態，按下 **啟動 Ollama** 後模型清單會自動更新。支援圖片的模型也能接收附加的圖片。剛新增模型後，可以透過「設定 → AI 連線 → 全部重新檢查」更新清單。[Ollama](https://ollama.com/)
 
 Claude 與 Codex 的使用費用由各自服務的帳號負擔。
 
@@ -59,7 +62,7 @@ npm install
 npm run app
 ```
 
-第一次啟動時，會出現對話框讓你決定名字、技能資料夾與資料的儲存位置（之後都可以在設定中變更）。大廳（名為「ロビー」）裡有 1 名執行者「ミナト」。在「設定 → 後端」中準備好 Codex 後，就可以跟它對話。
+第一次啟動時，會出現對話框讓你決定名字、技能資料夾與資料的儲存位置（之後都可以在設定中變更）。大廳（名為「ロビー」）裡有 1 名執行者「ミナト」。在「設定 → AI 連線」中準備好 Codex 後，就可以跟它對話。
 
 ### 命令
 

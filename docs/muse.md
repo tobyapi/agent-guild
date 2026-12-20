@@ -7,7 +7,7 @@
 通常の会話は Codex CLI 0.167.0・0.172.0・0.177.3 で検証した。0.167.0・0.172.0 と、0.177.0 以降の正式版（プレリリースを除く）だけを起動する。0.177.0 以降も起動時に、MCP サーバーがないこと・sandbox が読み取り専用でネットワークなしであること・承認 never・作業場所の指示ファイルを読まないことを応答で確かめ、合わなければ起動を拒否する。毎回新しい一時ホームと会話を作り、権限スイッチに応じて AI ギルドの道具を登録する。Codex の公式 Web 検索はページを開く機能も含むため、検索と閲覧を両方許可したときに提供する。Muse は Web 閲覧と、Ollama Web Searchに対応する。この経路（app-server）は Muse と、読み取り専用の Codex が使い、コマンドと書き込みは出さない。Muse はコマンドを許していても常にこの経路で動く。v1.0.26 から、コマンドか書き込みを許した Mac の Codex は Windows・Linux と同じ SDK 経路（workspace-write まで）で動く（実 CLI での確認は未実施）。[各ツールの権限](role-permissions.md#macos-の通常の会話)
 
 - **Codex デスクトップ方式**では、CLI のファイル式ログイン（通常は `~/.codex/auth.json`）を引き継ぐ。アプリの「ChatGPT でログイン」は通常の `codex login` を使うため、保存先は CLI 側の設定に従う。キーチェーンだけにログインを保存している場合は設定画面に案内が出る。設定で API キー方式を選ぶか、ファイルにもログインを保存する場合はターミナルから `codex -c 'cli_auth_credentials_store="file"' login` でログインする。
-- **Codex API キー方式**ではアプリの起動環境に `OPENAI_API_KEY` を設定する。**Muse** では同じ起動環境に `MODEL_API_KEY` を設定する。
+- **Codex の API キー方式**ではアプリの起動環境に `OPENAI_API_KEY` を設定する。**Muse** では同じ起動環境に `MODEL_API_KEY` を設定する。
 - 両版の実 CLI とローカルの模擬 Responses サーバーで、全オフ、読み取りのみ、スキルのみ、閲覧のみ、全オフへの再変更を確認した。読み取りでは作業フォルダの試験ファイルの内容を返した。Codex は検索と閲覧の両方がオンのときに公式検索ツールを宣言した。これらの試験は合成したログイン情報を使用した。OpenAI・Meta の実アカウントでの会話、検索結果、添付画像、認証の更新はこの試験の対象外。
 
 ## ローカルHTTP検証（2026-11-09）
@@ -39,7 +39,7 @@ CLIはモデルメタデータが見つからずfallbackを使う。追加送信
 以下のSDKモックに関する説明に加えて、上記のローカルHTTP検証を実施済みだ。
 
 Muse Spark は Codex CLI を通して Meta の Responses API へ接続する。macOS の通常の会話に適用する権限は [バックエンド別の権限](role-permissions.md#macos-の通常の会話) を参照。以下の SDK 経路の説明は Windows・Linux に適用する。
-バックエンドIDは`muse`。Codex CLIと、アプリ起動環境の`MODEL_API_KEY`が必要だ。
+「設定 → AI 接続 → Muse Spark」を開く。Codex CLI と Meta の API キーが必要。Windows ではキーを保存できる。保存したキーがなければ、アプリ起動時の環境変数 `MODEL_API_KEY` を使う。Codex 用の認証方式、ChatGPT ログイン、`OPENAI_API_KEY` は Muse には使わない。バックエンド ID は `muse`。
 APIキーは設定ファイルやbackendOptionsに保存せず、実行時の環境変数で渡す。
 他社のキーはプロセス環境から除外し、子シェルには秘密変数を渡さない。
 状態は`stateDir/muse-codex`に分離し、グローバルなCodex設定は変更しない。
@@ -69,5 +69,5 @@ SDKをモック化したテストで設定、権限制御、キー分離、会�
 
 ## API key settings
 
-Keys can be saved, updated and deleted in Settings > Backends on Windows.
+Keys can be saved, updated and deleted in Settings → AI connections → Muse Spark on Windows.
 Saved keys take precedence over environment variables. See [backend-api-keys.md](backend-api-keys.md).

@@ -2,11 +2,11 @@ import type { Messages } from '../../../i18n.ts';
 import type { ja } from './ja.ts';
 
 export const en: Messages<typeof ja> = {
-  notFound: 'Claude needs to be set up. Continue from Settings → Backends → Claude in AI Guild.',
+  notFound: 'Claude Code was not found.',
   loginAtRun: 'The sign-in status is checked when it runs',
   needsLogin: 'To use Claude, sign in to your Claude account in the browser.',
-  needsLoginTerminal:
-    'You are not signed in to Claude. Run `claude auth login` in a terminal or set the ANTHROPIC_API_KEY environment variable.',
+  needsLoginTerminal: 'Run `claude auth login` in a terminal.',
+  needsApiKey: 'Set an API key or use the ANTHROPIC_API_KEY environment variable.',
   loginFailed: 'Could not sign in to Claude. Check the browser and try again.',
   loginWindowFailed: 'Could not open the sign-in window ({reason})',
   loginIncomplete: 'Signing in to Claude did not finish. Complete the sign-in in the opened window and the browser',

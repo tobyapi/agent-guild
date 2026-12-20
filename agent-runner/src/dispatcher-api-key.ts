@@ -16,7 +16,7 @@ export function apiKeyWork(
   }
   return async () => {
     const status = await manageApiKey(request.backend, spec.envVar, request.action, request.key);
-    await refresh();
+    if (request.action !== 'status') await refresh();
     return status;
   };
 }

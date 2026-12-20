@@ -2,10 +2,11 @@ import type { Messages } from '../../../i18n.ts';
 import type { ja } from './ja.ts';
 
 export const zhHans: Messages<typeof ja> = {
-  notFound: '需要设置 Codex。请在 AI 公会的“设置 → 后端 → Codex”中进行。',
-  needsFileLogin: '此 Mac 使用钥匙串登录。隔离聊天需要选择 API 密钥认证，或使用 Codex CLI 设置文件登录。',
+  notFound: '找不到 Codex CLI。',
+  needsFileLogin: '请使用 Codex CLI 的文件凭据存储登录，或选择 API 密钥。',
   needsLogin: '要使用 Codex，请使用 ChatGPT 账户登录。',
-  needsLoginTerminal: '请在终端中运行 `codex login`，或设置环境变量 OPENAI_API_KEY。',
+  needsLoginTerminal: '请在终端中运行 `codex login`。',
+  needsApiKey: '请设置 API 密钥或使用环境变量 OPENAI_API_KEY。',
   loginLabel: '使用 ChatGPT 登录',
   loginWaiting: '请在浏览器中登录 ChatGPT。',
   loginFailed: '无法登录 ChatGPT。请检查浏览器后重试。',
@@ -30,7 +31,7 @@ export const zhHans: Messages<typeof ja> = {
   providerModelMac: '在 macOS 上，网络搜索使用 Ollama Web Search。使用 API 会产生费用。',
   providerModel: '通过 Codex SDK。不支持{search}。会产生 API 使用费。',
   providerReady: '实验性支持・未经真实 API 验证。ready 仅表示已找到 API 密钥和 CLI，不代表连接成功。',
-  providerNeedsKey: '请在“设置 → 后端”中保存 API 密钥，或设置环境变量 {envVar} 后重启应用。{name} 不支持网页登录。',
+  providerNeedsKey: '{name} 需要 Meta API 密钥。',
   providerFailed: '{name} 执行失败。请检查 API 密钥、用量额度、模型名称和连接。',
   providerKeyRequired: '需要环境变量 {envVar}。',
   providerNoWebSearch: '{name} 不支持{search}。请关闭网页搜索。',

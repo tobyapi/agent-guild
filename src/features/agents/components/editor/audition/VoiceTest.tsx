@@ -14,7 +14,10 @@ function blocker(backendId: string, backend: BackendInfo | undefined): string | 
   if (backendId === '') return tAudition('testNoBackend', { tab: tEditor('tabBrain') });
   const status = backend?.status ?? 'unavailable';
   if (status === 'ready') return null;
-  return tAudition('testUnready', { backend: backend?.label ?? backendId, status: backendStatusWord(status) });
+  return tAudition('testUnready', {
+    backend: backend?.label ?? backendId,
+    status: backendStatusWord(status, backend?.setup),
+  });
 }
 
 /** 実声テスト: 選んでいる AI に、いまの人格のまま場面の一言を言ってもらう（保存しない） */

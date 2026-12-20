@@ -24,7 +24,9 @@ export function BackendTag({ backendId, showStatus = true }: BackendTagProps) {
   return (
     <Tag tone={BACKEND_STATUS_TONES[backend.status]} title={backendTitle(backend)}>
       {backend.id}
-      {backend.status !== 'ready' && <span className={styles.word}>· {backendStatusWord(backend.status)}</span>}
+      {backend.status !== 'ready' && (
+        <span className={styles.word}>· {backendStatusWord(backend.status, backend.setup)}</span>
+      )}
     </Tag>
   );
 }

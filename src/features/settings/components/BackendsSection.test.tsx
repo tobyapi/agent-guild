@@ -11,12 +11,12 @@ vi.mock('@/features/runtime', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/runtime')>()),
   useBackends: vi.fn(),
   refreshBackends: vi.fn().mockResolvedValue(undefined),
+  applyLatestBackendSnapshot: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('../api', () => ({
   settingsApi: {
     openUrl: vi.fn().mockResolvedValue(null),
     installBackendCli: vi.fn(),
-    backendAuthModes: vi.fn().mockResolvedValue({}),
     setBackendAuthMode: vi.fn().mockResolvedValue(null),
     backendApiKey: vi.fn().mockResolvedValue('{"source":"unset","supported":true}'),
   },
@@ -37,6 +37,7 @@ const codex = backendInfo({
       env: {},
       docsUrl: 'https://learn.chatgpt.com/docs/codex/cli#install-codex',
       loginCommand: 'codex login',
+      windowsCommand: 'npm install -g @openai/codex',
     },
   },
 });
@@ -46,6 +47,7 @@ afterEach(() => {
   cleanup();
   useSettingsStore.setState({ settingUpBackend: null, setupErrors: {} });
   vi.unstubAllGlobals();
+  vi.clearAllMocks();
 });
 
 it('Codex が使えないとき、公式インストールコマンドを表示・コピーできる', () => {
@@ -53,9 +55,10 @@ it('Codex が使えないとき、公式インストールコマンドを表示�
   vi.stubGlobal('navigator', { clipboard: { writeText } });
   vi.mocked(useBackends).mockReturnValue([codex]);
   render(<BackendsSection />);
-  fireEvent.click(screen.getByText(GUIDE));
+  fireEvent.click(screen.getByText('Codex'));
+  expect(screen.getByText(GUIDE)).toBeTruthy();
   const command = 'curl -fsSL https://chatgpt.com/codex/install.sh | sh';
-  expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: /ターミナルで実行/ }).value).toBe(command);
+  expect(screen.getByText(command)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'コマンドをコピー' }));
   expect(writeText).toHaveBeenCalledWith(command);
   fireEvent.click(screen.getByRole('button', { name: /OpenAI の公式手順/ }));
@@ -63,31 +66,34 @@ it('Codex が使えないとき、公式インストールコマンドを表示�
   expect(screen.getByRole('button', { name: '再確認' })).toBeTruthy();
 });
 
-it('Claude と Codex はデスクトップが初期値で、API にするとキー欄を表示し保存後に再確認する', async () => {
+it('選択中の認証方法を表示し、API 方式に切り替わってからキーを読む', async () => {
   const backend = {
     ...codex,
     status: 'ready' as const,
-    setup: { ...codex.setup, apiKey: { envVar: 'OPENAI_API_KEY' } },
+    setup: { ...codex.setup, authMode: 'desktop' as const, apiKey: { envVar: 'OPENAI_API_KEY', issuer: 'OpenAI' } },
   };
   vi.mocked(useBackends).mockReturnValue([backend]);
-  render(<BackendsSection />);
+  const view = render(<BackendsSection initialId="codex" />);
   await act(async () => {
     await Promise.resolve();
   });
   const group = screen.getByRole('group', { name: 'Codex の認証方法' });
-  expect(screen.getByRole('button', { name: 'デスクトップ' }).getAttribute('aria-pressed')).toBe('true');
-  expect(screen.queryByLabelText('Codex の API キー')).toBeNull();
+  expect(screen.getByRole('button', { name: 'アカウント' }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.queryByLabelText('OpenAI の API キー')).toBeNull();
   await act(async () => {
-    fireEvent.click(within(group).getByRole('button', { name: 'API' }));
+    fireEvent.click(within(group).getByRole('button', { name: 'API キー' }));
     await Promise.resolve();
   });
   expect(settingsApi.setBackendAuthMode).toHaveBeenCalledWith('codex', 'api');
-  expect(await screen.findByLabelText('Codex の API キー')).toBeTruthy();
+  expect(settingsApi.backendApiKey).not.toHaveBeenCalled();
+  vi.mocked(useBackends).mockReturnValue([{ ...backend, setup: { ...backend.setup, authMode: 'api' } }]);
+  view.rerender(<BackendsSection initialId="codex" />);
+  expect(await screen.findByLabelText('OpenAI の API キー')).toBeTruthy();
 });
 
 it('インストール後にログインが必要になったら、インストール手順を閉じる', () => {
   vi.mocked(useBackends).mockReturnValue([codex]);
-  const view = render(<BackendsSection />);
+  const view = render(<BackendsSection initialId="codex" />);
   expect(screen.getByText(GUIDE)).toBeTruthy();
   const login = { label: 'ChatGPT でログイン', waiting: 'ブラウザーで ChatGPT にログインしてください。' };
   vi.mocked(useBackends).mockReturnValue([{ ...codex, status: 'needs_auth', setup: { ...codex.setup, login } }]);
@@ -97,19 +103,30 @@ it('インストール後にログインが必要になったら、インスト�
   expect(screen.getByRole('button', { name: 'ChatGPT でログイン' })).toBeTruthy();
 });
 
+it('Windows では PowerShell 用のコマンドを表示し、Mac のセットアップ操作を隠す', () => {
+  vi.stubGlobal('navigator', { userAgent: 'Windows NT 10.0' });
+  vi.mocked(useBackends).mockReturnValue([codex]);
+  render(<BackendsSection initialId="codex" />);
+  expect(screen.getByText('PowerShell で実行するコマンド')).toBeTruthy();
+  expect(screen.getByText('npm install -g @openai/codex')).toBeTruthy();
+  expect(screen.queryByText(/curl -fsSL/)).toBeNull();
+  expect(screen.queryByRole('button', { name: /をセットアップ/ })).toBeNull();
+});
+
 it.each([
-  ['claude', 'Claude'],
-  ['codex', 'Codex'],
+  ['claude', 'Claude Code'],
+  ['codex', 'Codex CLI'],
 ] as const)('Mac の %s はセットアップ中にボタンを無効にし、失敗したらその場でやり直せる', async (id, label) => {
   vi.stubGlobal('navigator', { userAgent: 'Macintosh' });
-  vi.mocked(useBackends).mockReturnValue([{ ...codex, id, label }]);
+  const setup = { ...codex.setup, install: { ...codex.setup.install!, cli: label } };
+  vi.mocked(useBackends).mockReturnValue([{ ...codex, id, label, setup }]);
   let rejectInstall!: (reason: Error) => void;
   const pending = new Promise<null>((_resolve, reject) => {
     rejectInstall = reject;
   });
   vi.mocked(settingsApi.installBackendCli).mockReturnValueOnce(pending).mockResolvedValueOnce(null);
-  render(<BackendsSection />);
-  fireEvent.click(screen.getByRole('button', { name: `${label} をセットアップ` }));
+  render(<BackendsSection initialId={id} />);
+  fireEvent.click(screen.getByRole('button', { name: label + ' をセットアップ' }));
   expect(settingsApi.installBackendCli).toHaveBeenLastCalledWith(id);
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'セットアップ中…' }).disabled).toBe(true);
   await act(async () => {

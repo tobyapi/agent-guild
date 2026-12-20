@@ -2,6 +2,7 @@
 // 開発時は `node agent-runner/src/main.ts`（Node の型ストリップ）で動く。
 
 import packageJson from '../../package.json' with { type: 'json' };
+import { initializeAuthModes } from './backends/auth-mode.ts';
 import { startHomeSweeps } from './backends/codex-runtime/home-cleanup.ts';
 import { createBuiltinRegistry } from './backends/registry.ts';
 import { Dispatcher } from './dispatcher.ts';
@@ -13,6 +14,8 @@ import type { RunnerEvent } from './protocol.ts';
 const EXIT_GRACE_MS = 2000;
 
 redirectConsoleToStderr();
+initializeAuthModes(process.env.GUILD_BACKEND_AUTH_MODES);
+delete process.env.GUILD_BACKEND_AUTH_MODES;
 startHomeSweeps();
 
 function send(event: RunnerEvent): void {

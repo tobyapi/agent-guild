@@ -54,6 +54,11 @@ fn requests_fixture_round_trips() {
                 action: expected["action"].as_str().unwrap_or_default(),
                 key: None,
             }),
+            Some("backendAuthMode") => serde_json::to_value(Request::BackendAuthMode {
+                id,
+                backend: expected["backend"].as_str().unwrap(),
+                mode: expected["mode"].as_str().unwrap(),
+            }),
             Some("approvalResponse") => serde_json::to_value(Request::ApprovalResponse {
                 id,
                 request_id: expected["requestId"].as_str().unwrap(),

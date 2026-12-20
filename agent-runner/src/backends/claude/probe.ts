@@ -41,7 +41,7 @@ export async function probeClaude(): Promise<BackendProbe> {
 async function probeCredentials(executable: string): Promise<BackendProbe> {
   if (backendAuthMode('claude') === 'api') {
     const env = await apiKeyEnvironment('claude', 'ANTHROPIC_API_KEY');
-    return env.ANTHROPIC_API_KEY?.trim() ? READY : { status: 'needs_auth', statusMessage: t('needsLoginTerminal') };
+    return env.ANTHROPIC_API_KEY?.trim() ? READY : { status: 'needs_auth', statusMessage: t('needsApiKey') };
   }
   if (definedEnv(CREDENTIAL_ENVS.filter((name) => name !== 'ANTHROPIC_API_KEY'))) return READY;
   if (process.platform === 'darwin') {

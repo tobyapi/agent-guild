@@ -12,7 +12,6 @@ vi.mock('@/features/runtime', async (original) => ({
 }));
 vi.mock('../api', () => ({
   settingsApi: {
-    backendAuthModes: vi.fn().mockResolvedValue({}),
     backendApiKey: vi.fn(),
   },
 }));
@@ -30,7 +29,12 @@ it.each(backends)('$id saves, replaces and deletes its own key through the gener
       }),
     ),
   );
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
   render(<BackendsSection />);
+  expect(settingsApi.backendApiKey).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText(backend.label));
   const field = await screen.findByLabelText<HTMLInputElement>(`${backend.label} の API キー`);
   await act(async () => {
     await Promise.resolve();
@@ -56,6 +60,11 @@ it.each(backends)('$id saves, replaces and deletes its own key through the gener
   const button = within(container).getByRole('button', { name: '削除' });
   await act(async () => {
     fireEvent.click(button);
+    await Promise.resolve();
+  });
+  expect(settingsApi.backendApiKey).not.toHaveBeenCalledWith(backend.id, 'delete', undefined);
+  await act(async () => {
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '削除' }));
     await Promise.resolve();
   });
   expect(settingsApi.backendApiKey).toHaveBeenLastCalledWith(backend.id, 'delete', undefined);

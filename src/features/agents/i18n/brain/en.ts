@@ -3,6 +3,7 @@ import type { ja } from './ja';
 
 export const en: Messages<typeof ja> = {
   brainSection: 'Brain',
+  connect: 'Connection settings for {backend}',
   backendLabel: 'Backend',
   backendWaiting: 'Available once the agent runtime has started.',
   chooseOption: 'Choose one',

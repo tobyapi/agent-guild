@@ -3,6 +3,7 @@ import type { ja } from './ja';
 
 export const ko: Messages<typeof ja> = {
   brainSection: '두뇌',
+  connect: '{backend} 연결 설정',
   backendLabel: '백엔드',
   backendWaiting: '에이전트 실행 환경이 시작되면 선택할 수 있습니다.',
   chooseOption: '선택하십시오',

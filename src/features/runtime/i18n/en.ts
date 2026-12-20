@@ -3,6 +3,8 @@ import type { ja } from './ja';
 
 export const en: Messages<typeof ja> = {
   statusReady: 'Ready',
+  statusNeedsKey: 'API key needed',
+  statusAuthChoice: 'Sign-in or key needed',
   statusNeedsAuth: 'Sign-in required',
   statusStopped: 'Stopped',
   statusUnavailable: 'Unavailable',
@@ -17,5 +19,5 @@ export const en: Messages<typeof ja> = {
   runtimeUnavailable: 'Agents can’t run',
   restart: 'Restart',
   runtimeReady: 'The agent runtime is ready',
-  recheckDone: 'Finished rechecking backends. Check the status of each backend.',
+  recheckDone: 'AI tool status refreshed.',
 };

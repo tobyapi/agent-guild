@@ -3,6 +3,7 @@ import type { ja } from './ja';
 
 export const zhHant: Messages<typeof ja> = {
   brainSection: '大腦',
+  connect: '{backend} 的連線設定',
   backendLabel: '後端',
   backendWaiting: '代理人的執行環境啟動後即可選擇。',
   chooseOption: '請選擇',

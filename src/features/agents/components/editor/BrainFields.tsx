@@ -1,5 +1,5 @@
 import { BackendStatus, useBackends } from '@/features/runtime';
-import { SelectField } from '@/shared/ui';
+import { Button, Icon, SelectField } from '@/shared/ui';
 import { tBrain } from '../../i18n/brain';
 import type { AgentDraft, DraftUpdate } from '../../model/draft';
 import type { AgentErrors } from '../../model/validation';
@@ -14,10 +14,19 @@ export interface BrainFieldsProps {
   update: DraftUpdate;
   onBackend: (backendId: string) => void;
   onModel: (model: string) => void;
+  onOpenConnection?: (id: string) => void;
 }
 
 /** 頭脳: バックエンド（状態と再確認）・モデルと推論の深さと利用枠・バックエンド固有の詳細設定 */
-export function BrainFields({ draft, errors, optionErrors, update, onBackend, onModel }: BrainFieldsProps) {
+export function BrainFields({
+  draft,
+  errors,
+  optionErrors,
+  update,
+  onBackend,
+  onModel,
+  onOpenConnection,
+}: BrainFieldsProps) {
   const backends = useBackends();
   const backend = backends.find((candidate) => candidate.id === draft.backend);
   const unknownBackend = backend === undefined && draft.backend !== '';
@@ -39,6 +48,14 @@ export function BrainFields({ draft, errors, optionErrors, update, onBackend, on
         ))}
       </SelectField>
       {backend && <BackendStatus backend={backend} />}
+      {backend && onOpenConnection && (
+        <div>
+          <Button size="sm" variant="link" onClick={() => onOpenConnection(backend.id)}>
+            <Icon name="settings" />
+            {tBrain('connect', { backend: backend.label })}
+          </Button>
+        </div>
+      )}
       <ModelFields
         backend={backend}
         model={draft.model}

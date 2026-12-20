@@ -32,17 +32,13 @@ impl BackendService {
     }
 
     pub async fn set_auth_mode(&self, backend: &str, mode: &str) -> AppResult<()> {
-        if !["claude", "codex"].contains(&backend) || !["desktop", "api"].contains(&mode) {
+        if self.find(backend)?.setup.auth_mode.is_none() || !["desktop", "api"].contains(&mode) {
             return Err(AppError::Validation(ValidationError::new("Invalid backend authentication mode")));
         }
         self.settings.update(Box::new(|settings| {
             settings.backend_auth_modes.insert(backend.to_owned(), mode.to_owned());
         }))?;
-        self.runtime
-            .set_backend_auth_mode(backend, mode)
-            .await
-            .map_err(|error| AppError::Runtime(error.to_string()))?;
-        self.runtime.probe().await.map_err(|error| AppError::Runtime(error.to_string()))
+        self.runtime.set_backend_auth_mode(backend, mode).await.map_err(|error| AppError::Runtime(error.to_string()))
     }
 
     /// 申告されているバックエンド（ランナーが ready でなければ見つからない）

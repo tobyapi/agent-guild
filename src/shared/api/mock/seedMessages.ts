@@ -138,7 +138,7 @@ const ENTRIES: DemoEntry[] = [
     authorId: SEED_IDS.gear,
     kind: 'error',
     depth: 1,
-    content: 'Codex の認証がありません。ターミナルで codex login を実行してください。',
+    content: '「設定 → AI 接続 → Codex CLI」でログインするか、API キーを設定してください。',
   },
 ];
 

@@ -82,7 +82,7 @@ export class Dispatcher {
     else if (request.type === 'apiKey') this.#apiKey(request);
     else if (request.type === 'backendAuthMode') {
       this.#jobs.start(request.id, () =>
-        applyBackendAuthMode(request.backend, request.mode, () => this.#refreshBackends()),
+        applyBackendAuthMode(request.backend, request.mode, () => this.#refreshBackends(request.backend)),
       );
     } else if (request.type === 'login') this.#login(request);
     else if (request.type === 'cancel') this.cancel(request.id);
@@ -109,20 +109,20 @@ export class Dispatcher {
   #apiKey(request: Extract<RunnerRequest, { type: 'apiKey' }>): void {
     const info = this.#claim(request.id, request.backend)?.info();
     if (!info) return;
-    const work = apiKeyWork(request, info, () => this.#probe(), this.#options.send);
+    const work = apiKeyWork(request, info, () => this.#probe(request.backend), this.#options.send);
     if (work) this.#jobs.start(request.id, work);
   }
 
-  async #probe(): Promise<void> {
+  async #probe(changed?: string): Promise<void> {
     try {
-      await this.#refreshBackends();
+      await this.#refreshBackends(changed);
     } catch (error) {
       logError('バックエンドの状態を確認できませんでした', error);
     }
   }
 
-  async #refreshBackends(): Promise<void> {
-    const backends = await this.#options.registry.describe();
+  async #refreshBackends(changed?: string): Promise<void> {
+    const backends = await this.#options.registry.describe(changed);
     if (!this.#closed) this.#options.send({ type: 'backends', backends });
   }
 
@@ -187,7 +187,7 @@ export class Dispatcher {
         await login({ signal });
         return '';
       } finally {
-        await this.#probe();
+        await this.#probe(backend);
       }
     });
   }

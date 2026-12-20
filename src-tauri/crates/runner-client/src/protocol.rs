@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 pub use background::BackgroundRequest;
 pub use image::ImageRequest;
 pub use run::RunRequest;
-pub use setup::{ApiKeySpec, BackendSetup, InstallGuide, LoginSpec, StartSpec};
+pub use setup::{ApiKeySpec, BackendSetup, InstallGuide, LoginSpec, ManualCli, StartSpec};
 
 /// この実行で取得できた使用量の増分。省略された値は未取得。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

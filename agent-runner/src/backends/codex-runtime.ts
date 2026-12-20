@@ -37,11 +37,11 @@ function defaultProvider(): CodexProvider {
 }
 
 async function authenticatedProvider(provider: CodexProvider): Promise<CodexProvider> {
-  if (provider.home === 'provider' && process.platform === 'darwin') return provider;
+  if (provider.home === 'provider') return provider;
   try {
     return { ...provider, env: await codexAuthEnvironment(provider.env) };
   } catch {
-    throw new BackendError('auth', t('needsLoginTerminal'));
+    throw new BackendError('auth', t('needsApiKey'));
   }
 }
 
@@ -87,6 +87,7 @@ export async function runCodex(
       const codex = new Codex({
         config: { ...provider.config, ...codexConfig(request) },
         codexPathOverride: executable.path,
+        ...(provider.home === 'per-run' && env.OPENAI_API_KEY ? { apiKey: env.OPENAI_API_KEY } : {}),
         env: withPathDirs(executable.pathDirs, env) ?? env,
       });
       if (options.model) onUsage({ model: options.model });

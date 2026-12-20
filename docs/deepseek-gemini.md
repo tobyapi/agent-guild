@@ -1,6 +1,6 @@
 # DeepSeek と Gemini Developer API
 
-設定のバックエンド欄で API キーを保存し、エージェントのバックエンド・モデル・推論の深さを選ぶ。保存済みキーがなければ `DEEPSEEK_API_KEY` / `GEMINI_API_KEY` を使う。資格情報ストアの読込失敗時は認証エラーとし、環境変数への切替はしない。`GOOGLE_API_KEY` は参照しない。保存先は `AI-Guild/backend-api-key/deepseek` / `AI-Guild/backend-api-key/gemini` に分かれる。詳しくは [API キー設定](backend-api-keys.md)。
+「設定 → AI 接続」でツールを開いて API キーを設定し、エージェントのバックエンド・モデル・推論の深さを選ぶ。保存済みキーがなければ `DEEPSEEK_API_KEY` / `GEMINI_API_KEY` を使う。資格情報ストアの読込失敗時は認証エラーとし、環境変数への切替はしない。`GOOGLE_API_KEY` は参照しない。保存先は `AI-Guild/backend-api-key/deepseek` / `AI-Guild/backend-api-key/gemini` に分かれる。詳しくは [API キー設定](backend-api-keys.md)。
 
 Gemini は **Developer API のみ**。Vertex AI、OAuth、GCP サービスアカウントには対応しない。ログイン方式の切替はない。probe の `ready` は利用するキーが取得できた状態を示す。API 接続、キーの有効性、残高や利用可能モデルは検査せず、probe で API 通信や課金は発生しない。
 

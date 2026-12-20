@@ -2,6 +2,7 @@
 // 汎用フォームの見た目を確かめられるよう、設定項目は4つの型（number / boolean / select / string）をそろえる。
 import type { BackendInfo } from '@/shared/types/domain';
 import { CLAUDE_SETUP, CODEX_SETUP } from './seedBackendSetup';
+import { MOCK_CONNECTIONS } from './seedConnections';
 import { MOCK_OLLAMA } from './seedOllama';
 
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
@@ -103,7 +104,7 @@ export const MOCK_BACKENDS: BackendInfo[] = [
       skills: true,
     },
     status: 'needs_auth',
-    statusMessage: 'ターミナルで codex login を実行してから「再確認」を押してください。',
+    statusMessage: 'ChatGPT アカウントでログインしてください。',
     options: [
       {
         key: 'verbosity',
@@ -137,4 +138,5 @@ export const MOCK_BACKENDS: BackendInfo[] = [
     setup: CODEX_SETUP,
   },
   MOCK_OLLAMA,
+  ...MOCK_CONNECTIONS,
 ];

@@ -26,7 +26,7 @@ export const settingsApi = {
   deleteBackground: (id: string) => invoke('delete_background_image', { id }),
   backendApiKey: (backendId: string, action: 'status' | 'set' | 'delete', key?: string) =>
     invoke('backend_api_key', { backendId, action, key }),
-  backendAuthModes: () => invoke('get_backend_auth_modes'),
+  preview: typeof window !== 'undefined' && !('__TAURI_INTERNALS__' in window),
   setBackendAuthMode: (backendId: string, mode: 'desktop' | 'api') =>
     invoke('set_backend_auth_mode', { backendId, mode }),
   storageInfo: () => invoke('get_storage_info'),

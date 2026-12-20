@@ -14,7 +14,7 @@ import { tools, execute } from './grok/tools.ts';
 import { t } from './grok/texts.ts';
 import { input } from './grok/input.ts';
 
-const API_KEY = { envVar: 'XAI_API_KEY' };
+const API_KEY = { envVar: 'XAI_API_KEY', issuer: 'xAI', url: 'https://console.x.ai/team/default/api-keys' };
 const MODEL = 'grok-4.7';
 
 const catalog = (): ModelCatalog => ({

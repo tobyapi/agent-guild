@@ -8,7 +8,7 @@ import { pretendPlatform, runContext, runRequest } from '../run.test-support.ts'
 
 pretendPlatform('linux');
 
-const mock = vi.hoisted(() => ({ turn: vi.fn(), codexHome: vi.fn() }));
+const mock = vi.hoisted(() => ({ turn: vi.fn(), codexHome: vi.fn(), apiKey: vi.fn() }));
 vi.mock('../auth-mode.ts', () => ({ codexAuthEnvironment: (env: unknown) => Promise.resolve(env) }));
 vi.mock('./executable.ts', () => ({
   findCodex: () => ({ path: 'codex', pathDirs: [] }),
@@ -18,7 +18,8 @@ vi.mock('./skills.ts', () => ({ installCodexSkills: () => Promise.resolve() }));
 vi.mock('@openai/codex-sdk', () => ({
   Codex: class {
     private readonly env: Record<string, string>;
-    constructor(options: { env: Record<string, string> }) {
+    constructor(options: { env: Record<string, string>; apiKey?: string }) {
+      mock.apiKey(options.apiKey);
       this.env = options.env;
     }
     startThread() {
@@ -57,6 +58,18 @@ const provider: CodexProvider = {
 
 beforeEach(() => vi.clearAllMocks());
 
+it('Codex の API 方式では選択したキーを SDK に渡し、CLI のログインを引き継がない', async () => {
+  mock.codexHome.mockImplementationOnce(async (home: string) => {
+    expect(await readdir(home)).not.toContain('auth.json');
+  });
+  await runCodex({ ...runRequest('codex'), model: 'gpt-6-sol' }, runContext(), {
+    ...provider,
+    home: 'per-run',
+    env: { OPENAI_API_KEY: 'synthetic-key' },
+  });
+  expect(mock.apiKey).toHaveBeenCalledExactlyOnceWith('synthetic-key');
+});
+
 describe('runCodex の利用枠', () => {
   it('Daybreak Blue 枠を選んでいれば、ターンに cyberAccessProgram を渡す', async () => {
     const request = { ...runRequest('codex'), model: 'gpt-6-sol', options: { accessProgram: 'daybreak_blue' } };
@@ -87,6 +100,7 @@ describe('runCodex の利用枠', () => {
       const request = { ...runRequest('codex'), model: 'gpt-6-sol', options: { accessProgram: 'daybreak_blue' } };
       await runCodex(request, runContext(), { ...provider, home: 'per-run', env: { CODEX_HOME: ambient } });
       expect(mock.turn).toHaveBeenCalledWith(expect.objectContaining({ cyberAccessProgram: 'daybreak_blue' }));
+      expect(mock.apiKey).toHaveBeenCalledExactlyOnceWith(undefined);
       expect(seenHome).not.toBe('');
       expect(seenHome).not.toBe(ambient);
       expect(existsSync(seenHome)).toBe(false);

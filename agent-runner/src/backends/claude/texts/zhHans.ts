@@ -2,10 +2,11 @@ import type { Messages } from '../../../i18n.ts';
 import type { ja } from './ja.ts';
 
 export const zhHans: Messages<typeof ja> = {
-  notFound: '需要设置 Claude。请在 AI 公会的“设置 → 后端 → Claude”中进行。',
+  notFound: '找不到 Claude Code。',
   loginAtRun: '登录状态将在执行时确认',
   needsLogin: '要使用 Claude，请在浏览器中登录 Claude 账户。',
-  needsLoginTerminal: '尚未登录 Claude。请在终端中运行 `claude auth login`，或设置环境变量 ANTHROPIC_API_KEY。',
+  needsLoginTerminal: '请在终端中运行 `claude auth login`。',
+  needsApiKey: '请设置 API 密钥或使用环境变量 ANTHROPIC_API_KEY。',
   loginFailed: '无法登录 Claude。请检查浏览器后重试。',
   loginWindowFailed: '无法打开登录窗口（{reason}）',
   loginIncomplete: 'Claude 登录未完成。请在打开的窗口和浏览器中完成登录',

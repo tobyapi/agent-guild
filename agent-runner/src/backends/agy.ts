@@ -178,7 +178,8 @@ export const agyAdapter: BackendAdapter = {
     frameGeneration: false,
     setup: {
       ...NO_SETUP,
-      apiKey: { envVar: AGY_KEY_ENV },
+      manualCli: { binary: 'agy', docsUrl: 'https://antigravity.google/docs/cli' },
+      apiKey: { envVar: AGY_KEY_ENV, issuer: 'Gemini', url: 'https://aistudio.google.com/apikey' },
       login: canLogin() ? { label: t('loginLabel'), waiting: t('loginWaiting') } : null,
     },
   }),

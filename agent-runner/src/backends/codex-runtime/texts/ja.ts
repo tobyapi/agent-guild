@@ -1,10 +1,10 @@
 // Codex と、Codex の実行の仕組みを使うバックエンド（Grok・Muse Spark）の、画面に出る文字列。日本語の表が正（キーの一覧）。
 export const ja = {
-  notFound: 'Codex のセットアップが必要です。AIギルドの「設定 → バックエンド → Codex」から進めてください。',
-  needsFileLogin:
-    'この Mac のログインはキーチェーン式です。隔離した会話には API キー方式を選ぶか、Codex CLI でファイル式のログイン情報を用意してください。',
+  notFound: 'Codex CLI が見つかりません。',
+  needsFileLogin: 'ファイル式のログイン情報が必要です。Codex CLI の保存方式を確認するか、API キーを選んでください。',
   needsLogin: 'Codex を使うには、ChatGPT アカウントでログインしてください。',
-  needsLoginTerminal: 'ターミナルで `codex login` を実行するか、環境変数 OPENAI_API_KEY を設定してください。',
+  needsLoginTerminal: 'ターミナルで `codex login` を実行してください。',
+  needsApiKey: 'API キーを設定してください。環境変数 OPENAI_API_KEY も使えます。',
   loginLabel: 'ChatGPT でログイン',
   loginWaiting: 'ブラウザーで ChatGPT にログインしてください。',
   loginFailed: 'ChatGPT にログインできませんでした。ブラウザーを確認して、もう一度お試しください。',
@@ -32,8 +32,7 @@ export const ja = {
   providerModelMac: 'Mac では Web 検索に Ollama Web Search を使います。API 利用料が発生します。',
   providerModel: 'Codex SDK経由。{search}は未対応。API利用料が発生する。',
   providerReady: '実験対応・実API未検証。readyはAPIキーとCLIの存在確認のみで、接続成功を意味しない。',
-  providerNeedsKey:
-    '設定 → バックエンドでAPIキーを保存するか、環境変数 {envVar} を設定してアプリを再起動してください。{name}のWebログインは使えません。',
+  providerNeedsKey: '{name} には Meta の API キーが必要です。',
   providerFailed: '{name}の実行に失敗した。APIキー・利用枠・モデル名・接続を確認してください。',
   providerKeyRequired: '環境変数 {envVar} が必要です。',
   providerNoWebSearch: '{name}の{search}は未対応です。Web検索を無効にしてください。',

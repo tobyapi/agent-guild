@@ -93,7 +93,7 @@ fn declared(id: &str) -> BackendInfo {
 
 /// API キーを保存できると申告するバックエンド
 fn keyed(id: &str) -> BackendInfo {
-    let api_key = Some(ApiKeySpec { env_var: "EXAMPLE_API_KEY".to_owned() });
+    let api_key = Some(ApiKeySpec { env_var: "EXAMPLE_API_KEY".to_owned(), issuer: None, url: None });
     BackendInfo { id: id.to_owned(), setup: BackendSetup { api_key, ..BackendSetup::default() }, ..declared("codex") }
 }
 
@@ -104,7 +104,11 @@ fn service_with(backends: Vec<BackendInfo>) -> (Arc<Runtime>, BackendService) {
 
 #[tokio::test]
 async fn auth_mode_is_validated_persisted_and_applied_to_the_runtime() {
-    let runtime = Arc::new(Runtime::default());
+    let runtime = Arc::new(Runtime {
+        states: Mutex::new(VecDeque::from([vec![declared("claude"), keyed("grok")]])),
+        probe_failure: true,
+        ..Runtime::default()
+    });
     let settings = Arc::new(Settings::default());
     let service = BackendService::new(runtime.clone(), settings.clone());
     assert!(service.set_auth_mode("grok", "api").await.is_err());
@@ -116,9 +120,9 @@ async fn auth_mode_is_validated_persisted_and_applied_to_the_runtime() {
 
 #[tokio::test]
 async fn validates_before_forwarding_to_the_runtime() {
-    let (runtime, service) = service_with(vec![declared("claude"), keyed("grok"), keyed("muse")]);
+    let (runtime, service) = service_with(vec![declared("ollama"), keyed("grok"), keyed("muse")]);
     for (backend, action, key) in [
-        ("claude", "set", Some("dummy")),
+        ("ollama", "set", Some("dummy")),
         ("unknown", "set", Some("dummy")),
         ("grok", "get", None),
         ("muse", "set", None),

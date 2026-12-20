@@ -2,11 +2,11 @@ import type { Messages } from '../../../i18n.ts';
 import type { ja } from './ja.ts';
 
 export const ko: Messages<typeof ja> = {
-  notFound: 'Codex 설정이 필요합니다. AI 길드의 "설정 → 백엔드 → Codex"에서 진행하십시오.',
-  needsFileLogin:
-    '이 Mac은 키체인 로그인을 사용합니다. 격리된 채팅에는 API 키를 선택하거나 Codex CLI에서 파일 로그인을 설정하세요.',
+  notFound: 'Codex CLI을(를) 찾을 수 없습니다.',
+  needsFileLogin: 'Codex CLI에서 파일에 로그인 정보를 저장하거나 API 키를 선택하세요.',
   needsLogin: 'Codex를 사용하려면 ChatGPT 계정으로 로그인하십시오.',
-  needsLoginTerminal: '터미널에서 `codex login`을 실행하거나 환경 변수 OPENAI_API_KEY를 설정하십시오.',
+  needsLoginTerminal: '터미널에서 `codex login`을(를) 실행하세요.',
+  needsApiKey: 'API 키를 설정하거나 OPENAI_API_KEY 환경 변수를 사용하세요.',
   loginLabel: 'ChatGPT로 로그인',
   loginWaiting: '브라우저에서 ChatGPT에 로그인하십시오.',
   loginFailed: 'ChatGPT에 로그인할 수 없습니다. 브라우저를 확인하고 다시 시도하십시오.',
@@ -33,8 +33,7 @@ export const ko: Messages<typeof ja> = {
   providerModel: 'Codex SDK 경유. {search}은(는) 지원하지 않습니다. API 사용료가 발생합니다.',
   providerReady:
     '실험적 지원・실제 API 미검증. ready는 API 키와 CLI가 있는지만 확인한 것이며 연결 성공을 의미하지 않습니다.',
-  providerNeedsKey:
-    '설정 → 백엔드에서 API 키를 저장하거나 환경 변수 {envVar}를 설정하고 앱을 다시 시작하십시오. {name}은(는) 웹 로그인을 사용할 수 없습니다.',
+  providerNeedsKey: '{name}에는 Meta API 키가 필요합니다.',
   providerFailed: '{name} 실행에 실패했습니다. API 키, 사용 한도, 모델 이름, 연결을 확인하십시오.',
   providerKeyRequired: '환경 변수 {envVar}가 필요합니다.',
   providerNoWebSearch: '{name}은(는) {search}을(를) 지원하지 않습니다. 웹 검색을 끄십시오.',

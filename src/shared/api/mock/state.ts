@@ -44,6 +44,8 @@ export interface MockState {
   /** スキルライブラリのフォルダ（Rust では settings.json の skillLibraryDirs） */
   skillLibraryDirs: string[];
   backends: BackendInfo[];
+  signedIn?: string[];
+  keys?: string[];
   templates: AgentTemplate[];
   runtime: RuntimeStatus;
   storage: StorageInfo;

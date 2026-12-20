@@ -54,7 +54,7 @@ describe('申告', () => {
     const info = grokBuildAdapter.info();
     expect(info).toMatchObject({ id: 'grok-build', label: 'Grok Build' });
     expect(Object.values(info.capabilities).every((usable) => !usable)).toBe(true);
-    expect(info.setup.apiKey).toEqual({ envVar: 'XAI_API_KEY' });
+    expect(info.setup.apiKey).toMatchObject({ envVar: 'XAI_API_KEY' });
   });
 });
 
@@ -93,7 +93,7 @@ describe('状態の確認', () => {
     await fake('ok', 'other');
     const probe = await grokBuildAdapter.probe();
     expect(probe.status).toBe('needs_auth');
-    expect(probe.statusMessage).toContain('grok login');
+    expect(probe.statusMessage).toContain(grokBuildAdapter.info().setup.login ? 'Grok Build' : 'grok login');
     await fake('badauth', 'cached_token');
     expect((await grokBuildAdapter.probe()).status).toBe('needs_auth');
   });

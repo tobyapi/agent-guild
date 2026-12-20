@@ -3,6 +3,8 @@ import type { ja } from './ja';
 
 export const zhHans: Messages<typeof ja> = {
   statusReady: '已就绪',
+  statusNeedsKey: '需要 API 密钥',
+  statusAuthChoice: '需要验证',
   statusNeedsAuth: '需要登录',
   statusStopped: '已停止',
   statusUnavailable: '不可用',
@@ -17,5 +19,5 @@ export const zhHans: Messages<typeof ja> = {
   runtimeUnavailable: '无法运行智能体',
   restart: '重启',
   runtimeReady: '运行环境已就绪',
-  recheckDone: '后端重新检查已完成。请查看各后端的状态。',
+  recheckDone: '已更新 AI 工具状态。',
 };

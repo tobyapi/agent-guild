@@ -9,7 +9,7 @@ use serde_json::Value;
 use super::agent::{PermissionKey, Permissions};
 
 pub use options::sanitize_backend_options;
-pub use setup::{ApiKeySpec, BackendSetup, InstallGuide, LoginSpec, StartSpec};
+pub use setup::{ApiKeySpec, BackendSetup, InstallGuide, LoginSpec, ManualCli, StartSpec};
 
 /// backendOptions の推論の深さのキー（値は、選んだモデルの ModelSpec.efforts のどれか）
 pub const EFFORT_OPTION: &str = "effort";

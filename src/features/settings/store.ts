@@ -8,11 +8,12 @@ import { settingsApi } from './api';
 import { tBackends } from './i18n/backends';
 
 /** 開いたときに見せる区画（ほかの画面から案内するとき） */
-export type SettingsSection = 'skillLibrary' | 'update';
+export type SettingsSection = 'skillLibrary' | 'update' | 'connections';
 
 interface SettingsStoreState {
   open: boolean;
   focus: SettingsSection | null;
+  backendId: string | null;
   storage: StorageInfo | null;
   /** インストール中のバックエンドの ID */
   settingUpBackend: string | null;
@@ -25,18 +26,19 @@ interface SettingsStoreState {
 export const useSettingsStore = create<SettingsStoreState>()(() => ({
   open: false,
   focus: null,
+  backendId: null,
   storage: null,
   settingUpBackend: null,
   setupErrors: {},
   setupOpen: false,
 }));
 
-export function openSettings(focus: SettingsSection | null = null): void {
-  useSettingsStore.setState({ open: true, focus });
+export function openSettings(focus: SettingsSection | null = null, backendId: string | null = null): void {
+  useSettingsStore.setState({ open: true, focus, backendId });
 }
 
 export function closeSettings(): void {
-  useSettingsStore.setState({ open: false, focus: null });
+  useSettingsStore.setState({ open: false, focus: null, backendId: null });
 }
 
 export async function loadStorageInfo(): Promise<void> {

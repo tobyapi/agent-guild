@@ -40,11 +40,14 @@ Markdown に加えて、チャット本文の一部を次のように組版で�
 
 配布版にはランナー用の Node.js が入っています。使うバックエンドに合わせて準備してください。
 
-DeepSeek と Gemini は「設定 → バックエンド」で API キーを保存し、エージェントでモデルを選びます。Gemini は Developer API に対応します。どちらも許可されたファイルや Web ページを読めます。macOS では検索を許可し、必要な設定を済ませると Ollama Web Search も使えます。画像、ファイルの書き込み、コマンド実行には対応していません。対応範囲と接続確認の意味は [DeepSeek / Gemini](docs/deepseek-gemini.md) を参照してください。
+使いたいツールを「設定 → AI 接続」で開きます。Windows では API キーを資格情報マネージャーに保存できます。ほかの OS では、画面に表示される環境変数を設定してアプリを再起動してください。
 
-- Claude: [Claude Code](https://code.claude.com/docs/ja/quickstart)。macOS では「設定 → バックエンド → Claude」でセットアップし、必要なら Claude Code が開くブラウザーでログインできます。
-- Codex: [Codex CLI](https://learn.chatgpt.com/docs/codex/cli#install-codex)。macOS では「設定 → バックエンド → Codex」でセットアップし、必要ならブラウザーで ChatGPT にログインできます。ほかの OS では同じ画面で手順を開けます。
-- **Ollama**。「エージェントを追加」で **Ollama（この PC）** を選ぶと、Gemma や DeepSeek など、インストール済みの会話モデルを選べます。Mac で停止中なら **Ollama を起動** を押すとモデル一覧が自動で更新されます。画像対応のモデルには添付画像も渡せます。モデルを追加した直後は「設定 → バックエンド → すべて再確認」で一覧を更新できます。[Ollama](https://ollama.com/)
+DeepSeek と Gemini は「設定 → AI 接続」で API キーを設定し、エージェントでモデルを選びます。Gemini は Developer API に対応します。どちらも許可されたファイルや Web ページを読めます。macOS では検索を許可し、必要な設定を済ませると Ollama Web Search も使えます。画像、ファイルの書き込み、コマンド実行には対応していません。対応範囲と接続確認の意味は [DeepSeek / Gemini](docs/deepseek-gemini.md) を参照してください。
+
+- [Claude Code](https://code.claude.com/docs/ja/quickstart) と [Codex CLI](https://learn.chatgpt.com/docs/codex/cli#install-codex) はアカウントか API キーを選べます。macOS ではアプリ内から CLI を導入できます。Windows と macOS ではログインボタンからブラウザー認証を始められます。
+- Antigravity（agy）と Grok Build（grok）は CLI を使います。Windows ではログインと API キーの両方に対応します。Grok を選ぶと xAI の API を直接使います。
+- [Muse Spark](docs/muse.md) は Codex CLI と Meta の API キーを使います。実験対応で、実際の API 接続は未検証です。
+- **Ollama**。「エージェントを追加」で **Ollama（この PC）** を選ぶと、Gemma や DeepSeek など、インストール済みの会話モデルを選べます。Mac で停止中なら **Ollama を起動** を押すとモデル一覧が自動で更新されます。画像対応のモデルには添付画像も渡せます。モデルを追加した直後は「設定 → AI 接続 → すべて再確認」で一覧を更新できます。[Ollama](https://ollama.com/)
 
 Claude と Codex の利用料は、それぞれのサービスのアカウントに対して発生します。
 
@@ -62,7 +65,7 @@ npm run app
 
 開発モードのランナーと `npm test` は、`GUILD_NODE` に指定した絶対パス、`node scripts/stage-node.mjs` で配置した公式 Node.js v22.23.4、PATH の `node` の順に使います。PATH を使うときは警告を出します。
 
-初めて起動すると、あなたの名前、スキルのフォルダ、データの保存先を決めるダイアログが出ます（どれもあとから設定で変えられます）。ロビーには作業者の「ミナト」が1人います。「設定 → バックエンド」で Codex を準備すると、話しかけられます。
+初めて起動すると、あなたの名前、スキルのフォルダ、データの保存先を決めるダイアログが出ます（どれもあとから設定で変えられます）。ロビーには作業者の「ミナト」が1人います。「設定 → AI 接続」で Codex を準備すると、話しかけられます。
 
 ### コマンド
 

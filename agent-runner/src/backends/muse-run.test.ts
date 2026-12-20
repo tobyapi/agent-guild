@@ -32,6 +32,7 @@ vi.mock('./codex-runtime/executable.ts', () => ({
 vi.mock('./skill-files.ts', () => ({ writeSkills: mock.skills }));
 vi.mock('node:fs/promises', () => ({ mkdir: mock.mkdir }));
 import { museAdapter, museProvider } from './muse.ts';
+import { setBackendAuthMode } from './auth-mode.ts';
 import { runCodex } from './codex-runtime.ts';
 
 const request = () => runRequest('muse');
@@ -100,6 +101,20 @@ describe('Muse Spark execution via Codex', () => {
       }),
     );
     expect(mock.stream).toHaveBeenCalledWith('hello', { signal: ctx.signal });
+  });
+
+  it('keeps Muse independent from Codex API credentials', async () => {
+    setBackendAuthMode('codex', 'api');
+    vi.stubEnv('OPENAI_API_KEY', 'other-secret');
+    try {
+      await museAdapter.run(request(), context());
+      const options: unknown = mock.construct.mock.calls[0]?.[0];
+      expect(options).toHaveProperty('env.MODEL_API_KEY', 'test-secret');
+      expect(options).not.toHaveProperty('env.OPENAI_API_KEY');
+      expect(options).not.toHaveProperty('apiKey');
+    } finally {
+      setBackendAuthMode('codex', 'desktop');
+    }
   });
 
   it('passes the selected model and effort per run', async () => {

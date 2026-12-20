@@ -1,5 +1,5 @@
 // Codex の状態の確認: Codex CLI が入っているか（executable.ts）と、認証の手段があるか。
-// macOS は隔離した実行で使えるファイル式の認証を確認する。ほかの OS は資格情報の存在だけを見る。
+// macOS・Windows は隔離した実行で使えるファイル式の認証を確認する。ほかの OS は資格情報の存在だけを見る。
 
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -21,7 +21,7 @@ export async function probeCodex(): Promise<BackendProbe> {
     const env = await apiKeyEnvironment('codex', 'OPENAI_API_KEY');
     return env.OPENAI_API_KEY?.trim()
       ? { status: 'ready', statusMessage: '' }
-      : { status: 'needs_auth', statusMessage: t('needsLoginTerminal') };
+      : { status: 'needs_auth', statusMessage: t('needsApiKey') };
   }
   return desktopLogin(executable);
 }

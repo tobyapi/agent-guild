@@ -10,7 +10,10 @@ const STATUS_WORD_KEYS = {
 } as const satisfies Record<BackendStatus, string>;
 
 /** 札や状態の行に出す言葉（いまの言語） */
-export function backendStatusWord(status: BackendStatus): string {
+export function backendStatusWord(status: BackendStatus, setup?: BackendInfo['setup']): string {
+  if (status === 'needs_auth' && setup?.apiKey && setup.authMode !== 'desktop') {
+    return t(setup.login || setup.manualCli?.loginCommand ? 'statusAuthChoice' : 'statusNeedsKey');
+  }
   return t(STATUS_WORD_KEYS[status]);
 }
 

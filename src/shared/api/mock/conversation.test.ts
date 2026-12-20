@@ -87,7 +87,7 @@ describe('モックの会話', () => {
     await mock.settle();
     const reply = mock.messages.at(-1);
     expect(reply).toMatchObject({ authorId: SEED_IDS.sora, kind: 'error' });
-    expect(reply?.content).toContain('codex login');
+    expect(reply?.content).toContain('ChatGPT アカウントでログイン');
   });
 
   it('refresh_backends でバックエンドが ready になり、state-changed が届く', async () => {
@@ -96,7 +96,8 @@ describe('モックの会話', () => {
     await mock.settle();
     await refresh;
     const snapshot = await mock.transport.invoke('get_snapshot', {});
-    expect(snapshot.backends.every((backend) => backend.status === 'ready')).toBe(true);
+    expect(snapshot.backends.find((backend) => backend.id === 'codex')?.status).toBe('ready');
+    expect(snapshot.backends.find((backend) => backend.id === 'grok')?.status).toBe('needs_auth');
     expect(mock.stateChanges.length).toBeGreaterThan(0);
   });
 

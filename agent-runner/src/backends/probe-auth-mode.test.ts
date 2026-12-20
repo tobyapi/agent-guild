@@ -27,15 +27,19 @@ afterEach(() => {
   vi.clearAllMocks();
   setBackendAuthMode('claude', 'desktop');
   setBackendAuthMode('codex', 'desktop');
-  delete process.env.ANTHROPIC_API_KEY;
-  delete process.env.OPENAI_API_KEY;
 });
 
 it('API mode reports needs_auth without a key and ready when the key is present', async () => {
+  vi.stubEnv('OPENAI_API_KEY', '');
+  vi.stubEnv('ANTHROPIC_API_KEY', '');
   setBackendAuthMode('claude', 'api');
   setBackendAuthMode('codex', 'api');
-  expect((await probeClaude()).status).toBe('needs_auth');
-  expect((await probeCodex()).status).toBe('needs_auth');
+  for (const probe of [probeClaude, probeCodex]) {
+    const result = await probe();
+    expect(result.status).toBe('needs_auth');
+    expect(result.statusMessage).toContain('API');
+    expect(result.statusMessage).not.toContain('login');
+  }
   process.env.ANTHROPIC_API_KEY = 'test-key';
   process.env.OPENAI_API_KEY = 'test-key';
   expect((await probeClaude()).status).toBe('ready');

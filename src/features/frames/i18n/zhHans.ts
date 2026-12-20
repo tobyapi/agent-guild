@@ -27,7 +27,7 @@ export const zhHans: Messages<typeof ja> = {
   name: '名称',
   nameHint: '留空则用题材命名',
   backendHint: '使用已登录“{backend}”的账户生成图像（部分账户或套餐可能无法使用）',
-  noReadyBackends: '能够生成头像框的后端当前不可用。请在设置的“后端”中检查连接或登录。',
+  noReadyBackends: '能够生成头像框的后端当前不可用。请在“设置 → AI 连接”中检查连接或登录。',
   generating: '正在绘制…（可能需要几分钟；点击“中止”可取消）',
   cancel: '取消',
   stop: '中止',

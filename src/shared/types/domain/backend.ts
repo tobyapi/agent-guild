@@ -100,6 +100,10 @@ export interface BackendInfo {
 }
 
 export interface BackendSetup {
+  /** 認証方式を選べる場合だけ、現在の方式を申告する */
+  authMode?: 'desktop' | 'api';
+  /** 手動で導入する CLI。コマンドは案内とコピー専用 */
+  manualCli?: { binary: string; docsUrl: string; loginCommand?: string };
   /** 使えない（unavailable）ときに出す、CLI のインストールの案内（install_backend_cli。なければ null） */
   install: InstallGuide | null;
   /** 止まっている（stopped）ときに、アプリから起動できる（start_backend。できないなら null） */
@@ -128,6 +132,8 @@ export interface InstallGuide {
   docsUrl: string;
   /** ターミナルからログインするときのコマンド */
   loginCommand: string;
+  /** Windows の案内用。アプリからは実行しない */
+  windowsCommand?: string;
 }
 
 export interface StartSpec {
@@ -145,6 +151,8 @@ export interface LoginSpec {
 export interface ApiKeySpec {
   /** 保存したキーがないときに使う環境変数の名前 */
   envVar: string;
+  issuer?: string;
+  url?: string;
 }
 
 export type RuntimeState = 'starting' | 'ready' | 'unavailable';

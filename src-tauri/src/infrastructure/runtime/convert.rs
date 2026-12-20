@@ -7,8 +7,8 @@ pub(super) use approval::approval_decision;
 use approval::{approval_request, approval_status};
 use guild_application::ports::{ImagePayload, ImageRuntimeRequest, RunUpdate, RuntimeRequest, SkillPayload};
 use guild_domain::backend::{
-    ApiKeySpec, BackendInfo, BackendSetup, BackendStatus, InstallGuide, LoginSpec, MidRunPost, ModelSpec, OptionSpec,
-    OptionType, RuntimeState, RuntimeStatus, StartSpec,
+    ApiKeySpec, BackendInfo, BackendSetup, BackendStatus, InstallGuide, LoginSpec, ManualCli, MidRunPost, ModelSpec,
+    OptionSpec, OptionType, RuntimeState, RuntimeStatus, StartSpec,
 };
 use permissions::{key, permissions_from, permissions_to, rule, runner_key};
 use runner_client as runner;
@@ -54,6 +54,12 @@ pub(super) fn backend(info: runner::BackendInfo) -> BackendInfo {
 
 fn setup(setup: runner::BackendSetup) -> BackendSetup {
     BackendSetup {
+        auth_mode: setup.auth_mode,
+        manual_cli: setup.manual_cli.map(|spec| ManualCli {
+            binary: spec.binary,
+            docs_url: spec.docs_url,
+            login_command: spec.login_command,
+        }),
         install: setup.install.map(|guide| InstallGuide {
             cli: guide.cli,
             publisher: guide.publisher,
@@ -63,10 +69,11 @@ fn setup(setup: runner::BackendSetup) -> BackendSetup {
             env: guide.env,
             docs_url: guide.docs_url,
             login_command: guide.login_command,
+            windows_command: guide.windows_command,
         }),
         start: setup.start.map(|spec| StartSpec { mac_bundle_id: spec.mac_bundle_id }),
         login: setup.login.map(|spec| LoginSpec { label: spec.label, waiting: spec.waiting }),
-        api_key: setup.api_key.map(|spec| ApiKeySpec { env_var: spec.env_var }),
+        api_key: setup.api_key.map(|spec| ApiKeySpec { env_var: spec.env_var, issuer: spec.issuer, url: spec.url }),
     }
 }
 

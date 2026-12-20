@@ -18,7 +18,7 @@ import { writeSkillPlugin } from './claude/plugin.ts';
 import { probeClaude } from './claude/probe.ts';
 import { bashSupported, withDeniedEnv } from './claude/sandbox.ts';
 import { t } from './claude/texts/index.ts';
-import { claudeAuthEnvironment } from './auth-mode.ts';
+import { backendAuthMode, claudeAuthEnvironment } from './auth-mode.ts';
 import {
   BackendError,
   NO_SETUP,
@@ -89,7 +89,8 @@ const info = (): Omit<BackendDescriptor, 'permissionRules'> => ({
   frameGeneration: false,
   setup: {
     ...NO_SETUP,
-    apiKey: { envVar: 'ANTHROPIC_API_KEY' },
+    apiKey: { envVar: 'ANTHROPIC_API_KEY', issuer: 'Anthropic', url: 'https://platform.claude.com/keys/api-keys' },
+    authMode: backendAuthMode('claude'),
     install: {
       cli: 'Claude Code',
       publisher: 'Anthropic',
@@ -99,8 +100,12 @@ const info = (): Omit<BackendDescriptor, 'permissionRules'> => ({
       env: {},
       docsUrl: 'https://code.claude.com/docs/ja/quickstart',
       loginCommand: 'claude auth login',
+      windowsCommand: 'winget install Anthropic.ClaudeCode',
     },
-    login: CAN_LOGIN ? { label: t('loginLabel'), waiting: t('loginWaiting') } : null,
+    login:
+      CAN_LOGIN && backendAuthMode('claude') === 'desktop'
+        ? { label: t('loginLabel'), waiting: t('loginWaiting') }
+        : null,
   },
 });
 

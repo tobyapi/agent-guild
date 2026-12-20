@@ -2,11 +2,11 @@ import type { Messages } from '../../../i18n.ts';
 import type { ja } from './ja.ts';
 
 export const en: Messages<typeof ja> = {
-  notFound: 'Codex needs to be set up. Continue from Settings → Backends → Codex in AI Guild.',
-  needsFileLogin:
-    'This Mac login uses the keychain. For isolated chat, choose API key authentication or sign in with the CLI file credential store.',
+  notFound: 'Codex CLI was not found.',
+  needsFileLogin: 'Choose API key authentication or use the Codex CLI file credential store for isolated chat.',
   needsLogin: 'To use Codex, sign in with your ChatGPT account.',
-  needsLoginTerminal: 'Run `codex login` in a terminal or set the OPENAI_API_KEY environment variable.',
+  needsLoginTerminal: 'Run `codex login` in a terminal.',
+  needsApiKey: 'Set an API key or use the OPENAI_API_KEY environment variable.',
   loginLabel: 'Sign in with ChatGPT',
   loginWaiting: 'Sign in to ChatGPT in the browser.',
   loginFailed: 'Could not sign in to ChatGPT. Check the browser and try again.',
@@ -35,8 +35,7 @@ export const en: Messages<typeof ja> = {
   providerModel: 'Via the Codex SDK. No {search}. API usage fees apply.',
   providerReady:
     'Experimental, not verified against the real API. "Ready" only means the API key and CLI were found, not that a connection succeeded.',
-  providerNeedsKey:
-    'Save an API key in Settings → Backends, or set the {envVar} environment variable and restart the app. {name} does not support web sign-in.',
+  providerNeedsKey: '{name} requires a Meta API key.',
   providerFailed: '{name} failed to run. Check the API key, quota, model name, and connection.',
   providerKeyRequired: 'The {envVar} environment variable is required.',
   providerNoWebSearch: '{name} does not support {search}. Turn off web search.',

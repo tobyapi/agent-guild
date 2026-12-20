@@ -97,7 +97,11 @@ function Dialogs() {
   const channels = useChannels();
   return (
     <>
-      <AgentEditorDialog channels={channels} onOpenSkillLibrarySettings={openSkillLibrarySettings} />
+      <AgentEditorDialog
+        channels={channels}
+        onOpenSkillLibrarySettings={openSkillLibrarySettings}
+        onOpenConnection={(id) => openSettings('connections', id)}
+      />
       <MemoryLedgerDialog channels={channels} />
       <ChannelDialog />
       <SettingsDialog />

@@ -90,7 +90,7 @@ export async function startBackend(backendId: string): Promise<void> {
   }
 }
 
-async function applyLatestBackendSnapshot(): Promise<void> {
+export async function applyLatestBackendSnapshot(): Promise<void> {
   const revision = currentActivityRevision();
   const snapshot = await runtimeApi.snapshot();
   applyRuntimeSnapshot(snapshot, revision);

@@ -4,11 +4,12 @@ import { createTranslator } from '../../i18n.ts';
 export const t = createTranslator({
   ja: {
     notFound:
-      'Grok Build の CLI（grok）が見つかりません。公式の手順（https://docs.grok.com/build/cli）でインストールするか、{env} で場所を指定してください。',
+      'Grok Build の CLI（grok）が見つかりません。公式の手順でインストールするか、{env} で場所を指定してください。',
     notGrokBuild: '見つかった grok は Grok Build の CLI ではありません。{env} で場所を指定してください。',
     readyLogin: 'grok のログインで使えます。会話だけです（ファイル・コマンド・Web は使えません）',
     readyKey: 'xAI の API キーで使えます。会話だけです（ファイル・コマンド・Web は使えません）',
     readyWithWarning: '{ready}。grok の警告: {warning}',
+    needsLogin: 'Grok Build にログインするか、xAI の API キーを設定してください。',
     needsAuth: '端末で grok login を実行してログインするか、{envVar}（xAI の API キー）を設定してください。',
     probeFailed: 'Grok Build の状態を確認できませんでした: {detail}',
     noImages: 'Grok Build: この版では画像を渡せません',
@@ -21,11 +22,12 @@ export const t = createTranslator({
   },
   en: {
     notFound:
-      'The Grok Build CLI (grok) was not found. Install it with the official steps (https://docs.grok.com/build/cli) or set {env} to its location.',
+      'The Grok Build CLI (grok) was not found. Install it with the official steps or set {env} to its location.',
     notGrokBuild: 'The grok that was found is not the Grok Build CLI. Set {env} to its location.',
     readyLogin: 'Ready with your grok login. Conversation only (no files, commands or web)',
     readyKey: 'Ready with an xAI API key. Conversation only (no files, commands or web)',
     readyWithWarning: '{ready}. grok warning: {warning}',
+    needsLogin: 'Sign in to Grok Build or enter an xAI API key.',
     needsAuth: 'Run grok login in a terminal to sign in, or set {envVar} (an xAI API key).',
     probeFailed: 'Could not check Grok Build: {detail}',
     noImages: 'Grok Build: images are not supported in this version',
@@ -37,12 +39,12 @@ export const t = createTranslator({
     loginWindowFailed: 'Could not open the login window ({reason})',
   },
   'zh-Hans': {
-    notFound:
-      '找不到 Grok Build 的 CLI（grok）。请按官方步骤（https://docs.grok.com/build/cli）安装，或用 {env} 指定位置。',
+    notFound: '找不到 Grok Build 的 CLI（grok）。请按官方步骤安装，或用 {env} 指定位置。',
     notGrokBuild: '找到的 grok 不是 Grok Build 的 CLI。请用 {env} 指定位置。',
     readyLogin: '可通过 grok 的登录使用。仅支持对话（不能使用文件、命令和网络）',
     readyKey: '可通过 xAI API 密钥使用。仅支持对话（不能使用文件、命令和网络）',
     readyWithWarning: '{ready}。grok 警告：{warning}',
+    needsLogin: '请登录 Grok Build 或设置 xAI API 密钥。',
     needsAuth: '请在终端运行 grok login 登录，或设置 {envVar}（xAI API 密钥）。',
     probeFailed: '无法确认 Grok Build 的状态：{detail}',
     noImages: 'Grok Build：此版本不支持图片',
@@ -54,12 +56,12 @@ export const t = createTranslator({
     loginWindowFailed: '无法打开登录窗口（{reason}）',
   },
   'zh-Hant': {
-    notFound:
-      '找不到 Grok Build 的 CLI（grok）。請依官方步驟（https://docs.grok.com/build/cli）安裝，或用 {env} 指定位置。',
+    notFound: '找不到 Grok Build 的 CLI（grok）。請依官方步驟安裝，或用 {env} 指定位置。',
     notGrokBuild: '找到的 grok 不是 Grok Build 的 CLI。請用 {env} 指定位置。',
     readyLogin: '可透過 grok 的登入使用。僅支援對話（無法使用檔案、命令與網路）',
     readyKey: '可透過 xAI API 金鑰使用。僅支援對話（無法使用檔案、命令與網路）',
     readyWithWarning: '{ready}。grok 警告：{warning}',
+    needsLogin: '請登入 Grok Build 或設定 xAI API 金鑰。',
     needsAuth: '請在終端機執行 grok login 登入，或設定 {envVar}（xAI API 金鑰）。',
     probeFailed: '無法確認 Grok Build 的狀態：{detail}',
     noImages: 'Grok Build：此版本不支援圖片',
@@ -71,12 +73,12 @@ export const t = createTranslator({
     loginWindowFailed: '無法開啟登入視窗（{reason}）',
   },
   ko: {
-    notFound:
-      'Grok Build CLI(grok)를 찾을 수 없습니다. 공식 절차(https://docs.grok.com/build/cli)로 설치하거나 {env}로 위치를 지정하세요.',
+    notFound: 'Grok Build CLI(grok)를 찾을 수 없습니다. 공식 절차로 설치하거나 {env}로 위치를 지정하세요.',
     notGrokBuild: '찾은 grok은 Grok Build CLI가 아닙니다. {env}로 위치를 지정하세요.',
     readyLogin: 'grok 로그인으로 사용할 수 있습니다. 대화만 지원합니다(파일, 명령, 웹은 사용 불가)',
     readyKey: 'xAI API 키로 사용할 수 있습니다. 대화만 지원합니다(파일, 명령, 웹은 사용 불가)',
     readyWithWarning: '{ready}. grok 경고: {warning}',
+    needsLogin: 'Grok Build에 로그인하거나 xAI API 키를 설정하세요.',
     needsAuth: '터미널에서 grok login을 실행해 로그인하거나 {envVar}(xAI API 키)를 설정하세요.',
     probeFailed: 'Grok Build의 상태를 확인하지 못했습니다: {detail}',
     noImages: 'Grok Build: 이 버전에서는 이미지를 전달할 수 없습니다',

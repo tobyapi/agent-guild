@@ -40,11 +40,14 @@ Markdown 외에도 채팅 메시지의 일부를 다음과 같이 꾸밀 수 있
 
 배포판에는 실행기용 Node.js가 포함되어 있습니다. 사용하는 백엔드에 필요한 것을 준비하십시오.
 
-DeepSeek과 Gemini는 설정 → 백엔드에서 API 키를 저장한 뒤 에이전트에서 모델을 고릅니다. Gemini는 Developer API로 지원합니다. 두 백엔드 모두 권한이 있으면 파일과 웹 페이지를 읽을 수 있습니다. macOS에서는 웹 검색을 허용하고 필요한 설정을 마치면 Ollama Web Search도 사용할 수 있습니다. 이미지, 파일 쓰기, 명령 실행은 지원하지 않습니다. 지원 범위와 연결 확인의 의미는 [DeepSeek / Gemini](docs/deepseek-gemini.md) (일본어)를 참고하십시오.
+설정 → AI 연결에서 도구를 선택하세요. Windows에서는 API 키를 자격 증명 관리자에 저장할 수 있습니다. 다른 운영 체제에서는 표시된 환경 변수를 설정하고 앱을 다시 시작하세요.
 
-- Claude: [Claude Code](https://code.claude.com/docs/ko/quickstart). macOS에서는 설정 → 백엔드 → Claude에서 설정하고, 필요하면 Claude Code가 여는 브라우저에서 로그인합니다.
-- Codex: [Codex CLI](https://learn.chatgpt.com/docs/codex/cli#install-codex). macOS에서는 설정 → 백엔드 → Codex에서 설정하고, 필요하면 브라우저에서 ChatGPT에 로그인합니다. 다른 OS에서는 같은 화면에서 절차를 열 수 있습니다.
-- **Ollama**. "에이전트 추가"에서 **Ollama(이 PC)** 항목을 고르면 Gemma, DeepSeek 같은 설치된 대화 모델 중에서 선택할 수 있습니다. Mac에서는 Ollama가 멈춰 있으면 **Ollama 시작**을 누르면 모델 목록이 자동으로 갱신됩니다. 이미지를 지원하는 모델에는 첨부 이미지도 전달할 수 있습니다. 모델을 추가한 직후에는 설정 → 백엔드 → 모두 다시 확인으로 목록을 갱신할 수 있습니다. [Ollama](https://ollama.com/)
+DeepSeek과 Gemini는 설정 → AI 연결에서 API 키를 설정한 뒤 에이전트에서 모델을 고릅니다. Gemini는 Developer API로 지원합니다. 두 백엔드 모두 권한이 있으면 파일과 웹 페이지를 읽을 수 있습니다. macOS에서는 웹 검색을 허용하고 필요한 설정을 마치면 Ollama Web Search도 사용할 수 있습니다. 이미지, 파일 쓰기, 명령 실행은 지원하지 않습니다. 지원 범위와 연결 확인의 의미는 [DeepSeek / Gemini](docs/deepseek-gemini.md) (일본어)를 참고하십시오.
+
+- [Claude Code](https://code.claude.com/docs/ko/quickstart)와 [Codex CLI](https://learn.chatgpt.com/docs/codex/cli#install-codex)에서는 계정 로그인 또는 API 키를 선택할 수 있습니다. macOS에서는 앱에서 CLI를 설치할 수 있으며 Windows와 macOS에서는 로그인 버튼으로 브라우저 인증을 시작합니다.
+- Antigravity(agy)와 Grok Build(grok)는 CLI를 사용합니다. Windows에서는 로그인이나 API 키를 사용할 수 있습니다. Grok을 선택하면 xAI API를 직접 사용합니다.
+- [Muse Spark](docs/muse.md)는 Codex CLI와 Meta API 키를 사용합니다. 실험적으로 지원하며 실제 API 연결은 검증되지 않았습니다.
+- **Ollama**. "에이전트 추가"에서 **Ollama(이 PC)** 항목을 고르면 Gemma, DeepSeek 같은 설치된 대화 모델 중에서 선택할 수 있습니다. Mac에서는 Ollama가 멈춰 있으면 **Ollama 시작**을 누르면 모델 목록이 자동으로 갱신됩니다. 이미지를 지원하는 모델에는 첨부 이미지도 전달할 수 있습니다. 모델을 추가한 직후에는 설정 → AI 연결 → 모두 다시 확인으로 목록을 갱신할 수 있습니다. [Ollama](https://ollama.com/)
 
 Claude와 Codex의 사용료는 각 서비스의 본인 계정에 청구됩니다.
 
@@ -59,7 +62,7 @@ npm install
 npm run app
 ```
 
-처음 실행하면 대화 상자에서 이름, 스킬 폴더, 데이터 저장 위치를 정합니다(모두 나중에 설정에서 바꿀 수 있습니다). 로비("ロビー"라는 이름)에는 작업자 "ミナト" 한 명이 있습니다. 설정 → 백엔드에서 Codex를 준비하면 대화할 수 있습니다.
+처음 실행하면 대화 상자에서 이름, 스킬 폴더, 데이터 저장 위치를 정합니다(모두 나중에 설정에서 바꿀 수 있습니다). 로비("ロビー"라는 이름)에는 작업자 "ミナト" 한 명이 있습니다. 설정 → AI 연결에서 Codex를 준비하면 대화할 수 있습니다.
 
 ### 명령
 

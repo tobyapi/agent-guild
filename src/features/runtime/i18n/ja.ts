@@ -1,6 +1,8 @@
 // runtime（実行環境・バックエンドの状態）の文言（日本語。キーの正）
 export const ja = {
   statusReady: '準備 OK',
+  statusNeedsKey: 'API キーが必要',
+  statusAuthChoice: '認証が必要',
   statusNeedsAuth: 'ログインが必要',
   statusStopped: '停止中',
   statusUnavailable: '使えません',
@@ -15,5 +17,5 @@ export const ja = {
   runtimeUnavailable: 'エージェントを動かせません',
   restart: '再起動',
   runtimeReady: '実行環境の準備ができました',
-  recheckDone: 'バックエンドの再確認が完了しました。各バックエンドの状態を確認してください。',
+  recheckDone: 'AI ツールの再確認が完了しました。',
 };

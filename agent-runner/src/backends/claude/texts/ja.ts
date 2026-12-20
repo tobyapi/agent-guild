@@ -1,10 +1,10 @@
 // Claude のアダプタが作る、画面に出る文字列（状態の説明・設定項目・ログイン・エラー）。日本語の表が正（キーの一覧）。
 export const ja = {
-  notFound: 'Claude のセットアップが必要です。AIギルドの「設定 → バックエンド → Claude」から進めてください。',
+  notFound: 'Claude Code が見つかりません。',
   loginAtRun: 'ログイン状態は実行時に確認します',
   needsLogin: 'Claude を使うには、ブラウザーで Claude のアカウントにログインしてください。',
-  needsLoginTerminal:
-    'Claude にログインしていません。ターミナルで `claude auth login` を実行するか、環境変数 ANTHROPIC_API_KEY を設定してください。',
+  needsLoginTerminal: 'ターミナルで `claude auth login` を実行してください。',
+  needsApiKey: 'API キーを設定してください。環境変数 ANTHROPIC_API_KEY も使えます。',
   loginFailed: 'Claude にログインできませんでした。ブラウザーを確認して、もう一度お試しください。',
   loginWindowFailed: 'ログインの窓を開けませんでした（{reason}）',
   loginIncomplete: 'Claude のログインが完了しませんでした。開いた窓とブラウザで、ログインを最後まで進めてください',

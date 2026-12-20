@@ -10,8 +10,15 @@ export {
   useChannelActivities,
   useChannelQueue,
   useCheckingBackends,
+  useLoggingIn,
   useRuntimeStatus,
 } from './hooks/useRuntime';
 export { backendStatusWord } from './model/status';
-export { applyRuntimeSnapshot, currentActivityRevision, refreshBackends, setActivity } from './store';
+export {
+  applyLatestBackendSnapshot,
+  applyRuntimeSnapshot,
+  currentActivityRevision,
+  refreshBackends,
+  setActivity,
+} from './store';
 export { currentExpressiveness, loadExpressiveness, setExpressiveness, useExpressiveness } from './expressivenessStore';

@@ -96,7 +96,7 @@ impl Connection {
     /// 子プロセスを起動し、ready を待って版を確かめる。成功したら申告されたバックエンド一覧も返す。
     pub(crate) async fn open(shared: &Arc<Shared>) -> Result<(Arc<Self>, Vec<BackendInfo>), StartError> {
         let language = shared.language();
-        let mut child = launch::command(&shared.config, &language)
+        let mut child = launch::command(&shared.config, &language, &shared.backend_auth_modes())
             .and_then(|mut command| command.spawn())
             .map_err(StartError::Spawn)?;
         if let Some(job_object) = &shared.job_object {

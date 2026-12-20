@@ -8,6 +8,11 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BackendSetup {
+    /// 認証方式を選べる場合の現在値
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub auth_mode: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub manual_cli: Option<ManualCli>,
     /// 使えない（unavailable）ときに出す、CLI のインストールの案内
     pub install: Option<InstallGuide>,
     /// 止まっている（stopped）ときに、アプリから起動できる
@@ -16,6 +21,16 @@ pub struct BackendSetup {
     pub login: Option<LoginSpec>,
     /// アプリに API キーを保存できる（apiKey 要求を受け付ける）
     pub api_key: Option<ApiKeySpec>,
+}
+
+/// 自動インストールに対応しない CLI 向けの手動操作ガイド
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ManualCli {
+    pub binary: String,
+    pub docs_url: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub login_command: Option<String>,
 }
 
 /// CLI の公式インストーラー（macOS・Linux 用のシェルスクリプト）
@@ -35,6 +50,9 @@ pub struct InstallGuide {
     pub env: BTreeMap<String, String>,
     pub docs_url: String,
     pub login_command: String,
+    /// 画面での案内専用。自動実行しない
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub windows_command: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -58,4 +76,8 @@ pub struct LoginSpec {
 pub struct ApiKeySpec {
     /// 保存したキーがないときに使う環境変数の名前
     pub env_var: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub issuer: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
 }

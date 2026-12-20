@@ -1,4 +1,6 @@
 // Codex backend descriptor; execution is shared with Responses-compatible providers.
+import { backendAuthMode } from './auth-mode.ts';
+import { codexInstall } from './codex-runtime/install.ts';
 import { codexCatalog } from './codex-runtime/models.ts';
 import { LEAK_RISKS, PERMISSION_RULES, REQUIRED_PERMISSIONS, UNRESTRICTED } from './codex-runtime/options.ts';
 import { runCodex } from './codex-runtime.ts';
@@ -39,18 +41,13 @@ const info = (): BackendDescriptor => ({
   frameGeneration: true,
   setup: {
     ...NO_SETUP,
-    apiKey: { envVar: 'OPENAI_API_KEY' },
-    install: {
-      cli: 'Codex CLI',
-      publisher: 'OpenAI',
-      scriptUrl: 'https://chatgpt.com/codex/install.sh',
-      shell: '/bin/sh',
-      binary: 'codex',
-      env: { CODEX_INSTALL_DIR: '{bin}', CODEX_NON_INTERACTIVE: '1' },
-      docsUrl: 'https://learn.chatgpt.com/docs/codex/cli#install-codex',
-      loginCommand: 'codex login',
-    },
-    login: CAN_LOGIN ? { label: t('loginLabel'), waiting: t('loginWaiting') } : null,
+    apiKey: { envVar: 'OPENAI_API_KEY', issuer: 'OpenAI', url: 'https://platform.openai.com/api-keys' },
+    authMode: backendAuthMode('codex'),
+    install: codexInstall,
+    login:
+      CAN_LOGIN && backendAuthMode('codex') === 'desktop'
+        ? { label: t('loginLabel'), waiting: t('loginWaiting') }
+        : null,
   },
 });
 

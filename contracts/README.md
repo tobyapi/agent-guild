@@ -39,7 +39,7 @@
 | ipc/memory-changed.json | { agentId, channelId }（memory-changed のペイロード） |
 | ipc/prompt-gauge.json | PromptGauge（measure_agent_prompt） |
 | ipc/agent-expressions.json | AgentExpressions（get_agent_expressions・set_agent_expression・generate_agent_expressions。スロット → data URL） |
-| runner/requests.jsonl | RunnerRequest（run / image / login / cancel / probe / setLanguage / shutdown / apiKey） |
+| runner/requests.jsonl | RunnerRequest（run / image / login / cancel / probe / setLanguage / shutdown / apiKey / backendAuthMode / background / backgroundCancel / theme / approvalResponse） |
 | runner/events.jsonl | RunnerEvent（ready / backends / activity / post / result / error）。ready の BackendInfo は permissionRules・midRunPost と、バックエンドごとの違いの申告（toolsOption・local・frameGeneration・backgroundGeneration・themeGeneration・setup）を含む |
 
 | behavior/theme-backdrop-token-table.json | 画面で使う色と出典の一覧。フロント側のテストが現在のソースと照合し、ガラス面上の文字のコントラストを検査する。 |

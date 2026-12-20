@@ -3,14 +3,33 @@ import { withoutSecrets } from './agent-env.ts';
 
 export type BackendAuthMode = 'desktop' | 'api';
 
-const modes = new Map<string, BackendAuthMode>();
+const modes = new Map<string, BackendAuthMode>([
+  ['claude', 'desktop'],
+  ['codex', 'desktop'],
+]);
+
+/** 設定済みの方式を最初の probe にも反映する。未知のツールや値は無視する。 */
+export function initializeAuthModes(text: string | undefined): void {
+  if (!text) return;
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return;
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const entries: [string, unknown][] = Object.entries(value);
+  for (const [id, mode] of entries) {
+    if (modes.has(id) && (mode === 'desktop' || mode === 'api')) modes.set(id, mode);
+  }
+}
 
 export function backendAuthMode(backend: string): BackendAuthMode {
   return modes.get(backend) ?? 'desktop';
 }
 
 export function setBackendAuthMode(backend: string, mode: BackendAuthMode): void {
-  if (backend !== 'claude' && backend !== 'codex') throw new Error('Unsupported backend auth mode');
+  if (!modes.has(backend)) throw new Error('Unsupported backend auth mode');
   modes.set(backend, mode);
 }
 

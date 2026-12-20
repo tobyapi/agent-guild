@@ -32,6 +32,9 @@ const BUILTIN_ADAPTERS: readonly BackendAdapter[] = [
 export class BackendRegistry {
   readonly #adapters = new Map<string, BackendAdapter>();
 
+  readonly #latest = new Map<string, Promise<BackendInfo>>();
+  #revision = 0;
+
   constructor(adapters: readonly BackendAdapter[]) {
     for (const adapter of adapters) {
       const { id } = adapter.info();
@@ -45,8 +48,18 @@ export class BackendRegistry {
   }
 
   /** 各アダプタの情報に状態（probe の結果）を合わせる。probe に失敗したアダプタは unavailable として申告する */
-  describe(): Promise<BackendInfo[]> {
-    return Promise.all([...this.#adapters.values()].map(describeAdapter));
+  async describe(changed?: string): Promise<BackendInfo[]> {
+    this.#revision++;
+    // キー・認証方式・ログインの変更で、無関係な CLI のセッションを作り直さない。
+    for (const [id, adapter] of this.#adapters) {
+      if (!changed || changed === id || !this.#latest.has(id)) this.#latest.set(id, describeAdapter(adapter));
+    }
+    // 並行して新しい検査が始まったら、その結果を待つ。古い状態で一覧を上書きしない。
+    for (;;) {
+      const revision = this.#revision;
+      const results = await Promise.all(this.#latest.values());
+      if (revision === this.#revision) return results;
+    }
   }
 }
 

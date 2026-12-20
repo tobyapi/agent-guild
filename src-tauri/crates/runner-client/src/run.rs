@@ -24,6 +24,10 @@ pub(crate) enum Work<'a> {
     Run(&'a RunRequest),
     /// 画像を1枚描く（PNG は依頼の output に書かれる）
     Image(&'a ImageRequest),
+    AuthMode {
+        backend: &'a str,
+        mode: &'a str,
+    },
     ApiKey {
         backend: &'a str,
         action: &'a str,
@@ -38,6 +42,7 @@ fn request<'a>(work: Work<'a>, id: &'a str) -> Request<'a> {
     match work {
         Work::Theme { backend, subject } => Request::Theme { id, backend, subject },
         Work::Background(request) => Request::Background { id, request },
+        Work::AuthMode { backend, mode } => Request::BackendAuthMode { id, backend, mode },
         Work::ApiKey { backend, action, key } => Request::ApiKey { id, backend, action, key },
         Work::Run(request) => Request::Run { id, request },
         Work::Image(request) => Request::Image { id, request },

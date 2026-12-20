@@ -54,7 +54,7 @@ async function resolveAuth(): Promise<Auth> {
 
 const needsAuth = (): BackendProbe => ({
   status: 'needs_auth',
-  statusMessage: t('needsAuth', { envVar: GROK_BUILD_KEY_ENV }),
+  statusMessage: t(canLogin() ? 'needsLogin' : 'needsAuth', { envVar: GROK_BUILD_KEY_ENV }),
 });
 
 /** 使える状態の説明。grok が警告を出していれば添える（Cursor のログインの既定のモデルでは人格が効かない、など） */
@@ -146,7 +146,8 @@ export const grokBuildAdapter: BackendAdapter = {
     frameGeneration: false,
     setup: {
       ...NO_SETUP,
-      apiKey: { envVar: GROK_BUILD_KEY_ENV },
+      manualCli: { binary: 'grok', docsUrl: 'https://docs.grok.com/build/overview', loginCommand: 'grok login' },
+      apiKey: { envVar: GROK_BUILD_KEY_ENV, issuer: 'xAI', url: 'https://console.x.ai/team/default/api-keys' },
       login: canLogin() ? { label: t('loginLabel'), waiting: t('loginWaiting') } : null,
     },
   }),

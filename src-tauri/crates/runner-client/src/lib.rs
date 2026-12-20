@@ -28,8 +28,8 @@ pub use client::RunnerClient;
 pub use error::{ErrorCode, RunnerError};
 pub use protocol::{
     ApiKeySpec, BackendInfo, BackendSetup, BackendStatus, BackgroundRequest, ImagePayload, ImageRequest, InstallGuide,
-    LoginSpec, MidRunPost, ModelSpec, OptionKind, OptionSpec, PermissionKey, PermissionRule, Permissions, RunRequest,
-    RunUsage, SkillFilePayload, SkillPayload, StartSpec,
+    LoginSpec, ManualCli, MidRunPost, ModelSpec, OptionKind, OptionSpec, PermissionKey, PermissionRule, Permissions,
+    RunRequest, RunUsage, SkillFilePayload, SkillPayload, StartSpec,
 };
 
 /// プロトコルの版。ランナーの `ready.protocolVersion` と完全に一致しなければ、そのランナーは使わない。

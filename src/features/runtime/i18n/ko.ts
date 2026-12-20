@@ -3,6 +3,8 @@ import type { ja } from './ja';
 
 export const ko: Messages<typeof ja> = {
   statusReady: '준비됨',
+  statusNeedsKey: 'API 키 필요',
+  statusAuthChoice: '인증 필요',
   statusNeedsAuth: '로그인 필요',
   statusStopped: '중지됨',
   statusUnavailable: '사용할 수 없음',
@@ -17,5 +19,5 @@ export const ko: Messages<typeof ja> = {
   runtimeUnavailable: '에이전트를 실행할 수 없습니다',
   restart: '다시 시작',
   runtimeReady: '실행 환경이 준비되었습니다',
-  recheckDone: '백엔드 다시 확인이 완료되었습니다. 각 백엔드의 상태를 확인하십시오.',
+  recheckDone: 'AI 도구 상태를 업데이트했습니다.',
 };

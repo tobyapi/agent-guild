@@ -19,6 +19,7 @@ import { builtinSkillHandlers } from './handlers/builtinSkills';
 import { skillLibraryHandlers } from './handlers/skillLibrary';
 import { skillHandlers } from './handlers/skills';
 import { storageHandlers } from './handlers/storage';
+import { connectionHandlers } from './handlers/connections';
 import { systemHandlers } from './handlers/system';
 import type { MockHandlers, MockRuntime } from './handlers/types';
 import { defaultEnv, emitStateChanged, fail } from './runtime';
@@ -27,6 +28,7 @@ import { createSeedState } from './seed';
 
 const handlers: MockHandlers = {
   ...systemHandlers,
+  ...connectionHandlers,
   ...guildHandlers,
   ...frameHandlers,
   ...backgroundHandlers,

@@ -126,6 +126,23 @@ async fn probe_reports_stopped_runner() {
 }
 
 #[tokio::test]
+async fn first_ready_uses_the_saved_auth_mode() {
+    let modes = std::collections::BTreeMap::from([("fake".to_owned(), "api".to_owned())]);
+    let client = RunnerClient::new_with_auth_modes(config("ok.mjs"), modes);
+    wait_status(&client, |status| *status == RunnerStatus::Ready).await;
+    assert_eq!(client.backends()[0].setup.auth_mode.as_deref(), Some("api"));
+    client.shutdown().await;
+}
+
+#[tokio::test]
+async fn switching_auth_waits_for_the_updated_setup() {
+    let client = ready_client("ok.mjs").await;
+    within(client.set_backend_auth_mode("auth-1", "fake", "api")).await.unwrap();
+    assert_eq!(client.backends()[0].setup.auth_mode.as_deref(), Some("api"));
+    client.shutdown().await;
+}
+
+#[tokio::test]
 async fn login_waits_for_the_runner_and_the_refreshed_backends_arrive_first() {
     let client = ready_client("ok.mjs").await;
     assert!(client.backends()[0].setup.login.is_some());

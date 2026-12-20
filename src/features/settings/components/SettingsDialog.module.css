@@ -16,12 +16,6 @@
   letter-spacing: var(--tracking-wide);
 }
 
-.sectionAction {
-  position: absolute;
-  inset-block-start: var(--space-4);
-  inset-inline-end: 0;
-}
-
 .help {
   color: var(--text-muted);
   font-size: var(--text-sm);
@@ -49,57 +43,6 @@
   background: var(--bg-sunken);
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
-}
-
-.backends {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.backend {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.backendName {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.guideSummary {
-  inline-size: fit-content;
-  color: var(--text-primary);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-
-.guideBody {
-  display: grid;
-  gap: var(--space-2);
-  padding-block-start: var(--space-2);
-}
-
-.keyActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.authMode {
-  display: flex;
-  gap: var(--space-2);
-  margin: var(--space-3) 0;
-}
-
-.guideActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 
 .layout {
@@ -157,8 +100,16 @@
 
 @media (max-width: 600px) {
   .layout {
-    grid-template-columns: minmax(0, 6rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     gap: var(--space-2);
+  }
+
+  .navigation {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    max-block-size: min(20dvh, 7rem);
   }
 
   .tab {

@@ -2,6 +2,7 @@
 export const ja = {
   // 頭脳
   brainSection: '頭脳',
+  connect: '{backend} の接続設定',
   backendLabel: 'バックエンド',
   backendWaiting: 'エージェントの実行環境が起動すると選べます。',
   chooseOption: '選んでください',
