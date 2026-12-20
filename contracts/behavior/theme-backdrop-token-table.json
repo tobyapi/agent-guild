@@ -3758,57 +3758,57 @@
     },
     {
       "file": "src/features/runtime/components/BackendStatus.module.css",
-      "line": 40,
+      "line": 55,
       "expression": "background: var(--warning-soft);"
     },
     {
       "file": "src/features/runtime/components/BackendStatus.module.css",
-      "line": 44,
+      "line": 59,
       "expression": "background: var(--danger-soft);"
     },
     {
       "file": "src/features/runtime/components/BackendStatus.module.css",
-      "line": 49,
+      "line": 64,
       "expression": "color: var(--warning);"
     },
     {
       "file": "src/features/runtime/components/BackendStatus.module.css",
-      "line": 54,
+      "line": 69,
       "expression": "color: var(--danger);"
     },
     {
       "file": "src/features/runtime/components/BackendStatus.module.css",
-      "line": 69,
+      "line": 84,
       "expression": "color: var(--text-secondary);"
     },
     {
       "file": "src/features/runtime/components/BackendStatus.module.css",
-      "line": 74,
+      "line": 89,
       "expression": ":global(:root[data-background='active']) .problem[data-tone='warning'] {"
     },
     {
       "file": "src/features/runtime/components/BackendStatus.module.css",
-      "line": 75,
+      "line": 90,
       "expression": "--glass-ink-weight: 0%;"
     },
     {
       "file": "src/features/runtime/components/BackendStatus.module.css",
-      "line": 76,
+      "line": 91,
       "expression": "background: var(--b-warning-soft);"
     },
     {
       "file": "src/features/runtime/components/BackendStatus.module.css",
-      "line": 78,
+      "line": 93,
       "expression": ":global(:root[data-background='active']) .problem[data-tone='danger'] {"
     },
     {
       "file": "src/features/runtime/components/BackendStatus.module.css",
-      "line": 79,
+      "line": 94,
       "expression": "--glass-ink-weight: 0%;"
     },
     {
       "file": "src/features/runtime/components/BackendStatus.module.css",
-      "line": 80,
+      "line": 95,
       "expression": "background: var(--b-danger-soft);"
     },
     {
@@ -3890,6 +3890,101 @@
       "file": "src/features/settings/components/AccentPicker.module.css",
       "line": 28,
       "expression": "background: var(--swatch-color);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 33,
+      "expression": "color: var(--text-secondary);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 66,
+      "expression": "color: var(--text-primary);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 71,
+      "expression": "background: var(--bg-hover);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 74,
+      "expression": "--glass-ink-weight: 0%;"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 75,
+      "expression": "background: var(--accent-soft);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 82,
+      "expression": "color: var(--text-secondary);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 97,
+      "expression": "color: var(--success);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 100,
+      "expression": "color: var(--warning);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 107,
+      "expression": "background: currentColor;"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 132,
+      "expression": "color: var(--text-primary);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 138,
+      "expression": "color: var(--danger);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 143,
+      "expression": "background: var(--bg-sunken);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 144,
+      "expression": "--glass-ink-weight: 0%;"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 152,
+      "expression": "color: var(--text-primary);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 166,
+      "expression": "color: var(--text-secondary);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 172,
+      "expression": "color: var(--text-primary);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 175,
+      "expression": "background: var(--accent-soft);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 176,
+      "expression": "color: var(--accent-text);"
+    },
+    {
+      "file": "src/features/settings/components/BackendsSection.module.css",
+      "line": 182,
+      "expression": "opacity: 0.6;"
     },
     {
       "file": "src/features/settings/components/GalleryLicensesSection.module.css",
@@ -4008,87 +4103,82 @@
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 26,
+      "line": 20,
       "expression": "color: var(--text-muted);"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 48,
+      "line": 42,
       "expression": "--glass-ink-weight: 0%;"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 49,
+      "line": 43,
       "expression": "background: var(--bg-sunken);"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 75,
-      "expression": "color: var(--text-primary);"
-    },
-    {
-      "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 124,
+      "line": 67,
       "expression": "background: transparent;"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 125,
+      "line": 68,
       "expression": "color: var(--text-secondary);"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 133,
+      "line": 76,
       "expression": "--glass-ink-weight: 0%;"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 134,
+      "line": 77,
       "expression": "background: var(--bg-sunken);"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 139,
+      "line": 82,
       "expression": "background: var(--accent-soft);"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 140,
+      "line": 83,
       "expression": "color: var(--accent-text);"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 170,
+      "line": 121,
       "expression": ":global(:root[data-background='active']) .tab[aria-selected='true'] {"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 171,
+      "line": 122,
       "expression": "--glass-ink-weight: 0%;"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 172,
+      "line": 123,
       "expression": "background: var(--b-accent-soft);"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 175,
+      "line": 126,
       "expression": ":global(:root[data-background='active']) .path {"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 176,
+      "line": 127,
       "expression": "--surface: var(--bg-sunken);"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 178,
+      "line": 129,
       "expression": ":global(:root[data-background='active']) .tab:hover {"
     },
     {
       "file": "src/features/settings/components/SettingsDialog.module.css",
-      "line": 179,
+      "line": 130,
       "expression": "--surface: var(--bg-sunken);"
     },
     {
@@ -22665,7 +22755,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/runtime/components/BackendStatus.module.css:49",
+          "name": "src/features/runtime/components/BackendStatus.module.css:64",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -22675,25 +22765,8 @@
           "sources": [
             {
               "file": "src/features/runtime/components/BackendStatus.module.css",
-              "line": 49,
+              "line": 64,
               "expression": "color: var(--warning);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/runtime/components/BackendStatus.module.css:54",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/runtime/components/BackendStatus.module.css",
-              "line": 54,
-              "expression": "color: var(--danger);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -22710,6 +22783,23 @@
             {
               "file": "src/features/runtime/components/BackendStatus.module.css",
               "line": 69,
+              "expression": "color: var(--danger);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/BackendStatus.module.css:84",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/BackendStatus.module.css",
+              "line": 84,
               "expression": "color: var(--text-secondary);"
             }
           ],
@@ -22796,6 +22886,210 @@
               "file": "src/features/settings/components/AccentPicker.module.css",
               "line": 13,
               "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:33",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 33,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 66,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:82",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 82,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:97",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 97,
+              "expression": "color: var(--success);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:100",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 100,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:132",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 132,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:138",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 138,
+              "expression": "color: var(--danger);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:152",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 152,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:166",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 166,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:172",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 172,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:176",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 176,
+              "expression": "color: var(--accent-text);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:182",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 182,
+              "expression": "opacity: 0.6;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -22988,7 +23282,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:26",
+          "name": "src/features/settings/components/SettingsDialog.module.css:20",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -22998,14 +23292,14 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 26,
+              "line": 20,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:75",
+          "name": "src/features/settings/components/SettingsDialog.module.css:68",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -23015,31 +23309,14 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 75,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/settings/components/SettingsDialog.module.css:125",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 125,
+              "line": 68,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:140",
+          "name": "src/features/settings/components/SettingsDialog.module.css:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -23049,7 +23326,7 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 140,
+              "line": 83,
               "expression": "color: var(--accent-text);"
             }
           ],
@@ -40286,7 +40563,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/runtime/components/BackendStatus.module.css:49",
+          "name": "src/features/runtime/components/BackendStatus.module.css:64",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -40296,25 +40573,8 @@
           "sources": [
             {
               "file": "src/features/runtime/components/BackendStatus.module.css",
-              "line": 49,
+              "line": 64,
               "expression": "color: var(--warning);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/runtime/components/BackendStatus.module.css:54",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/runtime/components/BackendStatus.module.css",
-              "line": 54,
-              "expression": "color: var(--danger);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -40331,6 +40591,23 @@
             {
               "file": "src/features/runtime/components/BackendStatus.module.css",
               "line": 69,
+              "expression": "color: var(--danger);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/BackendStatus.module.css:84",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/BackendStatus.module.css",
+              "line": 84,
               "expression": "color: var(--text-secondary);"
             }
           ],
@@ -40417,6 +40694,210 @@
               "file": "src/features/settings/components/AccentPicker.module.css",
               "line": 13,
               "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:33",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 33,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 66,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:82",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 82,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:97",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 97,
+              "expression": "color: var(--success);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:100",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 100,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:132",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 132,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:138",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 138,
+              "expression": "color: var(--danger);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:152",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 152,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:166",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 166,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:172",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 172,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:176",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 176,
+              "expression": "color: var(--accent-text);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:182",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 182,
+              "expression": "opacity: 0.6;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -40609,7 +41090,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:26",
+          "name": "src/features/settings/components/SettingsDialog.module.css:20",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -40619,14 +41100,14 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 26,
+              "line": 20,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:75",
+          "name": "src/features/settings/components/SettingsDialog.module.css:68",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -40636,31 +41117,14 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 75,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/settings/components/SettingsDialog.module.css:125",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 125,
+              "line": 68,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:140",
+          "name": "src/features/settings/components/SettingsDialog.module.css:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -40670,7 +41134,7 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 140,
+              "line": 83,
               "expression": "color: var(--accent-text);"
             }
           ],
@@ -56507,7 +56971,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/runtime/components/BackendStatus.module.css:49",
+          "name": "src/features/runtime/components/BackendStatus.module.css:64",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -56517,25 +56981,8 @@
           "sources": [
             {
               "file": "src/features/runtime/components/BackendStatus.module.css",
-              "line": 49,
+              "line": 64,
               "expression": "color: var(--warning);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/runtime/components/BackendStatus.module.css:54",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/runtime/components/BackendStatus.module.css",
-              "line": 54,
-              "expression": "color: var(--danger);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -56552,6 +56999,23 @@
             {
               "file": "src/features/runtime/components/BackendStatus.module.css",
               "line": 69,
+              "expression": "color: var(--danger);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/BackendStatus.module.css:84",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/BackendStatus.module.css",
+              "line": 84,
               "expression": "color: var(--text-secondary);"
             }
           ],
@@ -56638,6 +57102,210 @@
               "file": "src/features/settings/components/AccentPicker.module.css",
               "line": 13,
               "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:33",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 33,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 66,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:82",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 82,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:97",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 97,
+              "expression": "color: var(--success);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:100",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 100,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:132",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 132,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:138",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 138,
+              "expression": "color: var(--danger);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:152",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 152,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:166",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 166,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:172",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 172,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:176",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 176,
+              "expression": "color: var(--accent-text);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:182",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 182,
+              "expression": "opacity: 0.6;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -56830,7 +57498,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:26",
+          "name": "src/features/settings/components/SettingsDialog.module.css:20",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -56840,14 +57508,14 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 26,
+              "line": 20,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:75",
+          "name": "src/features/settings/components/SettingsDialog.module.css:68",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -56857,31 +57525,14 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 75,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/settings/components/SettingsDialog.module.css:125",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 125,
+              "line": 68,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:140",
+          "name": "src/features/settings/components/SettingsDialog.module.css:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -56891,7 +57542,7 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 140,
+              "line": 83,
               "expression": "color: var(--accent-text);"
             }
           ],
@@ -72728,7 +73379,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/runtime/components/BackendStatus.module.css:49",
+          "name": "src/features/runtime/components/BackendStatus.module.css:64",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -72738,25 +73389,8 @@
           "sources": [
             {
               "file": "src/features/runtime/components/BackendStatus.module.css",
-              "line": 49,
+              "line": 64,
               "expression": "color: var(--warning);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/runtime/components/BackendStatus.module.css:54",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/runtime/components/BackendStatus.module.css",
-              "line": 54,
-              "expression": "color: var(--danger);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -72773,6 +73407,23 @@
             {
               "file": "src/features/runtime/components/BackendStatus.module.css",
               "line": 69,
+              "expression": "color: var(--danger);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/BackendStatus.module.css:84",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/BackendStatus.module.css",
+              "line": 84,
               "expression": "color: var(--text-secondary);"
             }
           ],
@@ -72859,6 +73510,210 @@
               "file": "src/features/settings/components/AccentPicker.module.css",
               "line": 13,
               "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:33",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 33,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 66,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:82",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 82,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:97",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 97,
+              "expression": "color: var(--success);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:100",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 100,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:132",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 132,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:138",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 138,
+              "expression": "color: var(--danger);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:152",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 152,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:166",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 166,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:172",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 172,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:176",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 176,
+              "expression": "color: var(--accent-text);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:182",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 182,
+              "expression": "opacity: 0.6;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -73051,7 +73906,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:26",
+          "name": "src/features/settings/components/SettingsDialog.module.css:20",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -73061,14 +73916,14 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 26,
+              "line": 20,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:75",
+          "name": "src/features/settings/components/SettingsDialog.module.css:68",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -73078,31 +73933,14 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 75,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/settings/components/SettingsDialog.module.css:125",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 125,
+              "line": 68,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:140",
+          "name": "src/features/settings/components/SettingsDialog.module.css:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -73112,7 +73950,7 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 140,
+              "line": 83,
               "expression": "color: var(--accent-text);"
             }
           ],
@@ -90349,7 +91187,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/runtime/components/BackendStatus.module.css:49",
+          "name": "src/features/runtime/components/BackendStatus.module.css:64",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -90359,25 +91197,8 @@
           "sources": [
             {
               "file": "src/features/runtime/components/BackendStatus.module.css",
-              "line": 49,
+              "line": 64,
               "expression": "color: var(--warning);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/runtime/components/BackendStatus.module.css:54",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/runtime/components/BackendStatus.module.css",
-              "line": 54,
-              "expression": "color: var(--danger);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -90394,6 +91215,23 @@
             {
               "file": "src/features/runtime/components/BackendStatus.module.css",
               "line": 69,
+              "expression": "color: var(--danger);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/BackendStatus.module.css:84",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/BackendStatus.module.css",
+              "line": 84,
               "expression": "color: var(--text-secondary);"
             }
           ],
@@ -90480,6 +91318,210 @@
               "file": "src/features/settings/components/AccentPicker.module.css",
               "line": 13,
               "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:33",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 33,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 66,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:82",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 82,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:97",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 97,
+              "expression": "color: var(--success);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:100",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 100,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:132",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 132,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:138",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 138,
+              "expression": "color: var(--danger);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:152",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 152,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:166",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 166,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:172",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 172,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:176",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 176,
+              "expression": "color: var(--accent-text);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:182",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 182,
+              "expression": "opacity: 0.6;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -90672,7 +91714,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:26",
+          "name": "src/features/settings/components/SettingsDialog.module.css:20",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -90682,14 +91724,14 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 26,
+              "line": 20,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:75",
+          "name": "src/features/settings/components/SettingsDialog.module.css:68",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -90699,31 +91741,14 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 75,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/settings/components/SettingsDialog.module.css:125",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 125,
+              "line": 68,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:140",
+          "name": "src/features/settings/components/SettingsDialog.module.css:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -90733,7 +91758,7 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 140,
+              "line": 83,
               "expression": "color: var(--accent-text);"
             }
           ],
@@ -106570,7 +107595,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/runtime/components/BackendStatus.module.css:49",
+          "name": "src/features/runtime/components/BackendStatus.module.css:64",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -106580,25 +107605,8 @@
           "sources": [
             {
               "file": "src/features/runtime/components/BackendStatus.module.css",
-              "line": 49,
+              "line": 64,
               "expression": "color: var(--warning);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/runtime/components/BackendStatus.module.css:54",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/runtime/components/BackendStatus.module.css",
-              "line": 54,
-              "expression": "color: var(--danger);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -106615,6 +107623,23 @@
             {
               "file": "src/features/runtime/components/BackendStatus.module.css",
               "line": 69,
+              "expression": "color: var(--danger);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/BackendStatus.module.css:84",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/BackendStatus.module.css",
+              "line": 84,
               "expression": "color: var(--text-secondary);"
             }
           ],
@@ -106701,6 +107726,210 @@
               "file": "src/features/settings/components/AccentPicker.module.css",
               "line": 13,
               "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:33",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 33,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 66,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:82",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 82,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:97",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 97,
+              "expression": "color: var(--success);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:100",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 100,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:132",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 132,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:138",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 138,
+              "expression": "color: var(--danger);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:152",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 152,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:166",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 166,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:172",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 172,
+              "expression": "color: var(--text-primary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:176",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 176,
+              "expression": "color: var(--accent-text);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/settings/components/BackendsSection.module.css:182",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/settings/components/BackendsSection.module.css",
+              "line": 182,
+              "expression": "opacity: 0.6;"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
@@ -106893,7 +108122,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:26",
+          "name": "src/features/settings/components/SettingsDialog.module.css:20",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -106903,14 +108132,14 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 26,
+              "line": 20,
               "expression": "color: var(--text-muted);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:75",
+          "name": "src/features/settings/components/SettingsDialog.module.css:68",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -106920,31 +108149,14 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 75,
-              "expression": "color: var(--text-primary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/settings/components/SettingsDialog.module.css:125",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 125,
+              "line": 68,
               "expression": "color: var(--text-secondary);"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/settings/components/SettingsDialog.module.css:140",
+          "name": "src/features/settings/components/SettingsDialog.module.css:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -106954,7 +108166,7 @@
           "sources": [
             {
               "file": "src/features/settings/components/SettingsDialog.module.css",
-              "line": 140,
+              "line": 83,
               "expression": "color: var(--accent-text);"
             }
           ],
