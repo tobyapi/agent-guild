@@ -8,7 +8,7 @@ import { settingsApi } from './api';
 import { tBackends } from './i18n/backends';
 
 /** 開いたときに見せる区画（ほかの画面から案内するとき） */
-export type SettingsSection = 'skillLibrary' | 'update' | 'connections';
+export type SettingsSection = 'skillLibrary' | 'update' | 'connections' | 'usage';
 
 interface SettingsStoreState {
   open: boolean;

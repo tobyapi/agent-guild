@@ -7,7 +7,8 @@ use tokio::sync::watch;
 use crate::shared::Shared;
 use crate::wire::Request;
 use crate::{
-    run, supervisor, BackendInfo, ImageRequest, RunRequest, RunnerConfig, RunnerError, RunnerStatus, UpdateFn,
+    run, supervisor, BackendInfo, ImageRequest, QuotaReading, RunRequest, RunnerConfig, RunnerError, RunnerStatus,
+    UpdateFn,
 };
 
 /// ランナーとの接続。`Send + Sync` で、`Arc` に包んで複数タスクから同時に使ってよい。
@@ -59,6 +60,24 @@ impl RunnerClient {
 
     pub fn watch_backends(&self) -> watch::Receiver<Vec<BackendInfo>> {
         self.shared.backends.subscribe()
+    }
+
+    /// バックエンドごとの最新の利用枠（届いた順。まだなければ空）
+    pub fn quotas(&self) -> Vec<QuotaReading> {
+        self.shared.quotas.borrow().clone()
+    }
+
+    pub fn watch_quotas(&self) -> watch::Receiver<Vec<QuotaReading>> {
+        self.shared.quotas.subscribe()
+    }
+
+    /// 利用枠を読み直してもらい、終わるまで待つ（値は `watch_quotas` に届く）。60秒を過ぎたら Unavailable
+    pub async fn read_quotas(&self, id: &str) -> Result<(), RunnerError> {
+        let read = run::run(&self.shared, id, run::Work::Quota, Box::new(|_| {}));
+        tokio::time::timeout(std::time::Duration::from_secs(60), read)
+            .await
+            .map_err(|_| RunnerError::Unavailable("quota read timed out".to_owned()))?
+            .map(|_| ())
     }
 
     /// 1回実行して最終テキストを返す。途中経過と途中の投稿は `on_update` に届く。起動中なら ready になるまで

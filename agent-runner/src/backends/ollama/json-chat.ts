@@ -1,5 +1,6 @@
 import { isJsonObject, type JsonObject } from '../../line-parser.ts';
 import { count } from '../../usage.ts';
+import { addOllamaTokens } from './quota.ts';
 import { localRef, ollamaRequest, type LocalModel } from './api.ts';
 import { BackendError, type RunContext, type RunRequest } from '../types.ts';
 import { executeAction, outputFormat, parseAction, toolInstructions } from './actions.ts';
@@ -131,7 +132,9 @@ export async function jsonChat(
     });
     context.signal.throwIfAborted();
     await rejectTruncatedReply(response, request, turn + 1);
-    context.onUsage({ inputTokens: count(response.prompt_eval_count), outputTokens: count(response.eval_count) });
+    const usage = { inputTokens: count(response.prompt_eval_count), outputTokens: count(response.eval_count) };
+    context.onUsage(usage);
+    addOllamaTokens(usage.inputTokens, usage.outputTokens);
     const content = replyText(response);
     const action = parseAction(content);
     if (action.type === 'final') return finalAnswer(action, content, history);

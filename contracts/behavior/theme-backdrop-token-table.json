@@ -3812,6 +3812,61 @@
       "expression": "background: var(--b-danger-soft);"
     },
     {
+      "file": "src/features/runtime/components/Quota.module.css",
+      "line": 9,
+      "expression": "color: var(--text-muted);"
+    },
+    {
+      "file": "src/features/runtime/components/Quota.module.css",
+      "line": 15,
+      "expression": "color: var(--text-muted);"
+    },
+    {
+      "file": "src/features/runtime/components/Quota.module.css",
+      "line": 33,
+      "expression": "background: var(--bg-hover);"
+    },
+    {
+      "file": "src/features/runtime/components/Quota.module.css",
+      "line": 55,
+      "expression": "background: var(--border-subtle);"
+    },
+    {
+      "file": "src/features/runtime/components/Quota.module.css",
+      "line": 62,
+      "expression": "background: var(--text-secondary);"
+    },
+    {
+      "file": "src/features/runtime/components/Quota.module.css",
+      "line": 66,
+      "expression": "color: var(--warning);"
+    },
+    {
+      "file": "src/features/runtime/components/Quota.module.css",
+      "line": 70,
+      "expression": "background: var(--warning);"
+    },
+    {
+      "file": "src/features/runtime/components/Quota.module.css",
+      "line": 83,
+      "expression": "background: transparent;"
+    },
+    {
+      "file": "src/features/runtime/components/Quota.module.css",
+      "line": 84,
+      "expression": "color: var(--text-muted);"
+    },
+    {
+      "file": "src/features/runtime/components/Quota.module.css",
+      "line": 91,
+      "expression": "color: var(--warning);"
+    },
+    {
+      "file": "src/features/runtime/components/Quota.module.css",
+      "line": 95,
+      "expression": "color: var(--text-secondary);"
+    },
+    {
       "file": "src/features/runtime/components/RuntimeBanner.module.css",
       "line": 8,
       "expression": "--glass-ink-weight: 0%;"
@@ -4568,32 +4623,32 @@
     },
     {
       "file": "src/shared/api/mock/seed.ts",
-      "line": 39,
+      "line": 40,
       "expression": "color: '#cb9d2a',"
     },
     {
       "file": "src/shared/api/mock/seed.ts",
-      "line": 53,
+      "line": 54,
       "expression": "color: '#22b5e1',"
     },
     {
       "file": "src/shared/api/mock/seed.ts",
-      "line": 66,
+      "line": 67,
       "expression": "color: '#7ca2f6',"
     },
     {
       "file": "src/shared/api/mock/seed.ts",
-      "line": 82,
+      "line": 83,
       "expression": "color: '#e28d4f',"
     },
     {
       "file": "src/shared/api/mock/seed.ts",
-      "line": 96,
+      "line": 97,
       "expression": "color: '#d285cb',"
     },
     {
       "file": "src/shared/api/mock/seed.ts",
-      "line": 162,
+      "line": 163,
       "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
     },
     {
@@ -22806,6 +22861,108 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
+          "name": "src/features/runtime/components/Quota.module.css:9",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 9,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:15",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 15,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 66,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:84",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 84,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:91",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 91,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:95",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 95,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
           "name": "src/features/runtime/components/RuntimeBanner.module.css:10",
           "state": "source-cascade",
           "accent": "all",
@@ -23996,7 +24153,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:39",
+          "name": "src/shared/api/mock/seed.ts:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -24006,14 +24163,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 39,
+              "line": 40,
               "expression": "color: '#cb9d2a',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:53",
+          "name": "src/shared/api/mock/seed.ts:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -24023,14 +24180,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 53,
+              "line": 54,
               "expression": "color: '#22b5e1',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:66",
+          "name": "src/shared/api/mock/seed.ts:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -24040,14 +24197,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 66,
+              "line": 67,
               "expression": "color: '#7ca2f6',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:82",
+          "name": "src/shared/api/mock/seed.ts:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -24057,14 +24214,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 82,
+              "line": 83,
               "expression": "color: '#e28d4f',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:96",
+          "name": "src/shared/api/mock/seed.ts:97",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -24074,14 +24231,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 96,
+              "line": 97,
               "expression": "color: '#d285cb',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:162",
+          "name": "src/shared/api/mock/seed.ts:163",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -24091,7 +24248,7 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 162,
+              "line": 163,
               "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
             }
           ],
@@ -40614,6 +40771,108 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
+          "name": "src/features/runtime/components/Quota.module.css:9",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 9,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:15",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 15,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 66,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:84",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 84,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:91",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 91,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:95",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 95,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
           "name": "src/features/runtime/components/RuntimeBanner.module.css:10",
           "state": "source-cascade",
           "accent": "all",
@@ -41804,7 +42063,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:39",
+          "name": "src/shared/api/mock/seed.ts:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -41814,14 +42073,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 39,
+              "line": 40,
               "expression": "color: '#cb9d2a',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:53",
+          "name": "src/shared/api/mock/seed.ts:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -41831,14 +42090,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 53,
+              "line": 54,
               "expression": "color: '#22b5e1',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:66",
+          "name": "src/shared/api/mock/seed.ts:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -41848,14 +42107,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 66,
+              "line": 67,
               "expression": "color: '#7ca2f6',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:82",
+          "name": "src/shared/api/mock/seed.ts:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -41865,14 +42124,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 82,
+              "line": 83,
               "expression": "color: '#e28d4f',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:96",
+          "name": "src/shared/api/mock/seed.ts:97",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -41882,14 +42141,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 96,
+              "line": 97,
               "expression": "color: '#d285cb',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:162",
+          "name": "src/shared/api/mock/seed.ts:163",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -41899,7 +42158,7 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 162,
+              "line": 163,
               "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
             }
           ],
@@ -57022,6 +57281,108 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
+          "name": "src/features/runtime/components/Quota.module.css:9",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 9,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:15",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 15,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 66,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:84",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 84,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:91",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 91,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:95",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 95,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
           "name": "src/features/runtime/components/RuntimeBanner.module.css:10",
           "state": "source-cascade",
           "accent": "all",
@@ -58212,7 +58573,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:39",
+          "name": "src/shared/api/mock/seed.ts:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -58222,14 +58583,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 39,
+              "line": 40,
               "expression": "color: '#cb9d2a',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:53",
+          "name": "src/shared/api/mock/seed.ts:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -58239,14 +58600,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 53,
+              "line": 54,
               "expression": "color: '#22b5e1',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:66",
+          "name": "src/shared/api/mock/seed.ts:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -58256,14 +58617,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 66,
+              "line": 67,
               "expression": "color: '#7ca2f6',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:82",
+          "name": "src/shared/api/mock/seed.ts:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -58273,14 +58634,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 82,
+              "line": 83,
               "expression": "color: '#e28d4f',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:96",
+          "name": "src/shared/api/mock/seed.ts:97",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -58290,14 +58651,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 96,
+              "line": 97,
               "expression": "color: '#d285cb',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:162",
+          "name": "src/shared/api/mock/seed.ts:163",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -58307,7 +58668,7 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 162,
+              "line": 163,
               "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
             }
           ],
@@ -73430,6 +73791,108 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
+          "name": "src/features/runtime/components/Quota.module.css:9",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 9,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:15",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 15,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 66,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:84",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 84,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:91",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 91,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:95",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 95,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
           "name": "src/features/runtime/components/RuntimeBanner.module.css:10",
           "state": "source-cascade",
           "accent": "all",
@@ -74620,7 +75083,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:39",
+          "name": "src/shared/api/mock/seed.ts:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -74630,14 +75093,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 39,
+              "line": 40,
               "expression": "color: '#cb9d2a',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:53",
+          "name": "src/shared/api/mock/seed.ts:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -74647,14 +75110,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 53,
+              "line": 54,
               "expression": "color: '#22b5e1',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:66",
+          "name": "src/shared/api/mock/seed.ts:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -74664,14 +75127,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 66,
+              "line": 67,
               "expression": "color: '#7ca2f6',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:82",
+          "name": "src/shared/api/mock/seed.ts:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -74681,14 +75144,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 82,
+              "line": 83,
               "expression": "color: '#e28d4f',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:96",
+          "name": "src/shared/api/mock/seed.ts:97",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -74698,14 +75161,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 96,
+              "line": 97,
               "expression": "color: '#d285cb',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:162",
+          "name": "src/shared/api/mock/seed.ts:163",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -74715,7 +75178,7 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 162,
+              "line": 163,
               "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
             }
           ],
@@ -91238,6 +91701,108 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
+          "name": "src/features/runtime/components/Quota.module.css:9",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 9,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:15",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 15,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 66,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:84",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 84,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:91",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 91,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:95",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 95,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
           "name": "src/features/runtime/components/RuntimeBanner.module.css:10",
           "state": "source-cascade",
           "accent": "all",
@@ -92428,7 +92993,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:39",
+          "name": "src/shared/api/mock/seed.ts:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92438,14 +93003,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 39,
+              "line": 40,
               "expression": "color: '#cb9d2a',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:53",
+          "name": "src/shared/api/mock/seed.ts:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92455,14 +93020,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 53,
+              "line": 54,
               "expression": "color: '#22b5e1',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:66",
+          "name": "src/shared/api/mock/seed.ts:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92472,14 +93037,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 66,
+              "line": 67,
               "expression": "color: '#7ca2f6',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:82",
+          "name": "src/shared/api/mock/seed.ts:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92489,14 +93054,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 82,
+              "line": 83,
               "expression": "color: '#e28d4f',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:96",
+          "name": "src/shared/api/mock/seed.ts:97",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92506,14 +93071,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 96,
+              "line": 97,
               "expression": "color: '#d285cb',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:162",
+          "name": "src/shared/api/mock/seed.ts:163",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92523,7 +93088,7 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 162,
+              "line": 163,
               "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
             }
           ],
@@ -107646,6 +108211,108 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
+          "name": "src/features/runtime/components/Quota.module.css:9",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 9,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:15",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 15,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:66",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 66,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:84",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 84,
+              "expression": "color: var(--text-muted);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:91",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 91,
+              "expression": "color: var(--warning);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/runtime/components/Quota.module.css:95",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/runtime/components/Quota.module.css",
+              "line": 95,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
           "name": "src/features/runtime/components/RuntimeBanner.module.css:10",
           "state": "source-cascade",
           "accent": "all",
@@ -108836,7 +109503,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:39",
+          "name": "src/shared/api/mock/seed.ts:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -108846,14 +109513,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 39,
+              "line": 40,
               "expression": "color: '#cb9d2a',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:53",
+          "name": "src/shared/api/mock/seed.ts:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -108863,14 +109530,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 53,
+              "line": 54,
               "expression": "color: '#22b5e1',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:66",
+          "name": "src/shared/api/mock/seed.ts:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -108880,14 +109547,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 66,
+              "line": 67,
               "expression": "color: '#7ca2f6',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:82",
+          "name": "src/shared/api/mock/seed.ts:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -108897,14 +109564,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 82,
+              "line": 83,
               "expression": "color: '#e28d4f',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:96",
+          "name": "src/shared/api/mock/seed.ts:97",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -108914,14 +109581,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 96,
+              "line": 97,
               "expression": "color: '#d285cb',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:162",
+          "name": "src/shared/api/mock/seed.ts:163",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -108931,7 +109598,7 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 162,
+              "line": 163,
               "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
             }
           ],

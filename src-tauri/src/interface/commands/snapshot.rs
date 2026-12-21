@@ -39,6 +39,12 @@ pub async fn refresh_backends(state: State<'_, AppState>) -> CommandResult<()> {
     state.services()?.backends.refresh().await.map_err(reject)
 }
 
+/// 利用枠を読み直してもらい、終わるまで待つ。値は state-changed のあと Snapshot.quotas に届く
+#[tauri::command]
+pub async fn refresh_quotas(state: State<'_, AppState>) -> CommandResult<()> {
+    state.services()?.backends.refresh_quotas().await.map_err(reject)
+}
+
 #[tauri::command]
 pub async fn install_backend_cli(state: State<'_, AppState>, backend_id: String) -> CommandResult<()> {
     state.services()?.backends.install_cli(&backend_id).await.map_err(reject)

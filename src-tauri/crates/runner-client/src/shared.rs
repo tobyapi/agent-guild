@@ -9,13 +9,15 @@ use tokio::sync::watch;
 use crate::connection::Connection;
 use crate::job_object::KillOnCloseJob;
 use crate::jobs::Jobs;
-use crate::{BackendInfo, RunnerConfig, RunnerStatus};
+use crate::{BackendInfo, QuotaReading, RunnerConfig, RunnerStatus};
 
 pub(crate) struct Shared {
     pub(crate) config: RunnerConfig,
     pub(crate) jobs: Jobs,
     pub(crate) status: watch::Sender<RunnerStatus>,
     pub(crate) backends: watch::Sender<Vec<BackendInfo>>,
+    /// バックエンドごとの最新の利用枠（ランナーが再起動しても残す）
+    pub(crate) quotas: watch::Sender<Vec<QuotaReading>>,
     /// shutdown が要求された・RunnerClient が捨てられた（監視タスクは再起動をやめる）
     pub(crate) closing: watch::Sender<bool>,
     /// 起動したランナーを入れるジョブオブジェクト（作れなかったら None。孤児対策が効かないだけで動作は続ける）
@@ -36,6 +38,7 @@ impl Shared {
             jobs: Jobs::default(),
             status: watch::Sender::new(crate::RunnerStatus::Starting),
             backends: watch::Sender::new(Vec::new()),
+            quotas: watch::Sender::new(Vec::new()),
             closing: watch::Sender::new(false),
             job_object,
             current: Mutex::new(None),

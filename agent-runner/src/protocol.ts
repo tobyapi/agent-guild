@@ -19,16 +19,18 @@
 //   書き込みを許していないエージェントに作業場所を書かせる例外は置かない（1ファイルに絞れる道具を持つアダプタだけが、
 //   手書きのメモ MEMORY.md の読み書きを残している）。
 
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 
 import type { ApprovalEvent } from './protocol-approval.ts';
 import type { BackendSetup } from './protocol-backend.ts';
 import type { RunUsage } from './protocol-payloads.ts';
+import type { QuotaReading } from './protocol-quota.ts';
 
 export type { RunnerRequest } from './protocol-requests.ts';
 
 export type { ApiKeySpec, BackendSetup, InstallGuide, LoginSpec, StartSpec } from './protocol-backend.ts';
 export type { ImagePayload, RunUsage, SkillFilePayload, SkillPayload } from './protocol-payloads.ts';
+export type { QuotaPeriod, QuotaReading, QuotaState, QuotaTokens, QuotaWindow } from './protocol-quota.ts';
 
 export type PermissionKey =
   'webSearch' | 'webFetch' | 'readFiles' | 'readAnywhere' | 'writeFiles' | 'writeAnywhere' | 'runCommands' | 'skills';
@@ -160,6 +162,8 @@ export type RunnerEvent =
   /** 作業の途中の投稿（チャットにそのまま出す文章。振り分けはしない） */
   | { type: 'post'; id: string; text: string }
   | { type: 'usage'; id: string; usage: RunUsage }
+  /** 利用枠の読み取り値（quota 要求の答えと、実行中に届いた知らせ。id はない。受け手はバックエンドごとに最新で置き換える） */
+  | { type: 'quota'; readings: QuotaReading[] }
   | { type: 'result'; id: string; text: string }
   | { type: 'skillObservation'; id: string; name: string | null; sequence?: number; toolCallId?: string }
   | { type: 'error'; id: string | null; code: ErrorCode; message: string };

@@ -2,6 +2,7 @@
 
 mod approval;
 mod permissions;
+mod quota;
 
 pub(super) use approval::approval_decision;
 use approval::{approval_request, approval_status};
@@ -11,6 +12,7 @@ use guild_domain::backend::{
     OptionSpec, OptionType, RuntimeState, RuntimeStatus, StartSpec,
 };
 use permissions::{key, permissions_from, permissions_to, rule, runner_key};
+pub(super) use quota::quota;
 use runner_client as runner;
 
 pub(super) fn status(status: runner::RunnerStatus) -> RuntimeStatus {

@@ -19,6 +19,7 @@ import { useUpdateNotice } from './useUpdateNotice';
 import styles from './AppShell.module.css';
 import { ChannelMascot } from './ChannelMascot';
 import { AppearanceBackdrop } from './AppearanceBackdrop';
+import { ChannelQuotaLine, useQuotaPolling } from './ChannelQuotaLine';
 
 /** 一覧を再描画せず、裏に回った窓のマスコットと作業灯だけをその場で止める。 */
 function watchMotion(shell: HTMLDivElement) {
@@ -48,6 +49,7 @@ export function AppShell() {
   const channel = useActiveChannel();
   const membersOpen = useMemberPanelOpen();
   useUpdateNotice();
+  useQuotaPolling();
   return (
     <div className={styles.shell} ref={watchMotion}>
       <AppearanceBackdrop />
@@ -59,6 +61,7 @@ export function AppShell() {
             <>
               <ChannelHeader channel={channel} extraActions={<ChoiceQueueButton />} />
               <ChatView channel={channel} timelineBackdrop={<ChannelMascot channel={channel} />} />
+              <ChannelQuotaLine channel={channel} />
             </>
           ) : (
             <NoChannel />

@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{BackendInfo, ErrorCode, ImageRequest, RunRequest, RunUsage, RunnerError};
+use crate::{BackendInfo, ErrorCode, ImageRequest, QuotaReading, RunRequest, RunUsage, RunnerError};
 
 /// Rust → runner
 #[derive(Serialize)]
@@ -59,6 +59,10 @@ pub(crate) enum Request<'a> {
         mode: &'a str,
     },
     Probe {
+        id: &'a str,
+    },
+    /// 利用枠を読み直す（quota イベントのあと、text が空の result）
+    Quota {
         id: &'a str,
     },
     /// 言語が変わった（返事はない。ランナーは backends を送り直す）
@@ -117,6 +121,10 @@ pub(crate) enum Event {
     Usage {
         id: String,
         usage: RunUsage,
+    },
+    /// 利用枠の読み取り値（id はない。バックエンドごとに最新で置き換える）
+    Quota {
+        readings: Vec<QuotaReading>,
     },
     Result {
         id: String,

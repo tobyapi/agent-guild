@@ -10,6 +10,7 @@ import { claudeNotFound, findClaude } from './claude/executable.ts';
 import { claudePrompt } from './claude/input.ts';
 import { CAN_LOGIN, openLoginWindow } from './claude/login.ts';
 import { consumeMessages } from './claude/messages.ts';
+import { claudeQuota } from './claude/quota.ts';
 import { claudeCatalog } from './claude/models.ts';
 import { claudeOptions } from './claude/options.ts';
 import { LEAK_RISKS, permissionRules, STRICT_PERMISSION_RULES, unenforceableReason } from './claude/rules.ts';
@@ -161,6 +162,8 @@ export const claudeAdapter: BackendAdapter = {
     };
   },
   probe: probeClaude,
+  // 会話中に届いた値を返すだけ（読み直しのために問い合わせない）
+  readQuota: () => Promise.resolve(claudeQuota()),
   catalog: claudeCatalog,
   run,
   login,

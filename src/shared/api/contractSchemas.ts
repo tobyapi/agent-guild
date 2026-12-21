@@ -117,6 +117,7 @@ export const RESULT_VALIDATORS: { readonly [C in CommandName]: Validator } = {
   get_backend_auth_modes: recordOf(oneOf({ desktop: true, api: true })),
   set_backend_auth_mode: nullValue,
   refresh_backends: nullValue,
+  refresh_quotas: nullValue,
   install_backend_cli: nullValue,
   start_backend: nullValue,
   login_backend: nullValue,

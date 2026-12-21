@@ -3,6 +3,7 @@
 pub(crate) mod approval;
 mod background;
 mod image;
+pub(crate) mod quota;
 mod run;
 mod setup;
 
@@ -12,6 +13,7 @@ use serde::{Deserialize, Serialize};
 
 pub use background::BackgroundRequest;
 pub use image::ImageRequest;
+pub use quota::{QuotaPeriod, QuotaReading, QuotaScope, QuotaState, QuotaTokens, QuotaWindow};
 pub use run::RunRequest;
 pub use setup::{ApiKeySpec, BackendSetup, InstallGuide, LoginSpec, ManualCli, StartSpec};
 

@@ -118,7 +118,8 @@ agent-runner/src/
   main.ts              stdio の読み書きだけ（起動時に console.* を stderr に向ける。stdin の EOF で shutdown）
   line-parser.ts       JSON Lines の分割とパース
   request-decoder.ts   受信した JSON を RunnerRequest として検証する（未知のフィールドは捨てる。image 要求は image-request-decoder.ts。run と image に添えるスキルは skill-payload-decoder.ts）
-  dispatcher.ts        要求の処理: run・image・login をジョブとして登録（終端イベントをちょうど1回保証）・cancel・probe・shutdown・未知 type
+  dispatcher.ts        要求の処理: run・image・login をジョブとして登録（終端イベントをちょうど1回保証）・cancel・probe・quota（dispatcher-quota.ts）・shutdown・未知 type
+  quota/               利用枠: 単位の変換（units.ts）・実行中の知らせの中継（hub.ts）・並べて読む（read.ts）
   dispatcher-errors.ts 失敗を error イベントの形にする（アダプタの BackendError はその code、ほかは internal）
   protocol.ts          契約（型と PROTOCOL_VERSION）
   protocol-backend.ts  契約のうち、バックエンドごとの違いの申告（セットアップ。protocol.ts から再公開）

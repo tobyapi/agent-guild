@@ -9,7 +9,8 @@ import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { credentialStore } from '../credentials/store.ts';
 import { errorMessage } from '../log.ts';
-import { EFFORT_OPTION } from '../protocol.ts';
+import { EFFORT_OPTION, type QuotaReading } from '../protocol.ts';
+import { emptyReading, quotaAccount } from '../quota/units.ts';
 import { redact } from './acp/connection.ts';
 import {
   AGY_BUILTIN_TOOLS,
@@ -23,6 +24,7 @@ import {
   findAgy,
   prepareAgyHome,
 } from './agy/config.ts';
+import { readAgyUsage } from './agy/usage-read.ts';
 import { releaseLoginKeychain, shareLoginKeychain } from './agy/keychain.ts';
 import { canLogin, openLoginWindow, usesSavedLogin } from './agy/login.ts';
 import { runAgyPrint } from './agy/print.ts';
@@ -85,6 +87,15 @@ async function probe(): Promise<BackendProbe> {
   return process.env[AGY_KEY_ENV]?.trim()
     ? { status: 'ready', statusMessage: t('readyKey'), ...fallbackCatalog() }
     : { status: 'needs_auth', statusMessage: needsAuth() };
+}
+
+/** 利用枠（`agy usage --json`。モデルは呼ばない）。agy が見つからなければ表示しない。認証の手段がなければログインが要る */
+async function readQuota(signal: AbortSignal): Promise<QuotaReading | null> {
+  const executable = findAgy();
+  if (executable === null) return null;
+  const auth = await resolveAuth();
+  if (auth === null) return emptyReading(ID, quotaAccount(ID), 'needs_auth');
+  return readAgyUsage({ executable, key: auth.key, account: quotaAccount(ID) }, signal);
 }
 
 /** agy に渡すモデル名。深さを選べるモデルは「本体-深さ」（agy models が並べる名前）にする */
@@ -189,6 +200,7 @@ export const agyAdapter: BackendAdapter = {
     },
   }),
   probe,
+  readQuota,
   catalog: () => Promise.resolve(fallbackCatalog()),
   run,
   async login(context) {

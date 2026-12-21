@@ -1,6 +1,7 @@
 //! ランナーが申告するバックエンド（Claude / Codex / 将来の追加分）とランナー自体の状態。Rust では列挙しない。
 
 mod options;
+mod quota;
 mod setup;
 
 use serde::{Deserialize, Serialize};
@@ -9,6 +10,7 @@ use serde_json::Value;
 use super::agent::{PermissionKey, Permissions};
 
 pub use options::sanitize_backend_options;
+pub use quota::{QuotaPeriod, QuotaReading, QuotaScope, QuotaState, QuotaTokens, QuotaWindow};
 pub use setup::{ApiKeySpec, BackendSetup, InstallGuide, LoginSpec, ManualCli, StartSpec};
 
 /// backendOptions の推論の深さのキー（値は、選んだモデルの ModelSpec.efforts のどれか）

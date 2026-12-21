@@ -15,6 +15,7 @@ import { runContext } from './dispatcher-run-context.ts';
 import { prepareRunWorkspace, validateImageWorkspace } from './dispatcher-workspace.ts';
 import { BackgroundJobs } from './backgrounds/jobs.ts';
 import { themeWork } from './themes/codex.ts';
+import { forwardLiveQuotas, quotaWork } from './dispatcher-quota.ts';
 
 export interface DispatcherOptions {
   registry: BackendRegistry;
@@ -35,6 +36,7 @@ export class Dispatcher {
     this.#approvals = new OperationApprovals(options.send);
     this.#jobs = new DispatcherJobs(options.send);
     this.#backgrounds = new BackgroundJobs(options.registry, options.send);
+    forwardLiveQuotas(options.send, () => !this.#closed);
   }
 
   /** 起動直後に1回だけ送る握手（各バックエンドの状態を確かめてから送る） */
@@ -53,6 +55,7 @@ export class Dispatcher {
     const decoded = decodeRequest(line.value);
     if (decoded.ok) {
       if (decoded.request.type === 'approvalResponse') this.#approvals.respond(decoded.request);
+      else if (decoded.request.type === 'quota') this.#quota(decoded.request.id);
       else this.#handle(decoded.request);
     } else if (decoded.id !== null) this.#fail(decoded.id, 'bad_request', decoded.message);
     else logError(`不正な要求を無視しました: ${decoded.message}`);
@@ -73,7 +76,7 @@ export class Dispatcher {
     this.#options.exit();
   }
 
-  #handle(request: Exclude<RunnerRequest, ApprovalResponse>): void {
+  #handle(request: Exclude<RunnerRequest, ApprovalResponse | { type: 'quota' }>): void {
     if (request.type === 'theme') this.#jobs.start(request.id, themeWork(this.#options.registry, request));
     else if (request.type === 'background') this.#backgrounds.start(request);
     else if (request.type === 'backgroundCancel') this.#backgrounds.cancel(request.id);
@@ -93,6 +96,14 @@ export class Dispatcher {
     } else if (request.type === 'probe') {
       this.#probeRequest(request.id);
     } else this.shutdown();
+  }
+
+  /** 利用枠を読み直す（quota イベントのあと空の result） */
+  #quota(id: string): void {
+    this.#jobs.start(
+      id,
+      quotaWork(this.#options.registry, this.#options.send, () => !this.#closed),
+    );
   }
 
   #probeRequest(id: string) {

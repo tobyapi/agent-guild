@@ -129,6 +129,8 @@ export interface CommandMap extends MessageCommands, MemoryCommands, PersonaComm
   set_backend_auth_mode: { args: { backendId: string; mode: 'desktop' | 'api' }; result: null };
   /** ランナーの probe 結果を待つ。失敗・応答待ち超過は reject。結果は get_snapshot で取得できる */
   refresh_backends: { args: NoArgs; result: null };
+  /** 利用枠を読み直す（終わるまで待つ。値は state-changed のあと get_snapshot の quotas） */
+  refresh_quotas: { args: NoArgs; result: null };
   /** 公式の CLI を入れ、バックエンドの状態を更新する（BackendInfo.setup.install のあるバックエンドだけ。macOS） */
   install_backend_cli: { args: { backendId: string }; result: null };
   /** 止まっているバックエンドのアプリを開き、モデル一覧を更新する（BackendInfo.setup.start のあるバックエンドだけ） */

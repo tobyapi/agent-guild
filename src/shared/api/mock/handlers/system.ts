@@ -24,6 +24,7 @@ type SystemCommands =
   | 'set_language'
   | 'get_snapshot'
   | 'update_profile'
+  | 'refresh_quotas'
   | 'install_backend_cli'
   | 'start_backend'
   | 'restart_app'
@@ -86,6 +87,7 @@ export const systemHandlers: HandlerGroup<SystemCommands> = {
     frames: state.frames,
     runtime: state.runtime,
     activity: conversation.activityState(),
+    quotas: state.quotas,
   }),
 
   update_profile({ profile }, runtime) {
@@ -97,6 +99,14 @@ export const systemHandlers: HandlerGroup<SystemCommands> = {
     runtime.state.me = { ...profile, name: profile.name.trim(), frame: checkFrameId(profile.frame) };
     emitStateChanged(runtime);
     return runtime.state.me;
+  },
+
+  /** モックでは読み取った時刻だけを新しくする */
+  refresh_quotas(_args, runtime) {
+    const now = runtime.env.now();
+    runtime.state.quotas = runtime.state.quotas.map((reading) => ({ ...reading, observedAt: now }));
+    emitStateChanged(runtime);
+    return null;
   },
 
   install_backend_cli({ backendId }, runtime) {

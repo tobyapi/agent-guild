@@ -141,6 +141,11 @@ function completedMessage(item: unknown, text: string, context: RunContext): str
   return item.text;
 }
 
+/** 実行中の利用枠の知らせ（スレッドに属さない）を、受け取るプロバイダーにだけ渡す */
+function rateLimitUpdate(msg: Item, params: Item, provider: CodexProvider): void {
+  if (msg.method === 'account/rateLimits/updated') provider.onRateLimits?.(params);
+}
+
 export async function finishChat(
   server: AppServer,
   threadId: string,
@@ -161,6 +166,7 @@ export async function finishChat(
       await toolReply(server, msg, request, context, seen);
       continue;
     }
+    rateLimitUpdate(msg, p, provider);
     if (p.threadId !== threadId) continue;
     if (msg.method === 'turn/completed' && completedTurn(p.turn, turnId, provider)) return text;
     if (p.turnId !== turnId) continue;

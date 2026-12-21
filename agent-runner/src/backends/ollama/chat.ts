@@ -1,5 +1,6 @@
 import { isJsonObject, type JsonObject } from '../../line-parser.ts';
 import { count } from '../../usage.ts';
+import { addOllamaTokens } from './quota.ts';
 import { BackendError, type RunRequest, type RunContext } from '../types.ts';
 import { localRef, ollamaRequest, type LocalModel } from './api.ts';
 import { assertToolPermission, executeTool, toolDefinitions, TOOL_LIMIT } from './tools.ts';
@@ -130,7 +131,9 @@ export async function toolChat(
     });
     context.signal.throwIfAborted();
     throwIfTruncated(response);
-    context.onUsage({ inputTokens: count(response.prompt_eval_count), outputTokens: count(response.eval_count) });
+    const usage = { inputTokens: count(response.prompt_eval_count), outputTokens: count(response.eval_count) };
+    context.onUsage(usage);
+    addOllamaTokens(usage.inputTokens, usage.outputTokens);
     const message = response.message;
     if (!isJsonObject(message)) throw new BackendError('internal', t('invalidResponse'));
     const toolCalls = Array.isArray(message.tool_calls) ? message.tool_calls : [];

@@ -22,6 +22,7 @@ macro_rules! commands {
             notifications::set_desktop_notifications,
             snapshot::get_snapshot,
             snapshot::refresh_backends,
+            snapshot::refresh_quotas,
             snapshot::install_backend_cli,
             snapshot::start_backend,
             snapshot::backend_api_key,

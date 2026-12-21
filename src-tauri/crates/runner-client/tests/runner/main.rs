@@ -6,4 +6,5 @@ mod image;
 mod jobs;
 mod language;
 mod lifecycle;
+mod quota;
 mod support;

@@ -27,6 +27,7 @@ const EVENT_TYPES = [
   'approvalResolved',
   'skillObservation',
   'usage',
+  'quota',
   'result',
   'error',
 ];
@@ -49,6 +50,7 @@ describe('contracts/runner', () => {
       'backgroundCancel',
       'theme',
       'approvalResponse',
+      'quota',
     ]);
     for (const expected of requests) {
       const decoded = decodeRequest(expected);

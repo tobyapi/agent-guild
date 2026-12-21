@@ -1,4 +1,4 @@
-import type { RunLimits } from '@/shared/types/domain';
+import type { QuotaReading, RunLimits } from '@/shared/types/domain';
 import type {
   Agent,
   AgentExpressions,
@@ -46,6 +46,8 @@ export interface MockState {
   backends: BackendInfo[];
   signedIn?: string[];
   keys?: string[];
+  /** バックエンドごとの最新の利用枠（Rust では runner-client が保持） */
+  quotas: QuotaReading[];
   templates: AgentTemplate[];
   runtime: RuntimeStatus;
   storage: StorageInfo;
