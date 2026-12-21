@@ -165,7 +165,7 @@ describe('Windows（保存済みの Google ログインを使える）', () => {
   });
 });
 
-describe('macOS・Linux（API キーだけ）', () => {
+describe('Linux（API キーだけ）', () => {
   pretendPlatform('linux');
 
   it('ログインは申告せず、キーがなければ認証が必要とする（ログインは確かめない）', async () => {

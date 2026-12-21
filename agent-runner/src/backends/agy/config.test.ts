@@ -93,6 +93,16 @@ describe('起動の引数と環境変数', () => {
     );
   });
 
+  it('macOS: ログインのときだけ利用者の名前（USER・LOGNAME）を継ぐ。キーのときは継がない', () => {
+    const login = agyEnv(agyHome('/state/home'), null, 'darwin', { USER: 'haru', SECRET_TOKEN: 'x' });
+    expect(login).toMatchObject({ HOME: '/state/home', USER: 'haru', LOGNAME: 'haru' });
+    expect(login).not.toHaveProperty('GEMINI_API_KEY');
+    expect(login).not.toHaveProperty('SECRET_TOKEN');
+    expect(agyEnv(agyHome('/state/home'), 'k', 'darwin', { USER: 'haru' })).not.toHaveProperty('USER');
+    expect(agyEnv(agyHome('/state/home'), null, 'darwin', { USER: 'a b;c' })).not.toHaveProperty('USER');
+    expect(agyEnv(agyHome('/state/home'), null, 'linux', { USER: 'haru' })).not.toHaveProperty('USER');
+  });
+
   it('Windows: 一時 HOME を USERPROFILE に渡し、通信に要る SystemRoot だけ継ぐ。キーがなければ渡さない', () => {
     const env = agyEnv(agyHome('C:\\state\\home'), null, 'win32', { SystemRoot: 'D:\\Win', SECRET_TOKEN: 'x' });
     expect(env).toMatchObject({

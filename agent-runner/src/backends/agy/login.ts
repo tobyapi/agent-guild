@@ -1,13 +1,21 @@
-// agy の Google ログイン（Windows）。agy acp --login（端末でのログイン）を新しい窓で開き、閉じるまで待つ。
-// ログイン情報は agy が OS の資格情報マネージャーに保存する（Antigravity のアプリとも共有される）。
+// agy の Google ログイン。Windows は agy acp --login（端末でのログイン）を新しい窓で開き、閉じるまで待つ。
+// ログイン情報は agy が OS の資格情報マネージャー（macOS はキーチェーン）に保存する（Antigravity のアプリとも共有される）。
 
 import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
 import { BackendError, type LoginContext } from '../types.ts';
 import { t } from './texts.ts';
 
-/** アプリからログインを始められるか（保存済みのログインを一時 HOME から読めると確かめたのは Windows だけ） */
+/** アプリからログインを始められるか（ログインの窓を開けるのは Windows だけ） */
 export const canLogin = (platform: NodeJS.Platform = process.platform): boolean => platform === 'win32';
+
+/**
+ * 保存済みの Google ログインを使えるか。Windows は資格情報マネージャー、macOS はキーチェーン
+ * （一時 HOME にキーチェーンの場所へのリンクを置いて読ませる: keychain.ts）。
+ * macOS ではアプリからログインは始めない（Antigravity のアプリか、ターミナルの agy でログインする）
+ */
+export const usesSavedLogin = (platform: NodeJS.Platform = process.platform): boolean =>
+  platform === 'win32' || platform === 'darwin';
 
 /** cmd.exe に渡す引数。start /wait で新しい窓に agy acp --login を開き、閉じるまで待つ。/s で外側の引用符を外す */
 export function loginArguments(executable: string): string {

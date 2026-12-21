@@ -45,7 +45,7 @@ Markdown に加えて、チャット本文の一部を次のように組版で�
 DeepSeek と Gemini は「設定 → AI 接続」で API キーを設定し、エージェントでモデルを選びます。Gemini は Developer API に対応します。どちらも許可されたファイルや Web ページを読めます。macOS では検索を許可し、必要な設定を済ませると Ollama Web Search も使えます。画像、ファイルの書き込み、コマンド実行には対応していません。対応範囲と接続確認の意味は [DeepSeek / Gemini](docs/deepseek-gemini.md) を参照してください。
 
 - [Claude Code](https://code.claude.com/docs/ja/quickstart) と [Codex CLI](https://learn.chatgpt.com/docs/codex/cli#install-codex) はアカウントか API キーを選べます。macOS ではアプリ内から CLI を導入できます。Windows と macOS ではログインボタンからブラウザー認証を始められます。
-- Antigravity（agy）と Grok Build（grok）は CLI を使います。Windows ではログインと API キーの両方に対応します。Grok を選ぶと xAI の API を直接使います。
+- Antigravity（agy）と Grok Build（grok）は CLI を使います。Windows ではログインと API キーの両方に対応します。Antigravity は macOS でも、Antigravity のアプリ（またはターミナルの agy）でログインしていれば、キーなしで使えます。Grok を選ぶと xAI の API を直接使います。
 - [Muse Spark](docs/muse.md) は Codex CLI と Meta の API キーを使います。実験対応で、実際の API 接続は未検証です。
 - **Ollama**。「エージェントを追加」で **Ollama（この PC）** を選ぶと、Gemma や DeepSeek など、インストール済みの会話モデルを選べます。Mac で停止中なら **Ollama を起動** を押すとモデル一覧が自動で更新されます。画像対応のモデルには添付画像も渡せます。モデルを追加した直後は「設定 → AI 接続 → すべて再確認」で一覧を更新できます。[Ollama](https://ollama.com/)
 
