@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Agent, AgentTemplate, Channel } from '@/shared/types/domain';
+import type { Channel } from '@/shared/types/domain';
 import {
   channelErrorField,
   cleanChannelName,
-  memberGroups,
   resolveActiveChannel,
   validateChannelDraft,
   workingSummary,
@@ -21,42 +20,12 @@ const channel = (id: string, memberIds: string[] = ['me']): Channel => ({
   roles: [],
 });
 
-const agent = (id: string, tags: string[], deletedAt: number | null = null) =>
-  ({ id, tags, name: id, deletedAt }) as Agent;
-
-const template = (id: string, tag: string, accent: AgentTemplate['accent']) =>
-  ({ id, label: tag, accent, roleTags: [tag], defaults: { tags: [tag] } }) as AgentTemplate;
-const templates = [template('worker', '作業者', 'worker'), template('expert', '専門家', 'expert')];
-
 describe('resolveActiveChannel', () => {
   it('今のチャンネルが残っていればそれ、なければ先頭', () => {
     const channels = [channel('a'), channel('b')];
     expect(resolveActiveChannel(channels, 'b')).toBe('b');
     expect(resolveActiveChannel(channels, 'gone')).toBe('a');
     expect(resolveActiveChannel([], 'a')).toBeNull();
-  });
-});
-
-describe('memberGroups', () => {
-  const agents = [
-    agent('hal', ['作業者', 'リサーチ']),
-    agent('logica', ['専門家']),
-    agent('sora', ['作業者'], 1),
-    agent('gear', ['専門家']),
-    agent('memo', []),
-    agent('kiroku', ['記録']),
-  ];
-  const lobby = channel('lobby', ['me', 'hal', 'logica', 'sora', 'memo', 'kiroku']);
-
-  it('先頭のタグの区分で、削除されていないメンバーだけを並べる（いない区分は出さない）', () => {
-    const groups = memberGroups(lobby, agents, templates);
-    expect(groups.map((group) => [group.label, group.accent, group.agents.map((member) => member.id)])).toEqual([
-      ['作業者', 'worker', ['hal']],
-      ['専門家', 'expert', ['logica']],
-      ['記録', null, ['kiroku']],
-      ['タグなし', null, ['memo']],
-    ]);
-    expect(memberGroups(channel('empty'), agents, templates)).toEqual([]);
   });
 });
 

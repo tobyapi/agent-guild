@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { SkillManager } from '@/features/skills';
 import { Dialog, FormAlert } from '@/shared/ui';
-import type { Channel } from '@/shared/types/domain';
+import type { Agent, Channel } from '@/shared/types/domain';
 import { tEditor } from '../i18n/editor';
 import { useAgentDraft } from '../hooks/useAgentDraft';
 import { useAgentSave } from '../hooks/useAgentSave';
@@ -26,6 +26,8 @@ export interface AgentEditorDialogProps {
   /** スキルライブラリが未設定のとき、設定の「スキルのフォルダ」を開く（設定は settings feature が持つ） */
   onOpenSkillLibrarySettings: () => void;
   onOpenConnection?: (id: string) => void;
+  /** 保存済みのエージェントの足元に足す補助操作（例: Gemini の自分だけ検索。持ち主の feature から渡す） */
+  extraActions?: (agent: Agent) => ReactNode;
 }
 
 /** エージェントの作成・編集ダイアログ。対象は agents のストア（openAgentCreator / openAgentEditor）で決まる */
@@ -46,6 +48,7 @@ function AgentEditor({
   channels,
   onOpenSkillLibrarySettings,
   onOpenConnection,
+  extraActions,
 }: AgentEditorDialogProps & { target: EditorTarget }) {
   const state = useAgentDraft(target);
   const { agent, draft } = state;
@@ -69,7 +72,7 @@ function AgentEditor({
       title={agent ? tEditor('editTitle', { name: agent.name }) : tEditor('newTitle')}
       description={agent ? undefined : tEditor('newDescription')}
       onClose={closeAgentEditor}
-      footer={<EditorFooter agent={agent} formId={formId} saving={save.saving} />}
+      footer={<EditorFooter agent={agent} formId={formId} saving={save.saving} extraActions={extraActions} />}
     >
       <div className={styles.layout}>
         <AgentPreview draft={draft} update={state.update} agent={agent} />

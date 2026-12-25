@@ -25,3 +25,15 @@ it('作成中は出さない', () => {
   render(<EditorFooter agent={null} formId="form" saving={false} />);
   expect(screen.queryByRole('button', { name: '記憶の手帳' })).toBeNull();
 });
+
+it('足された補助操作（例: Gemini の自分だけ検索）は保存済みのエージェントにだけ、そのエージェントで出す', () => {
+  const extra = vi.fn((agent: { name: string }) => <button type="button">{`${agent.name} の追加操作`}</button>);
+  render(
+    <EditorFooter agent={agentFixture({ id: 'a1', name: 'ルナ' })} formId="form" saving={false} extraActions={extra} />,
+  );
+  expect(screen.getByRole('button', { name: 'ルナ の追加操作' })).toBeTruthy();
+  cleanup();
+  extra.mockClear();
+  render(<EditorFooter agent={null} formId="form" saving={false} extraActions={extra} />);
+  expect(extra).not.toHaveBeenCalled();
+});

@@ -78,5 +78,4 @@ export const zhHant: Messages<typeof ja> = {
   chooseToolModel: '請選擇支援工具的模型',
   tagProblem: '「{tag}」：{problem}',
   tagCountMax: '標籤最多 {max} 個',
-  untagged: '無標籤',
 };

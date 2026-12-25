@@ -2,17 +2,17 @@ import { AgentEditorDialog } from '@/features/agents';
 import {
   ChannelDialog,
   ChannelHeader,
-  MemberPanel,
   openChannelCreator,
+  PrivateSearchAction,
   useActiveChannel,
   useChannels,
-  useMemberPanelOpen,
 } from '@/features/channels';
 import { ChatView, ChoiceQueueButton } from '@/features/chat';
 import { MemoryLedgerDialog } from '@/features/memory';
 import { RuntimeBanner } from '@/features/runtime';
 import { openSettings, SettingsDialog, SetupDialog } from '@/features/settings';
 import { Button, EmptyState, Icon } from '@/shared/ui';
+import type { Agent } from '@/shared/types/domain';
 import { t } from './i18n';
 import { Sidebar } from './Sidebar';
 import { useUpdateNotice } from './useUpdateNotice';
@@ -44,17 +44,16 @@ function watchMotion(shell: HTMLDivElement) {
   };
 }
 
-/** 骨組み: ［ランナーの帯］の下に サイドバー | チャンネル | メンバー の3列（docs/ui-design.md §5.1） */
+/** 骨組み: ［ランナーの帯］の下に サイドバー | チャンネル の2列（docs/ui-design.md §5.1） */
 export function AppShell() {
   const channel = useActiveChannel();
-  const membersOpen = useMemberPanelOpen();
   useUpdateNotice();
   useQuotaPolling();
   return (
     <div className={styles.shell} ref={watchMotion}>
       <AppearanceBackdrop />
       <RuntimeBanner />
-      <div className={styles.columns} data-members={channel && membersOpen ? '' : undefined}>
+      <div className={styles.columns}>
         <Sidebar />
         <main className={styles.main}>
           {channel ? (
@@ -67,7 +66,6 @@ export function AppShell() {
             <NoChannel />
           )}
         </main>
-        {channel && membersOpen && <MemberPanel channel={channel} />}
       </div>
       <Dialogs />
     </div>
@@ -95,6 +93,9 @@ function NoChannel() {
 /** エージェント編集のスキルから、ライブラリが未設定のときに設定の「スキルのフォルダ」へ案内する */
 const openSkillLibrarySettings = () => openSettings('skillLibrary');
 
+/** 編集画面の足元に、開いているチャンネルでの「Google で自分だけ検索」（Gemini・macOS の窓だけ）を足す */
+const privateSearchAction = (agent: Agent) => <PrivateSearchAction agent={agent} />;
+
 /** ダイアログ類（エージェント編集の自発活動の投稿先と、記憶の手帳の範囲には、チャンネルの一覧を渡す） */
 function Dialogs() {
   const channels = useChannels();
@@ -104,6 +105,7 @@ function Dialogs() {
         channels={channels}
         onOpenSkillLibrarySettings={openSkillLibrarySettings}
         onOpenConnection={(id) => openSettings('connections', id)}
+        extraActions={privateSearchAction}
       />
       <MemoryLedgerDialog channels={channels} />
       <ChannelDialog />

@@ -78,5 +78,4 @@ export const zhHans: Messages<typeof ja> = {
   chooseToolModel: '请选择支持工具的模型',
   tagProblem: '“{tag}”：{problem}',
   tagCountMax: '标签最多 {max} 个',
-  untagged: '无标签',
 };

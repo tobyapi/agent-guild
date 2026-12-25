@@ -13,10 +13,35 @@
   border-radius: var(--radius-md);
 }
 
-/* 落とせる区画の上にいる間だけ、区画を囲む */
+/* 落とせる区画の上にいる間だけ、区画を囲む（枠は内側に引き、隣の区画の見出しにかけない） */
 .dropOver {
   outline: 2px dashed var(--focus-color);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+
+/* ドラッグ中の行の元の場所（行は動かさず、薄くして残す） */
+.dragging {
+  opacity: 0.4;
+}
+
+/* 落とせる区画の末尾に作る1行分の空き（ほかの行を押し下げ、重ねない） */
+.dropSlot {
+  block-size: var(--row-height);
+  margin: 0 var(--space-1);
+  border: 1px dashed var(--focus-color);
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+
+/* ドラッグ中に指の下に出す写し（画面の外に置く。透けると裏が写り込むので不透明にする） */
+.dragImage {
+  position: fixed;
+  inset-block-start: -1000px;
+  inset-inline-start: -1000px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+  pointer-events: none;
 }
 
 /* 行の右端: 肩書きの札とバックエンドの札 */

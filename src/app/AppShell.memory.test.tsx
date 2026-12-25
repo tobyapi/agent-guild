@@ -17,19 +17,28 @@ const closeDialog = async () => {
   await advance(0);
 };
 
+/** 重なったダイアログの一番上（編集画面の上に開いた記憶の手帳など） */
+const topDialog = () => [...document.querySelectorAll<HTMLElement>('dialog[open]')].at(-1)!;
+
 it('places the blackboard in the channel header without duplicate keys', () => {
   expect(screen.getByRole('button', { name: '黒板' }).getAttribute('aria-haspopup')).toBe('dialog');
   const duplicates = consoleError.mock.calls.filter((args) => args.some((arg) => String(arg).includes('same key')));
   expect(duplicates).toEqual([]);
 });
 
-it('opens an agent’s memory notebook from the member panel and adds a memory', async () => {
-  const panel = screen.getByRole('complementary', { name: 'チャンネルのメンバー' });
-  const open = within(panel).getAllByRole('button', { name: /の記憶の手帳を開く$/ })[0]!;
-  const name = open.getAttribute('aria-label')!.replace(' の記憶の手帳を開く', '');
-  fireEvent.click(open);
+it('has no right member panel and no header toggle for it', () => {
+  expect(screen.queryByRole('complementary', { name: 'チャンネルのメンバー' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'メンバー' })).toBeNull();
+});
+
+it('opens an agent’s memory notebook from the agent editor and adds a memory', async () => {
+  const row = document.querySelector<HTMLElement>('[data-agent-row]')!;
+  fireEvent.click(row);
+  await advance(0);
+  const name = within(openDialog()).getByRole<HTMLInputElement>('textbox', { name: /名前/ }).value;
+  fireEvent.click(within(openDialog()).getByRole('button', { name: '記憶の手帳' }));
   await advance(200);
-  const dialog = within(openDialog());
+  const dialog = within(topDialog());
   expect(dialog.getByRole('heading', { name: `${name} の記憶の手帳` })).toBeTruthy();
   expect(dialog.getByRole('meter', { name: '刻印' })).toBeTruthy();
 
@@ -39,7 +48,9 @@ it('opens an agent’s memory notebook from the member panel and adds a memory',
   fireEvent.click(form.getByRole('button', { name: '足す' }));
   await advance(400);
   expect(dialog.getByText('画面のテストで足した記憶')).toBeTruthy();
-  await closeDialog();
+  fireEvent.click(dialog.getAllByRole('button', { name: '閉じる' })[0]!);
+  await advance(0);
+  await closeDialog(); // 下の編集画面
   expect(document.querySelector('dialog[open]')).toBeNull();
 });
 

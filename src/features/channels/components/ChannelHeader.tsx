@@ -5,17 +5,14 @@ import { useChannelActivities, useChannelQueue } from '@/features/runtime';
 import { channelMark } from '@/shared/lib/channelIcon';
 import { Icon, IconButton, Lamp, reportError } from '@/shared/ui';
 import type { Channel } from '@/shared/types/domain';
-import { useMemberPanelOpen } from '../hooks/useChannels';
 import { workingSummary } from '../model/channels';
-import { MEMBER_PANEL_ID } from '../model/ids';
-import { openChannelEditor, stopChannel, toggleMemberPanel } from '../store';
+import { openChannelEditor, stopChannel } from '../store';
 import { ChannelStatisticsButton } from './ChannelStatistics';
 import { t } from '../i18n';
 import styles from './ChannelHeader.module.css';
 
-/** チャンネルヘッダー: #名前（アイコンがあれば # の代わりに出す）・話題・作業中の表示と停止・黒板・編集・メンバーパネルの開閉 */
+/** チャンネルヘッダー: #名前（アイコンがあれば # の代わりに出す）・話題・作業中の表示と停止・黒板・統計・編集 */
 export function ChannelHeader({ channel, extraActions }: { channel: Channel; extraActions?: ReactNode }) {
-  const membersOpen = useMemberPanelOpen();
   return (
     <header className={styles.header}>
       <h1 className={styles.title}>
@@ -37,14 +34,6 @@ export function ChannelHeader({ channel, extraActions }: { channel: Channel; ext
         <ChannelStatisticsButton key={channel.id} channel={channel} />
         <IconButton label={t('editChannel')} onClick={() => openChannelEditor(channel.id)}>
           <Icon name="edit" />
-        </IconButton>
-        <IconButton
-          label={t('members')}
-          aria-pressed={membersOpen}
-          aria-controls={MEMBER_PANEL_ID}
-          onClick={toggleMemberPanel}
-        >
-          <Icon name="users" />
         </IconButton>
       </div>
     </header>

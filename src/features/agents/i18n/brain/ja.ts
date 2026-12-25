@@ -83,5 +83,4 @@ export const ja = {
   chooseToolModel: '道具に対応したモデルを選んでください',
   tagProblem: '「{tag}」: {problem}',
   tagCountMax: 'タグは {max} 個までにしてください',
-  untagged: 'タグなし',
 };

@@ -82,5 +82,4 @@ export const en: Messages<typeof ja> = {
   chooseToolModel: 'Choose a model that supports tools',
   tagProblem: '"{tag}": {problem}',
   tagCountMax: 'Use at most {max} tags',
-  untagged: 'Untagged',
 };

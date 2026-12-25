@@ -80,5 +80,4 @@ export const ko: Messages<typeof ja> = {
   chooseToolModel: '도구를 지원하는 모델을 선택하십시오',
   tagProblem: '"{tag}": {problem}',
   tagCountMax: '태그는 {max}개까지 사용할 수 있습니다',
-  untagged: '태그 없음',
 };
