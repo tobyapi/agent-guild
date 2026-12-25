@@ -76,9 +76,6 @@ export const ja = {
   intervalNotNumber: '分の数を入力してください',
   intervalTooShort: '{min} 分以上にしてください',
   // 振る舞いの要約（プレビューの札）
-  summaryLead: '最初に受ける',
-  summaryConsultable: '相談相手',
-  summaryDelegate: '割り振り',
   summaryAutonomy: '自分から動く',
   // 入力の検証
   chooseColor: '色を選んでください',

@@ -7,7 +7,7 @@ pub(super) fn section(ctx: &PromptContext<'_>) -> String {
     let consultants: Vec<String> = ctx
         .agents
         .iter()
-        .filter(|agent| agent.is_active() && agent.behavior().consultable && agent.id != ctx.agent.id)
+        .filter(|agent| agent.is_active() && agent.behavior_in(ctx.channel).consultable && agent.id != ctx.agent.id)
         .map(|agent| format!("- @{}: {}", agent.name, specialty(agent)))
         .collect();
     if consultants.is_empty() {

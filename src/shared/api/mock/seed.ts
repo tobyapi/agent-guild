@@ -1,5 +1,6 @@
 // 初期データ（docs/design.md §13）、画面確認用のデモ、復旧モード。
 import starter from '@/shared/assets/starter.json';
+import { defaultChannelRole } from '@/shared/lib/channelRoles';
 import { DEFAULT_GUILD } from '@/shared/lib/guild';
 import { defaultPersona } from '@/shared/lib/persona';
 import { HUMAN_ID } from '@/shared/types/domain';
@@ -171,6 +172,7 @@ export function createSeedState(
         icon: '',
         memberIds: [HUMAN_ID, ...agents.map((agent) => agent.id)],
         createdAt,
+        roles: agents.map((agent) => defaultChannelRole(MOCK_TEMPLATES, agent)),
       },
     ],
     messages,

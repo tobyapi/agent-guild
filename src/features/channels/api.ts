@@ -9,5 +9,7 @@ export const channelsApi = {
   update: (id: string, name: string, topic: string, icon: string) =>
     invoke('update_channel', { id, name, topic, icon }),
   remove: (id: string) => invoke('delete_channel', { id }),
+  setRole: (channelId: string, agentId: string, role: string | null) =>
+    invoke('set_channel_role', { channelId, agentId, role }),
   stop: (channelId: string) => invoke('stop_channel', { channelId }),
 };

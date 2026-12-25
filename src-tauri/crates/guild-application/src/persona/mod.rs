@@ -46,6 +46,13 @@ impl PersonaService {
             .find(|channel| channel.is_lobby)
             .or(channels.first())
             .ok_or(AppError::NotFound(subject::channel()))?;
+        // ロビーでの役割は、保存済みの行（サイドバーで変える。編集画面の保存では変わらない）で量る。
+        // 行のない人（新規の下書き）は、作成のときに入る行（先頭タグの役割の既定）で量る
+        let mut channel = channel.clone();
+        if channel.role_of(&agent.id).is_none() {
+            channel.roles.push(agent.new_channel_role());
+        }
+        let channel = &channel;
         let mut agents = self.ports.agents.list()?;
         agents.retain(|other| other.id != agent.id);
         agents.push(agent.clone());

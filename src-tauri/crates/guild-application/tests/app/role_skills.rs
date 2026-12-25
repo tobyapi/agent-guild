@@ -127,6 +127,8 @@ async fn leaving_expert_role_keeps_the_link_in_the_editor_only() {
         let mut updated = input(role, &agent.name);
         updated.tags.push("専門家".into());
         let agent = app.services.agents.update(&agent.id, updated).unwrap();
+        // 役割はチャンネルごと。先頭タグを変えたうえで、このチャンネルの役割も変える
+        let channel = app.services.channels.set_role(&channel.id, &agent.id, Some(&format!("role-{role}"))).unwrap();
         assert!(app.services.skills.list(&agent.id).unwrap().iter().any(|s| s.name == builtin.name));
         let request = request_for(&app, &agent, &channel).await;
         assert!(!request.system_prompt.contains(&builtin.body));

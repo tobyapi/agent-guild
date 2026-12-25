@@ -1,13 +1,13 @@
 //! 人格（名前・タグ・基本の役割・担当・得意分野・性格・口調・呼称・思考コンパス・個別の仕事ルール）。
-//! 基本の役割は表から、個別の担当は本人の設定から読む。
+//! 基本の役割はそのチャンネルでの役割カード（文は役割表）から、個別の担当は本人の設定から読む。
 
-use crate::agent::{role_template, Agent, MindAxes, Persona};
+use crate::agent::{Agent, MindAxes, Persona, RoleCard};
 
-pub(super) fn section(agent: &Agent) -> String {
+pub(super) fn section(agent: &Agent, card: Option<&RoleCard>) -> String {
     let mut text = format!("あなたは「{}」です。\n", agent.name);
     push_line(&mut text, "タグ", &agent.tags.join("・"));
-    if let Some(template) = role_template(&agent.tags) {
-        push_line(&mut text, "基本の役割", &template.defaults.role);
+    if let Some(card) = card {
+        push_line(&mut text, "基本の役割", &card.summary());
     }
     push_line(&mut text, "担当", &agent.role);
     push_line(&mut text, "得意分野", &agent.expertise);

@@ -17,6 +17,7 @@ pub(super) enum Generation {
     V10,
     V11,
     V12,
+    V13,
     Legacy,
 }
 /// 1.0.0 以降の版。保存されたスキーマ定義も照合する。
@@ -29,6 +30,7 @@ fn since_1_0(conn: &Connection, version: i64) -> Result<Option<Generation>, Open
         (10, schema::STRUCTURE_V10) => Some(Generation::V10),
         (11, schema::STRUCTURE_V11) => Some(Generation::V11),
         (12, schema::STRUCTURE_V12) => Some(Generation::V12),
+        (13, schema::STRUCTURE_V13) => Some(Generation::V13),
         _ => None,
     })
 }

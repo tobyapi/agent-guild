@@ -154,9 +154,8 @@ async fn notifications_role_change_during_run_revokes_permission() {
     while app.runtime.requests.lock().is_empty() {
         tokio::task::yield_now().await;
     }
-    let mut changed = input("worker", "進行");
-    changed.can_delegate = true;
-    app.services.agents.update(&manager.id, changed).unwrap();
+    // 役割はチャンネルごと（サイドバーで変える）。実行中に作業者へ変えると、確定のときに通知の許可がない
+    app.services.channels.set_role(&channel.id, &manager.id, Some("role-worker")).unwrap();
     gate.notify_one();
     app.settle().await;
     assert!(app.notifier.calls.lock().is_empty());

@@ -208,7 +208,25 @@
         "a0000000-0000-4000-8000-000000000002"
       ],
       "createdAt": 1793320000000,
-      "isLobby": false
+      "isLobby": false,
+      "roles": [
+        {
+          "agentId": "a0000000-0000-4000-8000-000000000001",
+          "role": "role-worker",
+          "unmentioned": "answer",
+          "consultable": false,
+          "canDelegate": false,
+          "notify": false
+        },
+        {
+          "agentId": "a0000000-0000-4000-8000-000000000002",
+          "role": null,
+          "unmentioned": "ignore",
+          "consultable": false,
+          "canDelegate": false,
+          "notify": false
+        }
+      ]
     }
   ],
   "backends": [

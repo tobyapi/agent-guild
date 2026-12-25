@@ -8,7 +8,9 @@ use super::ids::{AgentId, ChannelId};
 use crate::locale;
 
 mod icon;
+mod roles;
 pub use icon::{normalize_channel_icon, CHANNEL_ICON_MAX_BYTES};
+pub use roles::ChannelRole;
 
 /// チャンネル名の最大文字数
 pub const CHANNEL_NAME_MAX_CHARS: usize = 40;
@@ -34,6 +36,9 @@ pub struct Channel {
     /// 参加順。人間は常に入る
     pub member_ids: Vec<MemberId>,
     pub created_at: i64,
+    /// このチャンネルでの役割の割り当て。変えるのは set_channel_role だけ（チャンネルの更新は roles を書かない）
+    #[serde(default)]
+    pub roles: Vec<ChannelRole>,
 }
 
 fn is_zero(value: &i64) -> bool {
@@ -47,6 +52,11 @@ impl Channel {
 
     pub fn has_agent(&self, id: &AgentId) -> bool {
         self.agent_ids().any(|member| member == id)
+    }
+
+    /// このチャンネルでのエージェントの役割の行（なければ None = 本人の既定でふるまう）
+    pub fn role_of(&self, id: &AgentId) -> Option<&ChannelRole> {
+        self.roles.iter().find(|role| &role.agent_id == id)
     }
 
     /// エージェントのメンバー（参加順）

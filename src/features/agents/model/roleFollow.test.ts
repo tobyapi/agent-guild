@@ -20,8 +20,9 @@ const manager = template('manager');
 const mine = { role: '設計レビューの担当', expertise: 'Rust と設計' };
 const draft = { ...draftFromAgent(agentFixture(), BACKENDS), ...mine };
 
-describe('役割を変えたあとの担当・得意分野', () => {
-  it('役割を変えても、選ばなければ書いてある文面を保つ', () => {
+// 編集画面で肩書き（テンプレート）を選び直したときの担当・得意分野。チャンネルの役割は変わらない（左のサイドバーで変える）。
+describe('肩書き（テンプレート）を選び直したあとの担当・得意分野', () => {
+  it('肩書きを選び直しても、選ばなければ書いてある文面を保つ', () => {
     const changed = changeRole(draft, expert, TEMPLATES);
     expect(changed).toMatchObject(mine);
     const follow = offerRoleTexts(changed, expert);
@@ -29,18 +30,18 @@ describe('役割を変えたあとの担当・得意分野', () => {
     expect(follow && followsRoleTexts(changed, follow)).toBe(false);
   });
 
-  it('すでに新しい役割の初期値と同じなら尋ねない', () => {
+  it('すでに新しい肩書きの初期値と同じなら尋ねない', () => {
     const { role, expertise } = expert.defaults;
     expect(offerRoleTexts({ role: ` ${role} `, expertise }, expert)).toBeNull();
     expect(offerRoleTexts({ role, expertise: '設計' }, expert)).not.toBeNull();
   });
 
-  it('担当の決まっていない役割には合わせない', () => {
+  it('担当の決まっていない肩書きには合わせない', () => {
     const blank = { ...expert, defaults: { ...expert.defaults, role: ' ', expertise: '' } };
     expect(offerRoleTexts(mine, blank)).toBeNull();
   });
 
-  it('オンで新しい役割の初期値にし、オフで合わせる前の文面に戻す', () => {
+  it('オンで新しい肩書きの初期値にし、オフで合わせる前の文面に戻す', () => {
     const follow = offerRoleTexts(draft, manager)!;
     const on = setRoleTextsFollowed(draft, follow, true);
     expect(on.draft).toMatchObject({ role: manager.defaults.role, expertise: manager.defaults.expertise });
@@ -53,7 +54,7 @@ describe('役割を変えたあとの担当・得意分野', () => {
     expect(off.follow.kept).toBeNull();
   });
 
-  it('得意分野の初期値が空の役割では、得意分野を空にする', () => {
+  it('得意分野の初期値が空の肩書きでは、得意分野を空にする', () => {
     const follow = offerRoleTexts(draft, expert)!;
     expect(setRoleTextsFollowed(draft, follow, true).draft).toMatchObject({
       role: expert.defaults.role,
@@ -61,7 +62,7 @@ describe('役割を変えたあとの担当・得意分野', () => {
     });
   });
 
-  it('合わせたあとで書き換えた文面は、オフにしても別の役割へ変えても保つ', () => {
+  it('合わせたあとで書き換えた文面は、オフにしても別の肩書きへ変えても保つ', () => {
     const on = setRoleTextsFollowed(draft, offerRoleTexts(draft, manager)!, true);
     const edited = { ...on.draft, role: '進行と品質の担当' };
     expect(followsRoleTexts(edited, on.follow)).toBe(false);
@@ -72,7 +73,7 @@ describe('役割を変えたあとの担当・得意分野', () => {
     expect(again.follow.kept).toEqual({ role: '進行と品質の担当', expertise: manager.defaults.expertise });
   });
 
-  it('合わせたまま別の役割へ変えるときは、先に合わせる前の文面へ戻す', () => {
+  it('合わせたまま別の肩書きへ変えるときは、先に合わせる前の文面へ戻す', () => {
     const on = setRoleTextsFollowed(draft, offerRoleTexts(draft, manager)!, true);
     const released = releaseRoleTexts(on.draft, on.follow);
     expect(released).toMatchObject(mine);

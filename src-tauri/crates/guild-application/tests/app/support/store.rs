@@ -6,7 +6,7 @@ use guild_application::ports::{AgentRepository, ChannelRepository, SkillRecordRe
 use guild_application::{AppError, AppResult};
 use guild_domain::agent::{name_key, Agent};
 use guild_domain::author::MemberId;
-use guild_domain::channel::Channel;
+use guild_domain::channel::{Channel, ChannelRole};
 use guild_domain::delegation::Delegation;
 use guild_domain::frame::CustomFrame;
 use guild_domain::ids::{AgentId, ChannelId};
@@ -51,6 +51,20 @@ pub struct MemoryStore {
     pub reject_notification_receipts: Mutex<bool>,
 }
 
+impl MemoryStore {
+    /// SQLite と同じく、エージェントを作ったら全チャンネルに先頭タグの役割の既定の行を入れる（保存では書かない）
+    fn sync_roles(&self, agent: &Agent) {
+        if !agent.is_active() {
+            return;
+        }
+        let role = agent.new_channel_role();
+        for channel in self.channels.lock().iter_mut() {
+            channel.roles.retain(|r| r.agent_id != agent.id);
+            channel.roles.push(role.clone());
+        }
+    }
+}
+
 impl SkillRecordRepository for MemoryStore {
     fn truncate(&self, job_id: &str, _channel: &ChannelId) -> AppResult<()> {
         if std::mem::take(&mut *self.reject_next_cutoff.lock()) {
@@ -88,6 +102,8 @@ impl AgentRepository for MemoryStore {
             return Err(AppError::validation("その名前はすでに使われています"));
         }
         agents.push(agent.clone());
+        drop(agents);
+        self.sync_roles(agent);
         Ok(())
     }
     fn update(&self, agent: &Agent) -> AppResult<()> {
@@ -100,6 +116,9 @@ impl AgentRepository for MemoryStore {
     fn mark_deleted(&self, id: &AgentId, deleted_at: i64) -> AppResult<()> {
         let mut agents = self.agents.lock();
         agents.iter_mut().filter(|a| &a.id == id).for_each(|a| a.deleted_at = Some(deleted_at));
+        for channel in self.channels.lock().iter_mut() {
+            channel.roles.retain(|r| &r.agent_id != id);
+        }
         Ok(())
     }
 }
@@ -145,6 +164,13 @@ impl ChannelRepository for MemoryStore {
     }
     fn remove_member_everywhere(&self, member: &MemberId) -> AppResult<()> {
         self.channels.lock().iter_mut().for_each(|c| c.member_ids.retain(|m| m != member));
+        Ok(())
+    }
+    fn set_role(&self, id: &ChannelId, role: &ChannelRole) -> AppResult<()> {
+        if let Some(channel) = self.channels.lock().iter_mut().find(|c| &c.id == id) {
+            channel.roles.retain(|r| r.agent_id != role.agent_id);
+            channel.roles.push(role.clone());
+        }
         Ok(())
     }
 }

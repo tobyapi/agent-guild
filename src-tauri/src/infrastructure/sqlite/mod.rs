@@ -1,6 +1,7 @@
 //! SQLite のアダプタ: 接続・スキーマ判定と変換・各リポジトリ。rusqlite はこのフォルダの中だけで使う。
 
 mod agents;
+mod channel_roles;
 mod channels;
 mod codec;
 mod convert028;

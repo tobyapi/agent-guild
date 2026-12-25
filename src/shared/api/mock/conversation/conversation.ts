@@ -67,6 +67,7 @@ export function createConversation(core: MockCore): MockConversation {
     agents: activeAgents(core),
     backends: core.state.backends,
     messages: core.state.messages,
+    templates: core.state.templates,
   });
 
   function enqueue(job: MockJob): void {

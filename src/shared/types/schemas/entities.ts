@@ -6,6 +6,7 @@ import type {
   Attachment,
   AgentTemplateDefaults,
   Channel,
+  ChannelRole,
   Message,
   MessageKind,
   PermissionKey,
@@ -112,6 +113,15 @@ export const agentTemplateSchema = {
   defaults: objectOf(templateDefaultsSchema),
 } satisfies Schema<AgentTemplate>;
 
+export const channelRoleSchema = {
+  agentId: string,
+  role: nullable(string),
+  unmentioned: unmentionedPolicy,
+  consultable: boolean,
+  canDelegate: boolean,
+  notify: boolean,
+} satisfies Schema<ChannelRole>;
+
 export const channelSchema = {
   historyAfterSeq: optional(number),
   isLobby: boolean,
@@ -121,6 +131,7 @@ export const channelSchema = {
   icon: string,
   memberIds: arrayOf(string),
   createdAt: number,
+  roles: arrayOf(objectOf(channelRoleSchema)),
 } satisfies Schema<Channel>;
 
 export const attachmentSchema = {

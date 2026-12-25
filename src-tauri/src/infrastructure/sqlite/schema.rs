@@ -1,7 +1,7 @@
 use rusqlite::Connection;
 
 pub(super) const APPLICATION_ID: i32 = 0x4755_494c;
-pub(super) const VERSION: i64 = 13;
+pub(super) const VERSION: i64 = 14;
 /// 版 8 の形（凍結）。新規作成でも、この上に UPGRADE_V9 を重ねる
 pub(super) const DDL: &str = include_str!("schema-v1.sql");
 /// 版 8 → 9: 会話の文体に「指定」と文体の並びを足す（agents を作り直す）
@@ -10,7 +10,8 @@ pub(super) const UPGRADE_V10: &str = include_str!("schema-v10.sql");
 pub(super) const UPGRADE_V12: &str = include_str!("schema-v12.sql");
 /// 版 12 → 13: 記憶の手帳（黒板・氷室）・自発活動の種類・4層ペルソナ・人間のリアクション・表情の差分
 pub(super) const UPGRADE_V13: &str = include_str!("schema-v13.sql");
-pub(super) const STRUCTURE: u64 = 0x917b216eabf55155;
+pub(super) const STRUCTURE: u64 = 0x8311_0cc0_8e6f_7490;
+pub(super) const STRUCTURE_V13: u64 = 0x917b216eabf55155;
 pub(super) const STRUCTURE_V12: u64 = 0xb373f098c161deeb;
 pub(super) const STRUCTURE_V11: u64 = 0x82fbdaf6df3e36e2;
 pub(super) const STRUCTURE_V10: u64 = 0xab87e0aa315afa63;
@@ -22,7 +23,8 @@ pub(super) fn create(conn: &Connection) -> rusqlite::Result<()> {
     conn.execute_batch(UPGRADE_V10)?;
     upgrade_v11(conn)?;
     upgrade_v12(conn)?;
-    upgrade_v13(conn)
+    upgrade_v13(conn)?;
+    upgrade_v14(conn)
 }
 
 pub(super) fn upgrade_v11(conn: &Connection) -> rusqlite::Result<()> {
@@ -37,6 +39,13 @@ pub(super) fn upgrade_v12(conn: &Connection) -> rusqlite::Result<()> {
 
 pub(super) fn upgrade_v13(conn: &Connection) -> rusqlite::Result<()> {
     conn.execute_batch(UPGRADE_V13)?;
+    conn.pragma_update(None, "user_version", 13)
+}
+
+/// 版 13 → 14: チャンネルごとの役割。今の保存値を全チャンネルにそのまま写す
+pub(super) fn upgrade_v14(conn: &Connection) -> rusqlite::Result<()> {
+    conn.execute_batch(include_str!("schema-v14.sql"))?;
+    super::channel_roles::backfill(conn)?;
     conn.pragma_update(None, "user_version", VERSION)
 }
 
@@ -91,6 +100,8 @@ mod tests {
         upgrade_v12(&v9).unwrap();
         assert_eq!(structure(&v9).unwrap(), STRUCTURE_V12);
         upgrade_v13(&v9).unwrap();
+        assert_eq!(structure(&v9).unwrap(), STRUCTURE_V13);
+        upgrade_v14(&v9).unwrap();
         assert_eq!(structure(&v9).unwrap(), STRUCTURE);
         let c = Connection::open_in_memory().unwrap();
         create(&c).unwrap();

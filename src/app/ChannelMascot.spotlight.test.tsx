@@ -32,7 +32,16 @@ vi.mock('@/features/runtime', async (importOriginal) => ({
   useExpressiveness: () => mocks.level.current,
 }));
 
-const channel = { id: 'here', name: 'Here', topic: '', icon: '', isLobby: false, memberIds: [], createdAt: 0 };
+const channel = {
+  id: 'here',
+  name: 'Here',
+  topic: '',
+  icon: '',
+  isLobby: false,
+  memberIds: [],
+  createdAt: 0,
+  roles: [],
+};
 const other = { ...channel, id: 'elsewhere', name: 'Elsewhere' };
 
 const hal: AgentActivity = { agentId: 'hal', channelId: channel.id, detail: '考え中…' };

@@ -1,4 +1,5 @@
 // チャンネルの作成・更新・削除とメンバーの出入り。
+import { assignedChannelRole, newChannelRole, normalizeRoleName } from '@/shared/lib/channelRoles';
 import { normalizeChannelIcon } from '@/shared/lib/channelIcon';
 import { CHANNEL_NAME_MAX, CHANNEL_TOPIC_MAX, cleanChannelName } from '@/shared/lib/limits';
 import { checkText } from '@/shared/lib/validation';
@@ -13,7 +14,8 @@ type ChannelCommands =
   | 'update_channel'
   | 'delete_channel'
   | 'add_channel_member'
-  | 'remove_channel_member';
+  | 'remove_channel_member'
+  | 'set_channel_role';
 
 /** 名前（先頭の # は除く）・話題・アイコンを検証して整える */
 function cleanFields(name: string, topic: string, icon: string): Pick<Channel, 'name' | 'topic' | 'icon'> {
@@ -47,15 +49,34 @@ export const channelHandlers: HandlerGroup<ChannelCommands> = {
 
   // 招待のしくみはない: 削除されていない全エージェントが最初からメンバー（memberIds は互換のため受けて無視する）
   create_channel({ name, topic, icon }, runtime) {
-    const agentIds = activeAgents(runtime).map((agent) => agent.id);
+    const agents = activeAgents(runtime);
+    const agentIds = agents.map((agent) => agent.id);
+    const lobby = runtime.state.channels.find((channel) => channel.isLobby);
     const channel: Channel = {
       id: runtime.env.newId(),
       isLobby: false,
       ...cleanFields(name, topic, icon),
       memberIds: [HUMAN_ID, ...agentIds],
       createdAt: runtime.env.now(),
+      // 新しいチャンネルの役割は、各メンバーのロビーの行を写す（ロビーに行のない人は先頭タグの役割の既定）
+      roles: agents.map((agent) => {
+        const row = lobby?.roles.find((candidate) => candidate.agentId === agent.id);
+        return row ? { ...row } : newChannelRole(runtime.state.templates, agent);
+      }),
     };
     runtime.state.channels.push(channel);
+    emitStateChanged(runtime);
+    return channel;
+  },
+
+  // そのチャンネルの役割だけを変える（スイッチは役割の既定。null は役割なし＝全部オフの行）
+  set_channel_role({ channelId, agentId, role }, runtime) {
+    const channel = requireChannel(runtime, channelId);
+    requireAgent(runtime, agentId);
+    const name = role === null || role.trim() === '' ? null : normalizeRoleName(role);
+    if (role !== null && role.trim() !== '' && name === null) fail('validation', 'その役割はありません');
+    const row = assignedChannelRole(runtime.state.templates, agentId, name);
+    channel.roles = [...channel.roles.filter((candidate) => candidate.agentId !== agentId), row];
     emitStateChanged(runtime);
     return channel;
   },

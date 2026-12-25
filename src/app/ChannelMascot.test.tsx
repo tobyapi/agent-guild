@@ -5,7 +5,16 @@ import { setActivity } from '@/features/runtime';
 import { setBackground, setMascotEnabled } from '@/features/settings';
 import { ChannelMascot } from './ChannelMascot';
 
-const channel = { id: 'here', name: 'Here', topic: '', icon: '', isLobby: false, memberIds: [], createdAt: 0 };
+const channel = {
+  id: 'here',
+  name: 'Here',
+  topic: '',
+  icon: '',
+  isLobby: false,
+  memberIds: [],
+  createdAt: 0,
+  roles: [],
+};
 const other = { ...channel, id: 'elsewhere', name: 'Elsewhere' };
 
 afterEach(() => {

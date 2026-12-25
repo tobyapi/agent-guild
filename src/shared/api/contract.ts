@@ -74,6 +74,7 @@ export interface CommandMap extends MessageCommands, MemoryCommands, PersonaComm
   delete_channel: { args: { id: string }; result: null };
   add_channel_member: { args: { channelId: string; memberId: string }; result: null };
   remove_channel_member: { args: { channelId: string; memberId: string }; result: null };
+  set_channel_role: { args: { channelId: string; agentId: string; role: string | null }; result: Channel };
   /** seq の昇順。limit の既定は 50、上限は 200 */
   get_skill_record_truncated: { args: { messageId: string }; result: boolean };
   /** 発言に添えた画像を data URL で返す */

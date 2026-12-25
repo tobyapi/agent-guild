@@ -63,6 +63,7 @@ pub fn run_once(
         is_lobby: true,
         created_at: now,
         member_ids: vec![MemberId::Human, MemberId::Agent(agent.id.clone())],
+        roles: vec![agent.default_channel_role()],
     };
     let id = MessageId::new(ids.new_id());
     let welcome = NewMessage {

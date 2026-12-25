@@ -5,7 +5,7 @@ use guild_domain::locale::Language;
 use guild_domain::profile::Profile;
 use guild_domain::prompt::{build_system_prompt, PromptContext};
 
-use super::support::{agent, channel};
+use super::support::{agent, channel, with_saved_roles};
 
 const MATERIALS: &str = "## 外の資料の扱い";
 const CHECK: &str = "## 操作の前の確認";
@@ -26,7 +26,7 @@ fn system_prompt(permissions: Permissions, can_delegate: bool) -> String {
     let mut subject = agent("haru", "worker", "ハル");
     subject.can_delegate = can_delegate;
     let agents = vec![subject];
-    let lobby = channel("c1", &["me", "haru"]);
+    let lobby = with_saved_roles(channel("c1", &["me", "haru"]), &agents);
     let me = Profile::default();
     let ctx = PromptContext {
         agent: &agents[0],

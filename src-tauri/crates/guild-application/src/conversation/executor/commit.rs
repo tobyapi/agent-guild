@@ -52,7 +52,7 @@ fn commit_reply(
     ctx: &RoutingContext<'_>,
 ) -> AppResult<Committed> {
     let mut parsed = parse_output(raw, &agent.name);
-    if !guild_domain::agent::role_can_notify(&agent.tags) {
+    if !agent.behavior_in(ctx.channel).notify {
         parsed.retain_notify();
     }
     let ops = parsed.memory_ops.operations();
@@ -61,7 +61,7 @@ fn commit_reply(
             usage.declared = parsed.declared;
             let plan = parsed
                 .tasks
-                .filter(|_| agent.behavior().can_delegate)
+                .filter(|_| agent.behavior_in(ctx.channel).can_delegate)
                 .map(|block| plan_tasks(block, &agent.id, ctx.agents));
             let reply = build_reply(ports, job, agent, content, usage, ctx.agents);
             let committed = replied(ports, job, agent, reply, plan, ctx, ops)?;

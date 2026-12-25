@@ -1,6 +1,6 @@
 //! システムプロンプトと会話プロンプトの組み立て（design.md §8）。
 //! I/O はしない: 現在日時の文字列・MEMORY.md の内容・スキル・実効権限・時刻の表示方法は引数で受け取る。
-//! 基本の役割・専門家の協働指示・マネージャーの返答指示は役割表から、それ以外の節は振る舞いの設定（Agent::behavior）と実効権限から組み立てる。
+//! 基本の役割・専門家の協働指示・マネージャーの返答指示は、そのチャンネルでの役割カード（Agent::role_card_in）から、それ以外の節は振る舞いの設定（Agent::behavior）と実効権限から組み立てる。
 
 mod answering;
 mod attachments;
@@ -36,7 +36,7 @@ pub use conversation::{
 pub use intent::{build_intent, INTENT_CHAR_LIMIT, INTENT_MESSAGE_LIMIT};
 pub use memory::MEMORY_TAIL_CHARS;
 
-use crate::agent::{uses_expert_collaboration, Agent, Permissions};
+use crate::agent::{Agent, CardPlacement, Permissions};
 use crate::attachment::Attachment;
 use crate::backend::BackendInfo;
 use crate::channel::Channel;
@@ -45,7 +45,7 @@ use crate::locale::Language;
 use crate::memory::MemoryCard;
 use crate::message::Message;
 use crate::profile::Profile;
-use crate::skill::{expert_collaboration, Skill};
+use crate::skill::Skill;
 use crate::voice::Expressiveness;
 
 /// プロンプトの材料
@@ -99,18 +99,18 @@ pub fn build_system_prompt_with_settings(
     instructions: &str,
     expressiveness: Expressiveness,
 ) -> String {
-    let (consultation, delegation) = if uses_expert_collaboration(&ctx.agent.tags) {
-        (expert_collaboration::body().to_owned(), String::new())
-    } else {
-        (answering::consultee_section(ctx), delegating::section(ctx))
+    let card = ctx.agent.role_card_in(ctx.channel);
+    let (consultation, delegation) = match card {
+        Some(card) if card.placement == CardPlacement::ReplacesCollaboration => (String::new(), String::new()),
+        _ => (answering::consultee_section(ctx), delegating::section(ctx)),
     };
     let sections = [
         language::section(ctx.language),
-        persona::section(ctx.agent),
+        persona::section(ctx.agent, card),
         voice_section_with(ctx.agent, ctx.language, expressiveness),
         global_instructions_section(instructions),
         answering::work_section(ctx),
-        answering::manager_reply_section(ctx),
+        card.map(|card| card.body.clone()).unwrap_or_default(),
         consultation,
         delegation,
         notifications::section(ctx),

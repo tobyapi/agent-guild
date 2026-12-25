@@ -1,3 +1,5 @@
+import type { UnmentionedPolicy } from './agent';
+
 export interface Channel {
   /** この seq までの履歴をランナーに渡さない（古いバックエンド・モックでは省略可）。 */
   historyAfterSeq?: number;
@@ -11,6 +13,22 @@ export interface Channel {
   /** HUMAN_ID またはエージェントID */
   memberIds: string[];
   createdAt: number;
+  /** このチャンネルでの役割の割り当て（エージェントの作成順）。変えるのは set_channel_role だけ */
+  roles: ChannelRole[];
+}
+
+/** チャンネルでの役割の名前（役割カード）。null は役割なし（名前を呼ばれたときだけ返事する） */
+export type RoleName = 'role-manager' | 'role-worker' | 'role-expert' | 'role-ideator';
+
+/** あるエージェントの、あるチャンネルでの役割とスイッチ（行がない人は本人の既定でふるまう） */
+export interface ChannelRole {
+  agentId: string;
+  /** 役割カードの名前。古い行の役割表の id（"manager" など）が来ることもある。null は役割なし */
+  role: string | null;
+  unmentioned: UnmentionedPolicy;
+  consultable: boolean;
+  canDelegate: boolean;
+  notify: boolean;
 }
 
 /** progress は作業の途中の投稿（進捗状況や困っていること。振り分けない） */

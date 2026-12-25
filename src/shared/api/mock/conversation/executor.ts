@@ -1,5 +1,6 @@
 // 1ジョブの実行（ランナーの代わり）: activity を順に出し（そのあいだに途中の投稿もして）から、返答を投稿する。
 // 割り振れるエージェント（canDelegate）の返答に tasks ブロックがあれば、投稿の前に読んで割り振りの id を結ぶ。
+import { behaviorIn } from '@/shared/lib/channelRoles';
 import type { Agent, Message, MessageKind } from '@/shared/types/domain';
 import { parseTasks } from '../delegation/tasks';
 import type { ParsedTasks } from '../delegation/tasks';
@@ -60,7 +61,9 @@ function post(
 
 function finish(core: MockCore, job: MockJob, agent: Agent, plan: ReplyPlan): JobOutcome {
   if (plan.content.trim() === '[PASS]') return { type: 'pass', note: didNotAnswer(agent.name) };
-  const tasks = agent.canDelegate ? parseTasks(plan.content, activeAgents(core), agent.id) : null;
+  const tasks = inChannel(core, job.channelId, agent).canDelegate
+    ? parseTasks(plan.content, activeAgents(core), agent.id)
+    : null;
   const delegationId = tasks && tasks.entries.length > 0 ? core.env.newId() : null;
   return { type: 'reply', message: post(core, job, plan.content, plan.kind, delegationId), tasks };
 }
@@ -79,6 +82,14 @@ function membersOf(core: MockCore, channelId: string): Agent[] {
   return activeAgents(core).filter((agent) => channel?.memberIds.includes(agent.id));
 }
 
+/** そのチャンネルでのスイッチ（役割の行）を重ねたエージェント */
+function inChannel(core: MockCore, channelId: string, agent: Agent): Agent {
+  const channel = core.state.channels.find((candidate) => candidate.id === channelId);
+  if (!channel) return agent;
+  const { unmentioned, consultable, canDelegate } = behaviorIn(channel, agent, core.state.templates);
+  return { ...agent, unmentioned, consultable, canDelegate };
+}
+
 /** ジョブを始める。戻り値で中断できる（中断したら投稿も振り分けもしない） */
 export function runJob(core: MockCore, job: MockJob, agent: Agent, callbacks: JobCallbacks): Cancel {
   const reason = unavailableReason(core, agent);
@@ -86,7 +97,7 @@ export function runJob(core: MockCore, job: MockJob, agent: Agent, callbacks: Jo
     reason === null
       ? planReply({
           job,
-          agent,
+          agent: inChannel(core, job.channelId, agent),
           agents: activeAgents(core),
           members: membersOf(core, job.channelId),
           skills: core.state.skills,

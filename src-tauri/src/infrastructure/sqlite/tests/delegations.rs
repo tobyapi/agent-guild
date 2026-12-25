@@ -19,6 +19,7 @@ fn channel(id: &str) -> Channel {
         topic: String::new(),
         icon: String::new(),
         member_ids: vec![MemberId::Human],
+        roles: Vec::new(),
         created_at: 1,
     }
 }

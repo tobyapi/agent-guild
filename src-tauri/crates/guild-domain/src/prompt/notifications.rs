@@ -2,7 +2,7 @@
 use super::PromptContext;
 
 pub(super) fn section(ctx: &PromptContext<'_>) -> String {
-    if !crate::agent::role_can_notify(&ctx.agent.tags) {
+    if !ctx.agent.behavior_in(ctx.channel).notify {
         return String::new();
     }
     r#"## デスクトップ通知

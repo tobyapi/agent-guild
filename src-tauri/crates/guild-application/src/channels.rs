@@ -1,8 +1,9 @@
 //! チャンネルのユースケース: 作成・更新・削除・メンバーの追加と除外。
 
+use guild_domain::agent::{assigned_channel_role, find_role_card};
 use guild_domain::author::MemberId;
 use guild_domain::channel::{
-    normalize_channel_icon, normalize_channel_name, normalize_channel_topic, normalize_members, Channel,
+    normalize_channel_icon, normalize_channel_name, normalize_channel_topic, normalize_members, Channel, ChannelRole,
 };
 use guild_domain::conversation::notices;
 use guild_domain::ids::{AgentId, ChannelId};
@@ -68,10 +69,28 @@ impl ChannelService {
             icon: normalize_channel_icon(fields.icon)?,
             member_ids: members,
             created_at: self.ports.clock.now_ms(),
+            roles: self.roles_from_lobby()?,
         };
         self.ports.channels.insert(&channel)?;
         self.ports.events.state_changed();
         Ok(channel)
+    }
+
+    /// 新しいチャンネルの役割は、各メンバーのロビーの行（役割と3つのスイッチ・通知）を写す。
+    /// ロビーに行のない人（とロビーがまだない場合）は、ロビーでの動きと同じ先頭タグの役割の既定（new_channel_role）
+    fn roles_from_lobby(&self) -> AppResult<Vec<ChannelRole>> {
+        let channels = self.ports.channels.list()?;
+        let lobby = channels.iter().find(|channel| channel.is_lobby);
+        Ok(self
+            .ports
+            .agents
+            .list()?
+            .iter()
+            .filter(|agent| agent.is_active())
+            .map(|agent| {
+                lobby.and_then(|lobby| lobby.role_of(&agent.id)).cloned().unwrap_or_else(|| agent.new_channel_role())
+            })
+            .collect())
     }
 
     pub fn update(&self, id: &ChannelId, name: &str, topic: &str, icon: &str) -> AppResult<Channel> {
@@ -128,6 +147,28 @@ impl ChannelService {
         self.ports.channels.remove_member(channel_id, member)?;
         self.ports.events.state_changed();
         Ok(())
+    }
+
+    /// そのチャンネルでのエージェントの役割を変える（role は役割カードの名前。None は役割なし＝全部オフの行）。
+    /// スイッチと通知は役割の既定にそろえる。ほかのチャンネルの行は変えない
+    pub fn set_role(&self, channel_id: &ChannelId, agent_id: &AgentId, role: Option<&str>) -> AppResult<Channel> {
+        posting::require_channel(&self.ports, channel_id)?;
+        self.require_agent(agent_id)?;
+        let card = match role.map(str::trim).filter(|name| !name.is_empty()) {
+            Some(name) => Some(find_role_card(name).ok_or_else(|| {
+                AppError::validation(locale::pick([
+                    "その役割はありません",
+                    "No such role",
+                    "没有这个角色",
+                    "沒有這個角色",
+                    "그런 역할은 없습니다",
+                ]))
+            })?),
+            None => None,
+        };
+        self.ports.channels.set_role(channel_id, &assigned_channel_role(agent_id.clone(), card))?;
+        self.ports.events.state_changed();
+        posting::require_channel(&self.ports, channel_id)
     }
 
     /// 削除されていないエージェントの名前
