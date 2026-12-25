@@ -44,6 +44,18 @@ async fn the_gauge_measures_the_draft_without_saving_it() {
 }
 
 #[tokio::test]
+async fn the_gauge_uses_the_draft_switches_not_the_saved_channel_row() {
+    let app = TestApp::new();
+    let haru = app.agent("worker", "ハル");
+    app.channel("ロビー", &[&haru]);
+    let gauge = |draft| app.services.persona.gauge(draft, Some(&haru.id)).unwrap().used;
+    let saved = input("worker", "ハル");
+    let mut toggled = saved.clone();
+    toggled.can_delegate = !saved.can_delegate;
+    assert_ne!(gauge(toggled), gauge(saved), "保存しなくても割り振りのスイッチが量に出る");
+}
+
+#[tokio::test]
 async fn the_voice_test_asks_the_model_once_without_permissions_and_saves_nothing() {
     let app = TestApp::new();
     let mut draft = input("worker", "ハル");

@@ -46,6 +46,11 @@ impl PersonaService {
             .find(|channel| channel.is_lobby)
             .or(channels.first())
             .ok_or(AppError::NotFound(subject::channel()))?;
+        // 保存済みの行ではなく、下書きのスイッチで量る（保存すると全チャンネルの行がこの値になる）
+        let mut channel = channel.clone();
+        channel.roles.retain(|row| row.agent_id != agent.id);
+        channel.roles.push(agent.default_channel_role());
+        let channel = &channel;
         let mut agents = self.ports.agents.list()?;
         agents.retain(|other| other.id != agent.id);
         agents.push(agent.clone());

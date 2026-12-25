@@ -54,6 +54,9 @@ pub struct MemoryStore {
 impl MemoryStore {
     /// SQLite と同じく、エージェントを保存したら全チャンネルの役割の行を本人の既定にそろえる
     fn sync_roles(&self, agent: &Agent) {
+        if !agent.is_active() {
+            return;
+        }
         let role = agent.default_channel_role();
         for channel in self.channels.lock().iter_mut() {
             channel.roles.retain(|r| r.agent_id != agent.id);
@@ -113,6 +116,9 @@ impl AgentRepository for MemoryStore {
     fn mark_deleted(&self, id: &AgentId, deleted_at: i64) -> AppResult<()> {
         let mut agents = self.agents.lock();
         agents.iter_mut().filter(|a| &a.id == id).for_each(|a| a.deleted_at = Some(deleted_at));
+        for channel in self.channels.lock().iter_mut() {
+            channel.roles.retain(|r| &r.agent_id != id);
+        }
         Ok(())
     }
 }

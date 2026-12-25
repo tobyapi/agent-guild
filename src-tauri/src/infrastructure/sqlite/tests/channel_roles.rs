@@ -26,11 +26,16 @@ fn room(id: &str) -> Channel {
 /// 版13 の DB に、表の既定と違う値の人・自由なタグの人・削除済みの人を入れる
 fn version_13() -> (Connection, Vec<Agent>) {
     let conn = Connection::open_in_memory().unwrap();
-    schema::create_v9(&conn).unwrap();
+    let all = fill_version_13(&conn);
+    (conn, all)
+}
+
+pub(super) fn fill_version_13(conn: &Connection) -> Vec<Agent> {
+    schema::create_v9(conn).unwrap();
     conn.execute_batch(schema::UPGRADE_V10).unwrap();
-    schema::upgrade_v11(&conn).unwrap();
-    schema::upgrade_v12(&conn).unwrap();
-    schema::upgrade_v13(&conn).unwrap();
+    schema::upgrade_v11(conn).unwrap();
+    schema::upgrade_v12(conn).unwrap();
+    schema::upgrade_v13(conn).unwrap();
     let mut boss = agent("boss", "manager", 0);
     boss.unmentioned = UnmentionedPolicy::Answer;
     boss.consultable = true;
@@ -43,15 +48,15 @@ fn version_13() -> (Connection, Vec<Agent>) {
     gone.deleted_at = Some(9);
     let all = vec![boss, worker, free, gone];
     for a in &all {
-        agents::insert_agent(&conn, a).unwrap();
+        agents::insert_agent(conn, a).unwrap();
     }
     for id in ["c1", "c2"] {
-        channels::insert_channel(&conn, &room(id)).unwrap();
+        channels::insert_channel(conn, &room(id)).unwrap();
     }
-    (conn, all)
+    all
 }
 
-fn count(conn: &Connection, sql: &str) -> i64 {
+pub(super) fn count(conn: &Connection, sql: &str) -> i64 {
     conn.query_row(sql, [], |r| r.get(0)).unwrap()
 }
 
@@ -121,4 +126,31 @@ fn repositories_read_the_rows_and_saving_an_agent_updates_every_channel() {
     }
     channels.delete(&c1.id).unwrap();
     assert_eq!(db.with(|c| c.query_row("SELECT count(*) FROM channel_roles WHERE channel_id='c1'", [], |r| r.get::<_, i64>(0))).unwrap(), 0);
+}
+
+#[test]
+fn deleting_an_agent_drops_its_rows_and_a_deleted_agent_never_gets_rows() {
+    let db: Arc<_> = memory();
+    let channels = SqliteChannelRepository::new(db.clone());
+    channels.insert(&room("c1")).unwrap();
+    channels.insert(&room("c2")).unwrap();
+    let repo = SqliteAgentRepository::new(db.clone());
+    let mut gone = saved_agent(&db, "gone", "gone", 0);
+    let kept = saved_agent(&db, "kept", "kept", 1);
+    let rows_of = |id: &str| {
+        db.with(|c| c.query_row("SELECT count(*) FROM channel_roles WHERE agent_id=?1", [id], |r| r.get::<_, i64>(0)))
+            .unwrap()
+    };
+    assert_eq!(rows_of("gone"), 2);
+    repo.mark_deleted(&gone.id, 9).unwrap();
+    assert_eq!(rows_of("gone"), 0, "削除すると全チャンネルから行が消える");
+    // 枠の削除などで削除済みの人を保存しても、行はできない
+    gone.deleted_at = Some(9);
+    gone.frame.clear();
+    repo.update(&gone).unwrap();
+    assert_eq!(rows_of("gone"), 0, "削除済みの人には書かない");
+    assert_eq!(rows_of("kept"), 2, "ほかの人の行は残る");
+    for channel in channels.list().unwrap() {
+        assert_eq!(channel.roles.iter().map(|r| r.agent_id.as_str()).collect::<Vec<_>>(), [kept.id.as_str()]);
+    }
 }

@@ -68,9 +68,11 @@ impl AgentRepository for SqliteAgentRepository {
     fn mark_deleted(&self, id: &AgentId, deleted_at: i64) -> AppResult<()> {
         self.db
             .with(|conn| {
-                conn.execute("UPDATE agents SET deleted_at = ?2 WHERE id = ?1", params![id.as_str(), deleted_at])
+                let tx = conn.unchecked_transaction()?;
+                tx.execute("UPDATE agents SET deleted_at = ?2 WHERE id = ?1", params![id.as_str(), deleted_at])?;
+                super::channel_roles::forget_agent(&tx, id)?;
+                tx.commit()
             })
-            .map(|_| ())
             .map_err(storage)
     }
 }
