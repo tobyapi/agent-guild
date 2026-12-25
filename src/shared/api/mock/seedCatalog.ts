@@ -14,15 +14,15 @@ export const MOCK_BACKENDS: BackendInfo[] = [
     models: [
       {
         id: 'opus',
-        label: 'Opus 5.5',
-        description: 'Opus 5.5 · 難しい作業向け',
+        label: 'Opus 5.6',
+        description: 'Opus 5.6 · 難しい作業向け',
         efforts: EFFORTS,
         defaultEffort: null,
       },
       {
         id: 'sonnet',
-        label: 'Sonnet 5.5',
-        description: 'Sonnet 5.5 · 日々の作業向け',
+        label: 'Sonnet 5.6',
+        description: 'Sonnet 5.6 · 日々の作業向け',
         efforts: EFFORTS,
         defaultEffort: null,
       },
