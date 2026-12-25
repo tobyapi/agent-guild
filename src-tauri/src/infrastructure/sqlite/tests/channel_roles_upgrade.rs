@@ -62,7 +62,7 @@ fn a_failure_while_copying_leaves_the_file_at_version_13_without_the_table() {
     fs::remove_dir_all(dir).unwrap();
 }
 
-/// docs/channel-roles-rollback.md の戻し方: この2文で版13 の形（main のアプリが開ける形）に戻る。
+/// docs/channel-roles-rollback.md の戻し方: この1つの処理で版13 の形（main のアプリが開ける形）に戻る。
 #[test]
 fn the_rollback_sql_in_the_docs_restores_the_version_13_structure() {
     let dir = temp_dir("roles-rollback");
@@ -74,7 +74,7 @@ fn the_rollback_sql_in_the_docs_restores_the_version_13_structure() {
 
     let conn = Connection::open(&path).unwrap();
     assert_eq!(count(&conn, "PRAGMA user_version"), 14);
-    conn.execute_batch("DROP TABLE channel_roles; PRAGMA user_version = 13;").unwrap();
+    conn.execute_batch("BEGIN; DROP TABLE channel_roles; PRAGMA user_version = 13; COMMIT;").unwrap();
     assert_eq!(count(&conn, "PRAGMA user_version"), 13);
     assert_eq!(schema::structure(&conn).unwrap(), schema::STRUCTURE_V13, "版13 の形と同じ");
     assert_eq!(count(&conn, "SELECT count(*) FROM agents"), 4, "agents は残る");
