@@ -77,7 +77,7 @@ impl ChannelService {
     }
 
     /// 新しいチャンネルの役割は、各メンバーのロビーの行（役割と3つのスイッチ・通知）を写す。
-    /// ロビーに行のない人（とロビーがまだない場合）は、ロビーでの動きと同じ本人の既定
+    /// ロビーに行のない人（とロビーがまだない場合）は、ロビーでの動きと同じ先頭タグの役割の既定（new_channel_role）
     fn roles_from_lobby(&self) -> AppResult<Vec<ChannelRole>> {
         let channels = self.ports.channels.list()?;
         let lobby = channels.iter().find(|channel| channel.is_lobby);
@@ -88,10 +88,7 @@ impl ChannelService {
             .iter()
             .filter(|agent| agent.is_active())
             .map(|agent| {
-                lobby
-                    .and_then(|lobby| lobby.role_of(&agent.id))
-                    .cloned()
-                    .unwrap_or_else(|| agent.default_channel_role())
+                lobby.and_then(|lobby| lobby.role_of(&agent.id)).cloned().unwrap_or_else(|| agent.new_channel_role())
             })
             .collect())
     }

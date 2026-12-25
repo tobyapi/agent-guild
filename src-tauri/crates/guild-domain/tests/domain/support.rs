@@ -61,6 +61,13 @@ pub fn channel(id: &str, members: &[&str]) -> Channel {
     }
 }
 
+/// チャンネルに、各エージェントの保存したスイッチの行を入れる（版14 の移行と同じ）。
+/// 行がなければ先頭タグの役割の既定で動くので、保存値のスイッチで振り分けを確かめる試験はこれを通す
+pub fn with_saved_roles(mut channel: Channel, agents: &[Agent]) -> Channel {
+    channel.roles = agents.iter().filter(|a| a.is_active()).map(Agent::default_channel_role).collect();
+    channel
+}
+
 /// id は "m{seq}"、起点は自分、depth 0、メンションなし（必要ならテストで書き換える）
 pub fn message(seq: i64, author: Author, content: &str) -> Message {
     let id = MessageId::new(format!("m{seq}"));

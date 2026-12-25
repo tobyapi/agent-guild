@@ -1,5 +1,5 @@
 //! チャンネルでの役割の割り当て（DB 版14 の channel_roles の1行）。
-//! 行がないエージェントは、本人の既定（agents 表の値と先頭タグの通知）でふるまう（Agent::behavior_in）。
+//! 行がないエージェントは、先頭タグの役割の既定でふるまう（新しく作った人の行と同じ。Agent::behavior_in）。
 
 use serde::{Deserialize, Serialize};
 

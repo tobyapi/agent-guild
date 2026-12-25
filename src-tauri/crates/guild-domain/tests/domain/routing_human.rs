@@ -7,7 +7,7 @@ use guild_domain::conversation::{route_human_message, JobMode, Notice, Responder
 use guild_domain::ids::{AgentId, MessageId};
 use guild_domain::message::{Message, MessageKind};
 
-use super::support::{agent_at, channel, ids, message};
+use super::support::{agent_at, channel, ids, message, with_saved_roles};
 
 fn agents() -> Vec<Agent> {
     let mut codex_worker = agent_at("sora", "worker", "ソラ", 1);
@@ -113,7 +113,7 @@ fn agents_set_to_ignore_never_answer_unmentioned_messages() {
         let speaks = agent.id.as_str() == "logica";
         agent.unmentioned = if speaks { UnmentionedPolicy::Answer } else { UnmentionedPolicy::Ignore };
     }
-    let lobby = channel("c1", &["me", "haru", "logica"]);
+    let lobby = with_saved_roles(channel("c1", &["me", "haru", "logica"]), &quiet);
     let ready = vec!["claude".to_owned()];
     let hello = message(1, Author::Human, "こんにちは");
     let ctx = RoutingContext {
@@ -125,6 +125,7 @@ fn agents_set_to_ignore_never_answer_unmentioned_messages() {
     assert_eq!(targets(&route_human_message(&hello, &ctx)), ids(&["logica"]), "設定がすべて（テンプレートは関係ない）");
 
     quiet.iter_mut().for_each(|agent| agent.unmentioned = UnmentionedPolicy::Ignore);
+    let lobby = with_saved_roles(lobby, &quiet);
     let ctx = RoutingContext {
         channel: &lobby,
         agents: &quiet,

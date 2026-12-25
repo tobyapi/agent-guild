@@ -86,7 +86,7 @@ function membersOf(core: MockCore, channelId: string): Agent[] {
 function inChannel(core: MockCore, channelId: string, agent: Agent): Agent {
   const channel = core.state.channels.find((candidate) => candidate.id === channelId);
   if (!channel) return agent;
-  const { unmentioned, consultable, canDelegate } = behaviorIn(channel, agent);
+  const { unmentioned, consultable, canDelegate } = behaviorIn(channel, agent, core.state.templates);
   return { ...agent, unmentioned, consultable, canDelegate };
 }
 

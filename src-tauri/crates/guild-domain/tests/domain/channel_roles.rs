@@ -1,4 +1,4 @@
-//! チャンネルごとの役割（版14）: 役割のスイッチはチャンネルの行から読み、行がなければ本人の既定。
+//! チャンネルごとの役割（版14）: 役割のスイッチはチャンネルの行から読み、行がなければ新しく作った人と同じ役割の既定。
 
 use guild_domain::agent::{Agent, UnmentionedPolicy};
 use guild_domain::author::Author;
@@ -23,12 +23,33 @@ fn responders(channel: &Channel, agents: &[Agent]) -> Vec<AgentId> {
 }
 
 #[test]
-fn without_a_row_the_agent_behaves_as_its_own_defaults() {
+fn without_a_row_the_agent_behaves_like_a_newly_created_agent() {
     let manager = agent_at("boss", "manager", "ボス", 0);
     let lobby = channel("c1", &["me", "boss"]);
     assert_eq!(manager.behavior_in(&lobby), manager.behavior());
     assert!(manager.behavior().notify && manager.behavior().can_delegate);
     assert!(!agent_at("w", "worker", "ワーカー", 1).behavior().notify);
+
+    // 保存したスイッチではなく、新しく作った人の行（先頭タグの役割の既定）で動く
+    let mut worker = agent_at("w", "worker", "ワーカー", 1);
+    worker.unmentioned = UnmentionedPolicy::Lead;
+    worker.can_delegate = true;
+    let fresh = worker.new_channel_role();
+    let behavior = worker.behavior_in(&lobby);
+    assert_eq!(
+        (behavior.unmentioned, behavior.consultable, behavior.can_delegate, behavior.notify),
+        (fresh.unmentioned, fresh.consultable, fresh.can_delegate, fresh.notify)
+    );
+    assert!(behavior.unmentioned != UnmentionedPolicy::Lead && !behavior.can_delegate);
+    assert_eq!(behavior.permissions, worker.behavior().permissions, "権限と自発活動は本人の値のまま");
+
+    // 役割表にない肩書きは全部オフ（名前を呼ばれたときだけ返事する）
+    let mut free = agent_at("f", "worker", "フリー", 2);
+    free.tags = vec!["独自タグ".to_owned()];
+    free.unmentioned = UnmentionedPolicy::Answer;
+    let behavior = free.behavior_in(&lobby);
+    assert_eq!(behavior.unmentioned, UnmentionedPolicy::Ignore);
+    assert!(!behavior.consultable && !behavior.can_delegate && !behavior.notify);
 }
 
 #[test]

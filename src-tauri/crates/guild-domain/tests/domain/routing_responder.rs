@@ -7,7 +7,7 @@ use guild_domain::conversation::{route_human_message, DirectReplies, ResponderHi
 use guild_domain::ids::AgentId;
 use guild_domain::message::MessageKind;
 
-use super::support::{agent_at, channel, ids, message};
+use super::support::{agent_at, channel, ids, message, with_saved_roles};
 
 fn targets(routing: &Routing) -> Vec<AgentId> {
     routing.jobs.iter().map(|job| job.agent_id.clone()).collect()
@@ -118,7 +118,7 @@ fn answer_and_fallback_tiers_also_send_one_job() {
         .collect();
     let mut members = vec!["me"];
     members.extend(experts_only.iter().map(|agent| agent.id.as_str()));
-    let lobby = channel("c1", &members);
+    let lobby = with_saved_roles(channel("c1", &members), &experts_only);
     let routing = pick_with(&experts_only, &lobby, &["claude"], &DirectReplies::NONE, &DirectReplies::NONE);
     assert_eq!(targets(&routing), ids(&["logica"]), "fallback の段も 1 件");
 }

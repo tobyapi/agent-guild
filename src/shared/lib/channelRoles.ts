@@ -70,7 +70,7 @@ export function newChannelRole(templates: readonly AgentTemplate[], agent: Pick<
   return assignedChannelRole(templates, agent.id, defaultRoleName(templates, agent));
 }
 
-/** 本人の既定から作る行（最初のロビーと、ロビーに行のない人を新しいチャンネルへ写すとき） */
+/** 本人の保存値から作る行（最初のロビー。Rust の default_channel_role と同じ） */
 export function defaultChannelRole(templates: readonly AgentTemplate[], agent: Agent): ChannelRole {
   const role = defaultRoleName(templates, agent);
   return {
@@ -83,10 +83,11 @@ export function defaultChannelRole(templates: readonly AgentTemplate[], agent: A
   };
 }
 
-/** そのチャンネルでのスイッチ。行がなければ本人の既定 */
+/** そのチャンネルでのスイッチ。行がなければ新しく作った人の行と同じ、先頭タグの役割の既定（役割表にない先頭タグは全部オフ） */
 export function behaviorIn(
   channel: Pick<Channel, 'roles'>,
   agent: Agent,
+  templates: readonly AgentTemplate[],
 ): Pick<ChannelRole, 'unmentioned' | 'consultable' | 'canDelegate'> {
-  return channel.roles.find((row) => row.agentId === agent.id) ?? agent;
+  return channel.roles.find((row) => row.agentId === agent.id) ?? newChannelRole(templates, agent);
 }

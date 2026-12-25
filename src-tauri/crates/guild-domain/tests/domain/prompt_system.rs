@@ -8,7 +8,7 @@ use guild_domain::profile::Profile;
 use guild_domain::prompt::{build_system_prompt, PromptContext};
 use guild_domain::skill::Skill;
 
-use super::support::{agent, backend, channel};
+use super::support::{agent, backend, channel, with_saved_roles};
 
 mod guidance;
 mod members;
@@ -56,7 +56,7 @@ fn system_prompt_with_agents(
     backends: &[BackendInfo],
     agents: &[Agent],
 ) -> String {
-    let lobby = channel("c1", &["me", "haru", "sora", "logica", "ghost"]);
+    let lobby = with_saved_roles(channel("c1", &["me", "haru", "sora", "logica", "ghost"]), agents);
     let me = Profile::default();
     let Some(subject) = agents.iter().find(|a| a.id.as_str() == agent_id) else {
         panic!("{agent_id} がいません");

@@ -1,5 +1,5 @@
 // チャンネルの作成・更新・削除とメンバーの出入り。
-import { assignedChannelRole, defaultChannelRole, normalizeRoleName } from '@/shared/lib/channelRoles';
+import { assignedChannelRole, newChannelRole, normalizeRoleName } from '@/shared/lib/channelRoles';
 import { normalizeChannelIcon } from '@/shared/lib/channelIcon';
 import { CHANNEL_NAME_MAX, CHANNEL_TOPIC_MAX, cleanChannelName } from '@/shared/lib/limits';
 import { checkText } from '@/shared/lib/validation';
@@ -58,10 +58,10 @@ export const channelHandlers: HandlerGroup<ChannelCommands> = {
       ...cleanFields(name, topic, icon),
       memberIds: [HUMAN_ID, ...agentIds],
       createdAt: runtime.env.now(),
-      // 新しいチャンネルの役割は、各メンバーのロビーの行を写す（ロビーに行のない人は本人の既定）
+      // 新しいチャンネルの役割は、各メンバーのロビーの行を写す（ロビーに行のない人は先頭タグの役割の既定）
       roles: agents.map((agent) => {
         const row = lobby?.roles.find((candidate) => candidate.agentId === agent.id);
-        return row ? { ...row } : defaultChannelRole(runtime.state.templates, agent);
+        return row ? { ...row } : newChannelRole(runtime.state.templates, agent);
       }),
     };
     runtime.state.channels.push(channel);

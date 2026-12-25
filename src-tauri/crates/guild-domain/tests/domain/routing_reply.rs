@@ -8,7 +8,7 @@ use guild_domain::ids::{AgentId, MessageId};
 use guild_domain::locale::Language;
 use guild_domain::message::Message;
 
-use super::support::{agent, by, channel, ids, message};
+use super::support::{agent, by, channel, ids, message, with_saved_roles};
 
 fn agents() -> Vec<Agent> {
     let mut ghost = agent("ghost", "worker", "ゴースト");
@@ -130,9 +130,9 @@ fn no_answer_returns_to_callers_with_a_note() {
 #[test]
 fn consultability_is_a_setting_of_each_agent() {
     let (message, job) = reply("haru", 1, &["kai"], &[]);
-    let lobby = channel("c1", &["me", "haru"]);
     let mut agents = agents();
     agents.iter_mut().filter(|a| a.id.as_str() == "kai").for_each(|a| a.consultable = true);
+    let lobby = with_saved_roles(channel("c1", &["me", "haru"]), &agents);
     let ctx =
         RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[], history: ResponderHistory::default() };
     let routing = route_reply(&message, &job, &ctx);

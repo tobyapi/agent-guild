@@ -1,7 +1,7 @@
 // 会話の振り分け（docs/design.md §7）をモック用に再現する純粋な関数。結果は「起こすこと」の一覧で返す。
 import { behaviorIn } from '@/shared/lib/channelRoles';
 import { HUMAN_ID } from '@/shared/types/domain';
-import type { Agent, BackendInfo, Channel, Message, UnmentionedPolicy } from '@/shared/types/domain';
+import type { Agent, AgentTemplate, BackendInfo, Channel, Message, UnmentionedPolicy } from '@/shared/types/domain';
 import { noResponder, undeliverable } from '../notices';
 
 /** task: 割り振られたサブタスク（レーンの外で並行に動く）/ report: マネージャーのまとめ（レーンに積む） */
@@ -37,6 +37,8 @@ export interface RoutingContext {
   backends: readonly BackendInfo[];
   /** 保存済みの発言（全チャンネル）。メンションなしの発言に答える 1 人を選ぶ手がかり。省略すると記録なし */
   messages?: readonly Message[];
+  /** 役割表（チャンネルに行のない人の既定を決める）。省略すると、行のない人は全部オフ */
+  templates?: readonly AgentTemplate[];
 }
 
 export type RoutingEffect =
@@ -109,7 +111,9 @@ function pickOne(tier: readonly Agent[], ctx: RoutingContext): Agent | undefined
 export function defaultResponder(ctx: RoutingContext): Agent | undefined {
   const candidates = ctx.agents.filter((agent) => isMember(ctx, agent.id) && isReady(ctx, agent));
   for (const tier of RESPONDER_TIERS) {
-    const responders = candidates.filter((agent) => behaviorIn(ctx.channel, agent).unmentioned === tier);
+    const responders = candidates.filter(
+      (agent) => behaviorIn(ctx.channel, agent, ctx.templates ?? []).unmentioned === tier,
+    );
     if (responders.length > 0) return pickOne(responders, ctx);
   }
   return undefined;
