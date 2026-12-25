@@ -51,14 +51,18 @@ export const channelHandlers: HandlerGroup<ChannelCommands> = {
   create_channel({ name, topic, icon }, runtime) {
     const agents = activeAgents(runtime);
     const agentIds = agents.map((agent) => agent.id);
+    const lobby = runtime.state.channels.find((channel) => channel.isLobby);
     const channel: Channel = {
       id: runtime.env.newId(),
       isLobby: false,
       ...cleanFields(name, topic, icon),
       memberIds: [HUMAN_ID, ...agentIds],
       createdAt: runtime.env.now(),
-      // 新しいチャンネルの役割は各自の既定から始める
-      roles: agents.map((agent) => defaultChannelRole(runtime.state.templates, agent)),
+      // 新しいチャンネルの役割は、各メンバーのロビーの行を写す（ロビーに行のない人は本人の既定）
+      roles: agents.map((agent) => {
+        const row = lobby?.roles.find((candidate) => candidate.agentId === agent.id);
+        return row ? { ...row } : defaultChannelRole(runtime.state.templates, agent);
+      }),
     };
     runtime.state.channels.push(channel);
     emitStateChanged(runtime);

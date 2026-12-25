@@ -7,7 +7,6 @@ import { AgentEditorPanel } from './AgentEditorTabs';
 import type { EditorTab } from './AgentEditorTabs';
 import { AutonomyFields } from './AutonomyFields';
 import { BasicsFields } from './BasicsFields';
-import { BehaviorFields } from './BehaviorFields';
 import { BrainFields } from './BrainFields';
 import { PermissionFields } from './PermissionFields';
 import { PersonaFields } from './PersonaFields';
@@ -62,7 +61,6 @@ export function AgentEditorPanels({
         )}
       </AgentEditorPanel>
       <AgentEditorPanel id={id} tab="behavior" selected={selected}>
-        <BehaviorFields draft={draft} update={update} />
         <AutonomyFields agent={agent} channels={channels} {...sectionProps} />
       </AgentEditorPanel>
       <AgentEditorPanel id={id} tab="brain" selected={selected}>

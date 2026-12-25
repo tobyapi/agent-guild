@@ -63,22 +63,6 @@ export const ja = {
   avatarCredit: 'キャラクターイラストは ZipZipPipe。DeepSeek の原キャラクターは上善无形。',
   avatarOpenGallery: '図鑑を開く',
   avatarGalleryTerms: '利用条件は 設定 → アプリ → ライセンス表記',
-  // 振る舞い
-  behaviorSection: '振る舞い',
-  unmentionedLegend: 'メンションのない発言には',
-  leadLabel: '最初に受ける',
-  leadDescription: 'メンションのない依頼は、まず自分が受けます。いるあいだ、ほかのメンバーは答えません。',
-  answerLabel: '答える',
-  answerDescription: 'メンションがなくても答えます。',
-  fallbackLabel: '他にいなければ答える',
-  fallbackDescription: '最初に受ける人も答える人もいないときだけ答えます。',
-  ignoreLabel: '答えない',
-  ignoreDescription: '呼ばれたときと、割り振られたときだけ話します。',
-  consultableLabel: '相談相手になる',
-  consultableHint:
-    'ほかのエージェントの「相談できる相手」の一覧に載ります。オフにしても、@ で呼ばれれば答えます（どのエージェントもすべてのチャンネルにいます）。',
-  canDelegateLabel: 'タスクを割り振れる',
-  canDelegateHint: '依頼を分けて、ほかのメンバーに割り振れます。結果がそろったら、まとめて報告します。',
   // 人格
   roleLabel: '担当',
   rolePlaceholder: '例: リサーチと企画の担当',

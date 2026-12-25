@@ -76,12 +76,12 @@ pub(super) fn write(conn: &Connection, channel: &ChannelId, role: &ChannelRole) 
     Ok(())
 }
 
-/// エージェントの全チャンネルの行を、本人の既定にそろえる（作成のときだけ。保存では書かず、チャンネルごとの役割を残す）。削除済みの人には書かない
+/// エージェントの全チャンネルに、先頭タグの役割の既定の行を入れる（作成のときだけ。保存では書かず、チャンネルごとの役割を残す）。削除済みの人には書かない
 pub(super) fn sync_agent(conn: &Connection, agent: &Agent) -> rusqlite::Result<()> {
     if !agent.is_active() {
         return Ok(());
     }
-    let role = agent.default_channel_role();
+    let role = agent.new_channel_role();
     for id in channel_ids(conn)? {
         write(conn, &ChannelId::new(id), &role)?;
     }

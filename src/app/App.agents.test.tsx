@@ -120,9 +120,8 @@ const enabledPermissions = () =>
   permissionRows()
     .filter((item) => item.querySelector('[id$="-hint"]')?.textContent === 'オン・使用可能')
     .map((item) => item.querySelector('[id$="-label"]')?.textContent);
-const switchNamed = (name: string) => within(openDialog()).getByRole('switch', { name });
 
-it('役割は4つで、発案者は呼ばれたときだけ答える設定で作成・保存できる', SLOW, async () => {
+it('役割は4つで、発案者を作ると左の発案者の区分に入る。編集画面に役割のスイッチは無い', SLOW, async () => {
   fireEvent.click(screen.getByRole('button', { name: 'エージェントを追加' }));
   const roles = within(openDialog()).getByRole('radiogroup', { name: 'どんな役割を任せますか' });
   const cards = within(roles).getAllByRole('radio');
@@ -134,9 +133,11 @@ it('役割は4つで、発案者は呼ばれたときだけ答える設定で作
   ]);
   fireEvent.click(within(roles).getByRole('radio', { name: /^発案者/ }));
   fireEvent.click(within(openDialog()).getByRole('tab', { name: '振る舞い' }));
-  expect(within(openDialog()).getByRole<HTMLInputElement>('radio', { name: /^答えない/ }).checked).toBe(true);
-  expect(switchNamed('相談相手になる').getAttribute('aria-checked')).toBe('true');
-  expect(switchNamed('タスクを割り振れる').getAttribute('aria-checked')).toBe('false');
+  // 役割（名前なしで返事・相談相手・割り振り）は左のサイドバーでチャンネルごとに変える
+  expect(within(openDialog()).queryByRole('radiogroup', { name: 'メンションのない発言には' })).toBeNull();
+  expect(within(openDialog()).queryByRole('switch', { name: '相談相手になる' })).toBeNull();
+  expect(within(openDialog()).queryByRole('switch', { name: 'タスクを割り振れる' })).toBeNull();
+  expect(within(openDialog()).queryByText(/メンションのない発言/)).toBeNull();
   fireEvent.click(within(openDialog()).getByRole('tab', { name: '基本' }));
   fireEvent.change(within(openDialog()).getByRole('combobox', { name: /^人格の例/ }), {
     target: { value: 'idea-maker' },
@@ -146,6 +147,8 @@ it('役割は4つで、発案者は呼ばれたときだけ答える設定で作
   expect(within(openDialog()).getByRole('heading', { name: 'ヒラメ を編集' })).toBeTruthy();
   const chosenRole = within(openDialog()).getByRole('radio', { name: /^発案者/ });
   expect(chosenRole.getAttribute('aria-checked')).toBe('true');
+  // 新しく作った人は先頭タグの役割（発案者）で、今のチャンネルの左の区分に入る
+  expect(document.querySelector('[data-role="role-ideator"]')?.textContent).toContain('ヒラメ');
   expect(screen.getByRole('button', { name: '発案者を作成' })).toBeTruthy();
   expect(enabledPermissions()).toEqual([
     'Web 検索',

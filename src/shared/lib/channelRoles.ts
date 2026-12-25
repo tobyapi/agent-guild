@@ -55,7 +55,12 @@ export function assignedChannelRole(
   return { agentId, role, unmentioned, consultable, canDelegate, notify: canNotify(role) };
 }
 
-/** 本人の既定から作る行（新しいチャンネル・新しいエージェント） */
+/** 新しく作った人の行（全チャンネルに入れる）: 先頭タグの役割と、その役割の既定。役割表にない先頭タグは役割なし */
+export function newChannelRole(templates: readonly AgentTemplate[], agent: Pick<Agent, 'id' | 'tags'>): ChannelRole {
+  return assignedChannelRole(templates, agent.id, defaultRoleName(templates, agent));
+}
+
+/** 本人の既定から作る行（最初のロビーと、ロビーに行のない人を新しいチャンネルへ写すとき） */
 export function defaultChannelRole(templates: readonly AgentTemplate[], agent: Agent): ChannelRole {
   const role = defaultRoleName(templates, agent);
   return {

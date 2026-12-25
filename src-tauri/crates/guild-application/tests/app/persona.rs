@@ -44,7 +44,7 @@ async fn the_gauge_measures_the_draft_without_saving_it() {
 }
 
 #[tokio::test]
-async fn the_gauge_uses_the_lobby_row_and_the_draft_switches_only_for_a_new_agent() {
+async fn the_gauge_uses_the_lobby_row_and_the_head_tag_role_only_for_a_new_agent() {
     let app = TestApp::new();
     let haru = app.agent("worker", "ハル");
     let lobby = app.channel("ロビー", &[&haru]);
@@ -52,7 +52,10 @@ async fn the_gauge_uses_the_lobby_row_and_the_draft_switches_only_for_a_new_agen
     let saved = input("worker", "ハル");
     let mut toggled = saved.clone();
     toggled.can_delegate = !saved.can_delegate;
-    assert_ne!(gauge(toggled.clone(), None), gauge(saved.clone(), None), "新規は下書きのスイッチで量る");
+    assert_eq!(gauge(toggled.clone(), None), gauge(saved.clone(), None), "新規も下書きのスイッチでは量らない");
+    let mut manager = saved.clone();
+    manager.tags = input("manager", "ハル").tags;
+    assert_ne!(gauge(manager, None), gauge(saved.clone(), None), "新規は先頭タグの役割の既定で量る");
     assert_eq!(
         gauge(toggled.clone(), Some(&haru.id)),
         gauge(saved.clone(), Some(&haru.id)),

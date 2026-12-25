@@ -77,3 +77,52 @@ async fn saving_the_agent_keeps_the_roles_of_every_channel() {
         Err(AppError::NotFound(_))
     ));
 }
+
+#[tokio::test]
+async fn a_new_channel_copies_each_members_lobby_row() {
+    let app = TestApp::new();
+    let haru = app.agent("worker", "ハル");
+    let rika = app.agent("expert", "リカ");
+    let lobby = app.services.channels.create_lobby("ロビー", "", &[]).unwrap();
+    app.services.channels.set_role(&lobby.id, &haru.id, Some("role-manager")).unwrap();
+    app.services.channels.set_role(&lobby.id, &rika.id, None).unwrap();
+    let lobby = app.store.channels.lock().iter().find(|c| c.id == lobby.id).unwrap().clone();
+
+    let room = app.channel("別室", &[]);
+    for agent in [&haru, &rika] {
+        assert_eq!(room.role_of(&agent.id), lobby.role_of(&agent.id), "{} はロビーの行を写す", agent.name);
+    }
+    let stored = app.store.channels.lock().iter().find(|c| c.id == room.id).unwrap().clone();
+    assert_eq!(stored.roles, room.roles, "写した行が保存される");
+}
+
+#[tokio::test]
+async fn a_new_agent_takes_the_role_of_its_head_tag_with_the_role_defaults() {
+    let app = TestApp::new();
+    let lobby = app.services.channels.create_lobby("ロビー", "", &[]).unwrap();
+    let other = app.channel("別室", &[]);
+
+    let mut draft = input("manager", "マオ");
+    (draft.unmentioned, draft.consultable, draft.can_delegate) = (UnmentionedPolicy::Ignore, true, false);
+    let mao = app.services.agents.create(draft).unwrap();
+    let mut free = input("worker", "ソラ");
+    free.tags = vec!["見習い".to_owned()];
+    let sora = app.services.agents.create(free).unwrap();
+
+    let channels = app.store.channels.lock().clone();
+    for id in [&lobby.id, &other.id] {
+        let channel = channels.iter().find(|c| &c.id == id).unwrap();
+        let row = channel.role_of(&mao.id).expect("全チャンネルに行がある");
+        assert_eq!(
+            (row.role.as_deref(), row.unmentioned, row.consultable, row.can_delegate, row.notify),
+            (Some("role-manager"), UnmentionedPolicy::Lead, false, true, true),
+            "先頭タグの役割と、その役割の既定（保存したスイッチは読まない）"
+        );
+        let row = channel.role_of(&sora.id).expect("全チャンネルに行がある");
+        assert_eq!(
+            (row.role.as_deref(), row.unmentioned, row.consultable, row.can_delegate, row.notify),
+            (None, UnmentionedPolicy::Ignore, false, false, false),
+            "役割表にない先頭タグは役割なし"
+        );
+    }
+}

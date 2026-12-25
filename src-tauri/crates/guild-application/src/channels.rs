@@ -3,7 +3,7 @@
 use guild_domain::agent::{assigned_channel_role, find_role_card};
 use guild_domain::author::MemberId;
 use guild_domain::channel::{
-    normalize_channel_icon, normalize_channel_name, normalize_channel_topic, normalize_members, Channel,
+    normalize_channel_icon, normalize_channel_name, normalize_channel_topic, normalize_members, Channel, ChannelRole,
 };
 use guild_domain::conversation::notices;
 use guild_domain::ids::{AgentId, ChannelId};
@@ -69,19 +69,31 @@ impl ChannelService {
             icon: normalize_channel_icon(fields.icon)?,
             member_ids: members,
             created_at: self.ports.clock.now_ms(),
-            // 新しいチャンネルの役割は各自の既定から始める
-            roles: self
-                .ports
-                .agents
-                .list()?
-                .iter()
-                .filter(|a| a.is_active())
-                .map(|a| a.default_channel_role())
-                .collect(),
+            roles: self.roles_from_lobby()?,
         };
         self.ports.channels.insert(&channel)?;
         self.ports.events.state_changed();
         Ok(channel)
+    }
+
+    /// 新しいチャンネルの役割は、各メンバーのロビーの行（役割と3つのスイッチ・通知）を写す。
+    /// ロビーに行のない人（とロビーがまだない場合）は、ロビーでの動きと同じ本人の既定
+    fn roles_from_lobby(&self) -> AppResult<Vec<ChannelRole>> {
+        let channels = self.ports.channels.list()?;
+        let lobby = channels.iter().find(|channel| channel.is_lobby);
+        Ok(self
+            .ports
+            .agents
+            .list()?
+            .iter()
+            .filter(|agent| agent.is_active())
+            .map(|agent| {
+                lobby
+                    .and_then(|lobby| lobby.role_of(&agent.id))
+                    .cloned()
+                    .unwrap_or_else(|| agent.default_channel_role())
+            })
+            .collect())
     }
 
     pub fn update(&self, id: &ChannelId, name: &str, topic: &str, icon: &str) -> AppResult<Channel> {

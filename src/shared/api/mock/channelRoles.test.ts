@@ -55,4 +55,43 @@ describe('モックのチャンネルごとの役割', () => {
     snapshot = await transport.invoke('get_snapshot', {});
     expect(snapshot.channels.some((channel) => channel.roles.some((row) => row.agentId === created.id))).toBe(false);
   });
+
+  it('新しいチャンネルは各メンバーのロビーの行を写す', async () => {
+    const { transport } = await createHarness();
+    const lobby = await transport.invoke('set_channel_role', {
+      channelId: SEED_IDS.lobby,
+      agentId: SEED_IDS.hal,
+      role: 'role-manager',
+    });
+    const room = await transport.invoke('create_channel', { name: '別室', topic: '', icon: '', memberIds: [] });
+    const byAgent = (rows: typeof lobby.roles) => [...rows].sort((a, b) => a.agentId.localeCompare(b.agentId));
+    expect(byAgent(room.roles)).toEqual(byAgent(lobby.roles));
+    expect(room.roles.find((row) => row.agentId === SEED_IDS.hal)?.role).toBe('role-manager');
+  });
+
+  it('新しく作った人は先頭タグで役割が決まり、スイッチはその役割の既定（下書きのスイッチは読まない）', async () => {
+    const { transport } = await createHarness();
+    const manager = await transport.invoke('create_agent', {
+      input: agentInput({
+        name: 'マオ新',
+        tags: ['マネージャー'],
+        unmentioned: 'ignore',
+        consultable: true,
+        canDelegate: false,
+      }),
+    });
+    const free = await transport.invoke('create_agent', { input: agentInput({ name: 'ソラ新', tags: ['見習い'] }) });
+    const snapshot = await transport.invoke('get_snapshot', {});
+    for (const channel of snapshot.channels) {
+      expect(channel.roles.find((row) => row.agentId === manager.id)).toEqual({
+        agentId: manager.id,
+        role: 'role-manager',
+        unmentioned: 'lead',
+        consultable: false,
+        canDelegate: true,
+        notify: true,
+      });
+      expect(channel.roles.find((row) => row.agentId === free.id)).toMatchObject({ role: null, unmentioned: 'ignore' });
+    }
+  });
 });

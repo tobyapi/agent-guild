@@ -52,12 +52,12 @@ pub struct MemoryStore {
 }
 
 impl MemoryStore {
-    /// SQLite と同じく、エージェントを作ったら全チャンネルに本人の既定の行を入れる（保存では書かない）
+    /// SQLite と同じく、エージェントを作ったら全チャンネルに先頭タグの役割の既定の行を入れる（保存では書かない）
     fn sync_roles(&self, agent: &Agent) {
         if !agent.is_active() {
             return;
         }
-        let role = agent.default_channel_role();
+        let role = agent.new_channel_role();
         for channel in self.channels.lock().iter_mut() {
             channel.roles.retain(|r| r.agent_id != agent.id);
             channel.roles.push(role.clone());

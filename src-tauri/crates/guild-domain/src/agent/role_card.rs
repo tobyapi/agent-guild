@@ -111,6 +111,12 @@ impl Agent {
             None => self.default_role_card(),
         }
     }
+
+    /// 新しく作った人の行（全チャンネルに入れる）。役割は先頭タグから決め、スイッチと通知はその役割の既定。
+    /// 役割表にない先頭タグは役割なし（名前を呼ばれたときだけ返事する）。本人の保存したスイッチは読まない
+    pub fn new_channel_role(&self) -> ChannelRole {
+        assigned_channel_role(self.id.clone(), self.default_role_card())
+    }
 }
 
 /// チャンネルで役割を当てたときの行。スイッチと通知は役割表のその役割の既定にそろえる。
