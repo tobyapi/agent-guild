@@ -19,6 +19,7 @@ const channel: Channel = {
   isLobby: false,
   memberIds: ['me', 'agent-a'],
   createdAt: 0,
+  roles: [],
 };
 const author = {
   name: 'ハル',

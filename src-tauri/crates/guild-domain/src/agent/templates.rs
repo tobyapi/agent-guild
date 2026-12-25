@@ -181,3 +181,8 @@ fn row_for_tags(tags: &[String]) -> Option<&'static Row> {
 pub(super) fn notification_allowed(tags: &[String]) -> bool {
     row_for_tags(tags).is_some_and(|row| row.flags.can_notify)
 }
+
+/// 役割表の ID の行が通知できるか（役割カードを当てるときの通知の既定）
+pub(super) fn template_can_notify(id: &str) -> bool {
+    ROWS.iter().find(|row| row.id == id).is_some_and(|row| row.flags.can_notify)
+}

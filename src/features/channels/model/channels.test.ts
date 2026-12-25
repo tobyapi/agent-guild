@@ -18,6 +18,7 @@ const channel = (id: string, memberIds: string[] = ['me']): Channel => ({
   isLobby: false,
   memberIds,
   createdAt: 0,
+  roles: [],
 });
 
 const agent = (id: string, tags: string[], deletedAt: number | null = null) =>

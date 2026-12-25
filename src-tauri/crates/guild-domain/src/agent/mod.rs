@@ -27,7 +27,7 @@ pub use permissions::{effective_permissions, PermissionKey, Permissions};
 pub use persona::{
     AddressSlots, MindAxes, Modulation, Motif, Persona, VoiceIntensity, INSTRUCTIONS_MAX_CHARS, SLOT_MAX_CHARS,
 };
-pub use role_card::{find_role_card, role_cards, CardPlacement, RoleCard};
+pub use role_card::{assigned_channel_role, find_role_card, role_cards, CardPlacement, RoleCard};
 pub use tags::{normalize_tags, TAG_MAX_CHARS, TAG_MAX_COUNT};
 pub use template_model::{AgentTemplate, AgentTemplateDefaults};
 pub use templates::{find_template, role_template, templates};

@@ -44,15 +44,23 @@ async fn the_gauge_measures_the_draft_without_saving_it() {
 }
 
 #[tokio::test]
-async fn the_gauge_uses_the_draft_switches_not_the_saved_channel_row() {
+async fn the_gauge_uses_the_lobby_row_and_the_draft_switches_only_for_a_new_agent() {
     let app = TestApp::new();
     let haru = app.agent("worker", "ハル");
-    app.channel("ロビー", &[&haru]);
-    let gauge = |draft| app.services.persona.gauge(draft, Some(&haru.id)).unwrap().used;
+    let lobby = app.channel("ロビー", &[&haru]);
+    let gauge = |draft, id| app.services.persona.gauge(draft, id).unwrap().used;
     let saved = input("worker", "ハル");
     let mut toggled = saved.clone();
     toggled.can_delegate = !saved.can_delegate;
-    assert_ne!(gauge(toggled), gauge(saved), "保存しなくても割り振りのスイッチが量に出る");
+    assert_ne!(gauge(toggled.clone(), None), gauge(saved.clone(), None), "新規は下書きのスイッチで量る");
+    assert_eq!(
+        gauge(toggled.clone(), Some(&haru.id)),
+        gauge(saved.clone(), Some(&haru.id)),
+        "保存済みの人はロビーの行で量る（編集画面のスイッチはロビーの役割を変えない）"
+    );
+    let before = gauge(saved.clone(), Some(&haru.id));
+    app.services.channels.set_role(&lobby.id, &haru.id, Some("role-manager")).unwrap();
+    assert_ne!(gauge(saved, Some(&haru.id)), before, "ロビーの役割を変えると量も変わる");
 }
 
 #[tokio::test]

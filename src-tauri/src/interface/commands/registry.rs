@@ -49,6 +49,7 @@ macro_rules! commands {
             channels::delete_channel,
             channels::add_channel_member,
             channels::remove_channel_member,
+            channels::set_channel_role,
             messages::list_messages,
             messages::list_choice_activity,
             messages::send_choice_answer,

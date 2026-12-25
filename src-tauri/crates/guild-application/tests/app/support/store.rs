@@ -6,7 +6,7 @@ use guild_application::ports::{AgentRepository, ChannelRepository, SkillRecordRe
 use guild_application::{AppError, AppResult};
 use guild_domain::agent::{name_key, Agent};
 use guild_domain::author::MemberId;
-use guild_domain::channel::Channel;
+use guild_domain::channel::{Channel, ChannelRole};
 use guild_domain::delegation::Delegation;
 use guild_domain::frame::CustomFrame;
 use guild_domain::ids::{AgentId, ChannelId};
@@ -52,7 +52,7 @@ pub struct MemoryStore {
 }
 
 impl MemoryStore {
-    /// SQLite と同じく、エージェントを保存したら全チャンネルの役割の行を本人の既定にそろえる
+    /// SQLite と同じく、エージェントを作ったら全チャンネルに本人の既定の行を入れる（保存では書かない）
     fn sync_roles(&self, agent: &Agent) {
         if !agent.is_active() {
             return;
@@ -102,6 +102,7 @@ impl AgentRepository for MemoryStore {
             return Err(AppError::validation("その名前はすでに使われています"));
         }
         agents.push(agent.clone());
+        drop(agents);
         self.sync_roles(agent);
         Ok(())
     }
@@ -110,7 +111,6 @@ impl AgentRepository for MemoryStore {
         if let Some(slot) = agents.iter_mut().find(|a| a.id == agent.id) {
             *slot = agent.clone();
         }
-        self.sync_roles(agent);
         Ok(())
     }
     fn mark_deleted(&self, id: &AgentId, deleted_at: i64) -> AppResult<()> {
@@ -164,6 +164,13 @@ impl ChannelRepository for MemoryStore {
     }
     fn remove_member_everywhere(&self, member: &MemberId) -> AppResult<()> {
         self.channels.lock().iter_mut().for_each(|c| c.member_ids.retain(|m| m != member));
+        Ok(())
+    }
+    fn set_role(&self, id: &ChannelId, role: &ChannelRole) -> AppResult<()> {
+        if let Some(channel) = self.channels.lock().iter_mut().find(|c| &c.id == id) {
+            channel.roles.retain(|r| r.agent_id != role.agent_id);
+            channel.roles.push(role.clone());
+        }
         Ok(())
     }
 }

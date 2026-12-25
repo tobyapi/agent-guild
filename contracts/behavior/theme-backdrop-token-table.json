@@ -143,7 +143,7 @@
     },
     {
       "file": "src/app/Sidebar.tsx",
-      "line": 20,
+      "line": 31,
       "expression": "<Crest lit={working} shape={crest.shape} color={crest.color} />"
     },
     {
@@ -188,7 +188,7 @@
     },
     {
       "file": "src/features/agents/components/AgentSections.tsx",
-      "line": 80,
+      "line": 144,
       "expression": "color={agent.color}"
     },
     {
@@ -4533,32 +4533,32 @@
     },
     {
       "file": "src/shared/api/mock/seed.ts",
-      "line": 39,
+      "line": 40,
       "expression": "color: '#cb9d2a',"
     },
     {
       "file": "src/shared/api/mock/seed.ts",
-      "line": 53,
+      "line": 54,
       "expression": "color: '#22b5e1',"
     },
     {
       "file": "src/shared/api/mock/seed.ts",
-      "line": 66,
+      "line": 67,
       "expression": "color: '#7ca2f6',"
     },
     {
       "file": "src/shared/api/mock/seed.ts",
-      "line": 82,
+      "line": 83,
       "expression": "color: '#e28d4f',"
     },
     {
       "file": "src/shared/api/mock/seed.ts",
-      "line": 96,
+      "line": 97,
       "expression": "color: '#d285cb',"
     },
     {
       "file": "src/shared/api/mock/seed.ts",
-      "line": 162,
+      "line": 163,
       "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
     },
     {
@@ -17093,7 +17093,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/app/Sidebar.tsx:20",
+          "name": "src/app/Sidebar.tsx:31",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -17103,7 +17103,7 @@
           "sources": [
             {
               "file": "src/app/Sidebar.tsx",
-              "line": 20,
+              "line": 31,
               "expression": "<Crest lit={working} shape={crest.shape} color={crest.color} />"
             }
           ],
@@ -17178,7 +17178,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/AgentSections.tsx:80",
+          "name": "src/features/agents/components/AgentSections.tsx:144",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -17188,7 +17188,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/AgentSections.tsx",
-              "line": 80,
+              "line": 144,
               "expression": "color={agent.color}"
             }
           ],
@@ -23910,7 +23910,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:39",
+          "name": "src/shared/api/mock/seed.ts:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -23920,14 +23920,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 39,
+              "line": 40,
               "expression": "color: '#cb9d2a',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:53",
+          "name": "src/shared/api/mock/seed.ts:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -23937,14 +23937,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 53,
+              "line": 54,
               "expression": "color: '#22b5e1',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:66",
+          "name": "src/shared/api/mock/seed.ts:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -23954,14 +23954,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 66,
+              "line": 67,
               "expression": "color: '#7ca2f6',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:82",
+          "name": "src/shared/api/mock/seed.ts:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -23971,14 +23971,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 82,
+              "line": 83,
               "expression": "color: '#e28d4f',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:96",
+          "name": "src/shared/api/mock/seed.ts:97",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -23988,14 +23988,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 96,
+              "line": 97,
               "expression": "color: '#d285cb',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:162",
+          "name": "src/shared/api/mock/seed.ts:163",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -24005,7 +24005,7 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 162,
+              "line": 163,
               "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
             }
           ],
@@ -34850,7 +34850,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/app/Sidebar.tsx:20",
+          "name": "src/app/Sidebar.tsx:31",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -34860,7 +34860,7 @@
           "sources": [
             {
               "file": "src/app/Sidebar.tsx",
-              "line": 20,
+              "line": 31,
               "expression": "<Crest lit={working} shape={crest.shape} color={crest.color} />"
             }
           ],
@@ -34935,7 +34935,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/AgentSections.tsx:80",
+          "name": "src/features/agents/components/AgentSections.tsx:144",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -34945,7 +34945,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/AgentSections.tsx",
-              "line": 80,
+              "line": 144,
               "expression": "color={agent.color}"
             }
           ],
@@ -41667,7 +41667,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:39",
+          "name": "src/shared/api/mock/seed.ts:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -41677,14 +41677,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 39,
+              "line": 40,
               "expression": "color: '#cb9d2a',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:53",
+          "name": "src/shared/api/mock/seed.ts:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -41694,14 +41694,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 53,
+              "line": 54,
               "expression": "color: '#22b5e1',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:66",
+          "name": "src/shared/api/mock/seed.ts:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -41711,14 +41711,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 66,
+              "line": 67,
               "expression": "color: '#7ca2f6',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:82",
+          "name": "src/shared/api/mock/seed.ts:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -41728,14 +41728,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 82,
+              "line": 83,
               "expression": "color: '#e28d4f',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:96",
+          "name": "src/shared/api/mock/seed.ts:97",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -41745,14 +41745,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 96,
+              "line": 97,
               "expression": "color: '#d285cb',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:162",
+          "name": "src/shared/api/mock/seed.ts:163",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -41762,7 +41762,7 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 162,
+              "line": 163,
               "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
             }
           ],
@@ -51207,7 +51207,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/app/Sidebar.tsx:20",
+          "name": "src/app/Sidebar.tsx:31",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -51217,7 +51217,7 @@
           "sources": [
             {
               "file": "src/app/Sidebar.tsx",
-              "line": 20,
+              "line": 31,
               "expression": "<Crest lit={working} shape={crest.shape} color={crest.color} />"
             }
           ],
@@ -51292,7 +51292,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/AgentSections.tsx:80",
+          "name": "src/features/agents/components/AgentSections.tsx:144",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -51302,7 +51302,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/AgentSections.tsx",
-              "line": 80,
+              "line": 144,
               "expression": "color={agent.color}"
             }
           ],
@@ -58024,7 +58024,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:39",
+          "name": "src/shared/api/mock/seed.ts:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -58034,14 +58034,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 39,
+              "line": 40,
               "expression": "color: '#cb9d2a',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:53",
+          "name": "src/shared/api/mock/seed.ts:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -58051,14 +58051,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 53,
+              "line": 54,
               "expression": "color: '#22b5e1',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:66",
+          "name": "src/shared/api/mock/seed.ts:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -58068,14 +58068,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 66,
+              "line": 67,
               "expression": "color: '#7ca2f6',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:82",
+          "name": "src/shared/api/mock/seed.ts:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -58085,14 +58085,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 82,
+              "line": 83,
               "expression": "color: '#e28d4f',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:96",
+          "name": "src/shared/api/mock/seed.ts:97",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -58102,14 +58102,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 96,
+              "line": 97,
               "expression": "color: '#d285cb',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:162",
+          "name": "src/shared/api/mock/seed.ts:163",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -58119,7 +58119,7 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 162,
+              "line": 163,
               "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
             }
           ],
@@ -67564,7 +67564,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/app/Sidebar.tsx:20",
+          "name": "src/app/Sidebar.tsx:31",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -67574,7 +67574,7 @@
           "sources": [
             {
               "file": "src/app/Sidebar.tsx",
-              "line": 20,
+              "line": 31,
               "expression": "<Crest lit={working} shape={crest.shape} color={crest.color} />"
             }
           ],
@@ -67649,7 +67649,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/AgentSections.tsx:80",
+          "name": "src/features/agents/components/AgentSections.tsx:144",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -67659,7 +67659,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/AgentSections.tsx",
-              "line": 80,
+              "line": 144,
               "expression": "color={agent.color}"
             }
           ],
@@ -74381,7 +74381,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:39",
+          "name": "src/shared/api/mock/seed.ts:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -74391,14 +74391,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 39,
+              "line": 40,
               "expression": "color: '#cb9d2a',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:53",
+          "name": "src/shared/api/mock/seed.ts:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -74408,14 +74408,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 53,
+              "line": 54,
               "expression": "color: '#22b5e1',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:66",
+          "name": "src/shared/api/mock/seed.ts:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -74425,14 +74425,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 66,
+              "line": 67,
               "expression": "color: '#7ca2f6',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:82",
+          "name": "src/shared/api/mock/seed.ts:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -74442,14 +74442,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 82,
+              "line": 83,
               "expression": "color: '#e28d4f',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:96",
+          "name": "src/shared/api/mock/seed.ts:97",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -74459,14 +74459,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 96,
+              "line": 97,
               "expression": "color: '#d285cb',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:162",
+          "name": "src/shared/api/mock/seed.ts:163",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -74476,7 +74476,7 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 162,
+              "line": 163,
               "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
             }
           ],
@@ -85321,7 +85321,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/app/Sidebar.tsx:20",
+          "name": "src/app/Sidebar.tsx:31",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -85331,7 +85331,7 @@
           "sources": [
             {
               "file": "src/app/Sidebar.tsx",
-              "line": 20,
+              "line": 31,
               "expression": "<Crest lit={working} shape={crest.shape} color={crest.color} />"
             }
           ],
@@ -85406,7 +85406,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/AgentSections.tsx:80",
+          "name": "src/features/agents/components/AgentSections.tsx:144",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -85416,7 +85416,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/AgentSections.tsx",
-              "line": 80,
+              "line": 144,
               "expression": "color={agent.color}"
             }
           ],
@@ -92138,7 +92138,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:39",
+          "name": "src/shared/api/mock/seed.ts:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92148,14 +92148,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 39,
+              "line": 40,
               "expression": "color: '#cb9d2a',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:53",
+          "name": "src/shared/api/mock/seed.ts:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92165,14 +92165,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 53,
+              "line": 54,
               "expression": "color: '#22b5e1',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:66",
+          "name": "src/shared/api/mock/seed.ts:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92182,14 +92182,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 66,
+              "line": 67,
               "expression": "color: '#7ca2f6',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:82",
+          "name": "src/shared/api/mock/seed.ts:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92199,14 +92199,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 82,
+              "line": 83,
               "expression": "color: '#e28d4f',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:96",
+          "name": "src/shared/api/mock/seed.ts:97",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92216,14 +92216,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 96,
+              "line": 97,
               "expression": "color: '#d285cb',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:162",
+          "name": "src/shared/api/mock/seed.ts:163",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -92233,7 +92233,7 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 162,
+              "line": 163,
               "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
             }
           ],
@@ -101678,7 +101678,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/app/Sidebar.tsx:20",
+          "name": "src/app/Sidebar.tsx:31",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -101688,7 +101688,7 @@
           "sources": [
             {
               "file": "src/app/Sidebar.tsx",
-              "line": 20,
+              "line": 31,
               "expression": "<Crest lit={working} shape={crest.shape} color={crest.color} />"
             }
           ],
@@ -101763,7 +101763,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/AgentSections.tsx:80",
+          "name": "src/features/agents/components/AgentSections.tsx:144",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -101773,7 +101773,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/AgentSections.tsx",
-              "line": 80,
+              "line": 144,
               "expression": "color={agent.color}"
             }
           ],
@@ -108495,7 +108495,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:39",
+          "name": "src/shared/api/mock/seed.ts:40",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -108505,14 +108505,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 39,
+              "line": 40,
               "expression": "color: '#cb9d2a',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:53",
+          "name": "src/shared/api/mock/seed.ts:54",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -108522,14 +108522,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 53,
+              "line": 54,
               "expression": "color: '#22b5e1',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:66",
+          "name": "src/shared/api/mock/seed.ts:67",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -108539,14 +108539,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 66,
+              "line": 67,
               "expression": "color: '#7ca2f6',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:82",
+          "name": "src/shared/api/mock/seed.ts:83",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -108556,14 +108556,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 82,
+              "line": 83,
               "expression": "color: '#e28d4f',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:96",
+          "name": "src/shared/api/mock/seed.ts:97",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -108573,14 +108573,14 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 96,
+              "line": 97,
               "expression": "color: '#d285cb',"
             }
           ],
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/shared/api/mock/seed.ts:162",
+          "name": "src/shared/api/mock/seed.ts:163",
           "state": "source-cascade",
           "accent": "all",
           "status": "unresolved",
@@ -108590,7 +108590,7 @@
           "sources": [
             {
               "file": "src/shared/api/mock/seed.ts",
-              "line": 162,
+              "line": 163,
               "expression": "me: { name: 'ユーザー', avatar: '🙂', color: '#f0ba5f', frame: '' },"
             }
           ],

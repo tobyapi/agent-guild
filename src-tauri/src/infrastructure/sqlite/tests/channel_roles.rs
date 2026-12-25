@@ -1,9 +1,9 @@
-//! 版14 のチャンネルごとの役割: 移行で今の保存値をそのまま写す・初日は動きが変わらない・保存で全チャンネルにそろう。
+//! 版14 のチャンネルごとの役割: 移行で今の保存値をそのまま写す・初日は動きが変わらない・役割は1チャンネルずつ変わり、保存では変わらない。
 
 use std::sync::Arc;
 
 use guild_application::ports::{AgentRepository, ChannelRepository};
-use guild_domain::agent::{Agent, UnmentionedPolicy};
+use guild_domain::agent::{assigned_channel_role, find_role_card, Agent, UnmentionedPolicy};
 use guild_domain::author::MemberId;
 use guild_domain::channel::Channel;
 use guild_domain::ids::{AgentId, ChannelId};
@@ -99,7 +99,7 @@ fn the_upgrade_copies_the_saved_values_to_every_channel_and_keeps_old_data() {
 }
 
 #[test]
-fn repositories_read_the_rows_and_saving_an_agent_updates_every_channel() {
+fn repositories_read_the_rows_and_saving_an_agent_keeps_every_channel_row() {
     let db: Arc<_> = memory();
     let mut worker = saved_agent(&db, "w", "w", 0);
     let channels = SqliteChannelRepository::new(db.clone());
@@ -110,12 +110,19 @@ fn repositories_read_the_rows_and_saving_an_agent_updates_every_channel() {
     assert_eq!(channels.get(&c1.id).unwrap().unwrap().roles, c1.roles);
     assert!(channels.get(&ChannelId::new("c2")).unwrap().unwrap().roles.is_empty(), "行がなければ空");
 
-    worker.unmentioned = UnmentionedPolicy::Lead;
+    // 1 チャンネルだけ役割を変える
+    let manager = assigned_channel_role(worker.id.clone(), find_role_card("role-manager"));
+    channels.set_role(&c1.id, &manager).unwrap();
+    assert_eq!(channels.get(&c1.id).unwrap().unwrap().roles, vec![manager.clone()]);
+    assert!(channels.get(&ChannelId::new("c2")).unwrap().unwrap().roles.is_empty(), "ほかのチャンネルは変わらない");
+
+    // 保存（自発活動・枠の削除・編集画面）では行を書かない
+    worker.unmentioned = UnmentionedPolicy::Ignore;
+    worker.tags = vec!["独自タグ".to_owned()];
     SqliteAgentRepository::new(db.clone()).update(&worker).unwrap();
-    for channel in channels.list().unwrap() {
-        assert_eq!(channel.roles.len(), 1, "保存すると全チャンネルに行ができる");
-        assert_eq!(channel.roles[0].unmentioned, UnmentionedPolicy::Lead);
-    }
+    assert_eq!(channels.get(&c1.id).unwrap().unwrap().roles, vec![manager], "保存してもチャンネルの役割は残る");
+    assert!(channels.get(&ChannelId::new("c2")).unwrap().unwrap().roles.is_empty());
+
     let added = saved_agent(&db, "x", "x", 5);
     for channel in channels.list().unwrap() {
         assert_eq!(

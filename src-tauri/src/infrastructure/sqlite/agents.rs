@@ -58,7 +58,6 @@ impl AgentRepository for SqliteAgentRepository {
                 if write_agent(&tx, agent, UPDATE)? > 0 {
                     tx.execute("DELETE FROM agent_tags WHERE agent_id=?1", [agent.id.as_str()])?;
                     write_tags(&tx, agent)?;
-                    super::channel_roles::sync_agent(&tx, agent)?;
                 }
                 tx.commit()
             })

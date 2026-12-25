@@ -17,6 +17,7 @@ const rooms: Channel[] = ['a', 'b', 'c'].map((id) => ({
   isLobby: false,
   memberIds: ['me', 'agent-a'],
   createdAt: 0,
+  roles: [],
 }));
 const log = (id = 'a') => useChatStore.getState().logs[id];
 const row = (seq: number, channelId = 'a') =>

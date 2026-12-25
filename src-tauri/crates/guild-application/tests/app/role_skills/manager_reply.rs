@@ -63,6 +63,9 @@ async fn worker_changed_to_manager_gets_reply_guidance_once() {
     assert_eq!(before.system_prompt.matches(guidance().trim_end()).count(), 0);
 
     let manager = app.services.agents.update(&worker.id, input("manager", &worker.name)).unwrap();
+    // 役割はチャンネルごと（先頭タグを変えただけではこのチャンネルの役割は変わらない）
+    assert_eq!(request_for(&app, &manager, &channel).await.system_prompt.matches(guidance().trim_end()).count(), 0);
+    let channel = app.services.channels.set_role(&channel.id, &manager.id, Some("role-manager")).unwrap();
     let after = request_for(&app, &manager, &channel).await;
     assert_eq!(after.system_prompt.matches(guidance().trim_end()).count(), 1);
 }

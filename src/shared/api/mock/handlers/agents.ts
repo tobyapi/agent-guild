@@ -1,4 +1,5 @@
 // エージェントの作成・更新・削除（論理削除）・自発活動・作業フォルダ。
+import { defaultChannelRole } from '@/shared/lib/channelRoles';
 import { permissionRole } from '@/shared/lib/permissionPolicy';
 import { PERMISSION_ORDER } from '@/shared/lib/permissions';
 import { addRoleSkills } from '../defaultSkills';
@@ -31,6 +32,7 @@ export const agentHandlers: HandlerGroup<AgentCommands> = {
     // 招待のしくみはない: 新しいエージェントは全チャンネルのメンバー（「参加しました」は出さない）
     for (const channel of runtime.state.channels) {
       if (!channel.memberIds.includes(agent.id)) channel.memberIds.push(agent.id);
+      channel.roles.push(defaultChannelRole(runtime.state.templates, agent));
     }
     emitStateChanged(runtime);
     return agent;
@@ -60,6 +62,7 @@ export const agentHandlers: HandlerGroup<AgentCommands> = {
     runtime.state.skills = runtime.state.skills.filter((skill) => skill.agentId !== id);
     for (const channel of runtime.state.channels) {
       channel.memberIds = channel.memberIds.filter((memberId) => memberId !== id);
+      channel.roles = channel.roles.filter((row) => row.agentId !== id);
     }
     emitStateChanged(runtime);
     return null;

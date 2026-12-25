@@ -1,4 +1,5 @@
 // 会話の振り分け（docs/design.md §7）をモック用に再現する純粋な関数。結果は「起こすこと」の一覧で返す。
+import { behaviorIn } from '@/shared/lib/channelRoles';
 import { HUMAN_ID } from '@/shared/types/domain';
 import type { Agent, BackendInfo, Channel, Message, UnmentionedPolicy } from '@/shared/types/domain';
 import { noResponder, undeliverable } from '../notices';
@@ -108,7 +109,7 @@ function pickOne(tier: readonly Agent[], ctx: RoutingContext): Agent | undefined
 export function defaultResponder(ctx: RoutingContext): Agent | undefined {
   const candidates = ctx.agents.filter((agent) => isMember(ctx, agent.id) && isReady(ctx, agent));
   for (const tier of RESPONDER_TIERS) {
-    const responders = candidates.filter((agent) => agent.unmentioned === tier);
+    const responders = candidates.filter((agent) => behaviorIn(ctx.channel, agent).unmentioned === tier);
     if (responders.length > 0) return pickOne(responders, ctx);
   }
   return undefined;

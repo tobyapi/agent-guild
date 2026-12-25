@@ -80,8 +80,13 @@ describe('routing', () => {
   it('メンションなし: lead も answer もいなければ fallback の1人、ignore は答えない', () => {
     const noAnswer = { ...lobby, memberIds: [HUMAN_ID, SEED_IDS.sora, SEED_IDS.logica] };
     expect(defaultResponder(context({ channel: noAnswer }))?.id).toBe(SEED_IDS.logica);
+    // 段はチャンネルの役割の行で決まる（役割なし＝ignore の行の人は答えない）
+    const noRole = { ...lobby, roles: lobby.roles.map((row) => ({ ...row, unmentioned: 'ignore' as const })) };
+    expect(defaultResponder(context({ channel: noRole }))).toBeUndefined();
+    // 行のない人は本人の既定
     const ignoring = state.agents.map((agent) => ({ ...agent, unmentioned: 'ignore' as const }));
-    expect(defaultResponder(context({ agents: ignoring }))).toBeUndefined();
+    expect(defaultResponder(context({ channel: { ...lobby, roles: [] }, agents: ignoring }))).toBeUndefined();
+    expect(defaultResponder(context({ agents: ignoring }))).toBeDefined();
   });
 
   it('答えられる人がいなければシステム発言', () => {

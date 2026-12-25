@@ -2,7 +2,7 @@
 
 use guild_domain::author::MemberId;
 use guild_domain::channel::Channel;
-use guild_domain::ids::ChannelId;
+use guild_domain::ids::{AgentId, ChannelId};
 use guild_domain::statistics::ChannelStatistics;
 use tauri::State;
 
@@ -61,4 +61,15 @@ pub async fn remove_channel_member(
     member_id: MemberId,
 ) -> CommandResult<()> {
     state.services()?.channels.remove_member(&channel_id, &member_id).await.map_err(reject)
+}
+
+/// 今のチャンネルでのエージェントの役割を変える（role は役割カードの名前 "role-manager" など。null は役割なし）
+#[tauri::command]
+pub async fn set_channel_role(
+    state: State<'_, AppState>,
+    channel_id: ChannelId,
+    agent_id: AgentId,
+    role: Option<String>,
+) -> CommandResult<Channel> {
+    state.services()?.channels.set_role(&channel_id, &agent_id, role.as_deref()).map_err(reject)
 }

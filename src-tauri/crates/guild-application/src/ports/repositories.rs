@@ -2,7 +2,7 @@
 
 use guild_domain::agent::Agent;
 use guild_domain::author::MemberId;
-use guild_domain::channel::Channel;
+use guild_domain::channel::{Channel, ChannelRole};
 use guild_domain::delegation::Delegation;
 use guild_domain::frame::CustomFrame;
 use guild_domain::ids::{AgentId, ChannelId, DelegationId, MessageId, SkillId};
@@ -38,6 +38,8 @@ pub trait ChannelRepository: Send + Sync {
     fn remove_member(&self, id: &ChannelId, member: &MemberId) -> AppResult<()>;
     /// 全チャンネルのメンバーから外す
     fn remove_member_everywhere(&self, member: &MemberId) -> AppResult<()>;
+    /// そのチャンネルでのエージェントの役割の行を書く（あれば置き換える）。ほかのチャンネルの行は変えない
+    fn set_role(&self, id: &ChannelId, role: &ChannelRole) -> AppResult<()>;
 }
 
 /// 発言の種類での絞り込み。プロンプトの履歴は、作業の途中の投稿（kind=progress）を別枠で数える（design.md §8）

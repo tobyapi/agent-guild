@@ -6,7 +6,7 @@ use std::sync::Arc;
 use guild_application::ports::ChannelRepository;
 use guild_application::AppResult;
 use guild_domain::author::MemberId;
-use guild_domain::channel::Channel;
+use guild_domain::channel::{Channel, ChannelRole};
 use guild_domain::ids::{AgentId, ChannelId};
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
@@ -109,6 +109,10 @@ impl ChannelRepository for SqliteChannelRepository {
             .with(|conn| conn.execute("DELETE FROM channel_members WHERE actor_id = ?1", [member.as_str()]))
             .map(|_| ())
             .map_err(storage)
+    }
+
+    fn set_role(&self, id: &ChannelId, role: &ChannelRole) -> AppResult<()> {
+        self.db.with(|conn| channel_roles::write(conn, id, role)).map_err(storage)
     }
 }
 

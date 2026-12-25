@@ -36,8 +36,8 @@ pub struct Channel {
     /// 参加順。人間は常に入る
     pub member_ids: Vec<MemberId>,
     pub created_at: i64,
-    /// このチャンネルでの役割の割り当て（画面にはまだ出さない）
-    #[serde(skip)]
+    /// このチャンネルでの役割の割り当て。変えるのは set_channel_role だけ（チャンネルの更新は roles を書かない）
+    #[serde(default)]
     pub roles: Vec<ChannelRole>,
 }
 

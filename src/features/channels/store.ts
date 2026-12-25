@@ -1,6 +1,6 @@
 // チャンネル（Snapshot.channels）・開いているチャンネル・メンバーパネルの開閉・作成と編集のダイアログ。
 import { create } from 'zustand';
-import type { Channel } from '@/shared/types/domain';
+import type { Channel, RoleName } from '@/shared/types/domain';
 import { channelsApi } from './api';
 import { resolveActiveChannel } from './model/channels';
 
@@ -71,6 +71,13 @@ export async function createChannel(name: string, topic: string, icon: string, m
 
 export async function updateChannel(id: string, name: string, topic: string, icon: string): Promise<Channel> {
   const channel = await channelsApi.update(id, name, topic, icon);
+  upsert(channel);
+  return channel;
+}
+
+/** そのチャンネルでのエージェントの役割を変える（null は役割なし）。ほかのチャンネルは変わらない */
+export async function setChannelRole(channelId: string, agentId: string, role: RoleName | null): Promise<Channel> {
+  const channel = await channelsApi.setRole(channelId, agentId, role);
   upsert(channel);
   return channel;
 }

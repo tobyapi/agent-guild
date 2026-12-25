@@ -4,8 +4,9 @@
 
 use std::sync::LazyLock;
 
-use super::{find_template, role_template, Agent};
-use crate::channel::Channel;
+use super::{find_template, role_template, Agent, UnmentionedPolicy};
+use crate::channel::{Channel, ChannelRole};
+use crate::ids::AgentId;
 use crate::skill::parse_skill_file;
 
 /// カード名の頭。役割表の ID の前に付ける
@@ -109,5 +110,30 @@ impl Agent {
             Some(row) => row.role.as_deref().and_then(find_role_card),
             None => self.default_role_card(),
         }
+    }
+}
+
+/// チャンネルで役割を当てたときの行。スイッチと通知は役割表のその役割の既定にそろえる。
+/// None（役割なし）は全部オフの行: 名前を呼ばれたときだけ返事し、相談相手にも割り振りにも出ない
+/// （行を消すと「本人の既定」に戻って返事してしまうので、消さずにこの行で表す）
+pub fn assigned_channel_role(agent_id: AgentId, card: Option<&RoleCard>) -> ChannelRole {
+    let template = card.and_then(|card| card.name.strip_prefix(PREFIX)).and_then(find_template);
+    match template {
+        Some(template) => ChannelRole {
+            agent_id,
+            role: Some(card_name_for_template(&template.id)),
+            unmentioned: template.defaults.unmentioned,
+            consultable: template.defaults.consultable,
+            can_delegate: template.defaults.can_delegate,
+            notify: super::templates::template_can_notify(&template.id),
+        },
+        None => ChannelRole {
+            agent_id,
+            role: None,
+            unmentioned: UnmentionedPolicy::Ignore,
+            consultable: false,
+            can_delegate: false,
+            notify: false,
+        },
     }
 }
