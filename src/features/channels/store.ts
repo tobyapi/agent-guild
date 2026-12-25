@@ -80,14 +80,6 @@ export async function deleteChannel(id: string): Promise<void> {
   applyChannelsSnapshot(useChannelsStore.getState().channels.filter((channel) => channel.id !== id));
 }
 
-export async function addChannelMember(channelId: string, memberId: string): Promise<void> {
-  await channelsApi.addMember(channelId, memberId);
-}
-
-export async function removeChannelMember(channelId: string, memberId: string): Promise<void> {
-  await channelsApi.removeMember(channelId, memberId);
-}
-
 export async function stopChannel(channelId: string): Promise<void> {
   await channelsApi.stop(channelId);
 }

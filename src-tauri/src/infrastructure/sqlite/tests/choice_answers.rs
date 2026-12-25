@@ -42,8 +42,9 @@ fn choice_queries_restore_the_link_and_do_not_save_twice() {
     assert!(restored.publish_choice_answer(answer("h3", &second.id), &second.id).unwrap().is_none());
     db.with(|conn| conn.execute("UPDATE channels SET history_after_seq=NULL WHERE id='c1'", [])).unwrap();
     channels.remove_member(&channel.id, &author).unwrap();
-    assert!(restored.publish_choice_answer(answer("h3", &second.id), &second.id).unwrap().is_none());
-    channels.add_member(&channel.id, &author).unwrap();
+    let answered = restored.publish_choice_answer(answer("h3", &second.id), &second.id).unwrap();
+    assert!(answered.is_some_and(|(_, inserted)| inserted), "古いメンバー表に無くても、全員がメンバーなので答えられる");
+    let third = repository.insert(new_message("q3", "三件目 a2ui")).unwrap();
     db.with(|conn| conn.execute("UPDATE agents SET deleted_at=123 WHERE id='a'", [])).unwrap();
-    assert!(restored.publish_choice_answer(answer("h3", &second.id), &second.id).unwrap().is_none());
+    assert!(restored.publish_choice_answer(answer("h4", &third.id), &third.id).unwrap().is_none());
 }

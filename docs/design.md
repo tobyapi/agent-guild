@@ -25,7 +25,7 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 | `permissions` | 許す操作（webSearch / webFetch / readFiles / readAnywhere / writeFiles / writeAnywhere / runCommands / skills）。readAnywhere は読み取りだけを作業場所の外（PC 全体）に広げる。writeAnywhere は書き込み（Claude では読み取りも）の範囲を PC 全体に広げる。Claude の writeAnywhere はファイルの道具に適用し、Bash の書き込み範囲は広げない。Windows・Linux の Codex の writeAnywhere は規則により必ず runCommands を伴い、sandbox も外れるので、PATH などの OS の設定もコマンドで変えられる。macOS の Codex はこの版では writeAnywhere を出さず、workspace-write まで。実効権限は保存値をバックエンドの capabilities と permissionRules で絞る |
 | `explicitPermissions` | 利用者が操作した権限の項目。役割の初期値と旧版から移行した値には操作の印を付けない |
 | `unmentioned` | メンションのない人間の発言に `lead`（最初に受ける。lead がいれば他は答えない）/ `answer`（答える）/ `fallback`（lead も answer もいないときだけ答える）/ `ignore`（答えない） |
-| `consultable` | 他のエージェントにメンションされたら、チャンネル外からでも自動で参加して答える（相談相手になる） |
+| `consultable` | 「相談のしかた」の相談相手の一覧に載る（招待のしくみはなく全員がどのチャンネルのメンバーでもあるので、メンションされれば consultable に関係なく答える） |
 | `canDelegate` | tasks ブロックでタスクを割り振れる（マネージャー。§7.1） |
 | `autonomyEnabled` | 自発活動をする |
 | `voice` | 会話の文体。選んだ順のカタログ ID を `styles` に持つ。選んだ文体はすべて使い（`persona.modulation` が `smart` なら、挨拶・雑談・完了の報告で豊かに、作業の指示や失敗の報告では弱める）、空のリストならいつもの口調で答える。カードは会話の言語のものを渡す（「人格（4層ペルソナ）」） |
@@ -142,7 +142,7 @@ JS の引数は camelCase、Rust の引数は snake_case（Tauri 2 が自動変�
 | `get_channel_statistics` | `{ channelId }` | `ChannelStatistics`（全期間の割り振り・サブタスクの件数、モデル別の実行記録の集計） | – | not_found, storage |
 | `update_channel` | `{ id, name, topic, icon }` | `Channel` | state-changed | not_found, validation |
 | `delete_channel` | `{ id }` | `null` | state-changed, activity-changed | not_found |
-| `add_channel_member` | `{ channelId, memberId }` | `null` | state-changed, message-created | not_found |
+| `add_channel_member` | `{ channelId, memberId }` | `null` | state-changed, message-created | not_found |（画面からは使わない。全員が最初からメンバー）
 | `remove_channel_member` | `{ channelId, memberId }` | `null` | state-changed, activity-changed | not_found, validation（人間は外せない） |
 | `get_skill_record_truncated` | `{ messageId }` | `boolean`（ジョブの取消打切り。投稿の記録は不変） |
 | `list_messages` | `{ channelId, beforeSeq: number \| null, limit: number \| null }` | `Message[]`（seq の昇順。limit 既定 50・上限 200） | – | not_found |
@@ -308,6 +308,7 @@ Ollama はローカルの会話モデルを使う。画像は vision 対応モ�
 振り分けの対象は kind=`chat` と `autonomous` の発言だけ（system・error・progress は対象外）。メンション解析は §8。
 
 1. **人間の発言**（depth 0、rootId は自分）:
+   - **チャンネルのメンバー**: 招待のしくみはない。メンバーは読み出すたびに「人間＋削除されていない全エージェント（作成順）」で決まる（`infrastructure/sqlite/channels.rs`）。古い `channel_members` 表は残すが判定に使わない。以下の「チャンネル外」「自動参加」は起きない（互換のために処理だけ残る）。
    - メンションあり: 呼ばれたエージェント全員に reply ジョブ（returnTo なし）。チャンネル外のエージェントは設定に関係なく自動で参加させ、システム発言「{名前} がチャンネルに参加しました」。
    - メンションなし: まずチャンネルにいて削除されておらずバックエンドが ready のエージェントに絞る。その中で `unmentioned = lead` の全員に、作成順で reply ジョブ。lead がいなければ `answer` の全員、それもいなければ `fallback` の全員。どれもいなければシステム発言「いま返答できるエージェントがいません（バックエンドの準備ができていないか、答える設定のメンバーがいません）」。
 2. **エージェント A の返答 R**（ジョブ J から生まれた。J の returnTo を RT とする）:

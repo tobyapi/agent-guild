@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Agent, AgentTemplate, Channel } from '@/shared/types/domain';
 import {
-  addableAgents,
   channelErrorField,
   cleanChannelName,
   memberGroups,
@@ -37,7 +36,7 @@ describe('resolveActiveChannel', () => {
   });
 });
 
-describe('memberGroups / addableAgents', () => {
+describe('memberGroups', () => {
   const agents = [
     agent('hal', ['作業者', 'リサーチ']),
     agent('logica', ['専門家']),
@@ -57,10 +56,6 @@ describe('memberGroups / addableAgents', () => {
       ['タグなし', null, ['memo']],
     ]);
     expect(memberGroups(channel('empty'), agents, templates)).toEqual([]);
-  });
-
-  it('追加できるのは、削除されておらずまだいないエージェント', () => {
-    expect(addableAgents(lobby, agents).map((candidate) => candidate.id)).toEqual(['gear']);
   });
 });
 

@@ -3,7 +3,7 @@ import { permissionRole } from '@/shared/lib/permissionPolicy';
 import { PERMISSION_ORDER } from '@/shared/lib/permissions';
 import { addRoleSkills } from '../defaultSkills';
 import type { Agent, Channel } from '@/shared/types/domain';
-import { emitStateChanged, fail, joinChannel, requireAgent } from '../runtime';
+import { emitStateChanged, fail, requireAgent } from '../runtime';
 import type { MockCore } from '../runtime';
 import { validateAgentInput } from './agentInput';
 import type { HandlerGroup } from './types';
@@ -28,9 +28,10 @@ export const agentHandlers: HandlerGroup<AgentCommands> = {
     };
     runtime.state.agents.push(agent);
     addRoleSkills(runtime, agent);
-    // 表示名に依存せず、保存されたロビーフラグで探す。
-    const lobby = runtime.state.channels.find((channel) => channel.isLobby);
-    if (lobby && !lobby.memberIds.includes(agent.id)) joinChannel(runtime, lobby, agent);
+    // 招待のしくみはない: 新しいエージェントは全チャンネルのメンバー（「参加しました」は出さない）
+    for (const channel of runtime.state.channels) {
+      if (!channel.memberIds.includes(agent.id)) channel.memberIds.push(agent.id);
+    }
     emitStateChanged(runtime);
     return agent;
   },

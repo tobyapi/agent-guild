@@ -25,7 +25,7 @@ describe('モックの会話', () => {
     expect(mock.activities.at(-1)).toEqual({ activities: [], queues: [] });
   });
 
-  it('メンションした相手がチャンネル外なら参加させてから返答する', async () => {
+  it('新しいチャンネルでも、招待なしでメンションした相手が返答する', async () => {
     const mock = await createHarness();
     const channel = await mock.transport.invoke('create_channel', { name: '企画', topic: '', icon: '', memberIds: [] });
     await mock.transport.invoke('send_message', {
@@ -35,7 +35,7 @@ describe('モックの会話', () => {
     });
     await mock.settle();
     const notices = mock.messages.filter((message) => message.authorId === SYSTEM_ID).map((message) => message.content);
-    expect(notices).toEqual(['ロジカ がチャンネルに参加しました']);
+    expect(notices).toEqual([]);
     expect(mock.messages.at(-1)?.authorId).toBe(SEED_IDS.logica);
   });
 

@@ -126,18 +126,6 @@
   color: var(--text-primary);
 }
 
-.foot {
-  flex: none;
-  padding: var(--space-2);
-  border-block-start: var(--area-divider);
-}
-
-.add {
-  justify-content: flex-start;
-  inline-size: 100%;
-  padding: 0 var(--space-2);
-}
-
 @supports (backdrop-filter: blur(1px)) {
   :global(:root[data-background='active'][data-glass='frosted']) .panel {
     --glass-ink-weight: 100%;
@@ -145,19 +133,11 @@
     border-color: var(--area-divider-glass-color, transparent);
     box-shadow: var(--area-divider-glass-shadow, inset 0 0 0 1px var(--glass-edge));
   }
-  :global(:root[data-background='active'][data-glass='frosted']) .foot {
-    border-color: var(--area-divider-glass-color, transparent);
-    box-shadow: var(--area-divider-glass-shadow, inset 0 1px 0 var(--glass-edge));
-  }
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   :global(:root[data-background='active'][data-glass='frosted']) .panel {
     --glass-ink-weight: 0%;
     background: var(--bg-panel);
-    border-color: var(--border-subtle);
-    box-shadow: none;
-  }
-  :global(:root[data-background='active'][data-glass='frosted']) .foot {
     border-color: var(--border-subtle);
     box-shadow: none;
   }

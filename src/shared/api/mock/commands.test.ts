@@ -52,40 +52,21 @@ describe('モックのコマンド', () => {
     expect(older.map((message) => message.seq)).toEqual([8, 9, 10]);
   });
 
-  it('create_agent: フラグなしの同名チャンネルには参加しない', async () => {
+  it('create_agent / create_channel: 招待なしで全チャンネルのメンバーになり、「参加しました」は出さない', async () => {
     const mock = await createHarness();
-    await mock.transport.invoke('delete_channel', { id: SEED_IDS.lobby });
-    const channel = await mock.transport.invoke('create_channel', {
-      name: 'ロビー',
-      topic: '',
-      icon: '',
-      memberIds: [],
-    });
-    await mock.transport.invoke('create_agent', { input: agentInput() });
-    const snapshot = await mock.transport.invoke('get_snapshot', {});
-    expect(snapshot.channels.find((entry) => entry.id === channel.id)?.memberIds).toEqual([HUMAN_ID]);
-  });
-
-  it('create_agent: 名前を変えたフラグ付きロビーへ一度参加し、削除後も作成できる', async () => {
-    const mock = await createHarness();
-    await mock.transport.invoke('update_channel', { id: SEED_IDS.lobby, name: 'Lounge', topic: '', icon: '' });
+    const channel = await mock.transport.invoke('create_channel', { name: '企画', topic: '', icon: '', memberIds: [] });
     const before = await mock.transport.invoke('get_snapshot', {});
+    const active = before.agents.filter((agent) => agent.deletedAt === null).map((agent) => agent.id);
+    expect(before.channels.find((entry) => entry.id === channel.id)?.memberIds).toEqual([HUMAN_ID, ...active]);
     const created = await mock.transport.invoke('create_agent', { input: agentInput() });
     const after = await mock.transport.invoke('get_snapshot', {});
-    expect(after.channels.find((channel) => channel.id === SEED_IDS.lobby)?.memberIds).toEqual([
-      ...before.channels.find((channel) => channel.id === SEED_IDS.lobby)!.memberIds,
-      created.id,
-    ]);
-    expect(after.agents.filter((agent) => agent.id !== created.id)).toEqual(before.agents);
-    expect(after.channels.filter((channel) => channel.id !== SEED_IDS.lobby)).toEqual(
-      before.channels.filter((channel) => channel.id !== SEED_IDS.lobby),
-    );
-    const messageQuery = { channelId: SEED_IDS.lobby, beforeSeq: null, limit: 100 };
-    const messages = await mock.transport.invoke('list_messages', messageQuery);
-    expect(messages.filter((message) => message.content === 'ミライ がチャンネルに参加しました')).toHaveLength(1);
-    await mock.transport.invoke('add_channel_member', { channelId: SEED_IDS.lobby, memberId: created.id });
-    expect((await mock.transport.invoke('get_snapshot', {})).channels).toEqual(after.channels);
-    expect(await mock.transport.invoke('list_messages', messageQuery)).toEqual(messages);
+    for (const entry of after.channels) expect(entry.memberIds).toContain(created.id);
+    const messages = await mock.transport.invoke('list_messages', {
+      channelId: SEED_IDS.lobby,
+      beforeSeq: null,
+      limit: 100,
+    });
+    expect(messages.some((message) => message.content.includes('参加しました'))).toBe(false);
     await mock.transport.invoke('delete_channel', { id: SEED_IDS.lobby });
     await expect(
       mock.transport.invoke('create_agent', { input: agentInput({ name: '次の新人' }) }),

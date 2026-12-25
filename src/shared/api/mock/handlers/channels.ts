@@ -45,10 +45,9 @@ export const channelHandlers: HandlerGroup<ChannelCommands> = {
     };
   },
 
-  create_channel({ name, topic, icon, memberIds }, runtime) {
-    const agentIds = activeAgents(runtime)
-      .map((agent) => agent.id)
-      .filter((id) => memberIds.includes(id));
+  // 招待のしくみはない: 削除されていない全エージェントが最初からメンバー（memberIds は互換のため受けて無視する）
+  create_channel({ name, topic, icon }, runtime) {
+    const agentIds = activeAgents(runtime).map((agent) => agent.id);
     const channel: Channel = {
       id: runtime.env.newId(),
       isLobby: false,

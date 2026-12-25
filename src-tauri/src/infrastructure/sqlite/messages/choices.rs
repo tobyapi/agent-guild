@@ -44,7 +44,6 @@ pub(super) fn publish(db: &Database, message: NewMessage, question: &MessageId) 
             let eligible: bool = tx.query_row(
                 "SELECT EXISTS (
                     SELECT 1 FROM messages q JOIN agents a ON a.id=q.author_id
-                    JOIN channel_members m ON m.channel_id=q.channel_id AND m.actor_id=q.author_id
                     JOIN channels c ON c.id=q.channel_id
                     WHERE q.channel_id=?1 AND q.id=?2 AND a.deleted_at IS NULL
                       AND q.seq > COALESCE(c.history_after_seq, 0)

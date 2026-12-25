@@ -1,26 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AccentMark, HUMAN_ACCENT, openAgentEditor, useActiveAgents, useTemplates } from '@/features/agents';
 import { useProfile } from '@/features/profile';
 import { BackendTag, useAgentActivity, useBackend } from '@/features/runtime';
 import { MemberAvatar } from '@/features/frames';
 import { openMemoryLedger } from '@/features/memory';
-import { Button, Icon, IconButton, reportError, SideSection } from '@/shared/ui';
+import { Icon, IconButton, reportError, SideSection } from '@/shared/ui';
 import type { Agent, Channel } from '@/shared/types/domain';
 import { memberGroups } from '../model/channels';
 import { MEMBER_PANEL_ID } from '../model/ids';
-import { removeChannelMember } from '../store';
-import { AddMembersDialog } from './AddMembersDialog';
 import { t } from '../i18n';
 import { channelsApi } from '../api';
 import styles from './MemberPanel.module.css';
 
-/** 右のメンバーパネル: あなた・先頭のタグごとのエージェント・メンバーの追加 */
+/** 右のメンバーパネル: あなた・先頭のタグごとのエージェント。招待のしくみはなく、全エージェントがどのチャンネルにもいる */
 export function MemberPanel({ channel }: { channel: Channel }) {
   const agents = useActiveAgents();
   const templates = useTemplates();
   const me = useProfile();
   const groups = useMemo(() => memberGroups(channel, agents, templates), [channel, agents, templates]);
-  const [adding, setAdding] = useState(false);
   const total = 1 + groups.reduce((sum, group) => sum + group.agents.length, 0);
   return (
     <aside id={MEMBER_PANEL_ID} className={styles.panel} aria-label={t('memberPanel')}>
@@ -54,16 +51,6 @@ export function MemberPanel({ channel }: { channel: Channel }) {
           </p>
         )}
       </div>
-      <div className={styles.foot}>
-        <Button variant="ghost" className={styles.add} onClick={() => setAdding(true)}>
-          <Icon name="plus" />
-          {t('addMembers')}
-        </Button>
-        <IconButton className={styles.compactAdd} label={t('addMembers')} onClick={() => setAdding(true)}>
-          <Icon name="plus" />
-        </IconButton>
-      </div>
-      {adding && <AddMembersDialog channel={channel} onClose={() => setAdding(false)} />}
     </aside>
   );
 }
@@ -135,12 +122,6 @@ function MemberRow({ agent, channelId }: { agent: Agent; channelId: string }) {
         </IconButton>
         <IconButton label={t('editAgent', { name: agent.name })} onClick={() => openAgentEditor(agent.id)}>
           <Icon name="edit" />
-        </IconButton>
-        <IconButton
-          label={t('removeMember', { name: agent.name })}
-          onClick={() => void removeChannelMember(channelId, agent.id).catch(reportError)}
-        >
-          <Icon name="close" />
         </IconButton>
       </div>
     </li>

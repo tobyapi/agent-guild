@@ -6,7 +6,7 @@ import { advance, bootApp, closeApp, openDialog } from './appFlow.test-support';
 beforeAll(bootApp);
 afterAll(closeApp);
 
-it('keeps named avatars and the add action available in the compact rail', () => {
+it('keeps named avatars in the compact rail without an invite action', () => {
   const panel = screen.getByRole('complementary', { name: 'チャンネルのメンバー' });
   const me = panel.querySelector('li [data-human]');
   expect(me?.closest('li')?.getAttribute('aria-label')).toContain('あなた');
@@ -18,9 +18,8 @@ it('keeps named avatars and the add action available in the compact rail', () =>
     expect(avatar.title.length).toBeGreaterThan(0);
     expect(avatar.querySelector('[aria-hidden="true"]')).not.toBeNull();
   }
-  const add = panel.querySelector<HTMLButtonElement>('button[class*=compactAdd]');
-  expect(add?.getAttribute('aria-label')).toBe('メンバーを追加');
-  expect(add?.title).toBe('メンバーを追加');
+  expect(panel.querySelector('button[class*=compactAdd]')).toBeNull();
+  expect(within(panel).queryByRole('button', { name: /メンバーを追加|チャンネルから外す/ })).toBeNull();
 });
 
 it('opens the existing editor from a compact avatar', async () => {
@@ -28,14 +27,6 @@ it('opens the existing editor from a compact avatar', async () => {
   fireEvent.click(avatar);
   await advance(0);
   expect(within(openDialog()).getByRole('textbox', { name: /名前/ })).toBeTruthy();
-  fireEvent.click(within(openDialog()).getAllByRole('button', { name: '閉じる' })[0]!);
-  await advance(0);
-});
-
-it('opens the existing member picker from the compact plus button', async () => {
-  fireEvent.click(document.querySelector<HTMLButtonElement>('button[class*=compactAdd]')!);
-  await advance(0);
-  expect(openDialog().textContent).toContain('メンバー');
   fireEvent.click(within(openDialog()).getAllByRole('button', { name: '閉じる' })[0]!);
   await advance(0);
 });

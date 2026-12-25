@@ -23,11 +23,6 @@ export function memberGroups(
   return groupByPrimaryTag(members, templates);
 }
 
-/** メンバーに追加できるエージェント（削除されておらず、まだいない人） */
-export function addableAgents(channel: Channel, agents: readonly Agent[]): Agent[] {
-  return agents.filter((agent) => agent.deletedAt === null && !channel.memberIds.includes(agent.id));
-}
-
 /** ヘッダーの作業中の表示（docs/ui-design.md §5.3）: 「ハル、ギア が作業中 · 待機 2」「ハル ほか 2 人が作業中」 */
 export function workingSummary(names: readonly string[], pending: number): string {
   const parts: string[] = [];

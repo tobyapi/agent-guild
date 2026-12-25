@@ -1,4 +1,5 @@
-//! チャンネルとメンバーのリポジトリ。メンバーは参加順（position の順）。
+//! チャンネルのリポジトリ。招待のしくみはなく、メンバーは読み出すたびに「人間＋削除されていない全エージェント（作成順）」で決める。
+//! 古い channel_members 表は消さずに残すが、メンバーの判定には使わない。
 
 use std::sync::Arc;
 
@@ -6,7 +7,7 @@ use guild_application::ports::ChannelRepository;
 use guild_application::AppResult;
 use guild_domain::author::MemberId;
 use guild_domain::channel::Channel;
-use guild_domain::ids::ChannelId;
+use guild_domain::ids::{AgentId, ChannelId};
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
 use super::codec::storage;
@@ -30,13 +31,9 @@ impl ChannelRepository for SqliteChannelRepository {
                     .prepare("SELECT id, name, topic, created_at, is_lobby, history_after_seq, guard_old_roots, icon FROM channels ORDER BY created_at, rowid")?
                     .query_map([], read_channel)?
                     .collect::<rusqlite::Result<_>>()?;
-                let mut members = conn.prepare("SELECT channel_id, actor_id FROM channel_members ORDER BY channel_id,position")?;
-                let rows = members.query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))?;
-                for row in rows {
-                    let (channel_id, member) = row?;
-                    if let Some(channel) = channels.iter_mut().find(|c| c.id.as_str() == channel_id) {
-                        channel.member_ids.push(MemberId::from(member));
-                    }
+                let members = open_members(conn)?;
+                for channel in &mut channels {
+                    channel.member_ids.clone_from(&members);
                 }
                 Ok(channels)
             })
@@ -51,7 +48,7 @@ impl ChannelRepository for SqliteChannelRepository {
                 let Some(mut channel) = conn.query_row(sql, [id.as_str()], read_channel).optional()? else {
                     return Ok(None);
                 };
-                channel.member_ids = members_of(conn, id)?;
+                channel.member_ids = open_members(conn)?;
                 Ok(Some(channel))
             })
             .map_err(storage)
@@ -131,10 +128,14 @@ fn add(conn: &Connection, id: &ChannelId, member: &MemberId) -> rusqlite::Result
     Ok(())
 }
 
-fn members_of(conn: &Connection, id: &ChannelId) -> rusqlite::Result<Vec<MemberId>> {
-    conn.prepare("SELECT actor_id FROM channel_members WHERE channel_id = ?1 ORDER BY position")?
-        .query_map([id.as_str()], |row| row.get::<_, String>(0).map(MemberId::from))?
-        .collect()
+/// 全チャンネル共通のメンバー: 人間と、削除されていない全エージェント（作成順）
+fn open_members(conn: &Connection) -> rusqlite::Result<Vec<MemberId>> {
+    let mut members = vec![MemberId::Human];
+    let mut agents = conn.prepare("SELECT id FROM agents WHERE deleted_at IS NULL ORDER BY created_at, rowid")?;
+    for id in agents.query_map([], |row| row.get::<_, String>(0))? {
+        members.push(MemberId::Agent(AgentId::new(id?)));
+    }
+    Ok(members)
 }
 
 fn read_channel(row: &Row<'_>) -> rusqlite::Result<Channel> {

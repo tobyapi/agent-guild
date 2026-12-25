@@ -69,26 +69,27 @@ pub(super) fn new_message(id: &str, content: &str) -> NewMessage {
 }
 
 #[test]
-fn channels_keep_members_in_join_order() {
+fn every_channel_lists_the_human_and_all_live_agents_without_invitations() {
     let db = member_database();
-    let repository = SqliteChannelRepository::new(db);
+    let repository = SqliteChannelRepository::new(db.clone());
     let mut channel = lobby();
     repository.insert(&channel).unwrap();
-    assert_eq!(repository.get(&channel.id).unwrap(), Some(channel.clone()));
+    let agent = |id: &str| MemberId::Agent(AgentId::new(id));
+    let everyone = vec![MemberId::Human, agent("a"), agent("b"), agent("c")];
+    assert_eq!(repository.get(&channel.id).unwrap().unwrap().member_ids, everyone, "招待していない c も入る");
 
-    let newcomer = MemberId::Agent(AgentId::new("c"));
-    repository.add_member(&channel.id, &newcomer).unwrap();
-    repository.add_member(&channel.id, &newcomer).unwrap();
-    repository.remove_member(&channel.id, &MemberId::Agent(AgentId::new("b"))).unwrap();
+    repository.remove_member(&channel.id, &agent("b")).unwrap();
     channel.name = "広場".to_owned();
     repository.update(&channel).unwrap();
     let stored = repository.list().unwrap();
-    assert_eq!(stored.len(), 1);
     assert_eq!(stored[0].name, "広場");
-    assert_eq!(stored[0].member_ids, vec![MemberId::Human, MemberId::Agent(AgentId::new("a")), newcomer.clone()]);
+    assert_eq!(stored[0].member_ids, everyone, "古いメンバー表から外しても読めて呼べる");
 
-    repository.remove_member_everywhere(&newcomer).unwrap();
-    assert!(!repository.get(&channel.id).unwrap().unwrap().has_member(&newcomer));
+    db.with(|conn| conn.execute("UPDATE agents SET deleted_at=1 WHERE id='c'", [])).unwrap();
+    assert!(!repository.get(&channel.id).unwrap().unwrap().has_member(&agent("c")), "削除したエージェントは除く");
+    let legacy: i64 =
+        db.with(|conn| conn.query_row("SELECT count(*) FROM channel_members", [], |row| row.get(0))).unwrap();
+    assert_eq!(legacy, 2, "古いメンバー表は消さずに残す（me と a）");
 }
 
 #[test]
