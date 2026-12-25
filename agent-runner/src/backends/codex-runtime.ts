@@ -1,5 +1,8 @@
 import { Codex, type CodexOptions } from '@openai/codex-sdk';
 import { errorMessage } from '../log.ts';
+import { quotaAccount } from '../quota/units.ts';
+import type { Item } from './api/json.ts';
+import { observeCodexRateLimits } from './codex-runtime/rate-limits.ts';
 import { codexError, EventReader } from './codex-runtime/events.ts';
 import { codexNotFound, findCodex } from './codex-runtime/executable.ts';
 import { withIsolatedCodexHome } from './codex-runtime/home.ts';
@@ -27,13 +30,23 @@ export interface CodexProvider {
   env: Record<string, string>;
   catalog: ModelCatalog;
   failure: (detail: string) => BackendError;
+  /** 実行中に届いた account/rateLimits/updated（Codex 本体だけ。Muse など別のアカウントのプロバイダーは持たない） */
+  onRateLimits?: (params: Item) => void;
 }
 
 function defaultProvider(): CodexProvider {
   const env = Object.fromEntries(
     Object.entries(process.env).filter((entry): entry is [string, string] => entry[1] !== undefined),
   );
-  return { label: 'Codex', home: 'per-run', config: {}, catalog: codexCatalog(), env, failure: codexError };
+  return {
+    label: 'Codex',
+    home: 'per-run',
+    config: {},
+    catalog: codexCatalog(),
+    env,
+    failure: codexError,
+    onRateLimits: (params) => observeCodexRateLimits(params, quotaAccount('codex')),
+  };
 }
 
 async function authenticatedProvider(provider: CodexProvider): Promise<CodexProvider> {

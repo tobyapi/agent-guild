@@ -36,6 +36,8 @@ pub(crate) enum Work<'a> {
     /// バックエンドのログイン（値はバックエンドの ID）
     Login(&'a str),
     Probe,
+    /// 利用枠の読み直し
+    Quota,
 }
 
 fn request<'a>(work: Work<'a>, id: &'a str) -> Request<'a> {
@@ -48,6 +50,7 @@ fn request<'a>(work: Work<'a>, id: &'a str) -> Request<'a> {
         Work::Image(request) => Request::Image { id, request },
         Work::Login(backend) => Request::Login { id, backend },
         Work::Probe => Request::Probe { id },
+        Work::Quota => Request::Quota { id },
     }
 }
 

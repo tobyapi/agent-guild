@@ -2,11 +2,13 @@
 // 会話は print モード（agy --print。入出力は stream-json）で行う。実機（v1.5.27）で確かめたところ、専用エージェント
 // （--agent）の人格と道具の一覧は print モードでは効くが、ACP（agy acp）では効かず既定のエージェントのまま動いた。
 // 利用者の ~/.gemini は使わず、実行ごとに一時 HOME を作る（会話の記録・キャッシュを残さない）。
+// print モードは --gemini-dir を受け付けない（v1.5.27 で確認）ので、本物の HOME は渡さない（macOS のログインは keychain.ts）。
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { isAbsolute, join, win32 } from 'node:path';
 import { findInDirs, overridePath, pathDirs } from '../executables.ts';
+import { keychainUserEnv } from './keychain.ts';
 
 /** 実行ファイルの指定（テスト・利用者の上書き用） */
 export const AGY_PATH_ENV = 'GUILD_AGY_PATH';
@@ -113,7 +115,8 @@ export function agyAcpArgs(platform: NodeJS.Platform = process.platform): string
 
 /**
  * agy に渡す環境変数。利用者の環境は継がず、必要なものだけ（キーはこの子プロセスだけに渡す）。
- * Windows の Google ログインは資格情報マネージャーにあり、一時 HOME でも読める（実機で確認）
+ * Windows の Google ログインは資格情報マネージャーにあり、一時 HOME でも読める（実機で確認）。
+ * macOS はキーチェーンにあり、keychain.ts のリンクで読ませる（キーは渡さない）
  */
 export function agyEnv(
   paths: AgyHome,
@@ -130,6 +133,7 @@ export function agyEnv(
       TMPDIR: paths.tmp + '/',
       LANG: 'en_US.UTF-8',
       SHELL: '/bin/sh',
+      ...keychainUserEnv(platform, key, env),
     };
   const root = env.SystemRoot?.trim() || env.windir?.trim() || 'C:\\Windows';
   return {

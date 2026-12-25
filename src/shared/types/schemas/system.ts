@@ -28,6 +28,7 @@ import type {
 import { anyOf, arrayOf, boolean, nullable, number, objectOf, oneOf, optional, string } from '../schema';
 import type { Schema } from '../schema';
 import { backendSetupSchema } from './backendSetup';
+import { quotaReadingSchema } from './quota';
 import {
   agentSchema,
   agentTemplateSchema,
@@ -126,6 +127,7 @@ export const snapshotSchema = {
   frames: arrayOf(customFrameSchema),
   runtime: objectOf(runtimeStatusSchema),
   activity: objectOf(activityStateSchema),
+  quotas: arrayOf(objectOf(quotaReadingSchema)),
 } satisfies Schema<Snapshot>;
 
 export const storageInfoSchema = {

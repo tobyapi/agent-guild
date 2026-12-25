@@ -4,6 +4,7 @@ import type { BackendInfo, RuntimeStatus } from './backend';
 import type { Channel, Profile } from './conversation';
 import type { CustomFrame } from './frame';
 import type { GuildProfile } from './guild';
+import type { QuotaReading } from './quota';
 
 export interface Snapshot {
   /** ギルドの名前と紋 */
@@ -19,6 +20,8 @@ export interface Snapshot {
   frames: CustomFrame[];
   runtime: RuntimeStatus;
   activity: ActivityState;
+  /** バックエンドごとの最新の利用枠（まだ読んでいなければ空） */
+  quotas: QuotaReading[];
 }
 
 export type StorageSource = 'default' | 'settings' | 'env';

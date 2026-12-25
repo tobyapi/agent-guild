@@ -774,5 +774,62 @@
   "activity": {
     "activities": [],
     "queues": []
-  }
+  },
+  "quotas": [
+    {
+      "backend": "codex",
+      "account": "codex:desktop",
+      "state": "ok",
+      "detail": "",
+      "plan": "plus",
+      "windows": [
+        {
+          "period": "five_hour",
+          "label": "",
+          "remainingPercent": 75,
+          "resetsAt": 1798772400000,
+          "limited": false
+        },
+        {
+          "period": "weekly",
+          "label": "",
+          "remainingPercent": 18,
+          "resetsAt": 1799031600000,
+          "limited": false
+        }
+      ],
+      "tokens": {
+        "scope": "today",
+        "inputTokens": null,
+        "outputTokens": null,
+        "totalTokens": 120000
+      },
+      "observedAt": 1798765200000
+    },
+    {
+      "backend": "claude",
+      "account": "claude:desktop",
+      "state": "unknown",
+      "detail": "",
+      "plan": null,
+      "windows": [],
+      "tokens": null,
+      "observedAt": 1798765200000
+    },
+    {
+      "backend": "ollama",
+      "account": "ollama:local",
+      "state": "local",
+      "detail": "",
+      "plan": null,
+      "windows": [],
+      "tokens": {
+        "scope": "since_start",
+        "inputTokens": 2000,
+        "outputTokens": 300,
+        "totalTokens": 2300
+      },
+      "observedAt": 1798765200000
+    }
+  ]
 }

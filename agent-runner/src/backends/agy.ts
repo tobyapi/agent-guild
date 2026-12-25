@@ -2,14 +2,15 @@
 // 既存の gemini.ts（Developer API を直接呼ぶ）とは別。会話・Web 検索・作業場所のファイルを読むことだけ: 書く道具・
 // コマンド・skills は渡さない。守りは agy 自身の設定（作業場所の外は触らない・書く/コマンドは deny）とアプリの見張り
 // （渡していない道具・作業場所の外を読む道具を見たら止める）の2段。OS の囲いは使わない。
-// 認証は、アプリに保存した Gemini API キー → 保存済みの Google ログイン（Windows。Antigravity のアプリと共有）→ 環境変数のキーの順。
-// 利用者の ~/.gemini は使わず、実行ごとに一時 HOME を作る。
+// 認証は、アプリに保存した Gemini API キー → 保存済みの Google ログイン（Windows・macOS。Antigravity のアプリと共有）→ 環境変数のキーの順。
+// 利用者の ~/.gemini は使わず、実行ごとに一時 HOME を作る（macOS のログインは、一時 HOME に置くキーチェーンへのリンクで読む）。
 
 import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { credentialStore } from '../credentials/store.ts';
 import { errorMessage } from '../log.ts';
-import { EFFORT_OPTION } from '../protocol.ts';
+import { EFFORT_OPTION, type QuotaReading } from '../protocol.ts';
+import { emptyReading, quotaAccount } from '../quota/units.ts';
 import { redact } from './acp/connection.ts';
 import {
   AGY_BUILTIN_TOOLS,
@@ -23,7 +24,9 @@ import {
   findAgy,
   prepareAgyHome,
 } from './agy/config.ts';
-import { canLogin, openLoginWindow } from './agy/login.ts';
+import { readAgyUsage } from './agy/usage-read.ts';
+import { releaseLoginKeychain, shareLoginKeychain } from './agy/keychain.ts';
+import { canLogin, openLoginWindow, usesSavedLogin } from './agy/login.ts';
 import { runAgyPrint } from './agy/print.ts';
 import { probeAccount, type AgyAccount } from './agy/probe.ts';
 import { t } from './agy/texts.ts';
@@ -59,19 +62,21 @@ async function resolveAuth(): Promise<Auth | null> {
   const saved = (await credentialStore(ID, 'get'))?.trim();
   if (saved) return { key: saved };
   // 確かめる前（account が null）は、ログインがあるものとして進める（なければ agy が認証の失敗を返す）
-  if (canLogin() && account?.signedIn !== false) return { key: null };
+  if (usesSavedLogin() && account?.signedIn !== false) return { key: null };
   const ambient = process.env[AGY_KEY_ENV]?.trim();
   return ambient ? { key: ambient } : null;
 }
 
-const needsAuth = (): string => t(canLogin() ? 'needsLogin' : 'needsKey', { envVar: AGY_KEY_ENV });
+/** 認証の案内（ログインの窓を開ける OS・アプリでログインする OS・キーだけの OS） */
+const needsAuth = (): string =>
+  t(canLogin() ? 'needsLogin' : usesSavedLogin() ? 'needsLoginApp' : 'needsKey', { envVar: AGY_KEY_ENV });
 
 async function probe(): Promise<BackendProbe> {
   const executable = findAgy();
   if (executable === null) return { status: 'unavailable', statusMessage: t('notFound', { env: AGY_PATH_ENV }) };
   if ((await credentialStore(ID, 'get'))?.trim())
     return { status: 'ready', statusMessage: t('readyKey'), ...fallbackCatalog() };
-  if (canLogin()) {
+  if (usesSavedLogin()) {
     // 聞けなかったとき（時間切れなど）は、ログインしていないものとして扱う
     account = await probeAccount(executable).catch(() => ({ signedIn: false, tier: null, catalog: null }));
     if (account.signedIn) {
@@ -82,6 +87,15 @@ async function probe(): Promise<BackendProbe> {
   return process.env[AGY_KEY_ENV]?.trim()
     ? { status: 'ready', statusMessage: t('readyKey'), ...fallbackCatalog() }
     : { status: 'needs_auth', statusMessage: needsAuth() };
+}
+
+/** 利用枠（`agy usage --json`。モデルは呼ばない）。agy が見つからなければ表示しない。認証の手段がなければログインが要る */
+async function readQuota(signal: AbortSignal): Promise<QuotaReading | null> {
+  const executable = findAgy();
+  if (executable === null) return null;
+  const auth = await resolveAuth();
+  if (auth === null) return emptyReading(ID, quotaAccount(ID), 'needs_auth');
+  return readAgyUsage({ executable, key: auth.key, account: quotaAccount(ID) }, signal);
 }
 
 /** agy に渡すモデル名。深さを選べるモデルは「本体-深さ」（agy models が並べる名前）にする */
@@ -122,6 +136,7 @@ async function run(request: RunRequest, context: Parameters<BackendAdapter['run'
   const paths = agyHome(await mkdtemp(join(request.stateDir, 'agy-home-')));
   try {
     await prepareAgyHome(paths, { systemPrompt: request.systemPrompt, tools, apiKey: auth.key !== null });
+    if (auth.key === null) await shareLoginKeychain(paths);
     context.signal.throwIfAborted();
     context.onSkillRead?.(null);
     const work = await realpath(paths.work);
@@ -147,7 +162,8 @@ async function run(request: RunRequest, context: Parameters<BackendAdapter['run'
     const detail = redact(errorMessage(error), secrets);
     throw new BackendError(classifyErrorText(detail), t('failed', { detail }));
   } finally {
-    // 一時 HOME（会話の記録・キャッシュ）は残さない
+    // 一時 HOME（会話の記録・キャッシュ）は残さない。キーチェーンへのリンクは先に外す
+    await releaseLoginKeychain(paths).catch(() => undefined);
     await rm(paths.home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 }
@@ -184,6 +200,7 @@ export const agyAdapter: BackendAdapter = {
     },
   }),
   probe,
+  readQuota,
   catalog: () => Promise.resolve(fallbackCatalog()),
   run,
   async login(context) {

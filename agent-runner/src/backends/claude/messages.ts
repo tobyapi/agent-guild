@@ -12,6 +12,7 @@ import { BackendError, classifyErrorText } from '../types.ts';
 import { POST_TOOL } from './post.ts';
 import { t } from './texts/index.ts';
 import { claudeUsage } from './usage.ts';
+import { observeClaudeRateLimit } from './quota.ts';
 
 const ASSISTANT_ERROR_CODES: Readonly<Record<SDKAssistantMessageError, ErrorCode>> = {
   authentication_failed: 'auth',
@@ -95,6 +96,8 @@ export async function consumeMessages(
       }
       const paragraphs = readAssistant(message, onActivity);
       if (paragraphs.length > 0) lastReply = paragraphs;
+    } else if (message.type === 'rate_limit_event') {
+      observeClaudeRateLimit(message.rate_limit_info);
     } else if (message.type === 'result') {
       onUsage(claudeUsage(message));
       return readResult(message, lastReply, maxTurns);

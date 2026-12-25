@@ -12,6 +12,7 @@ import type {
   ErrorCode,
   PermissionRule,
   Permissions,
+  QuotaReading,
   RunnerRequest,
   RunUsage,
 } from '../protocol.ts';
@@ -69,6 +70,8 @@ export interface BackendAdapter {
   probe(): Promise<BackendProbe>;
   /** 選べるモデルと推論の深さ。なければ EMPTY_CATALOG（probe と一緒に聞き直す） */
   catalog?: () => Promise<ModelCatalog>;
+  /** 利用枠を読む（4種類の AI だけ）。表示できる値がない・対象外なら null。秘密を文面に含めない */
+  readQuota?: (signal: AbortSignal) => Promise<QuotaReading | null>;
   /** 1回実行して最終テキストを返す。分類できる失敗は BackendError で投げる */
   run(request: RunRequest, context: RunContext): Promise<string>;
   /**

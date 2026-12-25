@@ -14,6 +14,7 @@ export * from './conversation';
 export * from './delegation';
 export * from './operationApproval';
 export * from './backend';
+export * from './quota';
 export * from './activity';
 export * from './statistics';
 export * from './guild';

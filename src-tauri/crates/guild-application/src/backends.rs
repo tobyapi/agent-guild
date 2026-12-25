@@ -41,6 +41,11 @@ impl BackendService {
         self.runtime.set_backend_auth_mode(backend, mode).await.map_err(|error| AppError::Runtime(error.to_string()))
     }
 
+    /// 利用枠を読み直してもらう（画面が15分ごと・復帰時に呼ぶ。値は state-changed のあと Snapshot.quotas に届く）
+    pub async fn refresh_quotas(&self) -> AppResult<()> {
+        self.runtime.refresh_quotas().await.map_err(|error| AppError::Runtime(error.to_string()))
+    }
+
     /// 申告されているバックエンド（ランナーが ready でなければ見つからない）
     fn find(&self, backend_id: &str) -> AppResult<BackendInfo> {
         let found = self.runtime.backends().into_iter().find(|backend| backend.id == backend_id);

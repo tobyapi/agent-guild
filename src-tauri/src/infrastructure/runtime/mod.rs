@@ -24,7 +24,7 @@ use async_trait::async_trait;
 use guild_application::ports::{
     AgentRuntime, EventPublisher, ImageRuntimeRequest, RuntimeError, RuntimeRequest, Spawner, UpdateSink,
 };
-use guild_domain::backend::{BackendInfo, InstallGuide, RuntimeStatus, StartSpec};
+use guild_domain::backend::{BackendInfo, InstallGuide, QuotaReading, RuntimeStatus, StartSpec};
 use guild_domain::locale::Language;
 use runner_client::{RunnerClient, RunnerStatus};
 use tokio::sync::watch;
@@ -48,7 +48,7 @@ impl RunnerRuntime {
         let handle = tauri::async_runtime::handle();
         let _context = handle.inner().enter();
         let client = RunnerClient::new_with_auth_modes(launch::runner_config(resource_dir, language), auth_modes);
-        let watcher = notify_changes(client.watch_status(), client.watch_backends(), events);
+        let watcher = notify_changes(client.watch_status(), client.watch_backends(), client.watch_quotas(), events);
         spawner.spawn(Box::pin(watcher));
         Arc::new(Self { client, logins: AtomicU64::new(0) })
     }
@@ -59,16 +59,18 @@ impl RunnerRuntime {
     }
 }
 
-/// ランナーの状態かバックエンド一覧が変わるたびに state-changed を出す
+/// ランナーの状態・バックエンド一覧・利用枠が変わるたびに state-changed を出す
 async fn notify_changes(
     mut status: watch::Receiver<RunnerStatus>,
     mut backends: watch::Receiver<Vec<runner_client::BackendInfo>>,
+    mut quotas: watch::Receiver<Vec<runner_client::QuotaReading>>,
     events: Arc<dyn EventPublisher>,
 ) {
     loop {
         let changed = tokio::select! {
             result = status.changed() => result,
             result = backends.changed() => result,
+            result = quotas.changed() => result,
         };
         if changed.is_err() {
             break;
@@ -95,6 +97,15 @@ impl AgentRuntime for RunnerRuntime {
 
     fn backends(&self) -> Vec<BackendInfo> {
         self.client.backends().into_iter().map(convert::backend).collect()
+    }
+
+    fn quotas(&self) -> Vec<QuotaReading> {
+        self.client.quotas().into_iter().map(convert::quota).collect()
+    }
+
+    async fn refresh_quotas(&self) -> Result<(), RuntimeError> {
+        let id = format!("quota-{}", self.logins.fetch_add(1, Ordering::Relaxed) + 1);
+        self.client.read_quotas(&id).await.map_err(failure::error)
     }
 
     async fn run(&self, job_id: &str, request: RuntimeRequest, on_update: UpdateSink) -> Result<String, RuntimeError> {

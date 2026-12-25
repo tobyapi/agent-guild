@@ -2,7 +2,6 @@ import { useId, useState, useSyncExternalStore } from 'react';
 import { useActiveAgents } from '@/features/agents';
 import { GuildForm, guildSectionTitle } from '@/features/guild';
 import { ProfileForm } from '@/features/profile';
-import { SkillLibrarySection } from '@/features/skills';
 import { SoundSection, soundSectionTitle } from '@/features/sounds';
 import { UpdateSection } from '@/features/update';
 import { Button, Dialog } from '@/shared/ui';
@@ -10,13 +9,12 @@ import { t } from '../i18n';
 import { tAppearance } from '../i18n/appearance';
 import { tWorktreeHome } from '../i18n/worktreeHome';
 import { closeSettings, useSettingsStore, type SettingsSection } from '../store';
+import { AiSettings } from './AiSettings';
 import { AppearanceSection } from './AppearanceSection';
 import { BackendsSection } from './BackendsSection';
 import { ExpressivenessSection } from './ExpressivenessSection';
 import { GalleryLicensesSection } from './GalleryLicensesSection';
-import { GlobalInstructionsSection } from './GlobalInstructionsSection';
 import { LanguageSection } from './LanguageSection';
-import { RunLimitsSection } from './RunLimitsSection';
 import { SettingsSection as Section } from './SettingsSection';
 import { StorageSection } from './StorageSection';
 import { WorktreeHomeSection } from './WorktreeHomeSection';
@@ -32,6 +30,14 @@ const groupLabels = {
   app: 'groupApp',
 } as const;
 
+/** 開くときに指定された区画（focus）を含むグループ */
+const focusGroups: Record<SettingsSection, Group> = {
+  skillLibrary: 'ai',
+  update: 'app',
+  connections: 'connections',
+  usage: 'ai',
+};
+
 /** 設定ダイアログ: ギルド・プロフィール・言語・表現の豊かさ・外観・通知・バックエンド・スキルのフォルダ・データの保存先・作業用フォルダの置き場・アプリの更新 */
 export function SettingsDialog() {
   const open = useSettingsStore((state) => state.open);
@@ -42,9 +48,7 @@ export function SettingsDialog() {
 }
 
 function SettingsContent({ focus, backendId }: { focus: SettingsSection | null; backendId: string | null }) {
-  const [selected, setSelected] = useState<Group>(
-    focus ? ({ skillLibrary: 'ai', update: 'app', connections: 'connections' } as const)[focus] : 'personal',
-  );
+  const [selected, setSelected] = useState<Group>(focus ? focusGroups[focus] : 'personal');
   const id = useId();
   return (
     <Dialog
@@ -92,19 +96,7 @@ function SettingsContent({ focus, backendId }: { focus: SettingsSection | null; 
               </>
             )}
             {group === 'connections' && selected === group && <BackendsSection initialId={backendId} />}
-            {group === 'ai' && (
-              <>
-                <Section title={t('runLimitsTitle')}>
-                  <RunLimitsSection />
-                </Section>
-                <Section title={t('globalInstructionsTitle')}>
-                  <GlobalInstructionsSection />
-                </Section>
-                <Section title={t('sectionSkillLibrary')} id="skillLibrary" focus={selected === group ? focus : null}>
-                  <SkillLibrarySection />
-                </Section>
-              </>
-            )}
+            {group === 'ai' && <AiSettings focus={selected === group ? focus : null} />}
             {group === 'app' && <AppSettings focus={selected === group ? focus : null} />}
           </div>
         ))}

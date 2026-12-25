@@ -8,6 +8,7 @@ import { macCodexPermissions } from './codex-runtime/macos-chat.ts';
 import { generateCodexImage } from './codex-runtime/image.ts';
 import { CAN_LOGIN, loginCodex } from './codex/login.ts';
 import { probeCodex } from './codex/probe.ts';
+import { readCodexQuota } from './codex/quota.ts';
 import { t } from './codex-runtime/texts/index.ts';
 import { NO_SETUP, type BackendAdapter, type BackendDescriptor } from './types.ts';
 
@@ -54,6 +55,7 @@ const info = (): BackendDescriptor => ({
 export const codexAdapter: BackendAdapter = {
   info,
   probe: probeCodex,
+  readQuota: readCodexQuota,
   catalog: () => Promise.resolve(codexCatalog()),
   run: runCodex,
   image: generateCodexImage,

@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use async_trait::async_trait;
 use guild_domain::agent::Permissions;
-use guild_domain::backend::{BackendInfo, InstallGuide, RuntimeStatus, StartSpec};
+use guild_domain::backend::{BackendInfo, InstallGuide, QuotaReading, RuntimeStatus, StartSpec};
 use guild_domain::locale::Language;
 use guild_domain::statistics::RunUsage;
 use serde_json::{Map, Value};
@@ -138,6 +138,14 @@ pub trait AgentRuntime: Send + Sync {
     fn status(&self) -> RuntimeStatus;
     /// ランナーが ready でなければ空
     fn backends(&self) -> Vec<BackendInfo>;
+    /// バックエンドごとの最新の利用枠（まだ読んでいなければ空）
+    fn quotas(&self) -> Vec<QuotaReading> {
+        Vec::new()
+    }
+    /// 利用枠を読み直してもらい、終わるまで待つ（値が変われば state-changed のあと quotas に届く）
+    async fn refresh_quotas(&self) -> Result<(), RuntimeError> {
+        Ok(())
+    }
     /// 1回実行して最終テキストを返す。途中経過と途中の投稿は on_update に届く。ランナーが使えなければ即座に Failed
     async fn run(&self, job_id: &str, request: RuntimeRequest, on_update: UpdateSink) -> Result<String, RuntimeError>;
     /// 画像を1枚描いてもらう（枠の生成を申告したバックエンドだけ）。成功したら PNG は request.output にある。

@@ -83,7 +83,7 @@ function cancelJob(id, waiting) {
   if (mode === 'late') setTimeout(() => send({ type: 'result', id, text: 'too late' }), 100);
 }
 
-export function startFakeRunner({ protocolVersion = 8, sendReady = true, probeMode = 'reply' } = {}) {
+export function startFakeRunner({ protocolVersion = 9, sendReady = true, probeMode = 'reply' } = {}) {
   const waiting = new Map();
   const receivedRuns = [];
   const handlers = {
@@ -148,6 +148,12 @@ export function startFakeRunner({ protocolVersion = 8, sendReady = true, probeMo
         return;
       }
       send({ type: 'backends', backends: [{ ...BACKEND, status: 'needs_auth', statusMessage: 'ログインしてください' }] });
+      send({ type: 'result', id, text: '' });
+    },
+    quota: ({ id }) => {
+      const reading = { backend: 'fake', account: 'fake:desktop', state: 'ok', detail: '', plan: null, tokens: null };
+      const window = { period: 'weekly', label: '', remainingPercent: 18, resetsAt: 1799031600000, limited: false };
+      send({ type: 'quota', readings: [{ ...reading, windows: [window], observedAt: 1 }] });
       send({ type: 'result', id, text: '' });
     },
     // 言語が変わったら、その言語の状態の説明で backends を送り直す

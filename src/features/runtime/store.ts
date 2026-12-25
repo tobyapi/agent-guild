@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { notifyInfo } from '@/shared/ui';
 import type { ActivityState, BackendInfo, RuntimeStatus, Snapshot } from '@/shared/types/domain';
 import { runtimeApi } from './api';
+import { applyQuotas } from './quotaStore';
 import { t } from './i18n';
 
 interface RuntimeStoreState {
@@ -45,9 +46,10 @@ export function currentActivityRevision(): number {
  * activity はそちらを残す。止まっていた実行環境が戻ったらトーストで知らせる。
  */
 export function applyRuntimeSnapshot(
-  snapshot: Pick<Snapshot, 'runtime' | 'backends' | 'activity'>,
+  snapshot: Pick<Snapshot, 'runtime' | 'backends' | 'activity'> & Partial<Pick<Snapshot, 'quotas'>>,
   activityRevision: number,
 ): void {
+  if (snapshot.quotas) applyQuotas(snapshot.quotas);
   const previous = useRuntimeStore.getState();
   if (previous.runtime !== snapshot.runtime || previous.backends !== snapshot.backends) {
     useRuntimeStore.setState({ runtime: snapshot.runtime, backends: snapshot.backends });

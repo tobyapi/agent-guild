@@ -1,6 +1,6 @@
 // agy に保存済みの Google ログインがあるかと、選べるモデルを聞く。ACP（agy acp）で初期化してセッションを1つ作るだけで、
 // モデルは呼ばない（利用枠を使わない）。ログインしていなければ agy は「Authentication required」（-32000）で断る。
-// 一時 HOME で起動する（Windows のログインは資格情報マネージャーにあり、一時 HOME でも読める）。
+// 一時 HOME で起動する（Windows のログインは資格情報マネージャーにあり、一時 HOME でも読める。macOS はキーチェーンへのリンクを置く）。
 
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -9,6 +9,7 @@ import { AcpConnection, initializeAcp, isObject, type Json } from '../acp/connec
 import { BackendError, type ModelCatalog } from '../types.ts';
 import type { ModelSpec } from '../../protocol.ts';
 import { agyAcpArgs, agyEnv, agyHome } from './config.ts';
+import { releaseLoginKeychain, shareLoginKeychain } from './keychain.ts';
 
 /** 推論の深さ（浅い順）。agy のモデル名の末尾に付く */
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
@@ -69,6 +70,7 @@ function withTimeout<T>(work: Promise<T>, onTimeout: () => void): Promise<T> {
 export async function probeAccount(executable: string, args: string[] = agyAcpArgs()): Promise<AgyAccount> {
   const paths = agyHome(await mkdtemp(join(tmpdir(), 'guild-agy-probe-')));
   await mkdir(paths.tmp, { recursive: true });
+  await shareLoginKeychain(paths);
   const connection = new AcpConnection(
     { command: executable, args, env: agyEnv(paths, null), cwd: paths.tmp },
     { label: 'agy', secrets: [], onNotification: () => undefined },
@@ -87,6 +89,7 @@ export async function probeAccount(executable: string, args: string[] = agyAcpAr
   } finally {
     connection.close();
     await connection.exited;
+    await releaseLoginKeychain(paths).catch(() => undefined);
     await rm(paths.home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 }

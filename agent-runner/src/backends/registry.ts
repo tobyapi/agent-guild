@@ -47,6 +47,11 @@ export class BackendRegistry {
     return this.#adapters.get(id);
   }
 
+  /** 登録順のアダプタ（利用枠の読み取りに使う） */
+  adapters(): BackendAdapter[] {
+    return [...this.#adapters.values()];
+  }
+
   /** 各アダプタの情報に状態（probe の結果）を合わせる。probe に失敗したアダプタは unavailable として申告する */
   async describe(changed?: string): Promise<BackendInfo[]> {
     this.#revision++;

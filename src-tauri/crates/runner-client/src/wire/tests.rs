@@ -66,6 +66,7 @@ fn requests_fixture_round_trips() {
             }),
             Some("cancel") => serde_json::to_value(Request::Cancel { id }),
             Some("probe") => serde_json::to_value(Request::Probe { id }),
+            Some("quota") => serde_json::to_value(Request::Quota { id }),
             Some("setLanguage") => {
                 let language = expected["language"].as_str().unwrap_or_default();
                 serde_json::to_value(Request::SetLanguage { language })

@@ -37,6 +37,7 @@ impl SnapshotService {
             frames: self.ports.frames.list()?,
             runtime: self.ports.runtime.status(),
             activity: self.conversation.activity(),
+            quotas: self.ports.runtime.quotas(),
         })
     }
 }

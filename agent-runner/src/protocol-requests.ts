@@ -72,6 +72,8 @@ export type RunnerRequest =
   | { type: 'apiKey'; id: string; backend: string; action: 'status' | 'set' | 'delete'; key?: string }
   | { type: 'backendAuthMode'; id: string; backend: string; mode: 'desktop' | 'api' }
   | { type: 'probe'; id: string }
+  /** 利用枠を読み直す（readQuota を持つアダプタだけ）。quota イベントを送ってから result（text は空）で終える */
+  | { type: 'quota'; id: string }
   /** ログインを始める（setup.login のあるものだけ）。終わったら backends を送り、result（text は空）か error で終える。cancel で打ち切れる */
   | { type: 'login'; id: string; backend: string }
   /** ランナーが作る文字列（BackendInfo の説明・途中経過・エラー）の言語を変え、backends を送り直す。id も返事もない */

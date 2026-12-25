@@ -2,6 +2,10 @@
 export { BackendStatus } from './components/BackendStatus';
 export { BackendTag } from './components/BackendTag';
 export { RuntimeBanner } from './components/RuntimeBanner';
+export { QuotaLine } from './components/QuotaLine';
+export { QuotaList } from './components/QuotaList';
+export { useQuotaRefresh } from './hooks/useQuotaRefresh';
+export { refreshQuotas } from './quotaStore';
 export {
   useAgentActivity,
   useAnyoneWorking,
@@ -14,6 +18,7 @@ export {
   useRuntimeStatus,
 } from './hooks/useRuntime';
 export { backendStatusWord } from './model/status';
+export { quotaSectionTitle } from './model/quotaTitle';
 export {
   applyLatestBackendSnapshot,
   applyRuntimeSnapshot,

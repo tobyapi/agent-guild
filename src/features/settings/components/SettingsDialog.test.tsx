@@ -31,6 +31,7 @@ vi.mock('./GlobalInstructionsSection', () => ({
 vi.mock('./LanguageSection', () => ({ LanguageSection: () => <div>language form</div> }));
 vi.mock('./RunLimitsSection', () => ({ RunLimitsSection: () => <div>run limits form</div> }));
 vi.mock('./StorageSection', () => ({ StorageSection: () => <div>storage form</div> }));
+vi.mock('./UsageSection', () => ({ UsageSection: () => <div>usage form</div> }));
 vi.mock('./WorktreeHomeSection', () => ({ WorktreeHomeSection: () => <div>worktree home form</div> }));
 
 beforeEach(() => {
@@ -57,7 +58,7 @@ it('5グループを切り替え、表示する区画を絞り、入力途中の
   expect(within(screen.getByRole('tabpanel')).getByText('backends form')).toBeTruthy();
   for (const [name, headings] of [
     ['表示と通知', ['言語', '表現の豊かさ', '外観', '通知']],
-    ['AI の動作', ['実行の上限', '全エージェント共通の指示', 'スキルのフォルダ']],
+    ['AI の動作', ['実行の上限', '全エージェント共通の指示', '使用量と残量', 'スキルのフォルダ']],
     ['アプリ', ['データの保存先', '作業用フォルダの置き場', 'アプリの更新', 'ライセンス表記']],
   ] as const) {
     fireEvent.click(screen.getByRole('tab', { name }));
@@ -126,6 +127,7 @@ it('矢印キー・Home・Endで選択とフォーカスが移る', () => {
 
 it.each([
   ['skillLibrary', 'AI の動作', 'スキルのフォルダ'],
+  ['usage', 'AI の動作', '使用量と残量'],
   ['update', 'アプリ', 'アプリの更新'],
 ] as const)('%sを直接開くと対象グループと区画が表示される', (focus, group, heading) => {
   openSettings(focus);

@@ -85,6 +85,9 @@ fn route(shared: &Shared, line: &str, ready: &mut Option<oneshot::Sender<wire::R
             shared.jobs.update(&id, update);
         }
         Ok(Event::Usage { id, usage }) => shared.jobs.update(&id, RunUpdate::Usage(usage)),
+        Ok(Event::Quota { readings }) => {
+            shared.quotas.send_if_modified(|current| crate::protocol::quota::merge_quotas(current, readings));
+        }
         Ok(Event::Result { id, text }) => {
             shared.jobs.finish(&id, Ok(text));
         }

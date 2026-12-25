@@ -15,6 +15,7 @@ import { jsonChat } from './ollama/json-chat.ts';
 import { validatePermissions } from './ollama/policy.ts';
 import { toolChat } from './ollama/chat.ts';
 import { t } from './ollama/texts/index.ts';
+import { ollamaQuota } from './ollama/quota.ts';
 
 const NO_TOOLS: Permissions = {
   webSearch: false,
@@ -150,5 +151,7 @@ export const ollamaAdapter: BackendAdapter = {
     setup: { ...NO_SETUP, start: process.platform === 'darwin' ? { macBundleId: 'com.electron.ollama' } : null },
   }),
   probe,
+  // 上限のないローカル実行。使用量（起動からのトークン数）だけを返す
+  readQuota: () => Promise.resolve(ollamaQuota()),
   run,
 };

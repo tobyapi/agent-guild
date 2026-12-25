@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use super::activity::ActivityState;
 use super::agent::{Agent, AgentTemplate};
-use super::backend::{BackendInfo, RuntimeStatus};
+use super::backend::{BackendInfo, QuotaReading, RuntimeStatus};
 use super::channel::Channel;
 use super::frame::CustomFrame;
 use super::guild::GuildProfile;
@@ -28,4 +28,6 @@ pub struct Snapshot {
     pub frames: Vec<CustomFrame>,
     pub runtime: RuntimeStatus,
     pub activity: ActivityState,
+    /// バックエンドごとの最新の利用枠（まだ読んでいなければ空）
+    pub quotas: Vec<QuotaReading>,
 }

@@ -14,6 +14,7 @@ import { demoMessages, welcomeMessage } from './seedMessages';
 import { roleSkills } from './defaultSkills';
 import { seedSkills } from './seedSkills';
 import { MOCK_TEMPLATES } from './seedTemplates';
+import { mockQuotas } from './seedQuotas';
 import type { MockState } from './state';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -187,6 +188,7 @@ export function createSeedState(
     skillLibraryDirs: demo ? [MOCK_LIBRARY_DIRS.personal, MOCK_LIBRARY_DIRS.team, MOCK_LIBRARY_DIRS.usb] : [],
     backends: structuredClone(MOCK_BACKENDS),
     signedIn: MOCK_BACKENDS.filter((b) => b.setup.login && b.status === 'ready').map((b) => b.id),
+    quotas: mockQuotas(Date.now()),
     templates: structuredClone(MOCK_TEMPLATES),
     runtime: { state: 'starting', message: '' },
     storage: bootFailure
