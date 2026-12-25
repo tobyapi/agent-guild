@@ -3,8 +3,8 @@ import type { DragEvent } from 'react';
 import { BackendTag, useAgentActivity, useBackend } from '@/features/runtime';
 import { MemberAvatar } from '@/features/frames';
 import { cx } from '@/shared/lib/cx';
-import { Button, Icon, SideRow, SideSection, VisuallyHidden } from '@/shared/ui';
-import type { Agent, Channel, RoleName } from '@/shared/types/domain';
+import { Badge, Button, Icon, SideRow, SideSection, VisuallyHidden } from '@/shared/ui';
+import type { Agent, Channel } from '@/shared/types/domain';
 import { tEditor } from '../i18n/editor';
 import { tRoles } from '../i18n/roles';
 import { useActiveAgents, useTemplates } from '../hooks/useAgents';
@@ -14,7 +14,6 @@ import { AGENT_DRAG_TYPE, changesRole, hasAgent, moveByKey, setRowDragImage, zon
 import type { ChangeRole, DragState, SetDrag } from '../model/agentDrag';
 import { openAgentCreator, openAgentEditor } from '../store';
 import { AccentMark } from './AccentMark';
-import { PrimaryTagBadge } from './TagBadge';
 import styles from './AgentSections.module.css';
 
 export type { ChangeRole } from '../model/agentDrag';
@@ -28,7 +27,8 @@ export interface AgentSectionsProps {
 /**
  * サイドバーのエージェント: 今のチャンネルでの役割ごとに「マネージャー → 作業者 → 専門家 → 発案者 → 役割なし」の区画を並べ、
  * その下に作成の入口［＋ エージェントを追加］。行を別の区画へドラッグするか、行で Alt+↑/↓ を押すと、
- * そのチャンネルでのその人の役割が変わる。肩書き（先頭タグ）は札として行に出す。行を押すと編集ダイアログを開く
+ * そのチャンネルでのその人の役割が変わる。行の札はそのチャンネルでの役割（区画の見出しと同じ言葉・色。役割なしは札なし）。
+ * タグは行に出さない（編集画面にだけ残る）。行を押すと編集ダイアログを開く
  */
 export function AgentSections({ channel, onChangeRole }: AgentSectionsProps) {
   const agents = useActiveAgents();
@@ -117,7 +117,7 @@ function AgentSection({ group, onChangeRole, drag, setDrag }: AgentSectionProps)
           <AgentRow
             key={agent.id}
             agent={agent}
-            role={group.role}
+            group={group}
             oldSwitches={group.oldSwitches.has(agent.id)}
             onChangeRole={onChangeRole}
             dragging={drag?.agentId === agent.id}
@@ -132,7 +132,8 @@ function AgentSection({ group, onChangeRole, drag, setDrag }: AgentSectionProps)
 
 interface AgentRowProps {
   agent: Agent;
-  role: RoleName | null;
+  /** いる区画（role が役割。札は見出しと同じ label・accent で出す） */
+  group: Pick<RoleGroup, 'role' | 'label' | 'accent'>;
   /** 役割なしだが前のスイッチのまま（名前なしでも返事することがある） */
   oldSwitches: boolean;
   onChangeRole?: ChangeRole;
@@ -141,11 +142,12 @@ interface AgentRowProps {
   setDrag: SetDrag;
 }
 
-function AgentRow({ agent, role, oldSwitches, onChangeRole, dragging, setDrag }: AgentRowProps) {
+function AgentRow({ agent, group, oldSwitches, onChangeRole, dragging, setDrag }: AgentRowProps) {
   const activity = useAgentActivity(agent.id);
   const backend = useBackend(agent.backend);
   const backendDown = backend !== undefined && backend.status !== 'ready';
   const movable = onChangeRole !== undefined;
+  const { role } = group;
   return (
     <li
       draggable={movable}
@@ -184,7 +186,11 @@ function AgentRow({ agent, role, oldSwitches, onChangeRole, dragging, setDrag }:
                 {tRoles('oldSwitches')}
               </span>
             )}
-            <PrimaryTagBadge tags={agent.tags} />
+            {role !== null && (
+              <span className={styles.roleBadge} data-role-badge={role}>
+                <Badge accent={group.accent}>{group.label}</Badge>
+              </span>
+            )}
             <BackendTag backendId={agent.backend} />
           </span>
         }
