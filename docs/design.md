@@ -24,7 +24,7 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 |---|---|
 | `permissions` | 許す操作（webSearch / webFetch / readFiles / readAnywhere / writeFiles / writeAnywhere / runCommands / skills）。readAnywhere は読み取りだけを作業場所の外（PC 全体）に広げる。writeAnywhere は書き込み（Claude では読み取りも）の範囲を PC 全体に広げる。Claude の writeAnywhere はファイルの道具に適用し、Bash の書き込み範囲は広げない。Windows・Linux の Codex の writeAnywhere は規則により必ず runCommands を伴い、sandbox も外れるので、PATH などの OS の設定もコマンドで変えられる。macOS の Codex はこの版では writeAnywhere を出さず、workspace-write まで。実効権限は保存値をバックエンドの capabilities と permissionRules で絞る |
 | `explicitPermissions` | 利用者が操作した権限の項目。役割の初期値と旧版から移行した値には操作の印を付けない |
-| `unmentioned` | メンションのない人間の発言に `lead`（最初に受ける。lead がいれば他は答えない）/ `answer`（答える）/ `fallback`（lead も answer もいないときだけ答える）/ `ignore`（答えない） |
+| `unmentioned` | メンションのない人間の発言に `lead`（最初に受ける。lead がいれば他は答えない）/ `answer`（答える）/ `fallback`（lead も answer もいないときだけ答える）/ `ignore`（答えない）。どの段でも答えるのは 1 人だけ（§7-1） |
 | `consultable` | 「相談のしかた」の相談相手の一覧に載る（招待のしくみはなく全員がどのチャンネルのメンバーでもあるので、メンションされれば consultable に関係なく答える） |
 | `canDelegate` | tasks ブロックでタスクを割り振れる（マネージャー。§7.1） |
 | `autonomyEnabled` | 自発活動をする |
@@ -310,7 +310,7 @@ Ollama はローカルの会話モデルを使う。画像は vision 対応モ�
 1. **人間の発言**（depth 0、rootId は自分）:
    - **チャンネルのメンバー**: 招待のしくみはない。メンバーは読み出すたびに「人間＋削除されていない全エージェント（作成順）」で決まる（`infrastructure/sqlite/channels.rs`）。古い `channel_members` 表は残すが判定に使わない。以下の「チャンネル外」「自動参加」は起きない（互換のために処理だけ残る）。
    - メンションあり: 呼ばれたエージェント全員に reply ジョブ（returnTo なし）。チャンネル外のエージェントは設定に関係なく自動で参加させ、システム発言「{名前} がチャンネルに参加しました」。
-   - メンションなし: まずチャンネルにいて削除されておらずバックエンドが ready のエージェントに絞る。その中で `unmentioned = lead` の全員に、作成順で reply ジョブ。lead がいなければ `answer` の全員、それもいなければ `fallback` の全員。どれもいなければシステム発言「いま返答できるエージェントがいません（バックエンドの準備ができていないか、答える設定のメンバーがいません）」。
+   - メンションなし: まずチャンネルにいて削除されておらずバックエンドが ready のエージェントに絞る。その中で `unmentioned = lead` の段、いなければ `answer` の段、それもいなければ `fallback` の段から **1 人だけ**に reply ジョブ（全員がどのチャンネルのメンバーでもあるので、段の全員にすると一斉に返事してしまう）。段の中の選び方: (1) このチャンネルで「人間の発言に直接返した（返信先の作者が `me` の）kind=chat の発言」が一番新しい人。ただしその人が人間に直接返した最新の発言が kind=error なら飛ばす。失敗・エージェント同士の相談の返事・自発活動・return のまとめは数えない (2) いなければ全チャンネルで同じ条件（(1) で飛ばした人は除く） (3) それもいなければ作成が一番古い人（直近の直接の返事が失敗だった人は後回し）。人間が @ で呼んだ相手が返事すれば、次から窓口になる（`routing/targets.rs` の default_responder、記録は `MessageRepository::latest_human_replies`）。どれもいなければシステム発言「いま返答できるエージェントがいません（バックエンドの準備ができていないか、答える設定のメンバーがいません）」。
 2. **エージェント A の返答 R**（ジョブ J から生まれた。J の returnTo を RT とする）:
    - **呼び出し元へ戻す**: RT の各 X（A 自身・削除済み・チャンネル外を除く）に return ジョブ（returnTo なし）を積む。R が X をメンションしていてもいなくても同じ（メンションは返却とみなし、新しい相談にはしない）。
    - **新しい相談**: R がメンションした各 M（A 自身・人間・RT に含まれる者を除く）について、M がメンバーなら reply ジョブ（returnTo = {A}）。メンバーでなければ、M が `consultable` なら自動参加させてから reply ジョブ（returnTo = {A}）、そうでなければシステム発言「{M} はこのチャンネルにいないため、メッセージは届きませんでした」。

@@ -1,11 +1,11 @@
 //! 試験用の発言・相槌。記憶の保存を伴う試験には SQLite を使う。
 use guild_application::ports::{MessageFilter, MessageRepository};
 use guild_application::AppResult;
-use guild_domain::author::MemberId;
+use guild_domain::author::{Author, MemberId};
 use guild_domain::delegation::Delegation;
 use guild_domain::ids::{AgentId, ChannelId, MessageId};
 use guild_domain::memory::{Op, Problem, Recall};
-use guild_domain::message::{Message, NewMessage};
+use guild_domain::message::{Message, MessageKind, NewMessage};
 
 use super::super::{
     choice_records,
@@ -69,6 +69,27 @@ impl MessageRepository for MemoryStore {
     }
     fn get(&self, id: &MessageId) -> AppResult<Option<Message>> {
         Ok(self.messages.lock().iter().find(|m| &m.id == id).cloned())
+    }
+    fn latest_human_replies(&self, channel: Option<&ChannelId>) -> AppResult<Vec<(AgentId, MessageKind)>> {
+        let messages = self.messages.lock();
+        let to_human = |message: &Message| {
+            let target = message.reply_to_id.as_ref()?;
+            messages.iter().find(|m| &m.id == target).filter(|m| m.author_id == Author::Human).map(|_| ())
+        };
+        let mut rows: Vec<&Message> = messages
+            .iter()
+            .filter(|m| channel.is_none_or(|channel| &m.channel_id == channel))
+            .filter(|m| matches!(m.kind, MessageKind::Chat | MessageKind::Error) && to_human(m).is_some())
+            .collect();
+        rows.sort_by_key(|m| std::cmp::Reverse(m.seq));
+        let mut latest: Vec<(AgentId, MessageKind)> = Vec::new();
+        for message in rows {
+            let Some(agent) = message.author_id.agent_id() else { continue };
+            if !latest.iter().any(|(seen, _)| seen == agent) {
+                latest.push((agent.clone(), message.kind));
+            }
+        }
+        Ok(latest)
     }
     fn list(
         &self,

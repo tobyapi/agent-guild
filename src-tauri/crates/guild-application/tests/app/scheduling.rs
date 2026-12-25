@@ -149,7 +149,8 @@ async fn one_conversation_has_no_limit_on_the_number_of_replies() {
     let app = TestApp::new();
     let workers: Vec<_> = (0..20).map(|i| app.agent("worker", &format!("w{i}"))).collect();
     let lobby = app.channel("ロビー", &workers.iter().collect::<Vec<_>>());
-    app.services.conversation.send_human_message(&lobby.id, "全員どうぞ", &[]).unwrap();
+    let everyone: Vec<String> = workers.iter().map(|worker| format!("@{}", worker.name)).collect();
+    app.services.conversation.send_human_message(&lobby.id, &format!("{} どうぞ", everyone.join(" ")), &[]).unwrap();
     app.settle().await;
     assert_eq!(app.runtime.requests.lock().len(), workers.len(), "全員が返答する");
     assert!(!app.transcript(&lobby).iter().any(|line| line.contains("上限")), "上限のお知らせは出ない");

@@ -1,7 +1,8 @@
 //! 相槌を本文に渡さない契約と、現行の無回答経路が持つ制約。
 use guild_domain::conversation::reply::{parse_reply, Reply};
 use guild_domain::conversation::{
-    format_reply, parse_mentions, route_no_answer, route_reply, JobMode, JobSpec, NoAnswer, Routing, RoutingContext,
+    format_reply, parse_mentions, route_no_answer, route_reply, JobMode, JobSpec, NoAnswer, ResponderHistory, Routing,
+    RoutingContext,
 };
 use guild_domain::delegation::parse_tasks;
 use guild_domain::locale::Language;
@@ -108,7 +109,8 @@ fn mixed_replies_preserve_text_but_never_execute_control_only_combinations() {
 fn a_thanks_reaction_provides_no_message_for_mentions_or_delegation() {
     let agents = [agent("haru", "manager", "ハル"), agent("sora", "expert", "ソラ")];
     let lobby = channel("c1", &["me", "haru", "sora"]);
-    let ctx = RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[] };
+    let ctx =
+        RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[], history: ResponderHistory::default() };
     let trigger = message(1, by("sora"), "ありがとう");
     let author = &agents[0];
     let job = JobSpec::respond(author.id.clone(), &trigger, JobMode::Reply, vec![]);
@@ -139,7 +141,8 @@ fn a_thanks_reaction_provides_no_message_for_mentions_or_delegation() {
 fn existing_none_path_can_still_return_to_a_caller_without_relaying_the_reaction() {
     let agents = [agent("haru", "expert", "ハル"), agent("sora", "worker", "ソラ")];
     let lobby = channel("c1", &["me", "haru", "sora"]);
-    let ctx = RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[] };
+    let ctx =
+        RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[], history: ResponderHistory::default() };
     let trigger = message(1, by("sora"), "確認依頼");
     let job = JobSpec::respond(agents[0].id.clone(), &trigger, JobMode::Reply, ids(&["sora"]));
     let raw = "[PASS:react=👀 note=\"ログ確認済み\"]";

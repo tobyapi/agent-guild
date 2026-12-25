@@ -90,6 +90,9 @@ pub trait MessageRepository: Send + Sync {
     fn recall(&self, agent: &AgentId, channel: &ChannelId, query: &str, now: i64) -> AppResult<Recall>;
     fn generated_memory(&self, agent: &AgentId) -> AppResult<String>;
     fn get(&self, id: &MessageId) -> AppResult<Option<Message>>;
+    /// 人間の発言に直接返した（返信先の作者が人間の）kind=chat / kind=error の発言の、エージェントごとの最新 1 件を
+    /// 新しい順で返す。channel が None なら全チャンネルから
+    fn latest_human_replies(&self, channel: Option<&ChannelId>) -> AppResult<Vec<(AgentId, MessageKind)>>;
     /// A2UI 候補と、選択への返信・旧版の回答判定用の人間の投稿。seq の昇順。
     fn list_choice_activity(
         &self,

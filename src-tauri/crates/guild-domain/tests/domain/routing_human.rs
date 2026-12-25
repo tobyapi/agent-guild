@@ -3,7 +3,7 @@
 use guild_domain::agent::{Agent, UnmentionedPolicy};
 use guild_domain::author::Author;
 use guild_domain::channel::Channel;
-use guild_domain::conversation::{route_human_message, JobMode, Notice, Routing, RoutingContext};
+use guild_domain::conversation::{route_human_message, JobMode, Notice, ResponderHistory, Routing, RoutingContext};
 use guild_domain::ids::{AgentId, MessageId};
 use guild_domain::message::{Message, MessageKind};
 
@@ -24,7 +24,7 @@ fn agents() -> Vec<Agent> {
 fn route(message: &Message, channel: &Channel, ready: &[&str]) -> Routing {
     let agents = agents();
     let ready: Vec<String> = ready.iter().map(|b| (*b).to_owned()).collect();
-    let ctx = RoutingContext { channel, agents: &agents, ready_backends: &ready };
+    let ctx = RoutingContext { channel, agents: &agents, ready_backends: &ready, history: ResponderHistory::default() };
     route_human_message(message, &ctx)
 }
 
@@ -33,10 +33,10 @@ fn targets(routing: &Routing) -> Vec<AgentId> {
 }
 
 #[test]
-fn unmentioned_message_goes_to_every_ready_worker_in_creation_order() {
+fn unmentioned_message_goes_to_one_ready_worker_the_oldest_without_history() {
     let lobby = channel("c1", &["me", "haru2", "logica", "haru", "sora"]);
     let routing = route(&message(1, Author::Human, "こんにちは"), &lobby, &["claude", "codex"]);
-    assert_eq!(targets(&routing), ids(&["sora", "haru", "haru2"]));
+    assert_eq!(targets(&routing), ids(&["sora"]), "answer の段から 1 人だけ（記録がなければ作成が一番古い人）");
     assert!(routing.joins.is_empty() && routing.notices.is_empty());
     let job = &routing.jobs[0];
     assert_eq!((job.mode, job.depth, job.return_to.len()), (JobMode::Reply, 1, 0));
@@ -87,7 +87,12 @@ fn deleted_agents_are_not_called() {
     let mut agents = agents();
     agents.iter_mut().filter(|a| a.id.as_str() == "haru").for_each(|a| a.deleted_at = Some(1));
     let ready = vec!["claude".to_owned()];
-    let ctx = RoutingContext { channel: &lobby, agents: &agents, ready_backends: &ready };
+    let ctx = RoutingContext {
+        channel: &lobby,
+        agents: &agents,
+        ready_backends: &ready,
+        history: ResponderHistory::default(),
+    };
     assert!(route_human_message(&asked, &ctx).jobs.is_empty());
 }
 
@@ -111,11 +116,21 @@ fn agents_set_to_ignore_never_answer_unmentioned_messages() {
     let lobby = channel("c1", &["me", "haru", "logica"]);
     let ready = vec!["claude".to_owned()];
     let hello = message(1, Author::Human, "こんにちは");
-    let ctx = RoutingContext { channel: &lobby, agents: &quiet, ready_backends: &ready };
+    let ctx = RoutingContext {
+        channel: &lobby,
+        agents: &quiet,
+        ready_backends: &ready,
+        history: ResponderHistory::default(),
+    };
     assert_eq!(targets(&route_human_message(&hello, &ctx)), ids(&["logica"]), "設定がすべて（テンプレートは関係ない）");
 
     quiet.iter_mut().for_each(|agent| agent.unmentioned = UnmentionedPolicy::Ignore);
-    let ctx = RoutingContext { channel: &lobby, agents: &quiet, ready_backends: &ready };
+    let ctx = RoutingContext {
+        channel: &lobby,
+        agents: &quiet,
+        ready_backends: &ready,
+        history: ResponderHistory::default(),
+    };
     assert_eq!(route_human_message(&hello, &ctx).notices, vec![Notice::NoResponder]);
 }
 
@@ -127,13 +142,23 @@ fn leads_take_unmentioned_messages_before_everyone_else() {
     let lobby = channel("c1", &["me", "haru", "logica", "kaname", "mio"]);
     let ready = vec!["claude".to_owned()];
     let hello = message(1, Author::Human, "まとめてお願い");
-    let ctx = RoutingContext { channel: &lobby, agents: &agents, ready_backends: &ready };
-    assert_eq!(targets(&route_human_message(&hello, &ctx)), ids(&["mio", "kaname"]), "lead の全員（作成順）だけ");
+    let ctx = RoutingContext {
+        channel: &lobby,
+        agents: &agents,
+        ready_backends: &ready,
+        history: ResponderHistory::default(),
+    };
+    assert_eq!(targets(&route_human_message(&hello, &ctx)), ids(&["mio"]), "lead の段から 1 人だけ");
 
     agents
         .iter_mut()
         .filter(|a| a.id.as_str() == "mio" || a.id.as_str() == "kaname")
         .for_each(|a| a.backend = "codex".to_owned());
-    let ctx = RoutingContext { channel: &lobby, agents: &agents, ready_backends: &ready };
+    let ctx = RoutingContext {
+        channel: &lobby,
+        agents: &agents,
+        ready_backends: &ready,
+        history: ResponderHistory::default(),
+    };
     assert_eq!(targets(&route_human_message(&hello, &ctx)), ids(&["haru"]), "ready な lead がいなければ answer の段");
 }

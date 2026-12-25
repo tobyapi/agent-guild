@@ -8,7 +8,7 @@ use crate::agent::Agent;
 use crate::channel::Channel;
 use crate::ids::AgentId;
 use crate::locale::Language;
-use crate::message::Message;
+use crate::message::{Message, MessageKind};
 
 /// 振り分けに必要な状況
 #[derive(Debug, Clone, Copy)]
@@ -18,6 +18,54 @@ pub struct RoutingContext<'a> {
     pub agents: &'a [Agent],
     /// status が ready のバックエンドの ID
     pub ready_backends: &'a [String],
+    /// 人間の発言に直接返した記録（メンションなしの発言に答える 1 人を選ぶのに使う）
+    pub history: ResponderHistory<'a>,
+}
+
+/// ある範囲（1 チャンネル・全チャンネル）での、人間の発言に直接返した記録。
+/// 数えるのは、返信先の作者が人間の kind=chat / kind=error の発言だけ（相談の返事・自発活動・return のまとめは入らない）
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct DirectReplies {
+    /// 最新の直接の返事が chat だった人（その返事が新しい順）
+    pub answered: Vec<AgentId>,
+    /// 最新の直接の返事が error だった人（飛ばす）
+    pub failed: Vec<AgentId>,
+}
+
+impl DirectReplies {
+    /// 何もない記録
+    pub const NONE: Self = Self { answered: Vec::new(), failed: Vec::new() };
+
+    /// rows は（発言者・種類）の新しい順。人ごとに最初に出た 1 件（＝最新）で決め、chat / error 以外は数えない
+    pub fn from_latest(rows: impl IntoIterator<Item = (AgentId, MessageKind)>) -> Self {
+        let mut replies = Self::default();
+        for (agent, kind) in rows {
+            if replies.answered.contains(&agent) || replies.failed.contains(&agent) {
+                continue;
+            }
+            match kind {
+                MessageKind::Chat => replies.answered.push(agent),
+                MessageKind::Error => replies.failed.push(agent),
+                _ => {}
+            }
+        }
+        replies
+    }
+}
+
+static NO_DIRECT_REPLIES: DirectReplies = DirectReplies::NONE;
+
+/// 窓口を選ぶ手がかり: まずこのチャンネル、なければ全チャンネル
+#[derive(Debug, Clone, Copy)]
+pub struct ResponderHistory<'a> {
+    pub here: &'a DirectReplies,
+    pub anywhere: &'a DirectReplies,
+}
+
+impl Default for ResponderHistory<'_> {
+    fn default() -> Self {
+        Self { here: &NO_DIRECT_REPLIES, anywhere: &NO_DIRECT_REPLIES }
+    }
 }
 
 /// 振り分けで出すシステム発言
@@ -65,19 +113,17 @@ pub enum NoAnswer<'a> {
 }
 
 /// §7-1: 人間の発言。メンションがあれば呼ばれた全員（チャンネル外なら設定に関係なく参加させる）、
-/// なければ答えられる人のうち unmentioned が lead の全員、いなければ answer の全員、それもいなければ fallback の全員（作成順）
+/// なければ答えられる人のうち 1 人だけ（lead の段、いなければ answer、それもいなければ fallback の段から。
+/// 選び方は targets::default_responder）
 pub fn route_human_message(message: &Message, ctx: &RoutingContext<'_>) -> Routing {
     let mut routing = Routing::default();
     if !message.kind.is_routable() {
         return routing;
     }
     if message.mentions.is_empty() {
-        let responders = targets::default_responders(ctx);
-        if responders.is_empty() {
-            routing.notices.push(Notice::NoResponder);
-        }
-        for agent in responders {
-            routing.jobs.push(JobSpec::respond(agent.id.clone(), message, JobMode::Reply, Vec::new()));
+        match targets::default_responder(ctx) {
+            Some(agent) => routing.jobs.push(JobSpec::respond(agent.id.clone(), message, JobMode::Reply, Vec::new())),
+            None => routing.notices.push(Notice::NoResponder),
         }
         return routing;
     }

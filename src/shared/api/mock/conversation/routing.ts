@@ -34,6 +34,8 @@ export interface RoutingContext {
   /** 削除されていないエージェント（作成順） */
   agents: readonly Agent[];
   backends: readonly BackendInfo[];
+  /** 保存済みの発言（全チャンネル）。メンションなしの発言に答える 1 人を選ぶ手がかり。省略すると記録なし */
+  messages?: readonly Message[];
 }
 
 export type RoutingEffect =
@@ -61,17 +63,58 @@ const isReady = (ctx: RoutingContext, agent: Agent) =>
 /** 上の段に1人でも該当者がいれば、下の段の人は答えない（ignore は答えない） */
 const RESPONDER_TIERS: readonly UnmentionedPolicy[] = ['lead', 'answer', 'fallback'];
 
-/** メンションなしの人間の発言に答える人: メンバーでバックエンドが ready のうち、lead → answer → fallback の最初の段の全員（作成順） */
-export function defaultResponders(ctx: RoutingContext): Agent[] {
+/** 人間の発言に直接返した記録（エージェントごとの最新の chat / error 1 件から作る） */
+interface DirectReplies {
+  /** 最新の直接の返事が chat だった人（新しい順） */
+  answered: string[];
+  /** 最新の直接の返事が error だった人 */
+  failed: string[];
+}
+
+/** 人間の発言に直接返した chat / error か（相談の返事・自発活動・まとめは入らない） */
+function answersHuman(message: Message, byId: ReadonlyMap<string, Message>): boolean {
+  if (message.kind !== 'chat' && message.kind !== 'error') return false;
+  if (message.authorId === HUMAN_ID || message.replyToId === null) return false;
+  return byId.get(message.replyToId)?.authorId === HUMAN_ID;
+}
+
+function directReplies(messages: readonly Message[], channelId: string | null): DirectReplies {
+  const byId = new Map(messages.map((message) => [message.id, message]));
+  const replies: DirectReplies = { answered: [], failed: [] };
+  const newestFirst = [...messages].sort((a, b) => b.seq - a.seq);
+  for (const message of newestFirst) {
+    if (channelId !== null && message.channelId !== channelId) continue;
+    if (!answersHuman(message, byId)) continue;
+    if (replies.answered.includes(message.authorId) || replies.failed.includes(message.authorId)) continue;
+    (message.kind === 'chat' ? replies.answered : replies.failed).push(message.authorId);
+  }
+  return replies;
+}
+
+/** 段の中の 1 人: このチャンネルで人間に最も新しく直接返した人 → 全チャンネルで同じ条件 → 作成が一番古い人（直近に失敗した人は後回し） */
+function pickOne(tier: readonly Agent[], ctx: RoutingContext): Agent | undefined {
+  const messages = ctx.messages ?? [];
+  const here = directReplies(messages, ctx.channel.id);
+  const anywhere = directReplies(messages, null);
+  const inTier = (ids: readonly string[]) =>
+    ids.map((id) => tier.find((agent) => agent.id === id)).find((agent) => agent !== undefined);
+  const recent = inTier(here.answered) ?? inTier(anywhere.answered.filter((id) => !here.failed.includes(id)));
+  if (recent) return recent;
+  const failed = (agent: Agent) => here.failed.includes(agent.id) || anywhere.failed.includes(agent.id);
+  return [...tier].sort((a, b) => Number(failed(a)) - Number(failed(b)) || a.createdAt - b.createdAt)[0];
+}
+
+/** メンションなしの人間の発言に答える 1 人: メンバーでバックエンドが ready のうち、lead → answer → fallback の最初の段から pickOne で選ぶ */
+export function defaultResponder(ctx: RoutingContext): Agent | undefined {
   const candidates = ctx.agents.filter((agent) => isMember(ctx, agent.id) && isReady(ctx, agent));
   for (const tier of RESPONDER_TIERS) {
     const responders = candidates.filter((agent) => agent.unmentioned === tier);
-    if (responders.length > 0) return responders;
+    if (responders.length > 0) return pickOne(responders, ctx);
   }
-  return [];
+  return undefined;
 }
 
-/** 人間の発言（§7-1）: メンションされた全員（チャンネル外なら参加させる）→ なければ既定の返答者 */
+/** 人間の発言（§7-1）: メンションされた全員（チャンネル外なら参加させる）→ なければ既定の返答者 1 人 */
 export function routeHumanMessage(message: Message, ctx: RoutingContext): RoutingEffect[] {
   if (message.mentions.length > 0) {
     const mentioned = message.mentions.flatMap((id) => ctx.agents.filter((agent) => agent.id === id));
@@ -80,9 +123,9 @@ export function routeHumanMessage(message: Message, ctx: RoutingContext): Routin
       enqueue(jobFrom(message, agent.id, 'reply', [])),
     ]);
   }
-  const responders = defaultResponders(ctx);
-  if (responders.length === 0) return [{ type: 'notice', content: noResponder() }];
-  return responders.map((agent) => enqueue(jobFrom(message, agent.id, 'reply', [])));
+  const responder = defaultResponder(ctx);
+  if (!responder) return [{ type: 'notice', content: noResponder() }];
+  return [enqueue(jobFrom(message, responder.id, 'reply', []))];
 }
 
 /** 戻す相手: 呼び出し元のうち、自分以外で削除されておらずチャンネルにいる人 */

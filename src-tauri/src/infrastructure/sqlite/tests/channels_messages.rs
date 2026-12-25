@@ -165,3 +165,46 @@ fn deleting_a_channel_removes_its_members_and_messages() {
     assert!(channels.list().unwrap().is_empty());
     assert!(messages.list(&ChannelId::new("c1"), MessageFilter::All, None, 50).unwrap().is_empty());
 }
+
+#[test]
+fn latest_human_replies_count_only_chat_and_error_that_answer_the_human() {
+    let db = member_database();
+    let channels = SqliteChannelRepository::new(db.clone());
+    channels.insert(&lobby()).unwrap();
+    channels.insert(&Channel { id: ChannelId::new("c2"), name: "別".to_owned(), ..lobby() }).unwrap();
+    let repository = SqliteMessageRepository::new(db);
+    let post = |id: &str, channel: &str, author: Author, kind: MessageKind, reply_to: Option<&str>| {
+        let message = NewMessage {
+            channel_id: ChannelId::new(channel),
+            author_id: author,
+            kind,
+            attachments: Vec::new(),
+            mentions: Vec::new(),
+            reply_to_id: reply_to.map(MessageId::new),
+            root_id: MessageId::new(id),
+            ..new_message(id, "本文")
+        };
+        repository.insert(message).unwrap();
+    };
+    let agent = |id: &str| Author::Agent(AgentId::new(id));
+    post("h1", "c1", Author::Human, MessageKind::Chat, None);
+    post("r1", "c1", agent("a"), MessageKind::Chat, Some("h1"));
+    post("r2", "c1", agent("b"), MessageKind::Chat, Some("h1"));
+    post("r3", "c1", agent("c"), MessageKind::Chat, Some("r1")); // 相談の返事（返信先がエージェント）
+    post("r4", "c1", agent("c"), MessageKind::Autonomous, None); // 自発活動
+    post("r5", "c1", agent("b"), MessageKind::Error, Some("h1")); // 失敗が b の最新
+    post("h2", "c2", Author::Human, MessageKind::Chat, None);
+    post("r6", "c2", agent("c"), MessageKind::Chat, Some("h2"));
+
+    let here = repository.latest_human_replies(Some(&ChannelId::new("c1"))).unwrap();
+    assert_eq!(here, vec![(AgentId::new("b"), MessageKind::Error), (AgentId::new("a"), MessageKind::Chat)]);
+    let anywhere = repository.latest_human_replies(None).unwrap();
+    assert_eq!(
+        anywhere,
+        vec![
+            (AgentId::new("c"), MessageKind::Chat),
+            (AgentId::new("b"), MessageKind::Error),
+            (AgentId::new("a"), MessageKind::Chat)
+        ]
+    );
+}

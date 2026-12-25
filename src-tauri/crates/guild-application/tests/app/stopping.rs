@@ -47,7 +47,7 @@ async fn stop_all_cancels_running_jobs_and_drops_pending_jobs_across_channels() 
     app.runtime.script(haru.id.as_str(), Script::Hang);
     app.runtime.script(sora.id.as_str(), Script::Hang);
     let conversation = &app.services.conversation;
-    conversation.send_human_message(&lobby.id, "ロビーで作業", &[]).unwrap();
+    conversation.send_human_message(&lobby.id, "@ハル @カイ ロビーで作業", &[]).unwrap();
     conversation.send_human_message(&lab.id, "実験室で作業", &[]).unwrap();
     tick().await;
     let started_ids: Vec<_> = app.runtime.requests.lock().iter().map(|(id, _, _)| id.clone()).collect();
@@ -61,7 +61,7 @@ async fn stop_all_cancels_running_jobs_and_drops_pending_jobs_across_channels() 
     assert!(started_ids.iter().all(|id| cancelled.contains(id)));
     assert!(app.runtime.requests_for(kai.id.as_str()).is_empty());
     assert_eq!(conversation.activity(), ActivityState::default());
-    assert_eq!(app.transcript(&lobby), vec!["人間: ロビーで作業"]);
+    assert_eq!(app.transcript(&lobby), vec!["人間: @ハル @カイ ロビーで作業"]);
     assert_eq!(app.transcript(&lab), vec!["人間: 実験室で作業"]);
 }
 

@@ -70,7 +70,8 @@ export const ko: Messages<typeof ja> = {
   ignoreLabel: '답하지 않기',
   ignoreDescription: '불렸을 때와 위임받았을 때만 말합니다.',
   consultableLabel: '상담 상대가 되기',
-  consultableHint: '다른 에이전트가 @로 부르면 채널 밖에서도 참여해 답합니다.',
+  consultableHint:
+    '다른 에이전트의 「상담할 수 있는 상대」 목록에 표시됩니다. 꺼도 @로 부르면 답합니다(모든 에이전트가 모든 채널에 있습니다).',
   canDelegateLabel: '작업을 위임할 수 있음',
   canDelegateHint: '요청을 나누어 다른 멤버에게 위임합니다. 결과가 모이면 정리해서 보고합니다.',
   roleLabel: '담당',

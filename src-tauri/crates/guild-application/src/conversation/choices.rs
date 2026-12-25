@@ -1,6 +1,6 @@
 //! A2UI の質問候補と、選択肢での人間の回答。
 use guild_domain::author::Author;
-use guild_domain::conversation::{route_human_message, RoutingContext};
+use guild_domain::conversation::{route_human_message, ResponderHistory, RoutingContext};
 use guild_domain::ids::{ChannelId, MessageId};
 use guild_domain::locale;
 use guild_domain::message::{normalize_human_content, Message, MessageKind};
@@ -62,7 +62,12 @@ impl ConversationService {
         if inserted {
             self.ports.events.message_created(&message);
             let ready = posting::ready_backends(&self.ports);
-            let ctx = RoutingContext { channel: &channel, agents: &agents, ready_backends: &ready };
+            let ctx = RoutingContext {
+                channel: &channel,
+                agents: &agents,
+                ready_backends: &ready,
+                history: ResponderHistory::default(),
+            };
             self.dispatcher.dispatch(route_human_message(&message, &ctx), Origin::of(&message));
         }
         Ok(message)

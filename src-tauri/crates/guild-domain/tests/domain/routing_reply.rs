@@ -2,7 +2,7 @@
 
 use guild_domain::agent::Agent;
 use guild_domain::conversation::{
-    route_no_answer, route_reply, JobMode, JobSpec, NoAnswer, Notice, Routing, RoutingContext,
+    route_no_answer, route_reply, JobMode, JobSpec, NoAnswer, Notice, ResponderHistory, Routing, RoutingContext,
 };
 use guild_domain::ids::{AgentId, MessageId};
 use guild_domain::locale::Language;
@@ -37,7 +37,8 @@ fn reply(author: &str, depth: u32, mentions: &[&str], return_to: &[&str]) -> (Me
 fn route(message: &Message, job: &JobSpec) -> Routing {
     let lobby = channel("c1", &["me", "haru", "sora", "logica", "ghost"]);
     let agents = agents();
-    let ctx = RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[] };
+    let ctx =
+        RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[], history: ResponderHistory::default() };
     route_reply(message, job, &ctx)
 }
 
@@ -110,7 +111,8 @@ fn no_answer_returns_to_callers_with_a_note() {
     let logica = agent("logica", "expert", "ロジカ");
     let lobby = channel("c1", &["me", "haru", "logica"]);
     let agents = agents();
-    let ctx = RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[] };
+    let ctx =
+        RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[], history: ResponderHistory::default() };
     let passed = route_no_answer(&job, &logica, NoAnswer::Passed, Language::Ja, &ctx);
     assert_eq!(summary(&passed), vec![("haru".to_owned(), JobMode::Return, vec![])]);
     assert_eq!(passed.jobs[0].notes, vec!["ロジカ は回答しませんでした".to_owned()]);
@@ -131,7 +133,8 @@ fn consultability_is_a_setting_of_each_agent() {
     let lobby = channel("c1", &["me", "haru"]);
     let mut agents = agents();
     agents.iter_mut().filter(|a| a.id.as_str() == "kai").for_each(|a| a.consultable = true);
-    let ctx = RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[] };
+    let ctx =
+        RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[], history: ResponderHistory::default() };
     let routing = route_reply(&message, &job, &ctx);
     assert_eq!(routing.joins, ids(&["kai"]), "consultable なら作業者テンプレートの人でも参加する");
 }

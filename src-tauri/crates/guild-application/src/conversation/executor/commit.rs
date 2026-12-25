@@ -6,7 +6,7 @@ use guild_domain::author::{Author, MemberId};
 use guild_domain::conversation::{
     parse_mentions,
     reply::{parse_output, Reply},
-    route_no_answer, route_reply, JobMode, JobSpec, NoAnswer, RoutingContext,
+    route_no_answer, route_reply, JobMode, JobSpec, NoAnswer, ResponderHistory, RoutingContext,
 };
 use guild_domain::delegation::{carry_subtask, plan_tasks, starts_consultation, TaskPlan};
 use guild_domain::ids::{AgentId, MessageId};
@@ -27,7 +27,12 @@ pub(crate) fn commit(ports: &Ports, job: &JobSpec, outcome: RunOutcome) -> AppRe
     };
     let agents = ports.agents.list()?;
     let ready = posting::ready_backends(ports);
-    let ctx = RoutingContext { channel: &channel, agents: &agents, ready_backends: &ready };
+    let ctx = RoutingContext {
+        channel: &channel,
+        agents: &agents,
+        ready_backends: &ready,
+        history: ResponderHistory::default(),
+    };
     match outcome {
         RunOutcome::Reply(raw, usage) => commit_reply(ports, job, &agent, &raw, usage, &ctx),
         RunOutcome::Failed(message) => {

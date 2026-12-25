@@ -6,7 +6,7 @@ import { createSeedState } from '../seed';
 import { SEED_IDS } from '../seedIds';
 import { mergeJobs, pushJob } from './lanes';
 import { noResponder } from '../notices';
-import { defaultResponders, routeAgentReply, routeHumanMessage } from './routing';
+import { defaultResponder, routeAgentReply, routeHumanMessage } from './routing';
 import type { MockJob, RoutingContext } from './routing';
 
 const state = createSeedState(0, null, true);
@@ -49,21 +49,39 @@ const job = (overrides: Partial<MockJob>): MockJob => ({
 });
 
 describe('routing', () => {
-  it('メンションなし: ready な lead がいれば lead だけが受け、いなければ answer の全員が作成順に答える', () => {
+  it('メンションなし: ready な lead がいれば lead の1人だけが受け、いなければ answer の段の1人が答える', () => {
     const ready = MOCK_BACKENDS.map((backend) => ({ ...backend, status: 'ready' as const }));
-    const ids = (ctx: RoutingContext) => defaultResponders(ctx).map((agent) => agent.id);
-    expect(ids(context({ backends: ready }))).toEqual([SEED_IDS.kaname]);
+    const id = (ctx: RoutingContext) => defaultResponder(ctx)?.id;
+    expect(id(context({ backends: ready }))).toBe(SEED_IDS.kaname);
     // カナメ（codex）の準備ができていなければ、answer の段に下りる
-    expect(ids(context())).toEqual([SEED_IDS.hal]);
-    const noLead = { ...lobby, memberIds: lobby.memberIds.filter((id) => id !== SEED_IDS.kaname) };
-    expect(ids(context({ channel: noLead, backends: ready }))).toEqual([SEED_IDS.hal, SEED_IDS.sora]);
+    expect(id(context())).toBe(SEED_IDS.hal);
+    const noLead = { ...lobby, memberIds: lobby.memberIds.filter((member) => member !== SEED_IDS.kaname) };
+    expect(id(context({ channel: noLead, backends: ready }))).toBe(SEED_IDS.hal);
+    expect(routeHumanMessage(message({}), context({ channel: noLead, backends: ready }))).toHaveLength(1);
   });
 
-  it('メンションなし: lead も answer もいなければ fallback の全員、ignore は答えない', () => {
+  it('メンションなし: 人間に直接返した記録が新しい人を選び、失敗・相談の返事・自発活動は数えない', () => {
+    const ready = MOCK_BACKENDS.map((backend) => ({ ...backend, status: 'ready' as const }));
+    const noLead = { ...lobby, memberIds: lobby.memberIds.filter((member) => member !== SEED_IDS.kaname) };
+    const human = message({ id: 'h1', seq: 1 });
+    const answered = message({ id: 'r1', seq: 2, authorId: SEED_IDS.sora, replyToId: 'h1' });
+    const consulted = message({ id: 'r2', seq: 3, authorId: SEED_IDS.hal, replyToId: 'r1' });
+    const autonomous = message({ id: 'r3', seq: 4, authorId: SEED_IDS.hal, kind: 'autonomous' });
+    const messages = [human, answered, consulted, autonomous];
+    const id = (list: Message[]) => defaultResponder(context({ channel: noLead, backends: ready, messages: list }))?.id;
+    expect(id(messages)).toBe(SEED_IDS.sora);
+    // ソラの最新の直接の返事が失敗なら飛ばす
+    const failed = message({ id: 'r4', seq: 5, authorId: SEED_IDS.sora, kind: 'error', replyToId: 'h1' });
+    expect(id([...messages, failed])).toBe(SEED_IDS.hal);
+    // ソラが ready でなければ次の人
+    expect(defaultResponder(context({ channel: noLead, messages }))?.id).toBe(SEED_IDS.hal);
+  });
+
+  it('メンションなし: lead も answer もいなければ fallback の1人、ignore は答えない', () => {
     const noAnswer = { ...lobby, memberIds: [HUMAN_ID, SEED_IDS.sora, SEED_IDS.logica] };
-    expect(defaultResponders(context({ channel: noAnswer })).map((agent) => agent.id)).toEqual([SEED_IDS.logica]);
+    expect(defaultResponder(context({ channel: noAnswer }))?.id).toBe(SEED_IDS.logica);
     const ignoring = state.agents.map((agent) => ({ ...agent, unmentioned: 'ignore' as const }));
-    expect(defaultResponders(context({ agents: ignoring }))).toEqual([]);
+    expect(defaultResponder(context({ agents: ignoring }))).toBeUndefined();
   });
 
   it('答えられる人がいなければシステム発言', () => {

@@ -2,6 +2,7 @@
 
 mod choices;
 mod reactions;
+mod replies;
 mod store;
 pub(super) use store::store_message;
 
@@ -89,6 +90,10 @@ impl MessageRepository for SqliteMessageRepository {
                     .optional()
             })
             .map_err(storage)
+    }
+
+    fn latest_human_replies(&self, channel: Option<&ChannelId>) -> AppResult<Vec<(AgentId, MessageKind)>> {
+        replies::latest_to_human(&self.db, channel)
     }
 
     fn list(

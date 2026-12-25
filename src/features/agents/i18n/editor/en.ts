@@ -71,7 +71,8 @@ export const en: Messages<typeof ja> = {
   ignoreLabel: "Don't answer",
   ignoreDescription: 'Speaks only when called or delegated to.',
   consultableLabel: 'Available for consultation',
-  consultableHint: 'When another agent calls it with @, it joins and answers, even from outside the channel.',
+  consultableHint:
+    'Lists it among the agents others can consult. Even when off, it still answers when called with @ (every agent is in every channel).',
   canDelegateLabel: 'Can delegate tasks',
   canDelegateHint: 'Splits requests and delegates them to other members, then reports the combined results.',
   roleLabel: 'Responsibility',

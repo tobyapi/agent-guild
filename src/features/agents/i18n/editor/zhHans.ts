@@ -69,7 +69,7 @@ export const zhHans: Messages<typeof ja> = {
   ignoreLabel: '不回答',
   ignoreDescription: '只在被呼叫或被分派时发言。',
   consultableLabel: '可作为咨询对象',
-  consultableHint: '被其他智能体用 @ 呼叫时，即使不在频道中也会加入并回答。',
+  consultableHint: '显示在其他智能体的“可咨询对象”列表中。即使关闭，被 @ 呼叫时仍会回答（所有智能体都在所有频道中）。',
   canDelegateLabel: '可以分派任务',
   canDelegateHint: '拆分请求并分派给其他成员。结果齐全后汇总报告。',
   roleLabel: '职责',

@@ -33,6 +33,7 @@ mod reply;
 mod reply_blocks;
 mod routing_human;
 mod routing_reply;
+mod routing_responder;
 mod skill_builtin;
 mod skill_file;
 mod skill_library;

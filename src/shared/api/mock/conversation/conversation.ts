@@ -66,6 +66,7 @@ export function createConversation(core: MockCore): MockConversation {
     channel,
     agents: activeAgents(core),
     backends: core.state.backends,
+    messages: core.state.messages,
   });
 
   function enqueue(job: MockJob): void {

@@ -15,7 +15,9 @@ use std::sync::Arc;
 use guild_domain::activity::ActivityState;
 use guild_domain::attachment::{Attachment, NewAttachment};
 use guild_domain::author::Author;
-use guild_domain::conversation::{parse_mentions, route_human_message, JobSpec, RoutingContext};
+use guild_domain::conversation::{
+    parse_mentions, route_human_message, DirectReplies, JobSpec, ResponderHistory, RoutingContext,
+};
 use guild_domain::delegation::Delegation;
 use guild_domain::ids::{AgentId, AttachmentId, ChannelId, MessageId};
 use guild_domain::message::{normalize_human_content, Message, MessageKind};
@@ -82,9 +84,27 @@ impl ConversationService {
         new.attachments = attachments::store(&self.ports, channel_id, images)?;
         let message = posting::publish(&self.ports, new)?;
         let ready = posting::ready_backends(&self.ports);
-        let ctx = RoutingContext { channel: &channel, agents: &agents, ready_backends: &ready };
+        // 窓口を選ぶ手がかりは、メンションなしの発言のときだけ読む
+        let (here, anywhere) = if message.mentions.is_empty() {
+            (self.direct_replies(Some(channel_id)), self.direct_replies(None))
+        } else {
+            (DirectReplies::NONE, DirectReplies::NONE)
+        };
+        let history = ResponderHistory { here: &here, anywhere: &anywhere };
+        let ctx = RoutingContext { channel: &channel, agents: &agents, ready_backends: &ready, history };
         self.dispatcher.dispatch(route_human_message(&message, &ctx), Origin::of(&message));
         Ok(message)
+    }
+
+    /// 人間に直接返した記録。読めなければ記録なし（作成が一番古い人が答える）として進める
+    fn direct_replies(&self, channel: Option<&ChannelId>) -> DirectReplies {
+        match self.ports.messages.latest_human_replies(channel) {
+            Ok(rows) => DirectReplies::from_latest(rows),
+            Err(error) => {
+                log::warn!("人間に直接返した記録を読めませんでした: {error}");
+                DirectReplies::NONE
+            }
+        }
     }
 
     /// 発言に添えたもののメタデータと中身

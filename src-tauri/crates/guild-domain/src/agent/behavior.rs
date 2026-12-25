@@ -10,7 +10,8 @@ pub struct Behavior {
     pub permissions: Permissions,
     /// メンションのない人間の発言への反応
     pub unmentioned: UnmentionedPolicy,
-    /// 他のエージェントにメンションされたら、チャンネル外からでも参加して答える
+    /// 「相談のしかた」の相談相手の一覧に載る。全員がどのチャンネルのメンバーでもあるので、
+    /// オフでもエージェントにメンションされれば答える（呼び出しは止まらない）
     pub consultable: bool,
     /// tasks ブロックでタスクを割り振れる（マネージャー）
     pub can_delegate: bool,

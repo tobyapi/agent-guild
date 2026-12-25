@@ -977,26 +977,6 @@
       "expression": "color: draft.color,"
     },
     {
-      "file": "src/features/channels/components/AddMembersDialog.module.css",
-      "line": 18,
-      "expression": "--glass-ink-weight: 0%;"
-    },
-    {
-      "file": "src/features/channels/components/AddMembersDialog.module.css",
-      "line": 19,
-      "expression": "background: var(--bg-hover);"
-    },
-    {
-      "file": "src/features/channels/components/AddMembersDialog.module.css",
-      "line": 32,
-      "expression": "color: var(--text-secondary);"
-    },
-    {
-      "file": "src/features/channels/components/AddMembersDialog.tsx",
-      "line": 49,
-      "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"row\" />"
-    },
-    {
       "file": "src/features/channels/components/ChannelDialog.module.css",
       "line": 27,
       "expression": "color: var(--text-muted);"
@@ -1238,58 +1218,43 @@
     },
     {
       "file": "src/features/channels/components/MemberPanel.module.css",
-      "line": 142,
+      "line": 130,
       "expression": ":global(:root[data-background='active'][data-glass='frosted']) .panel {"
     },
     {
       "file": "src/features/channels/components/MemberPanel.module.css",
-      "line": 143,
+      "line": 131,
       "expression": "--glass-ink-weight: 100%;"
     },
     {
       "file": "src/features/channels/components/MemberPanel.module.css",
-      "line": 144,
+      "line": 132,
       "expression": "background: var(--surface-members);"
     },
     {
       "file": "src/features/channels/components/MemberPanel.module.css",
-      "line": 148,
-      "expression": ":global(:root[data-background='active'][data-glass='frosted']) .foot {"
-    },
-    {
-      "file": "src/features/channels/components/MemberPanel.module.css",
-      "line": 154,
+      "line": 138,
       "expression": ":global(:root[data-background='active'][data-glass='frosted']) .panel {"
     },
     {
       "file": "src/features/channels/components/MemberPanel.module.css",
-      "line": 155,
+      "line": 139,
       "expression": "--glass-ink-weight: 0%;"
     },
     {
       "file": "src/features/channels/components/MemberPanel.module.css",
-      "line": 156,
+      "line": 140,
       "expression": "background: var(--bg-panel);"
     },
     {
-      "file": "src/features/channels/components/MemberPanel.module.css",
-      "line": 160,
-      "expression": ":global(:root[data-background='active'][data-glass='frosted']) .foot {"
-    },
-    {
       "file": "src/features/channels/components/MemberPanel.tsx",
-      "line": 34,
+      "line": 31,
       "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
     },
     {
       "file": "src/features/channels/components/MemberPanel.tsx",
-      "line": 100,
+      "line": 87,
       "expression": "color={agent.color}"
-    },
-    {
-      "file": "src/features/channels/components/MemberPicker.tsx",
-      "line": 30,
-      "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"xs\" />"
     },
     {
       "file": "src/features/chat/components/ActivityBar.module.css",
@@ -18879,40 +18844,6 @@
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/AddMembersDialog.module.css:32",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/AddMembersDialog.module.css",
-              "line": 32,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/channels/components/AddMembersDialog.tsx:49",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "dynamic",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/AddMembersDialog.tsx",
-              "line": 49,
-              "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"row\" />"
-            }
-          ],
-          "reason": "User/tag/inline color is dynamic and unguaranteed."
-        },
-        {
           "name": "src/features/channels/components/ChannelDialog.module.css:27",
           "state": "source-cascade",
           "accent": "all",
@@ -19219,7 +19150,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:34",
+          "name": "src/features/channels/components/MemberPanel.tsx:31",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -19229,14 +19160,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 34,
+              "line": 31,
               "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:100",
+          "name": "src/features/channels/components/MemberPanel.tsx:87",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -19246,25 +19177,8 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 100,
+              "line": 87,
               "expression": "color={agent.color}"
-            }
-          ],
-          "reason": "User/tag/inline color is dynamic and unguaranteed."
-        },
-        {
-          "name": "src/features/channels/components/MemberPicker.tsx:30",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "dynamic",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/MemberPicker.tsx",
-              "line": 30,
-              "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"xs\" />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
@@ -36687,40 +36601,6 @@
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/AddMembersDialog.module.css:32",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/AddMembersDialog.module.css",
-              "line": 32,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/channels/components/AddMembersDialog.tsx:49",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "dynamic",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/AddMembersDialog.tsx",
-              "line": 49,
-              "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"row\" />"
-            }
-          ],
-          "reason": "User/tag/inline color is dynamic and unguaranteed."
-        },
-        {
           "name": "src/features/channels/components/ChannelDialog.module.css:27",
           "state": "source-cascade",
           "accent": "all",
@@ -37027,7 +36907,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:34",
+          "name": "src/features/channels/components/MemberPanel.tsx:31",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -37037,14 +36917,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 34,
+              "line": 31,
               "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:100",
+          "name": "src/features/channels/components/MemberPanel.tsx:87",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -37054,25 +36934,8 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 100,
+              "line": 87,
               "expression": "color={agent.color}"
-            }
-          ],
-          "reason": "User/tag/inline color is dynamic and unguaranteed."
-        },
-        {
-          "name": "src/features/channels/components/MemberPicker.tsx:30",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "dynamic",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/MemberPicker.tsx",
-              "line": 30,
-              "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"xs\" />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
@@ -53095,40 +52958,6 @@
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/AddMembersDialog.module.css:32",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/AddMembersDialog.module.css",
-              "line": 32,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/channels/components/AddMembersDialog.tsx:49",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "dynamic",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/AddMembersDialog.tsx",
-              "line": 49,
-              "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"row\" />"
-            }
-          ],
-          "reason": "User/tag/inline color is dynamic and unguaranteed."
-        },
-        {
           "name": "src/features/channels/components/ChannelDialog.module.css:27",
           "state": "source-cascade",
           "accent": "all",
@@ -53435,7 +53264,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:34",
+          "name": "src/features/channels/components/MemberPanel.tsx:31",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -53445,14 +53274,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 34,
+              "line": 31,
               "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:100",
+          "name": "src/features/channels/components/MemberPanel.tsx:87",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -53462,25 +53291,8 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 100,
+              "line": 87,
               "expression": "color={agent.color}"
-            }
-          ],
-          "reason": "User/tag/inline color is dynamic and unguaranteed."
-        },
-        {
-          "name": "src/features/channels/components/MemberPicker.tsx:30",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "dynamic",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/MemberPicker.tsx",
-              "line": 30,
-              "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"xs\" />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
@@ -69503,40 +69315,6 @@
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/AddMembersDialog.module.css:32",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/AddMembersDialog.module.css",
-              "line": 32,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/channels/components/AddMembersDialog.tsx:49",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "dynamic",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/AddMembersDialog.tsx",
-              "line": 49,
-              "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"row\" />"
-            }
-          ],
-          "reason": "User/tag/inline color is dynamic and unguaranteed."
-        },
-        {
           "name": "src/features/channels/components/ChannelDialog.module.css:27",
           "state": "source-cascade",
           "accent": "all",
@@ -69843,7 +69621,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:34",
+          "name": "src/features/channels/components/MemberPanel.tsx:31",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -69853,14 +69631,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 34,
+              "line": 31,
               "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:100",
+          "name": "src/features/channels/components/MemberPanel.tsx:87",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -69870,25 +69648,8 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 100,
+              "line": 87,
               "expression": "color={agent.color}"
-            }
-          ],
-          "reason": "User/tag/inline color is dynamic and unguaranteed."
-        },
-        {
-          "name": "src/features/channels/components/MemberPicker.tsx:30",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "dynamic",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/MemberPicker.tsx",
-              "line": 30,
-              "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"xs\" />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
@@ -87311,40 +87072,6 @@
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/AddMembersDialog.module.css:32",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/AddMembersDialog.module.css",
-              "line": 32,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/channels/components/AddMembersDialog.tsx:49",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "dynamic",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/AddMembersDialog.tsx",
-              "line": 49,
-              "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"row\" />"
-            }
-          ],
-          "reason": "User/tag/inline color is dynamic and unguaranteed."
-        },
-        {
           "name": "src/features/channels/components/ChannelDialog.module.css:27",
           "state": "source-cascade",
           "accent": "all",
@@ -87651,7 +87378,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:34",
+          "name": "src/features/channels/components/MemberPanel.tsx:31",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -87661,14 +87388,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 34,
+              "line": 31,
               "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:100",
+          "name": "src/features/channels/components/MemberPanel.tsx:87",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -87678,25 +87405,8 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 100,
+              "line": 87,
               "expression": "color={agent.color}"
-            }
-          ],
-          "reason": "User/tag/inline color is dynamic and unguaranteed."
-        },
-        {
-          "name": "src/features/channels/components/MemberPicker.tsx:30",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "dynamic",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/MemberPicker.tsx",
-              "line": 30,
-              "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"xs\" />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
@@ -103719,40 +103429,6 @@
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/AddMembersDialog.module.css:32",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "unresolved",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/AddMembersDialog.module.css",
-              "line": 32,
-              "expression": "color: var(--text-secondary);"
-            }
-          ],
-          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
-        },
-        {
-          "name": "src/features/channels/components/AddMembersDialog.tsx:49",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "dynamic",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/AddMembersDialog.tsx",
-              "line": 49,
-              "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"row\" />"
-            }
-          ],
-          "reason": "User/tag/inline color is dynamic and unguaranteed."
-        },
-        {
           "name": "src/features/channels/components/ChannelDialog.module.css:27",
           "state": "source-cascade",
           "accent": "all",
@@ -104059,7 +103735,7 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:34",
+          "name": "src/features/channels/components/MemberPanel.tsx:31",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -104069,14 +103745,14 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 34,
+              "line": 31,
               "expression": "<MemberAvatar avatar={me.avatar} name={me.name} color={me.color} frame={me.frame} size=\"row\" human />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."
         },
         {
-          "name": "src/features/channels/components/MemberPanel.tsx:100",
+          "name": "src/features/channels/components/MemberPanel.tsx:87",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -104086,25 +103762,8 @@
           "sources": [
             {
               "file": "src/features/channels/components/MemberPanel.tsx",
-              "line": 100,
+              "line": 87,
               "expression": "color={agent.color}"
-            }
-          ],
-          "reason": "User/tag/inline color is dynamic and unguaranteed."
-        },
-        {
-          "name": "src/features/channels/components/MemberPicker.tsx:30",
-          "state": "source-cascade",
-          "accent": "all",
-          "status": "dynamic",
-          "text": null,
-          "overlays": [],
-          "background": null,
-          "sources": [
-            {
-              "file": "src/features/channels/components/MemberPicker.tsx",
-              "line": 30,
-              "expression": "<Avatar avatar={agent.avatar} name={agent.name} color={agent.color} size=\"xs\" />"
             }
           ],
           "reason": "User/tag/inline color is dynamic and unguaranteed."

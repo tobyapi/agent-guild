@@ -69,7 +69,8 @@ export const zhHant: Messages<typeof ja> = {
   ignoreLabel: '不回答',
   ignoreDescription: '只在被呼叫或被分派時發言。',
   consultableLabel: '可作為諮詢對象',
-  consultableHint: '被其他代理人用 @ 呼叫時，即使不在頻道中也會加入並回答。',
+  consultableHint:
+    '顯示在其他代理人的「可諮詢對象」清單中。即使關閉，被 @ 呼叫時仍會回答（所有代理人都在所有頻道中）。',
   canDelegateLabel: '可以分派任務',
   canDelegateHint: '拆分請求並分派給其他成員。結果齊全後彙整回報。',
   roleLabel: '職責',

@@ -75,7 +75,8 @@ export const ja = {
   ignoreLabel: '答えない',
   ignoreDescription: '呼ばれたときと、割り振られたときだけ話します。',
   consultableLabel: '相談相手になる',
-  consultableHint: 'ほかのエージェントに @ で呼ばれたら、チャンネルの外からでも参加して答えます。',
+  consultableHint:
+    'ほかのエージェントの「相談できる相手」の一覧に載ります。オフにしても、@ で呼ばれれば答えます（どのエージェントもすべてのチャンネルにいます）。',
   canDelegateLabel: 'タスクを割り振れる',
   canDelegateHint: '依頼を分けて、ほかのメンバーに割り振れます。結果がそろったら、まとめて報告します。',
   // 人格

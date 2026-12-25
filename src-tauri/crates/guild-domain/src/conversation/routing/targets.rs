@@ -6,25 +6,36 @@ use crate::conversation::job::{JobMode, JobSpec};
 use crate::ids::AgentId;
 use crate::message::Message;
 
-/// メンションなしの人間の発言に答える人: チャンネルにいてバックエンドが ready のエージェントのうち、
-/// unmentioned が lead の全員（作成順）。いなければ answer の全員、それもいなければ fallback の全員
-pub(super) fn default_responders<'a>(ctx: &RoutingContext<'a>) -> Vec<&'a Agent> {
-    let eligible: Vec<&Agent> = ctx
+/// メンションなしの人間の発言に答える 1 人。チャンネルにいてバックエンドが ready のエージェントを
+/// unmentioned で lead → answer → fallback の段に分け、人がいる最初の段から pick で選ぶ
+pub(super) fn default_responder<'a>(ctx: &RoutingContext<'a>) -> Option<&'a Agent> {
+    let eligible: Vec<&'a Agent> = ctx
         .agents
         .iter()
         .filter(|agent| agent.is_active() && ctx.channel.has_agent(&agent.id))
         .filter(|agent| ctx.ready_backends.contains(&agent.backend))
         .collect();
-    let with = |policy: UnmentionedPolicy| -> Vec<&'a Agent> {
-        let mut chosen: Vec<&Agent> = eligible.iter().copied().filter(|a| a.behavior().unmentioned == policy).collect();
-        chosen.sort_by_key(|agent| agent.created_at);
-        chosen
-    };
     [UnmentionedPolicy::Lead, UnmentionedPolicy::Answer, UnmentionedPolicy::Fallback]
         .into_iter()
-        .map(with)
+        .map(|policy| eligible.iter().copied().filter(|a| a.behavior().unmentioned == policy).collect::<Vec<_>>())
         .find(|tier| !tier.is_empty())
-        .unwrap_or_default()
+        .and_then(|tier| pick(&tier, ctx))
+}
+
+/// 段の中の 1 人: (1) このチャンネルで人間に最も新しく直接返した人（最新の直接の返事が失敗の人は除く）
+/// (2) いなければ全チャンネルで同じ条件 (3) それもいなければ作成が一番古い人（直近に失敗した人は後回し）
+fn pick<'a>(tier: &[&'a Agent], ctx: &RoutingContext<'a>) -> Option<&'a Agent> {
+    let history = ctx.history;
+    let in_tier = |id: &AgentId| tier.iter().copied().find(|agent| &agent.id == id);
+    let recent =
+        history.here.answered.iter().find_map(in_tier).or_else(|| {
+            history.anywhere.answered.iter().filter(|id| !history.here.failed.contains(id)).find_map(in_tier)
+        });
+    recent.or_else(|| {
+        let failed =
+            |agent: &&Agent| history.here.failed.contains(&agent.id) || history.anywhere.failed.contains(&agent.id);
+        tier.iter().copied().min_by_key(|agent| (failed(agent), agent.created_at))
+    })
 }
 
 /// 戻す相手: returnTo のうち、自分・削除済み・チャンネル外を除く

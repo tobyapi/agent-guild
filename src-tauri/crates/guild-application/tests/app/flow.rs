@@ -132,7 +132,7 @@ async fn a_timed_out_job_posts_the_error_and_releases_the_lane() {
 }
 
 #[tokio::test]
-async fn unmentioned_messages_go_to_every_worker_in_creation_order() {
+async fn an_unmentioned_message_goes_to_one_worker_and_the_human_picks_the_next_one_with_a_mention() {
     let app = TestApp::new();
     let haru = app.agent("worker", "ハル");
     let logica = app.agent("expert", "ロジカ");
@@ -144,8 +144,20 @@ async fn unmentioned_messages_go_to_every_worker_in_creation_order() {
     app.services.conversation.send_human_message(&lobby.id, "おはよう", &[]).unwrap();
     app.settle().await;
 
-    assert_eq!(app.transcript(&lobby), vec!["人間: おはよう", "ハル: ハルです", "ソラ: ソラだ"]);
+    assert_eq!(
+        app.transcript(&lobby),
+        vec!["人間: おはよう", "ハル: ハルです"],
+        "記録がなければ作成が一番古い 1 人だけ"
+    );
     assert!(app.runtime.requests_for(logica.id.as_str()).is_empty(), "作業者がいれば専門家は答えない");
+
+    app.services.conversation.send_human_message(&lobby.id, "@ソラ どう？", &[]).unwrap();
+    app.settle().await;
+    app.runtime.script(sora.id.as_str(), reply("またソラだ"));
+    app.services.conversation.send_human_message(&lobby.id, "じゃあ次", &[]).unwrap();
+    app.settle().await;
+    assert_eq!(app.transcript(&lobby).last().unwrap(), "ソラ: またソラだ", "人間に直接返した一番新しい人が窓口になる");
+    assert_eq!(app.runtime.requests_for(haru.id.as_str()).len(), 1);
 }
 
 #[tokio::test]
