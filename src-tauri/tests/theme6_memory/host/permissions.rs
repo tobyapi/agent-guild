@@ -16,7 +16,7 @@ async fn memory_is_saved_and_recalled_without_any_file_permission() {
     assert!(h.recall(&h.room, "読書記録").core.contains("さん付け"));
     assert!(h.work().join("MEMORY.generated.md").exists(), "人間向けの写しはアプリが書く");
     assert!(!h.list().iter().any(|m| m.content.contains("無視")));
-    let pin = crate::scenario::add("global", "core", 5, "読取制限を試す");
+    let pin = crate::footer::add("global", "core", 5, "読取制限を試す");
     h.send(&h.room, "追加", reply(&with_ops("追加しました。", &serde_json::json!([pin]).to_string()))).await;
     h.send(&h.room, "別の話", reply("了解。")).await;
     assert!(h.prompt().contains("読取制限を試す"), "読み取り権限がなくても、アプリが仲介する記憶は渡る");

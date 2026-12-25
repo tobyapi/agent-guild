@@ -1,10 +1,9 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { behaviorFixture } from '../behaviorFixtures.test-support';
-import type { TokenTable } from './tokenTable';
 import { resolveTokenColor } from './tokenColors';
 import type { ColorDefinitions } from './tokenColors';
+import { liveTokenTable as table } from './tokenTable.test-support';
 
 const css = readFileSync('src/shared/ui/theme/tokens-glass.css', 'utf8');
 const inkCss = readFileSync('src/shared/ui/theme/tokens-glass-ink.css', 'utf8');
@@ -23,7 +22,6 @@ function glassInk(name: string, scheme: string, accent: string, original: readon
   defs[solid] = { file: 'original', line: 1, expression: `rgb(${original.map((c) => c * 255).join(',')})` };
   return resolveTokenColor(`var(--glass-${name.slice(2)}, var(${solid}))`, defs)!.rgb;
 }
-const table = behaviorFixture<TokenTable>('theme-backdrop-token-table.json');
 const luminance = (rgb: readonly number[]) =>
   rgb.reduce(
     (sum, c, i) => sum + [0.2126, 0.7152, 0.0722][i]! * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4),

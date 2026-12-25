@@ -12,7 +12,7 @@ async fn consolidation_shows_the_fragments_and_merges_them_into_one_lesson() {
     let mut agent = h.manager.clone();
     agent.autonomy_mode = AutonomyMode::Consolidate;
     SqliteAgentRepository::new(h.db.clone()).update(&agent).unwrap();
-    let ops: Vec<_> = FRAGMENTS.iter().map(|body| crate::scenario::add("global", "episode", 2, body)).collect();
+    let ops: Vec<_> = FRAGMENTS.iter().map(|body| crate::footer::add("global", "episode", 2, body)).collect();
     h.send(&h.room, "覚えて", reply(&with_ops("覚えたよ。", &serde_json::json!(ops).to_string()))).await;
 
     let merge = r#"[{"op":"MERGE","ids":[1,2,3],"importance":4,"body":"集計は月初に先月分を件数で出す。"}]"#;
@@ -38,7 +38,7 @@ async fn consolidation_shows_the_fragments_and_merges_them_into_one_lesson() {
 #[tokio::test]
 async fn the_board_is_shared_by_the_members_and_stays_in_its_channel() {
     let h = Host::new();
-    let note = crate::scenario::add("channel", "board", 4, "目的: 集計を金曜までに出す。");
+    let note = crate::footer::add("channel", "board", 4, "目的: 集計を金曜までに出す。");
     h.send(&h.room, "方針を書いて", reply(&with_ops("黒板に書いたよ。", &serde_json::json!([note]).to_string()))).await;
     assert_eq!(h.app.services.memory.board(&h.room.id).unwrap().len(), 1);
     assert!(h.app.services.memory.board(&h.other.id).unwrap().is_empty());

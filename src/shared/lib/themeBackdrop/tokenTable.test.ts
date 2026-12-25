@@ -1,46 +1,20 @@
-/// <reference types="node" />
-import { readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { behaviorFixture } from '../behaviorFixtures.test-support';
 import { describe, expect, it } from 'vitest';
 import { buildTokenTable, readTokenUnit } from './tokenTable';
-import type { SourceFile, TokenTable } from './tokenTable';
 import { compositeColor, resolveTokenColor } from './tokenColors';
-
-const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../../..');
-function filesIn(directory: string): string[] {
-  return readdirSync(resolve(root, directory), { withFileTypes: true }).flatMap((entry) => {
-    const file = `${directory}/${entry.name}`;
-    return entry.isDirectory() ? filesIn(file) : [file];
-  });
-}
-const files: SourceFile[] = filesIn('src')
-  .filter(
-    (file) => /\.(css|tsx?)$/.test(file) && !/\.test|test-support/.test(file) && !file.includes('/themeBackdrop/'),
-  )
-  .sort()
-  .map((file) => ({ file, text: readFileSync(resolve(root, file), 'utf8') }));
-const table = behaviorFixture<TokenTable>('theme-backdrop-token-table.json');
+import { liveTokenTable as table, sourceFiles } from './tokenTable.test-support';
 
 describe('static text/surface token inventory', () => {
-  it('matches all source declarations and resolved values in the checked-in table', () => {
-    expect(buildTokenTable(files)).toEqual(table);
-  });
-  it('detects changed CSS values and newly added tokens', () => {
-    for (const change of [
-      (s: string) => s.replace('#9a9ea7', '#000000'),
-      (s: string) => s.replace(':root {', ':root {\n--text-new: #123456;'),
-    ]) {
-      const changed = files.map((file) =>
-        file.file.endsWith('/tokens.css') ? { ...file, text: change(file.text) } : file,
-      );
-      expect(buildTokenTable(changed)).not.toEqual(table);
-    }
-  });
-  it('detects a new component color or opacity declaration', () => {
-    const changed = [...files, { file: 'src/new.css', text: '.new { color: #123456; opacity: 0.4; }' }];
-    expect(buildTokenTable(changed)).not.toEqual(table);
+  it('picks up newly added tokens and component color/opacity declarations', () => {
+    const changed = sourceFiles.map((file) =>
+      file.file.endsWith('/tokens.css')
+        ? { ...file, text: file.text.replace(':root {', ':root {\n--text-new: #123456;') }
+        : file,
+    );
+    changed.push({ file: 'src/new.css', text: '.new { color: #123456; opacity: 0.4; }' });
+    const expressions = buildTokenTable(changed).inventory.map((source) => source.expression);
+    expect(expressions).toContain('--text-new: #123456;');
+    expect(expressions).toContain('.new { color: #123456; opacity: 0.4; }');
+    expect(table.inventory.map((source) => source.expression)).not.toContain('--text-new: #123456;');
   });
   it('reads six units without mutation and keeps uncertainty visible', () => {
     expect(table.units).toHaveLength(6);

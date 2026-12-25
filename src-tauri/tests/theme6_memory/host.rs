@@ -128,8 +128,8 @@ async fn rollback_and_bad_json_do_not_interrupt_task_or_report() {
 #[tokio::test]
 async fn full_core_rolls_back_the_whole_batch_and_keeps_reply() {
     let h = Host::new();
-    let mut ops = vec![crate::scenario::add("global", "core", 5, &"字".repeat(300)); 4];
-    ops.insert(0, crate::scenario::add("global", "episode", 5, "前半登録分"));
+    let mut ops = vec![crate::footer::add("global", "core", 5, &"字".repeat(300)); 4];
+    ops.insert(0, crate::footer::add("global", "episode", 5, "前半登録分"));
     h.send(&h.room, "容量超過", reply(&with_ops("答えは残る", &serde_json::json!(ops).to_string()))).await;
     assert_eq!(h.recall(&h.room, "前半登録分"), Recall::default());
     assert!(h.list().iter().any(|m| m.content == "答えは残る"));
@@ -147,7 +147,7 @@ async fn five_conditions_and_generated_file_is_output_only() {
     h.send(&h.room, "好みを覚えて", reply(&with_ops("覚えたよ。", ADD))).await;
     let snapshot = fs::read_to_string(&generated).unwrap();
     assert!(snapshot.contains("箇条書き") && snapshot.contains("さん付け"));
-    let local = crate::scenario::add("channel", "episode", 5, "読書記録の下書きは青い表紙。");
+    let local = crate::footer::add("channel", "episode", 5, "読書記録の下書きは青い表紙。");
     h.send(&h.other, "別の仕事", reply(&with_ops("了解。", &serde_json::json!([local]).to_string()))).await;
     assert_eq!(fs::read_to_string(&generated).unwrap(), snapshot);
     h.send(&h.room, query, reply("調べました。")).await;

@@ -6,10 +6,6 @@ use thiserror::Error;
 pub enum Error {
     #[error("ambiguous final reply or invalid memory-ops")]
     Invalid,
-    #[error("unknown or inaccessible memory")]
-    Missing,
-    #[error("core budget would be exceeded")]
-    Full,
     #[error(transparent)]
     Sql(#[from] rusqlite::Error),
 }
@@ -25,4 +21,9 @@ pub fn extract(raw: &str, name: &str) -> Result<(String, Vec<Op>)> {
         _ => String::new(),
     };
     Ok((body, ops))
+}
+
+/// memory-ops の ADD 1件（host の試験が返答に埋め込む）
+pub fn add(scope: &str, kind: &str, importance: u8, body: &str) -> serde_json::Value {
+    serde_json::json!({"op":"ADD","scope":scope,"kind":kind,"importance":importance,"body":body})
 }
