@@ -56,7 +56,8 @@ impl Agent {
         let behavior = self.behavior();
         ChannelRole {
             agent_id: self.id.clone(),
-            role: super::role_template(&self.tags).map(|template| template.id),
+            role: super::role_template(&self.tags)
+                .map(|template| super::role_card::card_name_for_template(&template.id)),
             unmentioned: behavior.unmentioned,
             consultable: behavior.consultable,
             can_delegate: behavior.can_delegate,

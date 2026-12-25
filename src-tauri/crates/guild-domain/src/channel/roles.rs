@@ -8,7 +8,7 @@ use crate::ids::AgentId;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChannelRole {
     pub agent_id: AgentId,
-    /// 役割の名前（段1では役割表の id。段2で役割カードの名前に替える）。None は役割なし
+    /// 役割カードの名前（"role-manager" など）。段1 の版で入った役割表の id（"manager" など）も読み替える。None は役割なし
     pub role: Option<String>,
     /// メンションのない人間の発言への反応
     pub unmentioned: UnmentionedPolicy,

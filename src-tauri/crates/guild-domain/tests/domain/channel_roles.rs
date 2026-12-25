@@ -37,7 +37,7 @@ fn the_default_row_copies_the_saved_values_not_the_template() {
     worker.unmentioned = UnmentionedPolicy::Ignore;
     worker.can_delegate = true;
     let row = worker.default_channel_role();
-    assert_eq!(row.role.as_deref(), Some("worker"));
+    assert_eq!(row.role.as_deref(), Some("role-worker"));
     assert_eq!((row.unmentioned, row.can_delegate, row.notify), (UnmentionedPolicy::Ignore, true, false));
     let mut free = agent_at("f", "worker", "フリー", 2);
     free.tags = vec!["独自タグ".to_owned()];

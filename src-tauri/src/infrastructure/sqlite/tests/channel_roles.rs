@@ -79,7 +79,7 @@ fn the_upgrade_copies_the_saved_values_to_every_channel_and_keeps_old_data() {
         for a in all.iter().filter(|a| a.is_active()) {
             assert_eq!(a.behavior_in(&channel), a.behavior(), "{} の動きは移行の前と同じ", a.id.as_str());
         }
-        assert_eq!((rows[0].role.as_deref(), rows[0].notify), (Some("manager"), true));
+        assert_eq!((rows[0].role.as_deref(), rows[0].notify), (Some("role-manager"), true));
         assert_eq!(
             (rows[0].unmentioned, rows[0].consultable),
             (UnmentionedPolicy::Answer, true),

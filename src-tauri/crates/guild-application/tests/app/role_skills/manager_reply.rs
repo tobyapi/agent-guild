@@ -1,10 +1,13 @@
 use super::request_for;
 use crate::support::runtime::ready_backend;
 use crate::support::{input, TestApp};
-use guild_domain::agent::templates;
+use guild_domain::agent::{find_role_card, templates};
 use guild_domain::skill::LibraryAddMode;
 
-const GUIDANCE: &str = include_str!("../../../../guild-domain/src/prompt/manager_reply.md");
+/// マネージャーの役割カードの本文（段2 で prompt/manager_reply.md から移した）
+fn guidance() -> &'static str {
+    find_role_card("role-manager").map_or("", |card| card.body.as_str())
+}
 
 #[tokio::test]
 async fn only_managers_get_reply_guidance_once_on_every_backend_with_or_without_skills() {
@@ -40,7 +43,7 @@ async fn only_managers_get_reply_guidance_once_on_every_backend_with_or_without_
                         assert_eq!(request.skills.iter().any(|s| s.name == name), linked && tools);
                     }
                     assert_eq!(
-                        request.system_prompt.matches(GUIDANCE.trim_end()).count(),
+                        request.system_prompt.matches(guidance().trim_end()).count(),
                         usize::from(is_manager),
                         "role={} backend={backend} linked={linked} tools={tools}",
                         template.id,
@@ -57,11 +60,11 @@ async fn worker_changed_to_manager_gets_reply_guidance_once() {
     let worker = app.services.agents.create(input("worker", "担当")).unwrap();
     let channel = app.channel("相談", &[&worker]);
     let before = request_for(&app, &worker, &channel).await;
-    assert_eq!(before.system_prompt.matches(GUIDANCE.trim_end()).count(), 0);
+    assert_eq!(before.system_prompt.matches(guidance().trim_end()).count(), 0);
 
     let manager = app.services.agents.update(&worker.id, input("manager", &worker.name)).unwrap();
     let after = request_for(&app, &manager, &channel).await;
-    assert_eq!(after.system_prompt.matches(GUIDANCE.trim_end()).count(), 1);
+    assert_eq!(after.system_prompt.matches(guidance().trim_end()).count(), 1);
 }
 
 #[tokio::test]
@@ -73,7 +76,7 @@ async fn manager_with_english_first_tag_gets_reply_guidance_once() {
     assert_eq!(manager.tags, ["Manager"]);
     let channel = app.channel("相談", &[&manager]);
     let request = request_for(&app, &manager, &channel).await;
-    assert_eq!(request.system_prompt.matches(GUIDANCE.trim_end()).count(), 1);
+    assert_eq!(request.system_prompt.matches(guidance().trim_end()).count(), 1);
 }
 
 #[tokio::test]
@@ -89,7 +92,7 @@ async fn existing_manager_with_only_pre_eli5_links_gets_reply_guidance_after_res
     let mut names: Vec<_> = request.skills.iter().map(|s| s.name.as_str()).collect();
     names.sort_unstable();
     assert_eq!(names, ["reflection", "universal-manager"]);
-    assert_eq!(request.system_prompt.matches(GUIDANCE.trim_end()).count(), 1);
+    assert_eq!(request.system_prompt.matches(guidance().trim_end()).count(), 1);
     assert!(request.skills.iter().all(|s| !s.body.contains("## ユーザーへの話し方")));
 }
 
@@ -104,7 +107,7 @@ async fn manager_without_file_tools_receives_guidance_and_only_permitted_memory(
     *app.workspace.memory.lock() = format!("{earlier}\n{}\n{latest}", "あ".repeat(4000));
     let request = request_for(&app, &manager, &channel).await;
     assert!(request.skills.is_empty());
-    assert_eq!(request.system_prompt.matches(GUIDANCE.trim_end()).count(), 1);
+    assert_eq!(request.system_prompt.matches(guidance().trim_end()).count(), 1);
     assert!(!request.system_prompt.contains(earlier));
     assert_eq!(request.system_prompt.contains(latest), !cfg!(target_os = "macos"));
     assert_eq!(

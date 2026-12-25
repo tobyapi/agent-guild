@@ -23,7 +23,7 @@ pub struct PromptGauge {
 
 pub fn measure(ctx: &PromptContext<'_>, instructions: &str, expressiveness: Expressiveness) -> PromptGauge {
     let system = super::build_system_prompt_with_settings(ctx, instructions, expressiveness);
-    let persona = persona::section(ctx.agent).encode_utf16().count()
+    let persona = persona::section(ctx.agent, ctx.agent.role_card_in(ctx.channel)).encode_utf16().count()
         + voice_section_with(ctx.agent, ctx.language, expressiveness).encode_utf16().count();
     PromptGauge { used: system.encode_utf16().count(), persona, limit: SYSTEM_PROMPT_CAPACITY }
 }
@@ -49,8 +49,11 @@ tasks・notify・skill-usage・記憶などのブロック、[PASS]、メンシ�
 
 /// 人格と文体だけのシステムプロンプト（仕事・権限・書式の節は足さない）
 pub fn audition_system_prompt(agent: &Agent, language: Language, expressiveness: Expressiveness) -> String {
-    let sections =
-        [language::section(language), persona::section(agent), voice_section_with(agent, language, expressiveness)];
+    let sections = [
+        language::section(language),
+        persona::section(agent, agent.default_role_card()),
+        voice_section_with(agent, language, expressiveness),
+    ];
     let mut text = sections.into_iter().filter(|section| !section.is_empty()).collect::<Vec<_>>().join("\n");
     text.push('\n');
     text.push_str(RULES);

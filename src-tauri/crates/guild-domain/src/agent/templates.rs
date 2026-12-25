@@ -39,18 +39,9 @@ struct Flags {
     can_delegate: bool,
     can_notify: bool,
     autonomy: bool,
-    expert_collaboration: bool,
-    manager_reply: bool,
 }
 
-const QUIET: Flags = Flags {
-    consultable: false,
-    can_delegate: false,
-    can_notify: false,
-    autonomy: false,
-    expert_collaboration: false,
-    manager_reply: false,
-};
+const QUIET: Flags = Flags { consultable: false, can_delegate: false, can_notify: false, autonomy: false };
 
 /// 作業者は対応する全機能を使う。
 const FULL_ACCESS: Permissions = Permissions {
@@ -124,7 +115,7 @@ const ROWS: [Row; 4] = [
         expertise: texts::EMPTY,
         permissions: Permissions { read_anywhere: true, ..WORKSPACE_TOOLS },
         unmentioned: UnmentionedPolicy::Fallback,
-        flags: Flags { consultable: true, expert_collaboration: true, ..QUIET },
+        flags: Flags { consultable: true, ..QUIET },
     },
     Row {
         id: "manager",
@@ -142,7 +133,7 @@ const ROWS: [Row; 4] = [
         expertise: texts::MANAGER_EXPERTISE,
         permissions: Permissions { read_anywhere: true, ..WORKSPACE_TOOLS },
         unmentioned: UnmentionedPolicy::Lead,
-        flags: Flags { can_delegate: true, can_notify: true, manager_reply: true, ..QUIET },
+        flags: Flags { can_delegate: true, can_notify: true, ..QUIET },
     },
 ];
 
@@ -184,14 +175,6 @@ pub fn role_template(tags: &[String]) -> Option<AgentTemplate> {
 fn row_for_tags(tags: &[String]) -> Option<&'static Row> {
     let head = name_key(tags.first()?.trim());
     ROWS.iter().find(|row| row.role_tags().any(|tag| name_key(tag) == head))
-}
-
-pub(crate) fn uses_expert_collaboration(tags: &[String]) -> bool {
-    row_for_tags(tags).is_some_and(|row| row.flags.expert_collaboration)
-}
-
-pub(crate) fn uses_manager_reply_guidance(tags: &[String]) -> bool {
-    row_for_tags(tags).is_some_and(|row| row.flags.manager_reply)
 }
 
 /// アプリが実行する通知の権限。会話の割り振り設定やランナーの道具の権限とは独立。

@@ -32,6 +32,8 @@ mod prompt_system;
 mod prompt_worktree;
 mod reply;
 mod reply_blocks;
+mod role_card_golden;
+mod role_cards;
 mod routing_human;
 mod routing_reply;
 mod routing_responder;
