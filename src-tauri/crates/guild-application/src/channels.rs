@@ -68,6 +68,15 @@ impl ChannelService {
             icon: normalize_channel_icon(fields.icon)?,
             member_ids: members,
             created_at: self.ports.clock.now_ms(),
+            // 新しいチャンネルの役割は各自の既定から始める
+            roles: self
+                .ports
+                .agents
+                .list()?
+                .iter()
+                .filter(|a| a.is_active())
+                .map(|a| a.default_channel_role())
+                .collect(),
         };
         self.ports.channels.insert(&channel)?;
         self.ports.events.state_changed();

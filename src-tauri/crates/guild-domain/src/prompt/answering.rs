@@ -23,7 +23,7 @@ pub(super) fn manager_reply_section(ctx: &PromptContext<'_>) -> String {
 
 /// consultable なら: 相談やレビュー依頼への答え方
 pub(super) fn consultee_section(ctx: &PromptContext<'_>) -> String {
-    if !ctx.agent.behavior().consultable {
+    if !ctx.agent.behavior_in(ctx.channel).consultable {
         return String::new();
     }
     "## 相談・レビューへの答え方

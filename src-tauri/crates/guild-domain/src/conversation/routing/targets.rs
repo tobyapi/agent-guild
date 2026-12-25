@@ -17,7 +17,9 @@ pub(super) fn default_responder<'a>(ctx: &RoutingContext<'a>) -> Option<&'a Agen
         .collect();
     [UnmentionedPolicy::Lead, UnmentionedPolicy::Answer, UnmentionedPolicy::Fallback]
         .into_iter()
-        .map(|policy| eligible.iter().copied().filter(|a| a.behavior().unmentioned == policy).collect::<Vec<_>>())
+        .map(|policy| {
+            eligible.iter().copied().filter(|a| a.behavior_in(ctx.channel).unmentioned == policy).collect::<Vec<_>>()
+        })
         .find(|tier| !tier.is_empty())
         .and_then(|tier| pick(&tier, ctx))
 }
@@ -61,7 +63,7 @@ pub(super) fn consult(
         return;
     };
     let member = ctx.channel.has_agent(id);
-    if !member && !agent.behavior().consultable {
+    if !member && !agent.behavior_in(ctx.channel).consultable {
         routing.notices.push(Notice::Undeliverable(agent.name.clone()));
         return;
     }

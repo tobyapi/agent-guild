@@ -2,6 +2,7 @@
 
 mod api_backends;
 mod channel_icon;
+mod channel_roles;
 mod channels_messages;
 mod choice_answers;
 mod delegations;

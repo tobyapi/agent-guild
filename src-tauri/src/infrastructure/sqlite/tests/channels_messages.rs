@@ -41,6 +41,7 @@ pub(super) fn lobby() -> Channel {
         topic: "雑談".to_owned(),
         icon: String::new(),
         member_ids: vec![MemberId::Human, MemberId::Agent(AgentId::new("b")), MemberId::Agent(AgentId::new("a"))],
+        roles: Vec::new(),
         created_at: 1,
     }
 }

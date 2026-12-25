@@ -10,6 +10,7 @@ use guild_domain::channel::Channel;
 use guild_domain::ids::{AgentId, ChannelId};
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
+use super::channel_roles;
 use super::codec::storage;
 use super::database::Database;
 
@@ -32,8 +33,10 @@ impl ChannelRepository for SqliteChannelRepository {
                     .query_map([], read_channel)?
                     .collect::<rusqlite::Result<_>>()?;
                 let members = open_members(conn)?;
+                let mut roles = channel_roles::read_all(conn)?;
                 for channel in &mut channels {
                     channel.member_ids.clone_from(&members);
+                    channel.roles = roles.remove(channel.id.as_str()).unwrap_or_default();
                 }
                 Ok(channels)
             })
@@ -49,6 +52,7 @@ impl ChannelRepository for SqliteChannelRepository {
                     return Ok(None);
                 };
                 channel.member_ids = open_members(conn)?;
+                channel.roles = channel_roles::read(conn, &channel.id)?;
                 Ok(Some(channel))
             })
             .map_err(storage)
@@ -116,6 +120,9 @@ pub(super) fn insert_channel(conn: &Connection, channel: &Channel) -> rusqlite::
     for member in &channel.member_ids {
         add(conn, &channel.id, member)?;
     }
+    for role in &channel.roles {
+        channel_roles::write(conn, &channel.id, role)?;
+    }
     Ok(())
 }
 
@@ -147,6 +154,7 @@ fn read_channel(row: &Row<'_>) -> rusqlite::Result<Channel> {
         topic: row.get(2)?,
         icon: row.get(7)?,
         member_ids: Vec::new(),
+        roles: Vec::new(),
         created_at: row.get(3)?,
         is_lobby: row.get(4)?,
     })

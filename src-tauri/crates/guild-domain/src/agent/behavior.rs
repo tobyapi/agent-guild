@@ -1,7 +1,8 @@
-//! 振る舞いの設定のまとめ。振り分け・プロンプト・自発活動・実効権限は、エージェントの振る舞いをここ（Agent::behavior）
-//! からだけ読む。権限の役割表や設定の置き場所が変わっても、直すのはこの関数の中身だけで済む。
+//! 振る舞いの設定のまとめ。振り分け・プロンプト・自発活動・実効権限は、エージェントの振る舞いをここ
+//! （Agent::behavior / Agent::behavior_in）からだけ読む。設定の置き場所が変わっても、直すのはこの中身だけで済む。
 
 use super::{Agent, Permissions, UnmentionedPolicy};
+use crate::channel::{Channel, ChannelRole};
 
 /// エージェントの振る舞いを決める設定
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -15,18 +16,51 @@ pub struct Behavior {
     pub consultable: bool,
     /// tasks ブロックでタスクを割り振れる（マネージャー）
     pub can_delegate: bool,
+    /// notify ブロックでデスクトップ通知を出せる
+    pub notify: bool,
     /// 自発活動をする
     pub autonomy_enabled: bool,
 }
 
 impl Agent {
+    /// 本人の既定の振る舞い。権限と自発活動は常にここ。役割のスイッチ（unmentioned・consultable・can_delegate・notify）は
+    /// 新しいチャンネルでの初期値で、チャンネルの中のふるまいは behavior_in で読む
     pub fn behavior(&self) -> Behavior {
         Behavior {
             permissions: self.permissions,
             unmentioned: self.unmentioned,
             consultable: self.consultable,
             can_delegate: self.can_delegate,
+            notify: super::role_can_notify(&self.tags),
             autonomy_enabled: self.autonomy_enabled,
+        }
+    }
+
+    /// そのチャンネルでの振る舞い。役割のスイッチはチャンネルの割り当ての行から読み、行がなければ本人の既定
+    pub fn behavior_in(&self, channel: &Channel) -> Behavior {
+        let base = self.behavior();
+        match channel.role_of(&self.id) {
+            Some(role) => Behavior {
+                unmentioned: role.unmentioned,
+                consultable: role.consultable,
+                can_delegate: role.can_delegate,
+                notify: role.notify,
+                ..base
+            },
+            None => base,
+        }
+    }
+
+    /// 本人の既定から作る、そのチャンネルでの役割の行（新しいチャンネル・新しいエージェント・移行で使う）
+    pub fn default_channel_role(&self) -> ChannelRole {
+        let behavior = self.behavior();
+        ChannelRole {
+            agent_id: self.id.clone(),
+            role: super::role_template(&self.tags).map(|template| template.id),
+            unmentioned: behavior.unmentioned,
+            consultable: behavior.consultable,
+            can_delegate: behavior.can_delegate,
+            notify: behavior.notify,
         }
     }
 }

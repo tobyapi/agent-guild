@@ -19,7 +19,7 @@ pub(super) fn section(ctx: &PromptContext<'_>) -> String {
 ",
         sources.join("・")
     );
-    let operations = operations(permissions, ctx.agent.behavior().can_delegate);
+    let operations = operations(permissions, ctx.agent.behavior_in(ctx.channel).can_delegate);
     if !operations.is_empty() {
         text.push_str(&check(&operations, permissions));
     }

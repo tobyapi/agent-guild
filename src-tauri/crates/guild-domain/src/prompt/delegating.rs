@@ -4,7 +4,7 @@ use super::PromptContext;
 use crate::delegation::MAX_SUBTASKS;
 
 pub(super) fn section(ctx: &PromptContext<'_>) -> String {
-    if !ctx.agent.behavior().can_delegate {
+    if !ctx.agent.behavior_in(ctx.channel).can_delegate {
         return String::new();
     }
     format!(

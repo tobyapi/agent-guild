@@ -51,6 +51,17 @@ pub struct MemoryStore {
     pub reject_notification_receipts: Mutex<bool>,
 }
 
+impl MemoryStore {
+    /// SQLite と同じく、エージェントを保存したら全チャンネルの役割の行を本人の既定にそろえる
+    fn sync_roles(&self, agent: &Agent) {
+        let role = agent.default_channel_role();
+        for channel in self.channels.lock().iter_mut() {
+            channel.roles.retain(|r| r.agent_id != agent.id);
+            channel.roles.push(role.clone());
+        }
+    }
+}
+
 impl SkillRecordRepository for MemoryStore {
     fn truncate(&self, job_id: &str, _channel: &ChannelId) -> AppResult<()> {
         if std::mem::take(&mut *self.reject_next_cutoff.lock()) {
@@ -88,6 +99,7 @@ impl AgentRepository for MemoryStore {
             return Err(AppError::validation("その名前はすでに使われています"));
         }
         agents.push(agent.clone());
+        self.sync_roles(agent);
         Ok(())
     }
     fn update(&self, agent: &Agent) -> AppResult<()> {
@@ -95,6 +107,7 @@ impl AgentRepository for MemoryStore {
         if let Some(slot) = agents.iter_mut().find(|a| a.id == agent.id) {
             *slot = agent.clone();
         }
+        self.sync_roles(agent);
         Ok(())
     }
     fn mark_deleted(&self, id: &AgentId, deleted_at: i64) -> AppResult<()> {

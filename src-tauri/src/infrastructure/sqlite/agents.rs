@@ -32,8 +32,7 @@ impl SqliteAgentRepository {
 
 impl AgentRepository for SqliteAgentRepository {
     fn list(&self) -> AppResult<Vec<Agent>> {
-        let sql = format!("SELECT {COLUMNS} FROM agents ORDER BY created_at, rowid");
-        self.db.with(|conn| conn.prepare(&sql)?.query_map([], read_agent)?.collect()).map_err(storage)
+        self.db.with(list_all).map_err(storage)
     }
 
     fn get(&self, id: &AgentId) -> AppResult<Option<Agent>> {
@@ -46,6 +45,7 @@ impl AgentRepository for SqliteAgentRepository {
             .with(|conn| {
                 let tx = conn.unchecked_transaction()?;
                 insert_agent(&tx, agent)?;
+                super::channel_roles::sync_agent(&tx, agent)?;
                 tx.commit()
             })
             .map_err(name_conflict)
@@ -58,6 +58,7 @@ impl AgentRepository for SqliteAgentRepository {
                 if write_agent(&tx, agent, UPDATE)? > 0 {
                     tx.execute("DELETE FROM agent_tags WHERE agent_id=?1", [agent.id.as_str()])?;
                     write_tags(&tx, agent)?;
+                    super::channel_roles::sync_agent(&tx, agent)?;
                 }
                 tx.commit()
             })
@@ -81,6 +82,12 @@ fn name_conflict(error: DbError) -> AppError {
     } else {
         storage(error)
     }
+}
+
+/// 削除済みも含む全エージェント（作成順）
+pub(super) fn list_all(conn: &Connection) -> rusqlite::Result<Vec<Agent>> {
+    let sql = format!("SELECT {COLUMNS} FROM agents ORDER BY created_at, rowid");
+    conn.prepare(&sql)?.query_map([], read_agent)?.collect()
 }
 
 pub(super) fn insert_agent(conn: &Connection, agent: &Agent) -> rusqlite::Result<()> {

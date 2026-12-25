@@ -56,6 +56,7 @@ pub fn channel(id: &str, members: &[&str]) -> Channel {
         topic: "雑談".to_owned(),
         icon: String::new(),
         member_ids: members.iter().map(|m| MemberId::from((*m).to_owned())).collect(),
+        roles: Vec::new(),
         created_at: 0,
     }
 }

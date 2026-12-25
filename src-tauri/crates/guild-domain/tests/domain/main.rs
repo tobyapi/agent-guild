@@ -6,6 +6,7 @@ mod autonomy;
 mod backend_options;
 mod behavior;
 mod channel_icon;
+mod channel_roles;
 mod delegation;
 mod desktop_notification;
 mod frame;
