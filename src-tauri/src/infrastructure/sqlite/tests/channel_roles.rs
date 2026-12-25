@@ -123,13 +123,16 @@ fn repositories_read_the_rows_and_saving_an_agent_keeps_every_channel_row() {
     assert_eq!(channels.get(&c1.id).unwrap().unwrap().roles, vec![manager], "保存してもチャンネルの役割は残る");
     assert!(channels.get(&ChannelId::new("c2")).unwrap().unwrap().roles.is_empty());
 
-    let added = saved_agent(&db, "x", "x", 5);
+    // 新しいエージェントは全チャンネルに、先頭タグの役割の既定の行（保存したスイッチは読まない）
+    let mut fresh = agent("x", "manager", 5);
+    fresh.unmentioned = UnmentionedPolicy::Ignore;
+    fresh.can_delegate = false;
+    SqliteAgentRepository::new(db.clone()).insert(&fresh).unwrap();
     for channel in channels.list().unwrap() {
-        assert_eq!(
-            channel.role_of(&added.id),
-            Some(&added.default_channel_role()),
-            "新しいエージェントは全チャンネルに既定の行"
-        );
+        let row = channel.role_of(&fresh.id).cloned();
+        assert_eq!(row.as_ref(), Some(&fresh.new_channel_role()), "{}", channel.id.as_str());
+        assert_ne!(row, Some(fresh.default_channel_role()), "保存値ではなく役割の既定");
+        assert!(row.is_some_and(|row| row.can_delegate && row.role.as_deref() == Some("role-manager")));
     }
     channels.delete(&c1.id).unwrap();
     assert_eq!(db.with(|c| c.query_row("SELECT count(*) FROM channel_roles WHERE channel_id='c1'", [], |r| r.get::<_, i64>(0))).unwrap(), 0);
