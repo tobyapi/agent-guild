@@ -1,5 +1,5 @@
 // 区分: サイドバーは今のチャンネルでの役割ごと（案C 段3）、メンバーパネルは先頭のタグごと（docs/design.md §2）。
-import { ROLE_NAMES, roleNameIn, templateOfRole } from '@/shared/lib/channelRoles';
+import { keepsOldSwitches, ROLE_NAMES, roleNameIn, templateOfRole } from '@/shared/lib/channelRoles';
 import { currentLanguage } from '@/shared/i18n';
 import type { Agent, AgentTemplate, Channel, RoleName, TemplateAccent } from '@/shared/types/domain';
 import { tBrain } from '../i18n/brain';
@@ -66,6 +66,8 @@ export interface RoleGroup {
   template: AgentTemplate | null;
   /** 作成順 */
   agents: Agent[];
+  /** 役割なしの区分で、前のスイッチのままの人（keepsOldSwitches）。同じ区分へ落としても全部オフにする */
+  oldSwitches: Set<string>;
 }
 
 /** 区分の並び（キーボードで隣の区分へ移るときにも使う） */
@@ -88,11 +90,14 @@ export function groupByRole(
       accent: template?.accent ?? null,
       template,
       agents: [],
+      oldSwitches: new Set<string>(),
     };
   });
   for (const agent of agents) {
     const role = roleNameIn(channel, agent, templates);
-    (groups.find((group) => group.role === role) ?? groups[groups.length - 1])?.agents.push(agent);
+    const group = groups.find((candidate) => candidate.role === role) ?? groups[groups.length - 1];
+    group?.agents.push(agent);
+    if (group?.role === null && keepsOldSwitches(channel, agent.id)) group.oldSwitches.add(agent.id);
   }
   return groups;
 }

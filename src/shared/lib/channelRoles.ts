@@ -37,6 +37,16 @@ export function roleNameIn(
   return row ? normalizeRoleName(row.role) : defaultRoleName(templates, agent);
 }
 
+/**
+ * 役割なしなのに全部オフでない行（版14 の移行で、役割表にない肩書きの人へ前のスイッチをそのまま写した行）。
+ * 区分は「役割なし」に入るが、名前なしの発言にも返事することがある。もう一度「役割なし」へ落とすと全部オフになる
+ */
+export function keepsOldSwitches(channel: Pick<Channel, 'roles'> | null, agentId: string): boolean {
+  const row = channel?.roles.find((candidate) => candidate.agentId === agentId);
+  if (!row || normalizeRoleName(row.role) !== null) return false;
+  return row.unmentioned !== 'ignore' || row.consultable || row.canDelegate || row.notify;
+}
+
 /** 通知できる役割（Rust の役割表の can_notify。いまはマネージャーだけ） */
 function canNotify(role: RoleName): boolean {
   return role === 'role-manager';

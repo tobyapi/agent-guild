@@ -80,7 +80,8 @@ function AgentSection({ group, onChangeRole }: { group: RoleGroup; onChangeRole?
     const id = onChangeRole && hasAgent(event) ? event.dataTransfer.getData(AGENT_DRAG_TYPE) : '';
     if (!id) return;
     event.preventDefault();
-    if (!agents.some((agent) => agent.id === id)) void onChangeRole?.(id, group.role);
+    // 同じ区分へは落とさない。ただし前のスイッチのままの「役割なし」の人は、落とすと全部オフの行になる
+    if (!agents.some((agent) => agent.id === id) || group.oldSwitches.has(id)) void onChangeRole?.(id, group.role);
   };
   return (
     <div
@@ -101,7 +102,13 @@ function AgentSection({ group, onChangeRole }: { group: RoleGroup; onChangeRole?
         emptyText={onChangeRole ? tRoles('dropHere') : undefined}
       >
         {agents.map((agent) => (
-          <AgentRow key={agent.id} agent={agent} role={group.role} onChangeRole={onChangeRole} />
+          <AgentRow
+            key={agent.id}
+            agent={agent}
+            role={group.role}
+            oldSwitches={group.oldSwitches.has(agent.id)}
+            onChangeRole={onChangeRole}
+          />
         ))}
       </SideSection>
     </div>
@@ -123,7 +130,15 @@ function moveByKey(event: KeyboardEvent, agentId: string, role: RoleName | null,
   });
 }
 
-function AgentRow({ agent, role, onChangeRole }: { agent: Agent; role: RoleName | null; onChangeRole?: ChangeRole }) {
+interface AgentRowProps {
+  agent: Agent;
+  role: RoleName | null;
+  /** 役割なしだが前のスイッチのまま（名前なしでも返事することがある） */
+  oldSwitches: boolean;
+  onChangeRole?: ChangeRole;
+}
+
+function AgentRow({ agent, role, oldSwitches, onChangeRole }: AgentRowProps) {
   const activity = useAgentActivity(agent.id);
   const backend = useBackend(agent.backend);
   const backendDown = backend !== undefined && backend.status !== 'ready';
@@ -156,6 +171,11 @@ function AgentRow({ agent, role, onChangeRole }: { agent: Agent; role: RoleName 
         }
         trailing={
           <span className={styles.trailing}>
+            {oldSwitches && (
+              <span className={styles.oldSwitches} title={tRoles('oldSwitchesHint')} data-old-switches="">
+                {tRoles('oldSwitches')}
+              </span>
+            )}
             <PrimaryTagBadge tags={agent.tags} />
             <BackendTag backendId={agent.backend} />
           </span>

@@ -187,8 +187,13 @@
       "expression": "color: var(--text-secondary);"
     },
     {
+      "file": "src/features/agents/components/AgentSections.module.css",
+      "line": 33,
+      "expression": "color: var(--text-secondary);"
+    },
+    {
       "file": "src/features/agents/components/AgentSections.tsx",
-      "line": 144,
+      "line": 159,
       "expression": "color={agent.color}"
     },
     {
@@ -17178,7 +17183,24 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/AgentSections.tsx:144",
+          "name": "src/features/agents/components/AgentSections.module.css:33",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/AgentSections.module.css",
+              "line": 33,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/AgentSections.tsx:159",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -17188,7 +17210,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/AgentSections.tsx",
-              "line": 144,
+              "line": 159,
               "expression": "color={agent.color}"
             }
           ],
@@ -34935,7 +34957,24 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/AgentSections.tsx:144",
+          "name": "src/features/agents/components/AgentSections.module.css:33",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/AgentSections.module.css",
+              "line": 33,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/AgentSections.tsx:159",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -34945,7 +34984,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/AgentSections.tsx",
-              "line": 144,
+              "line": 159,
               "expression": "color={agent.color}"
             }
           ],
@@ -51292,7 +51331,24 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/AgentSections.tsx:144",
+          "name": "src/features/agents/components/AgentSections.module.css:33",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/AgentSections.module.css",
+              "line": 33,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/AgentSections.tsx:159",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -51302,7 +51358,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/AgentSections.tsx",
-              "line": 144,
+              "line": 159,
               "expression": "color={agent.color}"
             }
           ],
@@ -67649,7 +67705,24 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/AgentSections.tsx:144",
+          "name": "src/features/agents/components/AgentSections.module.css:33",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/AgentSections.module.css",
+              "line": 33,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/AgentSections.tsx:159",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -67659,7 +67732,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/AgentSections.tsx",
-              "line": 144,
+              "line": 159,
               "expression": "color={agent.color}"
             }
           ],
@@ -85406,7 +85479,24 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/AgentSections.tsx:144",
+          "name": "src/features/agents/components/AgentSections.module.css:33",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/AgentSections.module.css",
+              "line": 33,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/AgentSections.tsx:159",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -85416,7 +85506,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/AgentSections.tsx",
-              "line": 144,
+              "line": 159,
               "expression": "color={agent.color}"
             }
           ],
@@ -101763,7 +101853,24 @@
           "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
         },
         {
-          "name": "src/features/agents/components/AgentSections.tsx:144",
+          "name": "src/features/agents/components/AgentSections.module.css:33",
+          "state": "source-cascade",
+          "accent": "all",
+          "status": "unresolved",
+          "text": null,
+          "overlays": [],
+          "background": null,
+          "sources": [
+            {
+              "file": "src/features/agents/components/AgentSections.module.css",
+              "line": 33,
+              "expression": "color: var(--text-secondary);"
+            }
+          ],
+          "reason": "Inherited foreground/background, ancestor opacity and selector applicability require cascade verification."
+        },
+        {
+          "name": "src/features/agents/components/AgentSections.tsx:159",
           "state": "source-cascade",
           "accent": "all",
           "status": "dynamic",
@@ -101773,7 +101880,7 @@
           "sources": [
             {
               "file": "src/features/agents/components/AgentSections.tsx",
-              "line": 144,
+              "line": 159,
               "expression": "color={agent.color}"
             }
           ],
