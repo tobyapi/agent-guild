@@ -33,4 +33,16 @@ describe('Claude Code のモデルの一覧', () => {
       },
     ]);
   });
+
+  it('新しい版に置き換わった Opus 5.5（claude-opus-5-5）は出さない', () => {
+    const models = [
+      info('opus', 'Opus 5.6', ['low', 'medium', 'high', 'xhigh', 'max']),
+      info('claude-opus-5-5', 'Opus 5.5', ['low', 'medium', 'high', 'xhigh', 'max']),
+      info('sonnet', 'Sonnet 5.6', ['low', 'medium', 'high', 'xhigh', 'max']),
+    ];
+    expect(toModelSpecs(models).map((model) => [model.id, model.label])).toEqual([
+      ['opus', 'Opus 5.6'],
+      ['sonnet', 'Sonnet 5.6'],
+    ]);
+  });
 });

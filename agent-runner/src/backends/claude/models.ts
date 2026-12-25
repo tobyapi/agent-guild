@@ -25,10 +25,16 @@ export async function claudeCatalog(): Promise<ModelCatalog> {
   return { models: [...models], defaultModel: DEFAULT_MODEL };
 }
 
-/** Claude Code の一覧（「default」は除く。アプリの既定は defaultModel で決める）。聞けなければ FALLBACK_MODELS */
+/**
+ * 一覧に出さないモデル（新しい版に置き換わった、版を固定した名前）。別名の opus が Opus 5.6 になったので Opus 5.5 は出さない。
+ * すでにこれを選んでいるエージェントはそのまま動き、編集画面では「一覧にありません」と出る。
+ */
+export const HIDDEN_MODELS: ReadonlySet<string> = new Set(['claude-opus-5-5']);
+
+/** Claude Code の一覧（「default」と HIDDEN_MODELS は除く。アプリの既定は defaultModel で決める）。聞けなければ FALLBACK_MODELS */
 export function toModelSpecs(models: readonly ModelInfo[]): ModelSpec[] {
   return models
-    .filter((model) => model.value !== 'default')
+    .filter((model) => model.value !== 'default' && !HIDDEN_MODELS.has(model.value))
     .map((model) => ({
       id: model.value,
       label: model.displayName,
