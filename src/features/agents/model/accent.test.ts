@@ -29,7 +29,9 @@ describe('tagAccent / agentAccent', () => {
   });
 });
 
-describe('groupByPrimaryTag', () => {
+// 右のメンバーパネルの区分（memberGroups）。肩書き（先頭のタグ）はただの札で、返事の動きは決めない。
+// 左のサイドバーはチャンネルの役割で区分する（groupByRole、groups.test.ts）。
+describe('groupByPrimaryTag（右のメンバーパネル）', () => {
   const agents = [
     agentFixture({ id: 'a', tags: ['設計'] }),
     agentFixture({ id: 'b', tags: ['専門家', 'レビュー'] }),
@@ -66,7 +68,7 @@ describe('groupByPrimaryTag', () => {
     expect(groupByPrimaryTag([], TEMPLATES)).toEqual([]);
   });
 
-  it('役割のタグは、どの言語の表示名で付いていても同じ役割の区分と色になる', () => {
+  it('テンプレートの肩書きは、どの言語の表示名で付いていても同じ区分と色になる', () => {
     const mixed = [agentFixture({ id: 'j', tags: ['専門家'] }), agentFixture({ id: 'k', tags: ['Expert'] })];
     expect(
       groupByPrimaryTag(mixed, TEMPLATES).map((group) => [group.label, group.accent, group.agents.length]),

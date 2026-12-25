@@ -126,3 +126,24 @@ async fn a_new_agent_takes_the_role_of_its_head_tag_with_the_role_defaults() {
         );
     }
 }
+
+#[tokio::test]
+async fn a_member_missing_from_the_lobby_starts_a_new_channel_like_a_new_agent() {
+    let app = TestApp::new();
+    let lobby = app.services.channels.create_lobby("ロビー", "", &[]).unwrap();
+    let mut draft = input("manager", "マオ");
+    (draft.unmentioned, draft.consultable, draft.can_delegate) = (UnmentionedPolicy::Ignore, true, false);
+    let mao = app.services.agents.create(draft).unwrap();
+    for channel in app.store.channels.lock().iter_mut().filter(|c| c.id == lobby.id) {
+        channel.roles.retain(|r| r.agent_id != mao.id);
+    }
+
+    let room = app.channel("別室", &[]);
+    let row = room.role_of(&mao.id).expect("ロビーに行がなくても新しいチャンネルには行が入る");
+    assert_eq!(row, &mao.new_channel_role(), "新しく作った人と同じ始まり方");
+    assert_eq!(
+        (row.role.as_deref(), row.unmentioned, row.consultable, row.can_delegate, row.notify),
+        (Some("role-manager"), UnmentionedPolicy::Lead, false, true, true),
+        "保存したスイッチではなく、先頭タグの役割の既定"
+    );
+}

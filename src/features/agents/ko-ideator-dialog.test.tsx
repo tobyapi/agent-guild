@@ -8,10 +8,10 @@ import { BACKENDS } from './model/fixtures.test-support';
 import { applyAgentsSnapshot, getAllAgents, openAgentCreator } from './store';
 import { applyRuntimeSnapshot, currentActivityRevision } from '@/features/runtime';
 import { applyLanguage } from '@/shared/i18n';
-import { permissionRole } from '@/shared/lib/permissionPolicy';
+import { defaultRoleName } from '@/shared/lib/channelRoles';
 import type { AgentTemplate } from '@/shared/types/domain';
 
-test('the Korean ideator card saves one agent with the ideator role', async () => {
+test('the Korean ideator card saves one agent that starts as the ideator role card', async () => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
@@ -39,5 +39,5 @@ test('the Korean ideator card saves one agent with the ideator role', async () =
   expect(getAllAgents()).toHaveLength(1);
   const saved = getAllAgents()[0]!;
   expect(saved).toMatchObject({ name: '모래', tags: ['아이디어담당'] });
-  expect(permissionRole(templates, saved.tags)?.id).toBe('ideator');
+  expect(defaultRoleName(templates, saved)).toBe('role-ideator');
 });
