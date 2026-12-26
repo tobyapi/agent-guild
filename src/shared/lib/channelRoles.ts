@@ -37,6 +37,23 @@ export function roleNameIn(
   return row ? normalizeRoleName(row.role) : defaultRoleName(templates, agent);
 }
 
+/** 担当が役割表の書き出しのままか（どの役割・どの言語でも。Rust の is_default_role_text と同じ） */
+function isDefaultRoleText(templates: readonly AgentTemplate[], text: string): boolean {
+  const trimmed = text.trim();
+  return templates.some((template) => template.roleTexts.includes(trimmed));
+}
+
+/** 見せる担当。役割表の書き出しのままなら、そのチャンネルでの役割の文に替える（役割なしは空。Rust の role_text_in と同じ） */
+export function roleTextIn(
+  channel: Pick<Channel, 'roles'> | null,
+  agent: Pick<Agent, 'id' | 'tags' | 'role'>,
+  templates: readonly AgentTemplate[],
+): string {
+  if (!isDefaultRoleText(templates, agent.role)) return agent.role;
+  const role = roleNameIn(channel, agent, templates);
+  return role === null ? '' : (templateOfRole(templates, role)?.defaults.role ?? '');
+}
+
 /**
  * 役割なしなのに全部オフでない行（版14 の移行で、役割表にない肩書きの人へ前のスイッチをそのまま写した行）。
  * 区分は「役割なし」に入るが、名前なしの発言にも返事することがある。もう一度「役割なし」へ落とすと全部オフになる

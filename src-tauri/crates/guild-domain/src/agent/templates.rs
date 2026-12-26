@@ -147,6 +147,7 @@ pub fn templates() -> Vec<AgentTemplate> {
             accent: Some(row.id.to_owned()),
             builtin_skills: row.builtin_skills.iter().map(|name| (*name).to_owned()).collect(),
             role_tags: row.role_tags().map(str::to_owned).collect(),
+            role_texts: row.role.iter().map(|text| (*text).to_owned()).collect(),
             defaults: AgentTemplateDefaults {
                 tags: vec![locale::pick(row.label).to_owned()],
                 role: locale::pick(row.role).to_owned(),

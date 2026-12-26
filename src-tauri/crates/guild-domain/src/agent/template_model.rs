@@ -34,5 +34,7 @@ pub struct AgentTemplate {
     pub builtin_skills: Vec<String>,
     /// この役割になる先頭タグ（全言語の表示名。defaults.tags の先頭はいまの言語のもの）
     pub role_tags: Vec<String>,
+    /// この役割の担当の書き出し（全言語。defaults.role はいまの言語のもの）。保存した担当が書き出しのままかを画面で見分ける
+    pub role_texts: Vec<String>,
     pub defaults: AgentTemplateDefaults,
 }

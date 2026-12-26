@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// 候補の札は、タグではなく開いているチャンネルでの役割（左の一覧と同じ言葉・色）。役割なしは札なし。
+// 候補の札と右端の担当は、タグではなく開いているチャンネルでの役割（左の一覧と同じ言葉・色）。役割なしは札なし。
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AgentSections, applyAgentsSnapshot } from '@/features/agents';
@@ -15,6 +15,7 @@ vi.mock('@/features/runtime', () => ({
 }));
 vi.mock('@/features/frames', () => ({ MemberAvatar: () => null }));
 
+const templateOf = (id: string) => MOCK_TEMPLATES.find((template) => template.id === id)!;
 const labelOf = (id: string) => MOCK_TEMPLATES.find((template) => template.id === id)?.label ?? '';
 // タグは作業者のまま
 const AGENT = {
@@ -39,13 +40,13 @@ function channelWith(role: RoleName | null, memberIds = ['w']): Channel {
   return { id: 'c1', name: 'c1', memberIds, roles: [row] } as unknown as Channel;
 }
 
-function suggestions(channel: Channel) {
+function suggestions(channel: Channel, agent = AGENT) {
   return (
     <MentionSuggestions
       id="list"
       channel={channel}
       query=""
-      options={buildMentionOptions([AGENT], channel.memberIds)}
+      options={buildMentionOptions([agent], channel.memberIds)}
       activeIndex={0}
       onPick={() => undefined}
       onHover={() => undefined}
@@ -76,4 +77,25 @@ it('役割なしは札を出さない（タグも出さない）', () => {
   const { container } = render(suggestions(channelWith(null)));
   expect(badgeIn(container)).toBeNull();
   expect(container.textContent).not.toContain(labelOf('worker'));
+});
+
+it('担当が書き出しのままなら、役割を移すと候補の文も変わり、役割なしでは消える', () => {
+  const agent = { ...AGENT, role: templateOf('worker').defaults.role };
+  const { container, rerender } = render(suggestions(channelWith('role-worker'), agent));
+  expect(container.textContent).toContain(templateOf('worker').defaults.role);
+
+  rerender(suggestions(channelWith('role-manager'), agent));
+  expect(container.textContent).toContain(templateOf('manager').defaults.role);
+  expect(container.textContent).not.toContain(templateOf('worker').defaults.role);
+
+  rerender(suggestions(channelWith(null), agent));
+  for (const { defaults } of MOCK_TEMPLATES) expect(container.textContent).not.toContain(defaults.role);
+});
+
+it('利用者が書いた担当は、役割を移しても役割なしでもそのまま', () => {
+  const agent = { ...AGENT, role: '議事録をまとめる' };
+  const { container, rerender } = render(suggestions(channelWith('role-manager'), agent));
+  expect(container.textContent).toContain('議事録をまとめる');
+  rerender(suggestions(channelWith(null), agent));
+  expect(container.textContent).toContain('議事録をまとめる');
 });
