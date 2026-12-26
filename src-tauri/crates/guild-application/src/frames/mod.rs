@@ -106,10 +106,7 @@ impl FrameService {
             self.ports.frame_images.delete(id)?;
         }
         self.ports.frames.delete(id)?;
-        for mut agent in self.ports.agents.list()?.into_iter().filter(|agent| agent.frame == id) {
-            agent.frame.clear();
-            self.ports.agents.update(&agent)?;
-        }
+        self.ports.agents.clear_frame(id)?;
         let mut me = self.ports.profile.get()?;
         if me.frame == id {
             me.frame.clear();

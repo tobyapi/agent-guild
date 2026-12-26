@@ -64,6 +64,17 @@ impl AgentRepository for SqliteAgentRepository {
             .map_err(name_conflict)
     }
 
+    fn record_autonomous_run(&self, agent: &Agent, at: i64, seen: Option<i64>) -> AppResult<()> {
+        let channel = agent.autonomy_channel_id.as_ref().map(ChannelId::as_str);
+        let fields = params![agent.id.as_str(), at, seen, agent.autonomy_mode.as_str(), channel];
+        self.db.with(|conn| conn.execute(RECORD_RUN, fields)).map(|_| ()).map_err(storage)
+    }
+
+    fn clear_frame(&self, frame_id: &str) -> AppResult<()> {
+        let sql = "UPDATE agents SET frame_id=NULL WHERE frame_id=?1";
+        self.db.with(|conn| conn.execute(sql, [frame_id])).map(|_| ()).map_err(storage)
+    }
+
     fn mark_deleted(&self, id: &AgentId, deleted_at: i64) -> AppResult<()> {
         self.db
             .with(|conn| {
@@ -107,6 +118,9 @@ const UPDATE: &str = "UPDATE agents SET name=?2,name_key=?3,avatar=?4,color=?5,r
     can_delegate=?15,autonomy_enabled=?16,autonomy_interval_min=?17,autonomy_channel_id=?18,last_autonomous_at=?19,
     frame_id=nullif(?20,''),voice_mode=?21,voice_intensity='weak',voice_styles_json=?22,permissions_json=?23,legacy_permissions=?24,explicit_permissions_json=?25,
     autonomy_mode=?26,autonomy_seen_seq=?27,persona_json=?28 WHERE id=?1";
+/// 見た位置は、値があり、活動の種類と投稿先が読んだときのままなら書く
+const RECORD_RUN: &str = "UPDATE agents SET last_autonomous_at=?2, autonomy_seen_seq=CASE
+    WHEN ?3 IS NOT NULL AND autonomy_mode=?4 AND autonomy_channel_id IS ?5 THEN ?3 ELSE autonomy_seen_seq END WHERE id=?1";
 
 fn write_agent(conn: &Connection, agent: &Agent, sql: &str) -> rusqlite::Result<usize> {
     // v9 の制約に合わせる互換値。設定として保存するのは文体のリストだけ。

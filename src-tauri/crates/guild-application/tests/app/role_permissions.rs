@@ -7,7 +7,7 @@ use guild_domain::agent::{templates, Agent, AgentInput, PermissionKey, Permissio
 use guild_domain::backend::{BackendInfo, PermissionRule, WINDOWS_BASH_OPTION};
 
 /// 同意の設定（windowsUnsandboxedBash）を申告する Windows の Claude
-fn windows_claude() -> BackendInfo {
+pub(crate) fn windows_claude() -> BackendInfo {
     let consent = serde_json::from_str(include_str!("../../../../../contracts/behavior/windows-bash.json"));
     let mut backend = ready_backend("claude");
     backend.options.push(consent.unwrap_or_else(|error| panic!("同意の設定を読めません: {error}")));

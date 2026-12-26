@@ -31,6 +31,7 @@ mod scheduling;
 mod skill_library;
 mod skill_lifecycle;
 mod skill_records;
+mod stale_agents;
 mod statistics;
 mod stopping;
 mod storage;

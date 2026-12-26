@@ -57,12 +57,12 @@ impl AutonomyService {
             };
             let outlook = self.outlook(&agent, channel)?;
             if !outlook.work {
-                self.mark_run(agent, now_ms, None)?;
+                self.ports.agents.record_autonomous_run(&agent, now_ms, None)?;
                 continue;
             }
             let job = JobSpec::autonomous(agent.id.clone(), channel.id.clone());
             if self.conversation.enqueue_autonomous(job).await {
-                self.mark_run(agent, now_ms, Some(outlook.mark))?;
+                self.ports.agents.record_autonomous_run(&agent, now_ms, Some(outlook.mark))?;
                 queued += 1;
             }
         }
@@ -90,7 +90,7 @@ impl AutonomyService {
             }
         };
         self.conversation.enqueue(vec![JobSpec::autonomous(agent.id.clone(), channel.id.clone())]);
-        self.mark_run(agent, self.ports.clock.now_ms(), Some(mark))?;
+        self.ports.agents.record_autonomous_run(&agent, self.ports.clock.now_ms(), Some(mark))?;
         self.ports.events.state_changed();
         Ok(())
     }
@@ -118,15 +118,6 @@ impl AutonomyService {
         let recent = self.ports.messages.list(&channel.id, MessageFilter::All, None, RECENT_MESSAGES)?;
         let others = recent.iter().rev().find(|message| message.author_id.agent_id() != Some(&agent.id));
         Ok(others.map_or(0, |message| message.seq))
-    }
-
-    /// 前回の時刻を進める。mark があれば、見た位置も進める
-    fn mark_run(&self, mut agent: Agent, now_ms: i64, mark: Option<i64>) -> AppResult<()> {
-        agent.last_autonomous_at = Some(now_ms);
-        if let Some(mark) = mark {
-            agent.autonomy_seen_seq = mark;
-        }
-        self.ports.agents.update(&agent)
     }
 }
 

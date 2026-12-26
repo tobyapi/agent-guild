@@ -1,5 +1,6 @@
 //! SQLite アダプタのテスト（メモリ上の DB と一時ファイル）。
 
+mod agent_columns;
 mod api_backends;
 mod channel_icon;
 mod channel_roles;

@@ -49,9 +49,22 @@ pub struct MemoryStore {
     pub interrupted: Mutex<Vec<guild_application::ports::InterruptedJob>>,
     pub receipts: Mutex<HashSet<String>>,
     pub reject_notification_receipts: Mutex<bool>,
+    between: Mutex<Option<Box<dyn FnOnce() + Send>>>,
 }
 
 impl MemoryStore {
+    /// 次にエージェントを読んだ直後（読まずに列だけを書くなら、その直前）に、1回だけ割り込む編集
+    pub fn edit_in_between(&self, edit: impl FnOnce() + Send + 'static) {
+        *self.between.lock() = Some(Box::new(edit));
+    }
+
+    fn interrupt(&self) {
+        let edit = self.between.lock().take();
+        if let Some(edit) = edit {
+            edit();
+        }
+    }
+
     /// SQLite と同じく、エージェントを作ったら全チャンネルに先頭タグの役割の既定の行を入れる（保存では書かない）
     fn sync_roles(&self, agent: &Agent) {
         if !agent.is_active() {
@@ -91,10 +104,14 @@ impl StatisticsRepository for MemoryStore {
 
 impl AgentRepository for MemoryStore {
     fn list(&self) -> AppResult<Vec<Agent>> {
-        Ok(self.agents.lock().clone())
+        let agents = self.agents.lock().clone();
+        self.interrupt();
+        Ok(agents)
     }
     fn get(&self, id: &AgentId) -> AppResult<Option<Agent>> {
-        Ok(self.agents.lock().iter().find(|a| &a.id == id).cloned())
+        let agent = self.agents.lock().iter().find(|a| &a.id == id).cloned();
+        self.interrupt();
+        Ok(agent)
     }
     fn insert(&self, agent: &Agent) -> AppResult<()> {
         let mut agents = self.agents.lock();
@@ -111,6 +128,22 @@ impl AgentRepository for MemoryStore {
         if let Some(slot) = agents.iter_mut().find(|a| a.id == agent.id) {
             *slot = agent.clone();
         }
+        Ok(())
+    }
+    fn record_autonomous_run(&self, agent: &Agent, at: i64, seen: Option<i64>) -> AppResult<()> {
+        if let Some(slot) = self.agents.lock().iter_mut().find(|a| a.id == agent.id) {
+            slot.last_autonomous_at = Some(at);
+            let same_watch =
+                (slot.autonomy_mode, &slot.autonomy_channel_id) == (agent.autonomy_mode, &agent.autonomy_channel_id);
+            if let Some(seen) = seen.filter(|_| same_watch) {
+                slot.autonomy_seen_seq = seen;
+            }
+        }
+        Ok(())
+    }
+    fn clear_frame(&self, frame_id: &str) -> AppResult<()> {
+        self.interrupt();
+        self.agents.lock().iter_mut().filter(|a| a.frame == frame_id).for_each(|a| a.frame.clear());
         Ok(())
     }
     fn mark_deleted(&self, id: &AgentId, deleted_at: i64) -> AppResult<()> {

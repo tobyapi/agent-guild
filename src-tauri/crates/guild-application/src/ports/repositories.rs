@@ -20,7 +20,14 @@ pub trait AgentRepository: Send + Sync {
     fn get(&self, id: &AgentId) -> AppResult<Option<Agent>>;
     /// 正規化した名前が削除されていない他のエージェントと重なれば Validation
     fn insert(&self, agent: &Agent) -> AppResult<()>;
+    /// 設定を丸ごと置き換える（人間の編集の保存用）。前に読んだ値の一部だけを変えて書き戻すと、その間の編集を
+    /// 古い値に戻してしまうので、ほかの用途には下のような、受け持つ列だけを書く操作を使う
     fn update(&self, agent: &Agent) -> AppResult<()>;
+    /// 自発活動の記録: 前回の時刻と、seen があれば見た位置だけを書く。agent は判断に使った（先に読んだ）もの。
+    /// 見た位置は活動の種類と投稿先ごとの値なので、保存済みのどちらかが agent と違えば書かない
+    fn record_autonomous_run(&self, agent: &Agent, at: i64, seen: Option<i64>) -> AppResult<()>;
+    /// いまその枠を選んでいるエージェントを枠なしに戻す（枠だけを書く）
+    fn clear_frame(&self, frame_id: &str) -> AppResult<()>;
     /// 論理削除（deletedAt を入れる）
     fn mark_deleted(&self, id: &AgentId, deleted_at: i64) -> AppResult<()>;
 }
