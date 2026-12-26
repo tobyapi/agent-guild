@@ -1,4 +1,4 @@
-//! 自発活動の記録と枠の削除は、先に読んだ設定を渡されても、受け持つ列だけを書く。
+//! 自発活動の記録・枠の削除・編集の保存は、先に読んだ設定を渡されても、受け持つ列だけを書く。
 
 use std::sync::Arc;
 
@@ -84,4 +84,29 @@ fn clearing_a_frame_changes_only_the_frame_of_those_still_wearing_it() {
 
     repository.clear_frame("custom:rose").unwrap();
     assert_eq!(repository.list().unwrap(), vec![Agent { frame: String::new(), ..wearer }, other, none]);
+}
+
+#[test]
+fn saving_an_edit_keeps_the_recorded_run_and_restarts_the_watch_only_for_another_target() {
+    let db = memory();
+    let repository = SqliteAgentRepository::new(db.clone());
+    let stale = consented(&db, "a1", "ハル", "");
+    repository.record_autonomous_run(&stale, 100, Some(9)).unwrap();
+
+    let edited = revoke(&repository, &stale);
+    let recorded = Agent { last_autonomous_at: Some(100), autonomy_seen_seq: 9, ..edited.clone() };
+    assert_eq!(repository.get(&stale.id).unwrap(), Some(recorded), "先に読んだ時刻と位置を書き戻さない");
+
+    let consolidating = Agent { autonomy_mode: AutonomyMode::Consolidate, ..edited.clone() };
+    let elsewhere = Agent { autonomy_channel_id: Some(ChannelId::new("c2")), ..consolidating.clone() };
+    let anywhere = Agent { autonomy_channel_id: None, ..consolidating.clone() };
+    for changed in [consolidating, elsewhere, anywhere.clone()] {
+        repository.update(&changed).unwrap();
+        let expected = Agent { last_autonomous_at: Some(100), autonomy_seen_seq: 0, ..changed.clone() };
+        assert_eq!(repository.get(&stale.id).unwrap(), Some(expected), "種類か投稿先を変えたら最初から");
+        repository.record_autonomous_run(&changed, 100, Some(9)).unwrap();
+    }
+    // 投稿先が空のままなら「変わっていない」
+    repository.update(&anywhere).unwrap();
+    assert_eq!(repository.get(&stale.id).unwrap().map(|agent| agent.autonomy_seen_seq), Some(9));
 }

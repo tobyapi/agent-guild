@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use guild_application::ports::{AgentRepository, ChannelRepository, SkillRecordRepository, StatisticsRepository};
+use guild_application::ports::{AgentRepository, ChannelRepository};
 use guild_application::{AppError, AppResult};
 use guild_domain::agent::{name_key, Agent};
 use guild_domain::author::MemberId;
@@ -13,7 +13,7 @@ use guild_domain::ids::{AgentId, ChannelId};
 use guild_domain::message::Message;
 use guild_domain::profile::Profile;
 use guild_domain::skill::Skill;
-use guild_domain::statistics::{ChannelStatistics, RunMeasurement};
+use guild_domain::statistics::RunMeasurement;
 use parking_lot::Mutex;
 
 #[derive(Debug, PartialEq)]
@@ -78,30 +78,6 @@ impl MemoryStore {
     }
 }
 
-impl SkillRecordRepository for MemoryStore {
-    fn truncate(&self, job_id: &str, _channel: &ChannelId) -> AppResult<()> {
-        if std::mem::take(&mut *self.reject_next_cutoff.lock()) {
-            return Err(AppError::Storage("injected cutoff failure".into()));
-        }
-        self.skill_cutoffs.lock().push(job_id.into());
-        Ok(())
-    }
-    fn is_truncated(&self, job_id: &str) -> AppResult<bool> {
-        Ok(self.skill_cutoffs.lock().iter().any(|id| id == job_id))
-    }
-}
-
-impl StatisticsRepository for MemoryStore {
-    fn record_run(&self, run: &RunMeasurement) -> AppResult<()> {
-        self.measurements.lock().push(run.clone());
-        Ok(())
-    }
-
-    fn for_channel(&self, _channel: &ChannelId) -> AppResult<ChannelStatistics> {
-        Ok(ChannelStatistics::default())
-    }
-}
-
 impl AgentRepository for MemoryStore {
     fn list(&self) -> AppResult<Vec<Agent>> {
         let agents = self.agents.lock().clone();
@@ -126,7 +102,10 @@ impl AgentRepository for MemoryStore {
     fn update(&self, agent: &Agent) -> AppResult<()> {
         let mut agents = self.agents.lock();
         if let Some(slot) = agents.iter_mut().find(|a| a.id == agent.id) {
-            *slot = agent.clone();
+            let same_watch =
+                (slot.autonomy_mode, &slot.autonomy_channel_id) == (agent.autonomy_mode, &agent.autonomy_channel_id);
+            let autonomy_seen_seq = if same_watch { slot.autonomy_seen_seq } else { 0 };
+            *slot = Agent { last_autonomous_at: slot.last_autonomous_at, autonomy_seen_seq, ..agent.clone() };
         }
         Ok(())
     }

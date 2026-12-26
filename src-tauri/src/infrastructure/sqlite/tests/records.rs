@@ -28,6 +28,7 @@ fn agents_round_trip_with_json_columns() {
     let haru = saved_agent(&db, "a1", "ハル", 10);
 
     assert_eq!(repository.list().unwrap(), vec![haru, sora.clone()], "作成順");
+    repository.record_autonomous_run(&sora, 99, None).unwrap();
     sora.last_autonomous_at = Some(99);
     sora.name = "ソラ改".to_owned();
     sora.unmentioned = UnmentionedPolicy::Lead;

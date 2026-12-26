@@ -1,5 +1,7 @@
-//! 自発活動の記録と枠の削除は、先に読んだ設定を書き戻さない: 読んだあとに人間が保存した編集（同意の取り消しなど）が残る。
+//! 自発活動の記録・枠の削除・編集の保存は、先に読んだ値のうち受け持たないものを書き戻さない: 読んだあとに保存された
+//! 人間の編集（同意の取り消しなど）と、自発活動の記録が残る。
 
+use guild_application::ports::AgentRepository;
 use guild_domain::agent::{Agent, AgentInput};
 use guild_domain::autonomy::AutonomyMode;
 use guild_domain::backend::WINDOWS_BASH_OPTION;
@@ -52,6 +54,15 @@ fn save_after_next_read(app: &TestApp, agent: &Agent, draft: AgentInput) {
 
 fn stored(app: &TestApp) -> Agent {
     app.store.agents.lock()[0].clone()
+}
+
+fn rose() -> CustomFrame {
+    CustomFrame {
+        id: "custom:rose".to_owned(),
+        name: "薔薇".to_owned(),
+        art: FrameArt::Svg { svg: "<svg/>".to_owned() },
+        created_at: 1,
+    }
 }
 
 fn assert_edit_is_kept(agent: &Agent) {
@@ -115,12 +126,7 @@ async fn a_mode_changed_during_a_tick_still_starts_the_watch_over() {
 #[tokio::test]
 async fn deleting_a_frame_keeps_edits_saved_meanwhile_and_other_frames() {
     let (app, haru, _) = app_with_haru();
-    let frame = CustomFrame {
-        id: "custom:rose".to_owned(),
-        name: "薔薇".to_owned(),
-        art: FrameArt::Svg { svg: "<svg/>".to_owned() },
-        created_at: 1,
-    };
+    let frame = rose();
     app.store.frames.lock().push(frame.clone());
     let wearing = |draft: AgentInput, id: &str| AgentInput { frame: id.to_owned(), ..draft };
     app.services.agents.update(&haru.id, wearing(consented(), &frame.id)).unwrap();
@@ -134,4 +140,26 @@ async fn deleting_a_frame_keeps_edits_saved_meanwhile_and_other_frames() {
     assert_edit_is_kept(&after);
     assert_eq!(after.frame, "builtin:gears", "別の枠に変えた人の選択は消さない");
     assert_eq!(app.store.agents.lock()[1], Agent { frame: String::new(), ..sora }, "枠のほかは変えない");
+}
+
+#[tokio::test]
+async fn saving_an_edit_keeps_an_autonomous_run_recorded_meanwhile() {
+    let (app, haru, _) = app_with_haru();
+    let record = |seen: i64| {
+        let (store, agent) = (app.store.clone(), haru.clone());
+        app.store.edit_in_between(move || {
+            store.record_autonomous_run(&agent, DUE, Some(seen)).unwrap_or_else(|e| panic!("{e}"));
+        });
+    };
+    record(7);
+    app.services.agents.update(&haru.id, revoked()).unwrap();
+    let after = stored(&app);
+    assert_edit_is_kept(&after);
+    assert_eq!((after.last_autonomous_at, after.autonomy_seen_seq), (Some(DUE), 7), "記録は保つ");
+
+    record(9);
+    let consolidating = AgentInput { autonomy_mode: AutonomyMode::Consolidate, ..revoked() };
+    app.services.agents.update(&haru.id, consolidating).unwrap();
+    let after = stored(&app);
+    assert_eq!((after.last_autonomous_at, after.autonomy_seen_seq), (Some(DUE), 0), "種類を変えたら見た位置は最初から");
 }

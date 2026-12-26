@@ -1,6 +1,7 @@
 //! インメモリのリポジトリ（発言・割り振り・スキル・プロフィール・枠・meta）。
 
 mod messages;
+mod runs;
 
 use guild_application::ports::{
     DelegationRepository, FrameRepository, GuildStateRepository, ProfileRepository, SkillRepository,

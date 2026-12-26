@@ -113,11 +113,14 @@ const INSERT: &str = "INSERT INTO agents (id,name,name_key,avatar,color,role_des
     autonomy_channel_id,last_autonomous_at,frame_id,voice_mode,voice_intensity,voice_styles_json,permissions_json,legacy_permissions,explicit_permissions_json,
     autonomy_mode,autonomy_seen_seq,persona_json,created_at,deleted_at)
     VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,nullif(?20,''),?21,'weak',?22,?23,?24,?25,?26,?27,?28,?29,?30)";
+/// 編集の保存。自発活動の時刻は書かず、見た位置は、活動の種類と投稿先が保存済みと同じなら保ち、違えば最初からにする
+/// （先に読んだ値を書くと、その間の自発活動の記録を戻してしまう）
 const UPDATE: &str = "UPDATE agents SET name=?2,name_key=?3,avatar=?4,color=?5,role_description=?6,personality=?7,
     tone=?8,expertise=?9,backend=?10,model=?11,backend_options_json=?12,unmentioned=?13,consultable=?14,
-    can_delegate=?15,autonomy_enabled=?16,autonomy_interval_min=?17,autonomy_channel_id=?18,last_autonomous_at=?19,
+    can_delegate=?15,autonomy_enabled=?16,autonomy_interval_min=?17,autonomy_channel_id=?18,
     frame_id=nullif(?20,''),voice_mode=?21,voice_intensity='weak',voice_styles_json=?22,permissions_json=?23,legacy_permissions=?24,explicit_permissions_json=?25,
-    autonomy_mode=?26,autonomy_seen_seq=?27,persona_json=?28 WHERE id=?1";
+    autonomy_mode=?26,autonomy_seen_seq=CASE WHEN autonomy_mode=?26 AND autonomy_channel_id IS ?18
+    THEN autonomy_seen_seq ELSE 0 END,persona_json=?28 WHERE id=?1";
 /// 見た位置は、値があり、活動の種類と投稿先が読んだときのままなら書く
 const RECORD_RUN: &str = "UPDATE agents SET last_autonomous_at=?2, autonomy_seen_seq=CASE
     WHEN ?3 IS NOT NULL AND autonomy_mode=?4 AND autonomy_channel_id IS ?5 THEN ?3 ELSE autonomy_seen_seq END WHERE id=?1";
