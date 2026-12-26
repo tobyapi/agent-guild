@@ -86,14 +86,17 @@ fn an_agent_without_a_role_says_so_and_shows_no_default_duty() {
 }
 
 #[test]
-fn free_tags_stay_and_role_names_in_any_language_do_not() {
+fn saved_tags_never_reach_the_prompt() {
     let mut subject = worker();
-    subject.tags =
-        ["worker", "実装", "发想者", "専門家", "発想役", "작업자", "作業者見習い"].map(str::to_owned).to_vec();
-    let (own, line) = views(subject.clone(), Some("manager"));
-    // 「发想者」は役割表のどの言語の名前とも違う（簡体字は「创意者」、繁体字は「發想者」）ので残る
-    assert!(own.contains("- 役割: マネージャー\n- タグ: 実装・发想者・作業者見習い\n"), "{own}");
-    assert!(line.contains("（役割: マネージャー／タグ: 実装・发想者・作業者見習い／担当: "), "{line}");
+    subject.tags = ["worker", "実装", "専門家", "작업자", "作業者見習い"].map(str::to_owned).to_vec();
+    for role in [Some("manager"), None] {
+        let (own, line) = views(subject.clone(), role);
+        for text in [own, line] {
+            for tag in ["タグ", "実装", "専門家", "작업자", "作業者見習い"] {
+                assert!(!text.contains(tag), "{tag}: {text}");
+            }
+        }
+    }
 }
 
 #[test]

@@ -2,15 +2,26 @@
 import { rolePermissions } from '@/shared/lib/permissionPolicy';
 import { PERMISSION_ORDER } from '@/shared/lib/permissions';
 import type { Agent, AgentTemplate, PermissionKey } from '@/shared/types/domain';
+import { withoutBashConsent } from './backendOptions';
 import type { AgentDraft } from './draftTypes';
 
-/** 権限を1つ切り替え、利用者が明示した権限として覚える */
+/**
+ * 権限を1つ切り替え、利用者が明示した権限として覚える。「コマンドを実行」を切り替えたら隔離なし実行の同意も外す
+ * （オフにすると同意も消え、オンに戻しても同意し直すまでオフのまま）
+ */
 export function withPermission(draft: AgentDraft, key: PermissionKey, checked: boolean): AgentDraft {
   return {
-    ...draft,
+    ...(key === 'runCommands' ? withoutBashConsent(draft) : draft),
     permissions: { ...draft.permissions, [key]: checked },
     explicitPermissions: PERMISSION_ORDER.filter((item) => item === key || draft.explicitPermissions.includes(item)),
   };
+}
+
+/** 作成中に、選んでいる役割の初期値へ戻す（その役割がコマンドを許さなければ、隔離なし実行の同意も外す） */
+export function withRolePermissions(draft: AgentDraft, templates: readonly AgentTemplate[]): AgentDraft {
+  const permissions = rolePermissions(templates, draft.tags);
+  const base = permissions.runCommands ? draft : withoutBashConsent(draft);
+  return { ...base, permissions, explicitPermissions: [] };
 }
 
 /**

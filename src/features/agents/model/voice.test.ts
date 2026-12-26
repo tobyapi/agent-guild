@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeRole, draftFromAgent, newDraft } from './draft';
+import { applyTemplate, draftFromAgent, newDraft } from './draft';
 import { agentFixture, BACKENDS, TEMPLATES } from './fixtures.test-support';
 import { validateAgentDraft } from './validation';
 
@@ -32,6 +32,6 @@ describe('会話文体の保存', () => {
     const draft = draftFromAgent(agentFixture({ voice: { styles: ['hs0y'] } }), BACKENDS);
     const template = TEMPLATES[1];
     if (!template) throw new Error('Missing test template');
-    expect(changeRole(draft, template, TEMPLATES).voice).toEqual(draft.voice);
+    expect(applyTemplate(draft, template).voice).toEqual(draft.voice);
   });
 });

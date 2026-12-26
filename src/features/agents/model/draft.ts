@@ -6,7 +6,6 @@ import { PERMISSION_ORDER, permissionRuleProblem } from '@/shared/lib/permission
 import { hasBashConsent, missingRequiredPermissions } from '@/shared/lib/permissionPolicy';
 import { defaultPersona } from '@/shared/lib/persona';
 import type { Agent, AgentTemplate, AgentTemplateDefaults, BackendInfo } from '@/shared/types/domain';
-import { tagKey, templateOfTag } from './accent';
 import { DEFAULT_INTERVAL_MIN } from './autonomy';
 import { optionValuesFrom } from './backendOptions';
 import type { AgentDraft } from './draftTypes';
@@ -14,9 +13,6 @@ import { presetPersona } from './presets';
 import type { AgentPreset } from './presets';
 
 export type { AgentDraft, DraftUpdate } from './draftTypes';
-// 役割を変えたあとに担当・得意分野も合わせるかの選択（中身は roleFollow.ts）
-export { followsRoleTexts, offerRoleTexts, releaseRoleTexts, setRoleTextsFollowed } from './roleFollow';
-export type { RoleFollow, RoleTexts } from './roleFollow';
 
 /** テンプレートが届いていないときの既定値（何も許さず、話しかけられたら答える） */
 const BLANK_DEFAULTS: AgentTemplateDefaults = {
@@ -74,29 +70,6 @@ export function applyTemplate(
   backends: readonly BackendInfo[] = [],
 ): AgentDraft {
   return withCompatibleBackend({ ...draft, ...fromDefaults(template?.defaults ?? BLANK_DEFAULTS) }, backends);
-}
-
-/**
- * 編集時の役割変更。人格・モデル・追加タグ・権限を保ち、基本の応答方法を切り替える。
- * 担当・得意分野は書いてある文面を保つ（新しい役割の初期値に合わせるかは offerRoleTexts で尋ねる）
- */
-export function changeRole(
-  draft: AgentDraft,
-  template: AgentTemplate,
-  templates: readonly AgentTemplate[],
-): AgentDraft {
-  const extras = templateOfTag(templates, draft.tags[0] ?? '') ? draft.tags.slice(1) : draft.tags;
-  const { unmentioned, consultable, canDelegate } = template.defaults;
-  return {
-    ...draft,
-    unmentioned,
-    consultable,
-    canDelegate,
-    tags: [
-      ...template.defaults.tags,
-      ...extras.filter((tag) => !template.roleTags.some((roleTag) => tagKey(roleTag) === tagKey(tag))),
-    ],
-  };
 }
 
 export function newDraft(
@@ -166,11 +139,6 @@ export function draftFromAgent(agent: Agent, backends: readonly BackendInfo[]): 
 export function applyPreset(draft: AgentDraft, preset: AgentPreset): AgentDraft {
   const { name, avatar, color, role, expertise } = preset.values;
   return { ...draft, name, avatar, color, role, expertise, ...presetPersona(preset.values) };
-}
-
-/** タグを先頭に入れる（サイドバーの区画の「＋」から作るとき。同じタグがあれば先頭へ移す） */
-export function putHeadTag(draft: AgentDraft, tag: string): AgentDraft {
-  return { ...draft, tags: [tag, ...draft.tags.filter((other) => tagKey(other) !== tagKey(tag))] };
 }
 
 /** バックエンドを変える。モデル・推論の深さ・利用枠・固有設定はバックエンドごとに違うので既定に戻す */

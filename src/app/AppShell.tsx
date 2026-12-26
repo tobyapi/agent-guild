@@ -96,13 +96,15 @@ const openSkillLibrarySettings = () => openSettings('skillLibrary');
 /** 編集画面の足元に、開いているチャンネルでの「Google で自分だけ検索」（Gemini・macOS の窓だけ）を足す */
 const privateSearchAction = (agent: Agent) => <PrivateSearchAction agent={agent} />;
 
-/** ダイアログ類（エージェント編集の自発活動の投稿先と、記憶の手帳の範囲には、チャンネルの一覧を渡す） */
+/** ダイアログ類（エージェント編集の自発活動の投稿先と、記憶の手帳の範囲には、チャンネルの一覧を渡す。複製の役割は今のチャンネルから） */
 function Dialogs() {
   const channels = useChannels();
+  const activeChannel = useActiveChannel();
   return (
     <>
       <AgentEditorDialog
         channels={channels}
+        activeChannel={activeChannel}
         onOpenSkillLibrarySettings={openSkillLibrarySettings}
         onOpenConnection={(id) => openSettings('connections', id)}
         extraActions={privateSearchAction}

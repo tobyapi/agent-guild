@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { AgentInput } from '@/shared/types/domain';
+import { agentInput } from './agent.test-support';
 import { createHarness } from './harness.test-support';
 
 beforeEach(() => vi.useFakeTimers());
@@ -26,20 +27,18 @@ it('役割に応じた既定スキルを付け、通常の保存では外した�
     expect(skills.every((skill) => skill.source?.kind === 'builtin')).toBe(true);
   }
   const ideator = snapshot.templates.find((item) => item.id === 'ideator')!;
-  const input = { ...original, ...ideator.defaults };
-  await transport.invoke('update_agent', { id: starter.id, input });
-  const initial = await transport.invoke('list_skills', { agentId: starter.id });
-  expect(initial).toHaveLength(2);
-  await transport.invoke('delete_skill', { id: initial.find((skill) => skill.name === 'introspection')!.id });
-  await transport.invoke('update_agent', { id: starter.id, input });
-  const saved = await transport.invoke('list_skills', { agentId: starter.id });
-  expect(saved.map((skill) => skill.name)).toEqual(['concept-shift']);
   const expert = snapshot.templates.find((item) => item.id === 'expert')!;
-  await transport.invoke('update_agent', { id: starter.id, input: { ...original, ...expert.defaults } });
-  const changed = await transport.invoke('list_skills', { agentId: starter.id });
-  expect(changed.map((skill) => skill.name).sort()).toEqual([
-    'concept-shift',
-    'expert-collaboration',
-    'universal-critique',
-  ]);
+  const input = agentInput({ ...ideator.defaults, name: 'ヒラメ' });
+  const created = await transport.invoke('create_agent', { input });
+  const names = async () =>
+    (await transport.invoke('list_skills', { agentId: created.id })).map((skill) => skill.name).sort();
+  expect(await names()).toEqual(['concept-shift', 'introspection']);
+  const skills = await transport.invoke('list_skills', { agentId: created.id });
+  await transport.invoke('delete_skill', { id: skills.find((skill) => skill.name === 'introspection')!.id });
+  // 保存しても、違うタグが届いても、外したスキルは戻らず、別の役割のスキルも付かない
+  for (const defaults of [ideator.defaults, expert.defaults]) {
+    const updated = await transport.invoke('update_agent', { id: created.id, input: { ...input, ...defaults } });
+    expect(updated.tags).toEqual(ideator.defaults.tags);
+    expect(await names()).toEqual(['concept-shift']);
+  }
 });

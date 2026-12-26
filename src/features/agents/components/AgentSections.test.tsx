@@ -22,7 +22,6 @@ const AGENTS = [agent('quiet', ['独自タグ']), agent('carried', ['独自タ�
 vi.mock('../hooks/useAgents', () => ({
   useActiveAgents: () => AGENTS,
   useTemplates: () => TEMPLATES,
-  useTagAccent: () => null,
 }));
 vi.mock('@/features/runtime', () => ({
   BackendTag: () => null,

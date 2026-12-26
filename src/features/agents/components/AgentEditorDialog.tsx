@@ -23,6 +23,8 @@ type ChannelChoiceSource = ReadonlyArray<Pick<Channel, 'id' | 'name' | 'memberId
 export interface AgentEditorDialogProps {
   /** 自発活動の投稿先の候補（チャンネルは channels feature が持つので、組み立て役から渡す） */
   channels: ChannelChoiceSource;
+  /** 今開いているチャンネル（複製するときの役割は、ここでのその人の役割） */
+  activeChannel?: Pick<Channel, 'roles' | 'memberIds'> | null;
   /** スキルライブラリが未設定のとき、設定の「スキルのフォルダ」を開く（設定は settings feature が持つ） */
   onOpenSkillLibrarySettings: () => void;
   onOpenConnection?: (id: string) => void;
@@ -43,13 +45,7 @@ function editorKey(target: EditorTarget): string {
   return `new-${target.templateId ?? ''}-${target.headTag ?? ''}-${target.recipe?.name ?? ''}`;
 }
 
-function AgentEditor({
-  target,
-  channels,
-  onOpenSkillLibrarySettings,
-  onOpenConnection,
-  extraActions,
-}: AgentEditorDialogProps & { target: EditorTarget }) {
+function AgentEditor({ target, ...props }: AgentEditorDialogProps & { target: EditorTarget }) {
   const state = useAgentDraft(target);
   const { agent, draft } = state;
   const save = useAgentSave(agent, draft);
@@ -72,10 +68,10 @@ function AgentEditor({
       title={agent ? tEditor('editTitle', { name: agent.name }) : tEditor('newTitle')}
       description={agent ? undefined : tEditor('newDescription')}
       onClose={closeAgentEditor}
-      footer={<EditorFooter agent={agent} formId={formId} saving={save.saving} extraActions={extraActions} />}
+      footer={<EditorFooter agent={agent} formId={formId} saving={save.saving} extraActions={props.extraActions} />}
     >
       <div className={styles.layout}>
-        <AgentPreview draft={draft} update={state.update} agent={agent} />
+        <AgentPreview draft={draft} update={state.update} agent={agent} channel={props.activeChannel} />
         <div className={styles.main}>
           <AgentEditorTabs
             id={tabsId}
@@ -96,10 +92,10 @@ function AgentEditor({
           >
             {save.formError && <FormAlert>{save.formError}</FormAlert>}
             <AgentEditorPanels
-              onOpenConnection={onOpenConnection}
+              onOpenConnection={props.onOpenConnection}
               state={state}
               save={save}
-              channels={channels}
+              channels={props.channels}
               selected={selected}
               id={tabsId}
             />
@@ -110,7 +106,7 @@ function AgentEditor({
                 <SkillManager
                   agentId={agent.id}
                   defaultOpen={agent.consultable}
-                  onOpenLibrarySettings={onOpenSkillLibrarySettings}
+                  onOpenLibrarySettings={props.onOpenSkillLibrarySettings}
                 />
               </AgentEditorPanel>
               <AgentEditorPanel id={tabsId} tab="expressions" selected={selected}>

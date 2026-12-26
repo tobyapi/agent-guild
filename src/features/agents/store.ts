@@ -2,7 +2,8 @@
 import { create } from 'zustand';
 import { currentProfile } from '@/features/profile';
 import { permissionRole } from '@/shared/lib/permissionPolicy';
-import type { Agent, AgentInput, AgentTemplate } from '@/shared/types/domain';
+import { templateOfRole } from '@/shared/lib/channelRoles';
+import type { Agent, AgentInput, AgentTemplate, RoleName } from '@/shared/types/domain';
 import { agentsApi } from './api';
 import { tRecipe } from './i18n/recipe';
 import type { AgentDraft } from './model/draftTypes';
@@ -13,7 +14,7 @@ import { copyName } from './model/recipeCopy';
 export { applyRecipe } from './model/recipe';
 
 /**
- * 作成はテンプレートを選んだ状態で始める（null は白紙）。headTag はサイドバーの区画の「＋」から来たとき先頭に入れるタグ。
+ * 作成はテンプレートを選んだ状態で始める（null は白紙）。headTag は役割表にない肩書きの人の複製で引き継ぐタグ（役割なしで始める）。
  * recipe は下書きに当てはめる人格レシピ（複製・読み込みから来たとき）
  */
 export type EditorTarget =
@@ -61,10 +62,11 @@ export type DuplicateSource = RecipeSource & Pick<AgentDraft, 'tags'>;
 
 /**
  * 複製: 元の人格と見た目を当てはめた作成画面を開く。名前は「〜のコピー」（使われていない名前）。
- * 役割は元の先頭のタグから選び、AI・権限・振る舞いはその役割の既定にする（レシピと同じく引き継がない）。
+ * 役割は今のチャンネルでの元の人の役割（role）にし、なければ（役割なし・メンバーでない・チャンネルが分からない）
+ * 元の先頭のタグから選ぶ。AI・権限・振る舞いはその役割の既定にする（レシピと同じく引き継がない）。
  * この端末の中の複製なので、画像のアバターも引き継ぐ。開いた下書きの名前を返す
  */
-export function openAgentDuplicate(source: DuplicateSource): string {
+export function openAgentDuplicate(source: DuplicateSource, role: RoleName | null = null): string {
   const { agents, templates } = useAgentsStore.getState();
   const taken = [
     ...agents.filter((agent) => agent.deletedAt === null).map((agent) => agent.name),
@@ -73,7 +75,7 @@ export function openAgentDuplicate(source: DuplicateSource): string {
   const name = copyName(source.name, taken, { first: tRecipe('copyName'), numbered: tRecipe('copyNameNumbered') });
   const avatar = source.avatar.trim();
   const recipe: PersonaRecipe = { ...recipeFromDraft(source), name, ...(avatar ? { avatar } : {}) };
-  const template = permissionRole(templates, source.tags);
+  const template = (role && templateOfRole(templates, role)) || permissionRole(templates, source.tags);
   openAgentCreator(template?.id ?? null, template ? null : (source.tags[0] ?? null), recipe);
   return name;
 }

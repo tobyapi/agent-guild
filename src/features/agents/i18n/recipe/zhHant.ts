@@ -3,7 +3,7 @@ import type { ja } from './ja';
 
 export const zhHant: Messages<typeof ja> = {
   heading: '人設配方',
-  hint: '把名稱、外觀、人設和語氣儲存成一個檔案。不包含 AI、權限、標籤和行為設定。',
+  hint: '把名稱、外觀、人設和語氣儲存成一個檔案。不包含 AI、權限和行為設定。',
   export: '匯出配方',
   exporting: '正在匯出…',
   import: '匯入配方',

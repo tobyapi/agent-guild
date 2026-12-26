@@ -23,7 +23,6 @@ const AGENTS = [agent('m1', ['マネージャー']), agent('m2', ['マネージ�
 vi.mock('../hooks/useAgents', () => ({
   useActiveAgents: () => AGENTS,
   useTemplates: () => TEMPLATES,
-  useTagAccent: () => null,
 }));
 vi.mock('@/features/runtime', () => ({
   BackendTag: () => null,

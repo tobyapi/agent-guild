@@ -3,7 +3,7 @@ import type { ja } from './ja';
 
 export const zhHans: Messages<typeof ja> = {
   heading: '人设配方',
-  hint: '把名称、外观、人设和语气保存成一个文件。不包含 AI、权限、标签和行为设置。',
+  hint: '把名称、外观、人设和语气保存成一个文件。不包含 AI、权限和行为设置。',
   export: '导出配方',
   exporting: '正在导出…',
   import: '导入配方',

@@ -1,4 +1,4 @@
-// エージェントのタグの規則（docs/design.md §2 入力規則）。モックの検証と UI の事前検査が使う。正はサーバの validation。
+// エージェントのタグの規則（docs/design.md §2 入力規則）。モックの作成の検証が使う。正はサーバの validation。
 import { normalizeName } from './names';
 import { textLength } from './validation';
 import { t } from './i18n';

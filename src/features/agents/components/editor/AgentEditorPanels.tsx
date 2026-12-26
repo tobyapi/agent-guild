@@ -36,16 +36,15 @@ export function AgentEditorPanels({
   return (
     <>
       <AgentEditorPanel id={id} tab="basics" selected={selected}>
-        <TemplatePicker
-          templateId={templateId}
-          replaced={replaced}
-          onTemplate={chooseTemplate}
-          onPreset={choosePreset}
-          editing={agent !== null}
-          roleFollow={state.roleFollow}
-          roleTextsFollowed={state.roleTextsFollowed}
-          onRoleTexts={state.followRoleTexts}
-        />
+        {/* 役割はチャンネルごと（左の一覧で変える）。ここで選ぶのは、作成するときの最初の役割だけ */}
+        {!agent && (
+          <TemplatePicker
+            templateId={templateId}
+            replaced={replaced}
+            onTemplate={chooseTemplate}
+            onPreset={choosePreset}
+          />
+        )}
         <BasicsFields {...sectionProps} />
       </AgentEditorPanel>
       <AgentEditorPanel id={id} tab="persona" selected={selected}>
@@ -82,7 +81,7 @@ export function AgentEditorPanels({
           explicitPermissions={draft.explicitPermissions}
           onChange={state.setPermission}
           onOption={(key, value) => update('optionValues', withOptionValue(draft.optionValues, key, value))}
-          onReset={state.resetPermissions}
+          onReset={agent ? undefined : state.resetPermissions}
           error={save.errors.permissions}
         />
       </AgentEditorPanel>
@@ -95,7 +94,7 @@ export function editorErrorsByTab(
   optionErrors: Record<string, string>,
 ): EditorTab[] {
   const tabs: EditorTab[] = [];
-  if (errors.name || errors.avatar || errors.color || errors.tags) tabs.push('basics');
+  if (errors.name || errors.avatar || errors.color) tabs.push('basics');
   if (errors.persona) tabs.push('persona');
   if (errors.autonomyIntervalMin) tabs.push('behavior');
   if (

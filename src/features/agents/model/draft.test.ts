@@ -2,17 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { backendInfo } from '@/shared/lib/backends.test-support';
 import { WINDOWS_BASH_OPTION } from '@/shared/lib/permissionPolicy';
 import { autonomyChannelChoices, checkIntervalMin } from './autonomy';
-import {
-  applyPreset,
-  applyTemplate,
-  changeBackend,
-  changeModel,
-  draftFromAgent,
-  newDraft,
-  putHeadTag,
-  changeRole,
-} from './draft';
-import { resetRoleConsent } from './backendOptions';
+import { applyPreset, applyTemplate, changeBackend, changeModel, draftFromAgent, newDraft } from './draft';
+import { withoutBashConsent } from './backendOptions';
 import { agentFixture, BACKENDS, TEMPLATES } from './fixtures.test-support';
 import { personalities } from './personas/personalities';
 import { findPreset } from './personas/presetText';
@@ -38,18 +29,13 @@ describe('newDraft / draftFromAgent', () => {
     expect(newDraft(undefined, [claude, codex], 0).backend).toBe('claude');
     expect(newDraft(worker, [claude], 0)).toMatchObject({ backend: 'claude', optionValues: {} });
   });
-  it('先頭タグを変えたときだけ隔離なし Bash の同意を消す', () => {
+  it('隔離なし Bash の同意だけを外す（元の下書きは変えない）', () => {
     const options = { windowsUnsandboxedBash: true, maxTurns: '20' };
-    const current = {
-      ...newDraft(worker, BACKENDS, 0),
-      backend: 'claude',
-      optionValues: options,
-      storedOptions: options,
-    };
-    const changed = resetRoleConsent(current, { ...current, tags: ['専門家'] });
+    const current = { ...newDraft(worker, BACKENDS, 0), optionValues: options, storedOptions: options };
+    const changed = withoutBashConsent(current);
     expect(changed.optionValues).toEqual({ maxTurns: '20' });
     expect(changed.storedOptions).toEqual({ maxTurns: '20' });
-    expect(resetRoleConsent(current, { ...current, tags: [...current.tags, '追加'] }).optionValues).toEqual(options);
+    expect(current.optionValues).toEqual(options);
   });
   it('新規は準備のできている最初のバックエンドを選び、テンプレートの既定値を入れる', () => {
     const draft = newDraft(expert, BACKENDS, 0);
@@ -110,11 +96,6 @@ describe('変更', () => {
     expect(applyTemplate(draft, manager)).toMatchObject({ unmentioned: 'lead', canDelegate: true, role: '割り振る' });
   });
 
-  it('サイドバーの区画の「＋」から来たら、その区画のタグを先頭に入れる（同じタグは先頭へ移す）', () => {
-    expect(putHeadTag({ ...draft, tags: ['作業者'] }, '実装').tags).toEqual(['実装', '作業者']);
-    expect(putHeadTag({ ...draft, tags: ['作業者', 'Review'] }, 'review').tags).toEqual(['review', '作業者']);
-  });
-
   it('人格の例は人格だけを流し込み、性格・口調はプリセットの表の文面を引く', () => {
     const [preset] = presetsFor('expert');
     if (!preset) throw new Error('専門家の人格の例がありません');
@@ -159,23 +140,6 @@ describe('変更', () => {
     expect(changeModel(high, 'sonnet', BACKENDS[0])).toMatchObject({ model: 'sonnet', effort: 'high' });
     expect(changeModel(high, 'haiku', BACKENDS[0])).toMatchObject({ model: 'haiku', effort: '' });
     expect(changeModel(high, 'my-model', BACKENDS[0]).effort).toBe('high');
-  });
-
-  it('役割変更では人格・モデル・追加タグ・権限を保ち、応答方法を切り替える', () => {
-    if (!expert) throw new Error('専門家がありません');
-    const changed = changeRole(
-      { ...draft, tags: ['作業者', '設計'], model: 'opus', personality: '丁寧' },
-      expert,
-      TEMPLATES,
-    );
-    expect(changed).toMatchObject({
-      tags: ['専門家', '設計'],
-      model: 'opus',
-      personality: '丁寧',
-      consultable: true,
-      unmentioned: 'fallback',
-    });
-    expect(changed.permissions).toEqual(draft.permissions);
   });
 });
 

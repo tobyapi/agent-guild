@@ -1,4 +1,4 @@
-// 作成・役割変更時に、役割の表にある内蔵スキルを参照として追加する。
+// 作成時に、役割の表にある内蔵スキルを参照として追加する。
 import { permissionRole } from '@/shared/lib/permissionPolicy';
 import type { Agent, AgentTemplate, Skill } from '@/shared/types/domain';
 import { findBuiltinSkill } from './builtinSkills';

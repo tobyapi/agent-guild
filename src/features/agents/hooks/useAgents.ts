@@ -1,7 +1,6 @@
 // エージェントとテンプレートを読むフック。配列を新しく作るものは useShallow で再描画を抑える。
 import { useShallow } from 'zustand/react/shallow';
-import type { Agent, AgentTemplate, TemplateAccent } from '@/shared/types/domain';
-import { tagAccent } from '../model/accent';
+import type { Agent, AgentTemplate } from '@/shared/types/domain';
 import { useAgentsStore } from '../store';
 import type { EditorTarget } from '../store';
 
@@ -18,11 +17,6 @@ export function useActiveAgents(): Agent[] {
 /** エージェント作成のテンプレート（Snapshot.templates の順） */
 export function useTemplates(): AgentTemplate[] {
   return useAgentsStore((state) => state.templates);
-}
-
-/** タグの色（そのタグを先頭に持つテンプレートの accent。なければ null = 中立） */
-export function useTagAccent(tag: string | null): TemplateAccent {
-  return useAgentsStore((state) => tagAccent(state.templates, tag));
 }
 
 export function useEditorTarget(): EditorTarget | null {

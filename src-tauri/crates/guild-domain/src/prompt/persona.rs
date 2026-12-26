@@ -1,6 +1,6 @@
-//! 人格（名前・役割・タグ・基本の役割・担当・得意分野・性格・口調・呼称・思考コンパス・個別の仕事ルール）。
+//! 人格（名前・役割・基本の役割・担当・得意分野・性格・口調・呼称・思考コンパス・個別の仕事ルール）。
 //! 役割と基本の役割はそのチャンネルでの役割カード（名前と文は役割表）から読む。
-//! タグは役割の名前を除いた自由なタグだけ、担当は利用者が書いた文だけを出す（役割表の書き出しのままなら基本の役割と重なる）。
+//! 保存したタグは出さない。担当は利用者が書いた文だけを出す（役割表の書き出しのままなら基本の役割と重なる）。
 //! 得意分野は、役割表の書き出しのままならいまの役割の書き出しに替える。
 
 use crate::agent::{Agent, MindAxes, Persona, RoleCard};
@@ -8,7 +8,6 @@ use crate::agent::{Agent, MindAxes, Persona, RoleCard};
 pub(super) fn section(agent: &Agent, card: Option<&RoleCard>) -> String {
     let mut text = format!("あなたは「{}」です。\n", agent.name);
     push_line(&mut text, "役割", &role_label(card));
-    push_line(&mut text, "タグ", &agent.free_tags().join("・"));
     if let Some(card) = card {
         push_line(&mut text, "基本の役割", &card.summary());
     }

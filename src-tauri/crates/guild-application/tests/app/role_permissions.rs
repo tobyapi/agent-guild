@@ -3,32 +3,101 @@
 use crate::support::runtime::{ready_backend, reply};
 use crate::support::{input, TestApp};
 use guild_application::ports::RuntimeRequest;
-use guild_domain::agent::{templates, Agent, PermissionKey, Permissions};
+use guild_domain::agent::{templates, Agent, AgentInput, PermissionKey, Permissions};
 use guild_domain::backend::{BackendInfo, PermissionRule, WINDOWS_BASH_OPTION};
 
-#[tokio::test]
-async fn updating_the_first_tag_clears_windows_bash_consent_but_keeps_other_settings() {
-    let app = TestApp::new();
+/// 同意の設定（windowsUnsandboxedBash）を申告する Windows の Claude
+fn windows_claude() -> BackendInfo {
+    let consent = serde_json::from_str(include_str!("../../../../../contracts/behavior/windows-bash.json"));
     let mut backend = ready_backend("claude");
+    backend.options.push(consent.unwrap_or_else(|error| panic!("同意の設定を読めません: {error}")));
     backend
-        .options
-        .push(serde_json::from_str(include_str!("../../../../../contracts/behavior/windows-bash.json")).unwrap());
-    *app.runtime.backends.lock() = vec![backend];
+}
+
+/// 隔離なし Bash に同意した作業者（推論の深さも設定してある）と、その保存の入力
+fn consented(app: &TestApp) -> (Agent, AgentInput) {
+    *app.runtime.backends.lock() = vec![windows_claude()];
     let mut draft = input("worker", "コハク");
-    draft.tags = vec!["独自タグA".into()];
     draft.backend_options.insert(WINDOWS_BASH_OPTION.into(), true.into());
     draft.backend_options.insert("effort".into(), "high".into());
-    let agent = app.services.agents.create(draft.clone()).unwrap();
-    draft.tags.push("補助".into());
-    let edited = app.services.agents.update(&agent.id, draft.clone()).unwrap();
-    assert_eq!(edited.backend_options[WINDOWS_BASH_OPTION], true);
+    let agent = app.services.agents.create(draft.clone()).unwrap_or_else(|error| panic!("作成できません: {error}"));
+    (agent, draft)
+}
 
-    // どちらも役割テンプレートを持たない。クライアントが true を再送しても持ち越さない。
-    draft.tags[0] = "独自タグB".into();
-    let changed = app.services.agents.update(&agent.id, draft).unwrap();
-    assert!(!changed.backend_options.contains_key(WINDOWS_BASH_OPTION));
-    assert_eq!(changed.backend_options["effort"], "high");
-    assert_eq!(app.services.snapshot.get().unwrap().agents[0].backend_options, changed.backend_options);
+#[tokio::test]
+async fn saving_ignores_the_tags_it_receives_and_keeps_tags_consent_and_skills() {
+    let app = TestApp::new();
+    let (agent, mut draft) = consented(&app);
+    let skills = app.services.skills.list(&agent.id).unwrap();
+    for tags in [vec!["専門家"], vec!["独自タグ", "作業者"], vec![], vec!["#規則に 合わない"]] {
+        draft.tags = tags.into_iter().map(str::to_owned).collect();
+        let saved = app.services.agents.update(&agent.id, draft.clone()).unwrap();
+        assert_eq!(saved.tags, agent.tags);
+        assert_eq!(saved.backend_options, agent.backend_options);
+        assert_eq!(saved.permissions, agent.permissions);
+        assert_eq!(app.services.skills.list(&agent.id).unwrap(), skills);
+    }
+    assert_eq!(app.services.snapshot.get().unwrap().agents[0].backend_options[WINDOWS_BASH_OPTION], true);
+}
+
+#[tokio::test]
+async fn an_agent_with_saved_tags_that_break_todays_rules_can_still_be_saved() {
+    let app = TestApp::new();
+    let (agent, mut draft) = consented(&app);
+    let old = vec!["作業者".to_owned(), "#古い タグ".to_owned()];
+    app.store.agents.lock()[0].tags.clone_from(&old);
+    draft.tags.clone_from(&old);
+    draft.role = "新しい担当".to_owned();
+    let saved = app.services.agents.update(&agent.id, draft).unwrap();
+    assert_eq!((saved.tags, saved.role.as_str()), (old, "新しい担当"));
+}
+
+#[tokio::test]
+async fn turning_commands_off_clears_only_the_consent_and_turning_them_on_does_not_bring_it_back() {
+    let app = TestApp::new();
+    let (agent, mut draft) = consented(&app);
+    // 画面が同意を送り直してきても、コマンドがオフなら持たない
+    draft.permissions = Some(Permissions { run_commands: false, ..agent.permissions });
+    let off = app.services.agents.update(&agent.id, draft.clone()).unwrap();
+    assert!(!off.backend_options.contains_key(WINDOWS_BASH_OPTION));
+    assert_eq!(off.backend_options["effort"], "high", "ほかの設定は消さない");
+    assert_eq!(off.permissions, Permissions { run_commands: false, ..agent.permissions });
+
+    draft.permissions = Some(agent.permissions);
+    draft.backend_options = off.backend_options;
+    let on = app.services.agents.update(&agent.id, draft).unwrap();
+    assert!(on.permissions.run_commands);
+    assert!(!on.backend_options.contains_key(WINDOWS_BASH_OPTION), "同意し直すまでオフのまま");
+
+    let mut fresh = input("worker", "ミナト");
+    fresh.backend_options.insert(WINDOWS_BASH_OPTION.into(), true.into());
+    fresh.permissions = Some(Permissions { run_commands: false, ..agent.permissions });
+    let created = app.services.agents.create(fresh).unwrap();
+    assert!(!created.backend_options.contains_key(WINDOWS_BASH_OPTION), "作成でも同じ");
+}
+
+#[tokio::test]
+async fn changing_the_channel_role_keeps_permissions_and_consent_in_every_channel() {
+    let app = TestApp::new();
+    let (agent, _) = consented(&app);
+    let room = app.channel("作業", &[&agent]);
+    let other = app.channel("別室", &[&agent]);
+    let roles: Vec<_> =
+        templates().iter().map(|template| Some(format!("role-{}", template.id))).chain([None]).collect();
+    for role in roles {
+        app.services.channels.set_role(&room.id, &agent.id, role.as_deref()).unwrap();
+        let stored = app.services.snapshot.get().unwrap().agents.remove(0);
+        assert_eq!((stored.permissions, &stored.backend_options), (agent.permissions, &agent.backend_options));
+        for channel in [&room, &other] {
+            app.runtime.script(agent.id.as_str(), reply("了解です。"));
+            app.services.conversation.send_human_message(&channel.id, "@コハク お願いします", &[]).unwrap();
+            app.settle().await;
+            let request = app.runtime.requests_for(agent.id.as_str()).pop().unwrap();
+            assert_eq!(request.permissions, agent.permissions, "{role:?} / {}", channel.name);
+            assert_eq!(request.options[WINDOWS_BASH_OPTION], true, "{role:?} / {}", channel.name);
+            assert!(request.system_prompt.contains("コマンドの実行"), "{role:?} / {}", channel.name);
+        }
+    }
 }
 
 /// コマンドを隔離できないので、外への書き込みと Web も許す役割でだけコマンドを使えるバックエンド
@@ -96,7 +165,7 @@ async fn the_prompt_only_describes_what_the_backend_can_actually_use() {
 }
 
 #[tokio::test]
-async fn agent_switches_reach_snapshot_prompt_and_runner_after_a_role_change() {
+async fn agent_switches_reach_snapshot_prompt_and_runner_after_a_save() {
     let app = TestApp::new();
     let mut configuration = input("worker", "コハク");
     configuration.backend = "unsandboxed".to_owned();

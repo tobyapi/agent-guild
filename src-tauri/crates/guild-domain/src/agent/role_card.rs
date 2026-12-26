@@ -4,7 +4,7 @@
 
 use std::sync::LazyLock;
 
-use super::templates::{is_default_expertise, is_default_role_text, is_role_name};
+use super::templates::{is_default_expertise, is_default_role_text};
 use super::{find_template, role_template, Agent, AgentTemplate, UnmentionedPolicy};
 use crate::channel::{Channel, ChannelRole};
 use crate::ids::AgentId;
@@ -121,11 +121,6 @@ impl Agent {
             Some(row) => row.role.as_deref().and_then(find_role_card),
             None => self.default_role_card(),
         }
-    }
-
-    /// 役割の名前を除いた、分類用の自由なタグ。役割はチャンネルごとに決まるので、保存したタグの役割名は指示文に出さない
-    pub fn free_tags(&self) -> Vec<&str> {
-        self.tags.iter().map(String::as_str).filter(|tag| !is_role_name(tag)).collect()
     }
 
     /// 利用者が書いた担当。役割表の書き出しのままなら空（作成時の役割の文で、いまの役割とは限らない）

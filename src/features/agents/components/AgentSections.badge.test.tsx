@@ -25,7 +25,6 @@ const AGENTS = [agent('w', ['作業者'])];
 vi.mock('../hooks/useAgents', () => ({
   useActiveAgents: () => AGENTS,
   useTemplates: () => TEMPLATES,
-  useTagAccent: () => null,
 }));
 vi.mock('@/features/runtime', () => ({
   BackendTag: () => null,

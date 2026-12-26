@@ -117,9 +117,18 @@ describe('モックのコマンド', () => {
     await mock.transport.invoke('update_agent', { id: created.id, input: { ...codex, tags: ['専門家'] } });
     const snapshot = await mock.transport.invoke('get_snapshot', {});
     expect(snapshot.agents.find((agent) => agent.id === created.id)).toMatchObject({
+      tags: ['作業者'],
       permissions,
       explicitPermissions,
     });
+  });
+
+  it('update_agent: 届いたタグは使わず（規則に合わなくても断らない）、保存済みのタグを保つ', async () => {
+    const mock = await createHarness();
+    const created = await mock.transport.invoke('create_agent', { input: agentInput() });
+    const input = agentInput({ tags: ['#設計', '専門家'], role: '別の担当' });
+    const updated = await mock.transport.invoke('update_agent', { id: created.id, input });
+    expect(updated).toMatchObject({ tags: ['作業者'], role: '別の担当' });
   });
 
   it('delete_agent は論理削除（一覧には残り、チャンネルからは外れる）', async () => {

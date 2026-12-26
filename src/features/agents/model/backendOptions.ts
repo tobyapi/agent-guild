@@ -8,14 +8,13 @@ import type { AgentDraft } from './draft';
 export type OptionValue = string | boolean;
 export type OptionValues = Readonly<Record<string, OptionValue>>;
 
-/** 先頭タグ（役割）が変われば、隔離なし実行の同意を引き継がない。 */
-export function resetRoleConsent(current: AgentDraft, next: AgentDraft): AgentDraft {
-  if (current.tags[0] === next.tags[0]) return next;
-  const optionValues = { ...next.optionValues };
-  const storedOptions = { ...next.storedOptions };
+/** 隔離なし実行（Windows の Bash）の同意を外す。作成中に役割を選び直したときと、「コマンドを実行」を切り替えたときに使う */
+export function withoutBashConsent(draft: AgentDraft): AgentDraft {
+  const optionValues = { ...draft.optionValues };
+  const storedOptions = { ...draft.storedOptions };
   delete optionValues[WINDOWS_BASH_OPTION];
   delete storedOptions[WINDOWS_BASH_OPTION];
-  return { ...next, optionValues, storedOptions };
+  return { ...draft, optionValues, storedOptions };
 }
 
 /** 入力値の1項目を value にする（undefined なら消す = 既定値） */

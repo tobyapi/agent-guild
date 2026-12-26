@@ -1,10 +1,9 @@
 import { useId } from 'react';
 import type { KeyboardEvent } from 'react';
-import { SelectField, SwitchField } from '@/shared/ui';
+import { SelectField } from '@/shared/ui';
 import type { AgentTemplate } from '@/shared/types/domain';
 import { useTemplates } from '../../hooks/useAgents';
 import { tEditor } from '../../i18n/editor';
-import type { RoleFollow } from '../../model/draft';
 import { presetsFor } from '../../model/presets';
 import type { AgentPreset } from '../../model/presets';
 import { AccentMark } from '../AccentMark';
@@ -12,53 +11,17 @@ import { EditorSection } from './EditorSection';
 import styles from './Editor.module.css';
 
 export interface TemplatePickerProps {
-  editing: boolean;
   templateId: string | null;
   /** 入力した内容を、選んだテンプレートの値で置き換えた（その旨を出す） */
   replaced: boolean;
   onTemplate: (template: AgentTemplate) => void;
   onPreset: (preset: AgentPreset) => void;
-  /** 編集中に役割を変えたとき、担当と得意分野も新しい役割に合わせるかの問い（尋ねないときは null） */
-  roleFollow?: RoleFollow | null;
-  /** いま担当と得意分野を新しい役割の初期値に合わせているか */
-  roleTextsFollowed?: boolean;
-  onRoleTexts?: (on: boolean) => void;
 }
 
 const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-interface RoleTextsSwitchProps {
-  follow: RoleFollow;
-  checked: boolean;
-  onChange: (on: boolean) => void;
-}
-
-/** 役割を変えたあとの「担当と得意分野も合わせる」。オフのまま（書いてある文面を保つ）が既定 */
-function RoleTextsSwitch({ follow, checked, onChange }: RoleTextsSwitchProps) {
-  const { label, defaults } = follow.template;
-  const role = defaults.role.trim();
-  const expertise = defaults.expertise.trim();
-  return (
-    <SwitchField
-      label={tEditor('roleTextsLabel', { label })}
-      hint={expertise ? tEditor('roleTextsHint', { role, expertise }) : tEditor('roleTextsHintBlank', { role })}
-      checked={checked}
-      onChange={onChange}
-    />
-  );
-}
-
-/** 作成・編集共通の役割カード（docs/ui-design.md §5.9）と、作成時の人格の書き出し例。 */
-export function TemplatePicker({
-  templateId,
-  replaced,
-  onTemplate,
-  onPreset,
-  editing,
-  roleFollow = null,
-  roleTextsFollowed = false,
-  onRoleTexts,
-}: TemplatePickerProps) {
+/** 作成するときの最初の役割のカード（docs/ui-design.md §5.9）と、人格の書き出し例。編集画面には出さない */
+export function TemplatePicker({ templateId, replaced, onTemplate, onPreset }: TemplatePickerProps) {
   const templates = useTemplates();
   const questionId = useId();
   if (templates.length === 0) return null;
@@ -105,10 +68,7 @@ export function TemplatePicker({
         ))}
       </div>
       {replaced && <p className={styles.help}>{tEditor('templateReplaced')}</p>}
-      {editing && roleFollow && onRoleTexts && (
-        <RoleTextsSwitch follow={roleFollow} checked={roleTextsFollowed} onChange={onRoleTexts} />
-      )}
-      {!editing && presets.length > 0 && (
+      {presets.length > 0 && (
         <SelectField
           label={tEditor('personaExampleLabel')}
           optional

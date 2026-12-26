@@ -15,8 +15,8 @@ const draft = (overrides: Partial<AgentDraft>): AgentDraft => ({
 });
 
 describe('validateAgentDraft', () => {
-  it('問題がなければ AgentInput にする（前後の空白を除き、タグの重複をまとめる）', () => {
-    const tags = ['作業者', ' 調査 ', 'ちょうさ', '調査'];
+  it('問題がなければ AgentInput にする（前後の空白を除く。タグは画面で変えないので、いまの規則に合わなくてもそのまま渡す）', () => {
+    const tags = ['作業者', '#古い 規則のタグ', ...Array.from({ length: 9 }, (_, i) => `t${i}`)];
     const result = validateAgentDraft(draft({ name: ' ミライ ', role: ' 調査 ', tags }), ctx);
     expect(result.ok).toBe(true);
     if (result.ok) {
@@ -26,7 +26,7 @@ describe('validateAgentDraft', () => {
         autonomyIntervalMin: 60,
         unmentioned: 'answer',
       });
-      expect(result.input.tags).toEqual(['作業者', '調査', 'ちょうさ']);
+      expect(result.input.tags).toEqual(tags);
     }
   });
 
@@ -43,8 +43,8 @@ describe('validateAgentDraft', () => {
     expect(result.ok && result.input).toMatchObject({ expertise: '設計', autonomyEnabled: true, consultable: true });
   });
 
-  it('名前の重複・タグの規則・間隔の下限を項目ごとに指摘する', () => {
-    const result = validateAgentDraft(draft({ name: 'はる', tags: ['#設計'], autonomyIntervalMin: '3' }), {
+  it('名前の重複・間隔の下限を項目ごとに指摘する', () => {
+    const result = validateAgentDraft(draft({ name: 'はる', autonomyIntervalMin: '3' }), {
       ...ctx,
       takenNames: ['はる'],
     });
@@ -52,7 +52,6 @@ describe('validateAgentDraft', () => {
     if (!result.ok) {
       expect(result.errors).toEqual({
         name: 'その名前はすでに使われています',
-        tags: '「#設計」: タグに空白・#・,・@ は使えません',
         autonomyIntervalMin: '5 分以上にしてください',
       });
     }
@@ -134,7 +133,8 @@ describe('4層ペルソナの検証と変換', () => {
 describe('agentErrorField', () => {
   it('保存のエラーの field（CommandError.field）からどの入力のことかを決める', () => {
     expect(agentErrorField('validation', 'name')).toBe('name');
-    expect(agentErrorField('validation', 'tags')).toBe('tags');
+    // タグの欄はないので、作成で断られたらダイアログの先頭の帯に出す
+    expect(agentErrorField('validation', 'tags')).toBeNull();
     expect(agentErrorField('validation', 'permissions')).toBe('permissions');
     expect(agentErrorField('validation', 'persona')).toBe('persona');
     expect(agentErrorField('validation', 'backendOptions')).toBeNull();

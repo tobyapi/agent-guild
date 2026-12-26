@@ -40,7 +40,6 @@ pub(super) fn profile_line(agent: &Agent, ctx: &PromptContext<'_>) -> String {
     };
     let card = agent.role_card_in(ctx.channel);
     push("役割", &role_label(card));
-    push("タグ", &agent.free_tags().join("・"));
     push("担当", &agent.role_text_in(ctx.channel));
     push("得意分野", &agent.expertise_as(card));
     push("できること", &capabilities::summary(&permissions));
