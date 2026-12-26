@@ -24,6 +24,24 @@ describe('behaviorIn（行がないとき）', () => {
   });
 });
 
+describe('behaviorIn（行があるとき）', () => {
+  it('行の役割の既定で決まり、行のスイッチの保存値は読まない', () => {
+    const worker = agent('w', ['作業者']);
+    for (const role of ['role-manager', 'role-worker', 'role-expert', 'role-ideator', null] as const) {
+      const expected = assignedChannelRole(TEMPLATES, 'w', role);
+      const on = { ...expected, unmentioned: 'lead' as const, consultable: true, canDelegate: true, notify: true };
+      const off = {
+        ...expected,
+        unmentioned: 'ignore' as const,
+        consultable: false,
+        canDelegate: false,
+        notify: false,
+      };
+      for (const row of [on, off]) expect(behaviorIn({ roles: [row] }, worker, TEMPLATES)).toEqual(expected);
+    }
+  });
+});
+
 describe('roleTextIn（見せる担当）', () => {
   const textOf = (id: string) => TEMPLATES.find((template) => template.id === id)!.defaults.role;
   const textIn = (role: RoleName | null, saved: string) =>

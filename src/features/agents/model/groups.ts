@@ -1,5 +1,5 @@
-// 区分: サイドバーは今のチャンネルでの役割ごと（案C 段3）。肩書き（先頭のタグ）は行の札だけ
-import { keepsOldSwitches, ROLE_NAMES, roleNameIn, templateOfRole } from '@/shared/lib/channelRoles';
+// 区分: サイドバーは今のチャンネルでの役割ごと（案C 段3）。保存されたタグは、行のないときの既定にだけ使う
+import { ROLE_NAMES, roleNameIn, templateOfRole } from '@/shared/lib/channelRoles';
 import type { Agent, AgentTemplate, Channel, RoleName, TemplateAccent } from '@/shared/types/domain';
 import { tRoles } from '../i18n/roles';
 
@@ -13,8 +13,6 @@ export interface RoleGroup {
   template: AgentTemplate | null;
   /** 作成順 */
   agents: Agent[];
-  /** 役割なしの区分で、前のスイッチのままの人（keepsOldSwitches）。同じ区分へ落としても全部オフにする */
-  oldSwitches: Set<string>;
 }
 
 /** 区分の並び（キーボードで隣の区分へ移るときにも使う） */
@@ -37,14 +35,12 @@ export function groupByRole(
       accent: template?.accent ?? null,
       template,
       agents: [],
-      oldSwitches: new Set<string>(),
     };
   });
   for (const agent of agents) {
     const role = roleNameIn(channel, agent, templates);
     const group = groups.find((candidate) => candidate.role === role) ?? groups[groups.length - 1];
     group?.agents.push(agent);
-    if (group?.role === null && keepsOldSwitches(channel, agent.id)) group.oldSwitches.add(agent.id);
   }
   return groups;
 }

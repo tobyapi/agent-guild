@@ -38,7 +38,7 @@ export interface RoutingContext {
   /** 保存済みの発言（全チャンネル）。メンションなしの発言に答える 1 人を選ぶ手がかり。省略すると記録なし */
   messages?: readonly Message[];
   /** 役割表（チャンネルに行のない人の既定を決める）。省略すると、行のない人は全部オフ */
-  templates?: readonly AgentTemplate[];
+  templates: readonly AgentTemplate[];
 }
 
 export type RoutingEffect =
@@ -111,9 +111,7 @@ function pickOne(tier: readonly Agent[], ctx: RoutingContext): Agent | undefined
 export function defaultResponder(ctx: RoutingContext): Agent | undefined {
   const candidates = ctx.agents.filter((agent) => isMember(ctx, agent.id) && isReady(ctx, agent));
   for (const tier of RESPONDER_TIERS) {
-    const responders = candidates.filter(
-      (agent) => behaviorIn(ctx.channel, agent, ctx.templates ?? []).unmentioned === tier,
-    );
+    const responders = candidates.filter((agent) => behaviorIn(ctx.channel, agent, ctx.templates).unmentioned === tier);
     if (responders.length > 0) return pickOne(responders, ctx);
   }
   return undefined;
@@ -138,13 +136,13 @@ function returnTargets(job: MockJob, selfId: string, ctx: RoutingContext): strin
   return job.returnTo.filter((id) => id !== selfId && isMember(ctx, id) && ctx.agents.some((agent) => agent.id === id));
 }
 
-/** 新しい相談: メンバーなら返答を頼む。いなければ相談相手になる設定（consultable）の人だけ参加させる */
+/** 新しい相談: メンバーなら返答を頼む。いなければこのチャンネルでの役割が相談相手になる（consultable）人だけ参加させる */
 function consult(agentId: string, reply: Message, ctx: RoutingContext): RoutingEffect[] {
   const agent = ctx.agents.find((candidate) => candidate.id === agentId);
   if (!agent) return [];
   const job = enqueue(jobFrom(reply, agentId, 'reply', [reply.authorId]));
   if (isMember(ctx, agentId)) return [job];
-  if (agent.consultable) return [{ type: 'join', agentId }, job];
+  if (behaviorIn(ctx.channel, agent, ctx.templates).consultable) return [{ type: 'join', agentId }, job];
   return [{ type: 'notice', content: undeliverable(agent.name) }];
 }
 

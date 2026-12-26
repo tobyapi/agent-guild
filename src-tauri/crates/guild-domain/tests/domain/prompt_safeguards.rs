@@ -5,7 +5,7 @@ use guild_domain::locale::Language;
 use guild_domain::profile::Profile;
 use guild_domain::prompt::{build_system_prompt, PromptContext};
 
-use super::support::{agent, channel, with_saved_roles};
+use super::support::{agent, channel, with_roles};
 
 const MATERIALS: &str = "## 外の資料の扱い";
 const CHECK: &str = "## 操作の前の確認";
@@ -21,12 +21,11 @@ const NONE: Permissions = Permissions {
     skills: false,
 };
 
-/// 実効権限が permissions で、割り振りが can_delegate のエージェントのシステムプロンプト
+/// 実効権限が permissions で、割り振れる（can_delegate ならマネージャーの）エージェントのシステムプロンプト
 fn system_prompt(permissions: Permissions, can_delegate: bool) -> String {
-    let mut subject = agent("haru", "worker", "ハル");
-    subject.can_delegate = can_delegate;
-    let agents = vec![subject];
-    let lobby = with_saved_roles(channel("c1", &["me", "haru"]), &agents);
+    let agents = vec![agent("haru", "worker", "ハル")];
+    let role = if can_delegate { "manager" } else { "worker" };
+    let lobby = with_roles(channel("c1", &["me", "haru"]), &agents, |_| Some(role));
     let me = Profile::default();
     let ctx = PromptContext {
         agent: &agents[0],

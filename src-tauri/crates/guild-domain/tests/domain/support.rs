@@ -1,6 +1,6 @@
 //! テスト用のデータ作成。エージェントはテンプレート（"worker" / "expert" / "manager" など）の既定値から作る。
 
-use guild_domain::agent::{find_template, Agent, AgentInput, Permissions};
+use guild_domain::agent::{assigned_channel_role, find_role_card, find_template, Agent, AgentInput, Permissions};
 use guild_domain::author::{Author, MemberId};
 use guild_domain::backend::{BackendInfo, BackendSetup, BackendStatus};
 use guild_domain::channel::Channel;
@@ -61,10 +61,14 @@ pub fn channel(id: &str, members: &[&str]) -> Channel {
     }
 }
 
-/// チャンネルに、各エージェントの保存したスイッチの行を入れる（版14 の移行と同じ）。
-/// 行がなければ先頭タグの役割の既定で動くので、保存値のスイッチで振り分けを確かめる試験はこれを通す
-pub fn with_saved_roles(mut channel: Channel, agents: &[Agent]) -> Channel {
-    channel.roles = agents.iter().filter(|a| a.is_active()).map(Agent::default_channel_role).collect();
+/// 各エージェントの役割の行を入れたチャンネル（role_of は役割表の ID。None は役割なし）。
+/// 行がなければ先頭タグの役割で動くので、ほかの役割での動きを確かめる試験はこれを通す
+pub fn with_roles(mut channel: Channel, agents: &[Agent], role_of: impl Fn(&str) -> Option<&'static str>) -> Channel {
+    channel.roles = agents
+        .iter()
+        .filter(|agent| agent.is_active())
+        .map(|agent| assigned_channel_role(agent.id.clone(), role_of(agent.id.as_str()).and_then(find_role_card)))
+        .collect();
     channel
 }
 

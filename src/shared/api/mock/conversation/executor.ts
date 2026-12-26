@@ -82,7 +82,7 @@ function membersOf(core: MockCore, channelId: string): Agent[] {
   return activeAgents(core).filter((agent) => channel?.memberIds.includes(agent.id));
 }
 
-/** そのチャンネルでのスイッチ（役割の行）を重ねたエージェント */
+/** そのチャンネルでの役割のスイッチを重ねたエージェント */
 function inChannel(core: MockCore, channelId: string, agent: Agent): Agent {
   const channel = core.state.channels.find((candidate) => candidate.id === channelId);
   if (!channel) return agent;
@@ -98,8 +98,8 @@ export function runJob(core: MockCore, job: MockJob, agent: Agent, callbacks: Jo
       ? planReply({
           job,
           agent: inChannel(core, job.channelId, agent),
-          agents: activeAgents(core),
-          members: membersOf(core, job.channelId),
+          agents: activeAgents(core).map((other) => inChannel(core, job.channelId, other)),
+          members: membersOf(core, job.channelId).map((other) => inChannel(core, job.channelId, other)),
           skills: core.state.skills,
         })
       : null;

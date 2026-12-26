@@ -29,7 +29,7 @@ export interface AgentSectionsProps {
  * サイドバーのエージェント: 今のチャンネルでの役割ごとに「マネージャー → 作業者 → 専門家 → 発案者 → 役割なし」の区画を並べ、
  * その下に作成の入口［＋ エージェントを追加］。行を別の区画へドラッグするか、行で Alt+↑/↓ を押すと、
  * そのチャンネルでのその人の役割が変わる。行の札はそのチャンネルでの役割（区画の見出しと同じ言葉・色。役割なしは札なし）。
- * タグは行に出さない（編集画面にだけ残る）。行を押すと編集ダイアログを開く
+ * タグは行に出さない。行を押すと編集ダイアログを開く
  */
 export function AgentSections({ channel, onChangeRole }: AgentSectionsProps) {
   const agents = useActiveAgents();
@@ -119,7 +119,6 @@ function AgentSection({ group, onChangeRole, drag, setDrag }: AgentSectionProps)
             key={agent.id}
             agent={agent}
             role={group.role}
-            oldSwitches={group.oldSwitches.has(agent.id)}
             onChangeRole={onChangeRole}
             dragging={drag?.agentId === agent.id}
             setDrag={setDrag}
@@ -135,15 +134,13 @@ interface AgentRowProps {
   agent: Agent;
   /** いる区画の役割（札は見出しと同じ言葉・色で出す） */
   role: RoleName | null;
-  /** 役割なしだが前のスイッチのまま（名前なしでも返事することがある） */
-  oldSwitches: boolean;
   onChangeRole?: ChangeRole;
   /** この行をドラッグ中（元の場所は薄くして残す） */
   dragging: boolean;
   setDrag: SetDrag;
 }
 
-function AgentRow({ agent, role, oldSwitches, onChangeRole, dragging, setDrag }: AgentRowProps) {
+function AgentRow({ agent, role, onChangeRole, dragging, setDrag }: AgentRowProps) {
   const activity = useAgentActivity(agent.id);
   const backend = useBackend(agent.backend);
   const backendDown = backend !== undefined && backend.status !== 'ready';
@@ -181,11 +178,6 @@ function AgentRow({ agent, role, oldSwitches, onChangeRole, dragging, setDrag }:
         }
         trailing={
           <span className={styles.trailing}>
-            {oldSwitches && (
-              <span className={styles.oldSwitches} title={tRoles('oldSwitchesHint')} data-old-switches="">
-                {tRoles('oldSwitches')}
-              </span>
-            )}
             <RoleBadge role={role} />
             <BackendTag backendId={agent.backend} />
           </span>

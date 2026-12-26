@@ -15,6 +15,7 @@ const context = (overrides: Partial<RoutingContext> = {}): RoutingContext => ({
   channel: lobby,
   agents: state.agents,
   backends: MOCK_BACKENDS,
+  templates: state.templates,
   ...overrides,
 });
 
@@ -80,13 +81,15 @@ describe('routing', () => {
   it('メンションなし: lead も answer もいなければ fallback の1人、ignore は答えない', () => {
     const noAnswer = { ...lobby, memberIds: [HUMAN_ID, SEED_IDS.sora, SEED_IDS.logica] };
     expect(defaultResponder(context({ channel: noAnswer }))?.id).toBe(SEED_IDS.logica);
-    // 段はチャンネルの役割の行で決まる（役割なし＝ignore の行の人は答えない）
-    const noRole = { ...lobby, roles: lobby.roles.map((row) => ({ ...row, unmentioned: 'ignore' as const })) };
+    // 段はチャンネルの役割の行で決まる（役割なしの人は、行のスイッチの保存値が残っていても答えない）
+    const noRole = { ...lobby, roles: lobby.roles.map((row) => ({ ...row, role: null })) };
     expect(defaultResponder(context({ channel: noRole }))).toBeUndefined();
-    // 行のない人は本人の既定
+    // 行のない人は先頭タグの役割の既定。どちらでも、本人の保存したスイッチは読まない
     const ignoring = state.agents.map((agent) => ({ ...agent, unmentioned: 'ignore' as const }));
-    expect(defaultResponder(context({ channel: { ...lobby, roles: [] }, agents: ignoring }))).toBeUndefined();
-    expect(defaultResponder(context({ agents: ignoring }))).toBeDefined();
+    const expected = defaultResponder(context())?.id;
+    expect(expected).toBeDefined();
+    expect(defaultResponder(context({ channel: { ...lobby, roles: [] }, agents: ignoring }))?.id).toBe(expected);
+    expect(defaultResponder(context({ agents: ignoring }))?.id).toBe(expected);
   });
 
   it('答えられる人がいなければシステム発言', () => {

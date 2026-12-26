@@ -8,7 +8,7 @@ use guild_domain::ids::{AgentId, MessageId};
 use guild_domain::locale::Language;
 use guild_domain::message::Message;
 
-use super::support::{agent, by, channel, ids, message, with_saved_roles};
+use super::support::{agent, by, channel, ids, message, with_roles};
 
 fn agents() -> Vec<Agent> {
     let mut ghost = agent("ghost", "worker", "ゴースト");
@@ -128,13 +128,13 @@ fn no_answer_returns_to_callers_with_a_note() {
 }
 
 #[test]
-fn consultability_is_a_setting_of_each_agent() {
+fn consultability_follows_the_role_in_the_channel() {
     let (message, job) = reply("haru", 1, &["kai"], &[]);
-    let mut agents = agents();
-    agents.iter_mut().filter(|a| a.id.as_str() == "kai").for_each(|a| a.consultable = true);
-    let lobby = with_saved_roles(channel("c1", &["me", "haru"]), &agents);
+    let agents = agents();
+    let lobby = channel("c1", &["me", "haru"]);
+    let lobby = with_roles(lobby, &agents, |id| Some(if id == "kai" { "ideator" } else { "worker" }));
     let ctx =
         RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[], history: ResponderHistory::default() };
     let routing = route_reply(&message, &job, &ctx);
-    assert_eq!(routing.joins, ids(&["kai"]), "consultable なら作業者テンプレートの人でも参加する");
+    assert_eq!(routing.joins, ids(&["kai"]), "ここで発案者（相談相手）なら、作業者として作った人でも参加する");
 }

@@ -109,7 +109,7 @@ struct Saved {
 /// 版14 への移行: 全チャンネル × 削除されていない全エージェントに、今の保存値をそのまま写す。
 /// 今のリポジトリのコード（agents の COLUMNS や JSON 列の解読）には頼らず、要る列だけを自分で読む。
 /// 役割の名前は「role-」＋先頭タグの役割表の ID。役割と通知は、移行を走らせるアプリの役割表で決める
-/// （behavior() と同じ表なので、上げた直後の動きは変わらない）
+/// （写したスイッチは控えで、動きは役割の既定で決まる。Agent::behavior_in）
 pub(super) fn backfill(conn: &Connection) -> rusqlite::Result<()> {
     let saved: Vec<Saved> = conn
         .prepare(

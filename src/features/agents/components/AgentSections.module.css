@@ -44,17 +44,10 @@
   pointer-events: none;
 }
 
-/* 行の右端: 肩書きの札とバックエンドの札 */
+/* 行の右端: 役割の札とバックエンドの札 */
 .trailing {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   min-inline-size: 0;
-}
-
-/* 役割なしだが前のスイッチのままの人の印（文字の札。説明は title） */
-.oldSwitches {
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
-  white-space: nowrap;
 }

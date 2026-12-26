@@ -1,13 +1,13 @@
 //! 振り分け §7-1: 人間の発言。
 
-use guild_domain::agent::{Agent, UnmentionedPolicy};
+use guild_domain::agent::Agent;
 use guild_domain::author::Author;
 use guild_domain::channel::Channel;
 use guild_domain::conversation::{route_human_message, JobMode, Notice, ResponderHistory, Routing, RoutingContext};
 use guild_domain::ids::{AgentId, MessageId};
 use guild_domain::message::{Message, MessageKind};
 
-use super::support::{agent_at, channel, ids, message, with_saved_roles};
+use super::support::{agent_at, channel, ids, message, with_roles};
 
 fn agents() -> Vec<Agent> {
     let mut codex_worker = agent_at("sora", "worker", "ソラ", 1);
@@ -107,13 +107,10 @@ fn system_and_error_messages_are_not_routed() {
 }
 
 #[test]
-fn agents_set_to_ignore_never_answer_unmentioned_messages() {
-    let mut quiet = agents();
-    for agent in &mut quiet {
-        let speaks = agent.id.as_str() == "logica";
-        agent.unmentioned = if speaks { UnmentionedPolicy::Answer } else { UnmentionedPolicy::Ignore };
-    }
-    let lobby = with_saved_roles(channel("c1", &["me", "haru", "logica"]), &quiet);
+fn agents_without_a_role_never_answer_unmentioned_messages() {
+    let quiet = agents();
+    let lobby = channel("c1", &["me", "haru", "logica"]);
+    let lobby = with_roles(lobby, &quiet, |id| (id == "logica").then_some("worker"));
     let ready = vec!["claude".to_owned()];
     let hello = message(1, Author::Human, "こんにちは");
     let ctx = RoutingContext {
@@ -122,10 +119,13 @@ fn agents_set_to_ignore_never_answer_unmentioned_messages() {
         ready_backends: &ready,
         history: ResponderHistory::default(),
     };
-    assert_eq!(targets(&route_human_message(&hello, &ctx)), ids(&["logica"]), "設定がすべて（テンプレートは関係ない）");
+    assert_eq!(
+        targets(&route_human_message(&hello, &ctx)),
+        ids(&["logica"]),
+        "チャンネルでの役割がすべて（作ったときの役割は関係ない）"
+    );
 
-    quiet.iter_mut().for_each(|agent| agent.unmentioned = UnmentionedPolicy::Ignore);
-    let lobby = with_saved_roles(lobby, &quiet);
+    let lobby = with_roles(lobby, &quiet, |_| None);
     let ctx = RoutingContext {
         channel: &lobby,
         agents: &quiet,

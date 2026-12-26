@@ -54,16 +54,6 @@ export function roleTextIn(
   return role === null ? '' : (templateOfRole(templates, role)?.defaults.role ?? '');
 }
 
-/**
- * 役割なしなのに全部オフでない行（版14 の移行で、役割表にない肩書きの人へ前のスイッチをそのまま写した行）。
- * 区分は「役割なし」に入るが、名前なしの発言にも返事することがある。もう一度「役割なし」へ落とすと全部オフになる
- */
-export function keepsOldSwitches(channel: Pick<Channel, 'roles'> | null, agentId: string): boolean {
-  const row = channel?.roles.find((candidate) => candidate.agentId === agentId);
-  if (!row || normalizeRoleName(row.role) !== null) return false;
-  return row.unmentioned !== 'ignore' || row.consultable || row.canDelegate || row.notify;
-}
-
 /** 通知できる役割（Rust の役割表の can_notify。いまはマネージャーだけ） */
 function canNotify(role: RoleName): boolean {
   return role === 'role-manager';
@@ -100,11 +90,11 @@ export function defaultChannelRole(templates: readonly AgentTemplate[], agent: A
   };
 }
 
-/** そのチャンネルでのスイッチ。行がなければ新しく作った人の行と同じ、先頭タグの役割の既定（役割表にない先頭タグは全部オフ） */
+/** そのチャンネルでのスイッチ: 役割の既定（役割なしは全部オフ）。行のスイッチの保存値は読まない（Rust の behavior_in と同じ） */
 export function behaviorIn(
   channel: Pick<Channel, 'roles'>,
   agent: Agent,
   templates: readonly AgentTemplate[],
 ): Pick<ChannelRole, 'unmentioned' | 'consultable' | 'canDelegate'> {
-  return channel.roles.find((row) => row.agentId === agent.id) ?? newChannelRole(templates, agent);
+  return assignedChannelRole(templates, agent.id, roleNameIn(channel, agent, templates));
 }

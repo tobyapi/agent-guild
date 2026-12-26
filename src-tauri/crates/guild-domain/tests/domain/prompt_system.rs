@@ -8,7 +8,7 @@ use guild_domain::profile::Profile;
 use guild_domain::prompt::{build_system_prompt, PromptContext};
 use guild_domain::skill::Skill;
 
-use super::support::{agent, backend, channel, with_saved_roles};
+use super::support::{agent, backend, channel};
 
 mod guidance;
 mod members;
@@ -21,9 +21,8 @@ fn agents() -> Vec<Agent> {
     let mut sora = agent("sora", "worker", "ソラ");
     sora.tags.push("実装".to_owned());
     let logica = agent("logica", "expert", "ロジカ");
-    let mut reader = agent("reader", "expert", "参照係");
-    reader.tags.clear();
-    reader.permissions = guild_domain::agent::role_permissions(&reader.tags);
+    let mut reader = agent("reader", "ideator", "参照係");
+    reader.permissions = guild_domain::agent::role_permissions(&[]);
     vec![haru, sora, logica, agent("gear", "expert", "ギア"), ghost, reader]
 }
 
@@ -56,7 +55,7 @@ fn system_prompt_with_agents(
     backends: &[BackendInfo],
     agents: &[Agent],
 ) -> String {
-    let lobby = with_saved_roles(channel("c1", &["me", "haru", "sora", "logica", "ghost"]), agents);
+    let lobby = channel("c1", &["me", "haru", "sora", "logica", "ghost"]);
     let me = Profile::default();
     let Some(subject) = agents.iter().find(|a| a.id.as_str() == agent_id) else {
         panic!("{agent_id} がいません");

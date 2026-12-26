@@ -1,6 +1,6 @@
-//! チャンネルごとの役割（版14）: 役割のスイッチはチャンネルの行から読み、行がなければ新しく作った人と同じ役割の既定。
+//! チャンネルごとの役割（版14）: ふるまいは行の役割の既定で決まり、行のスイッチの保存値は読まない。行がなければ先頭タグの役割の既定。
 
-use guild_domain::agent::{Agent, UnmentionedPolicy};
+use guild_domain::agent::{assigned_channel_role, find_role_card, templates, Agent, UnmentionedPolicy};
 use guild_domain::author::Author;
 use guild_domain::channel::{Channel, ChannelRole};
 use guild_domain::conversation::{route_human_message, ResponderHistory, RoutingContext};
@@ -8,8 +8,16 @@ use guild_domain::ids::AgentId;
 
 use super::support::{agent_at, channel, ids, message};
 
-fn role(agent: &Agent, unmentioned: UnmentionedPolicy, can_delegate: bool, notify: bool) -> ChannelRole {
-    ChannelRole { unmentioned, can_delegate, notify, ..agent.default_channel_role() }
+/// スイッチの保存値が役割の既定と食い違う行（版14 の移行で写した行など）
+fn stale_row(agent: &Agent, role: Option<&str>, on: bool) -> ChannelRole {
+    ChannelRole {
+        agent_id: agent.id.clone(),
+        role: role.map(str::to_owned),
+        unmentioned: if on { UnmentionedPolicy::Lead } else { UnmentionedPolicy::Ignore },
+        consultable: on,
+        can_delegate: on,
+        notify: on,
+    }
 }
 
 fn responders(channel: &Channel, agents: &[Agent]) -> Vec<AgentId> {
@@ -66,27 +74,58 @@ fn the_default_row_copies_the_saved_values_not_the_template() {
 }
 
 #[test]
-fn the_row_of_the_channel_overrides_the_switches_but_not_permissions_or_autonomy() {
+fn the_role_name_of_the_row_decides_the_switches_and_the_stored_values_are_ignored() {
     let worker = agent_at("w", "worker", "ワーカー", 1);
-    let mut room = channel("c1", &["me", "w"]);
-    room.roles = vec![role(&worker, UnmentionedPolicy::Lead, true, true)];
-    let behavior = worker.behavior_in(&room);
-    assert_eq!((behavior.unmentioned, behavior.can_delegate, behavior.notify), (UnmentionedPolicy::Lead, true, true));
-    assert_eq!(behavior.permissions, worker.behavior().permissions);
-    assert_eq!(behavior.autonomy_enabled, worker.behavior().autonomy_enabled);
+    let roles: Vec<_> =
+        templates().iter().map(|template| Some(format!("role-{}", template.id))).chain([None]).collect();
+    for role in &roles {
+        let expected = assigned_channel_role(worker.id.clone(), role.as_deref().and_then(find_role_card));
+        for on in [true, false] {
+            let mut room = channel("c1", &["me", "w"]);
+            room.roles = vec![stale_row(&worker, role.as_deref(), on)];
+            let behavior = worker.behavior_in(&room);
+            assert_eq!(
+                (behavior.unmentioned, behavior.consultable, behavior.can_delegate, behavior.notify),
+                (expected.unmentioned, expected.consultable, expected.can_delegate, expected.notify),
+                "{role:?} / 保存値 {on}"
+            );
+            assert_eq!(behavior.permissions, worker.behavior().permissions);
+            assert_eq!(behavior.autonomy_enabled, worker.behavior().autonomy_enabled);
+        }
+    }
     let other = channel("c2", &["me", "w"]);
     assert_eq!(worker.behavior_in(&other), worker.behavior(), "ほかのチャンネルの行は見ない");
+}
+
+#[test]
+fn an_agent_left_on_its_old_switches_answers_only_when_named() {
+    let agents = vec![agent_at("w", "worker", "ワーカー", 1)];
+    let mut room = channel("c1", &["me", "w"]);
+    room.roles = vec![stale_row(&agents[0], None, true)];
+    assert!(responders(&room, &agents).is_empty(), "役割なしなら、前のスイッチがオンでも名前なしには返事しない");
+    let ready = vec!["claude".to_owned()];
+    let ctx = RoutingContext {
+        channel: &room,
+        agents: &agents,
+        ready_backends: &ready,
+        history: ResponderHistory::default(),
+    };
+    let mut named = message(1, Author::Human, "@ワーカー こんにちは");
+    named.mentions = ids(&["w"]);
+    let jobs = route_human_message(&named, &ctx).jobs;
+    assert_eq!(jobs.into_iter().map(|job| job.agent_id).collect::<Vec<_>>(), ids(&["w"]));
 }
 
 #[test]
 fn unmentioned_routing_reads_the_role_of_the_channel() {
     let agents = vec![agent_at("boss", "manager", "ボス", 0), agent_at("w", "worker", "ワーカー", 1)];
     let mut room = channel("c1", &["me", "boss", "w"]);
-    room.roles = agents.iter().map(Agent::default_channel_role).collect();
-    assert_eq!(responders(&room, &agents), ids(&["boss"]), "写した直後は今と同じ");
-    room.roles[0].unmentioned = UnmentionedPolicy::Ignore;
-    assert_eq!(responders(&room, &agents), ids(&["w"]), "このチャンネルでは boss が答えない");
-    room.roles[1].unmentioned = UnmentionedPolicy::Lead;
-    room.roles[0].unmentioned = UnmentionedPolicy::Lead;
-    assert_eq!(responders(&room, &agents).len(), 1, "同じ段に 2 人いても答えるのは 1 人");
+    let mut assign = |boss: Option<&str>, worker: Option<&str>| {
+        let cards = [boss, worker].map(|role| role.and_then(find_role_card));
+        room.roles = agents.iter().zip(cards).map(|(a, card)| assigned_channel_role(a.id.clone(), card)).collect();
+        responders(&room, &agents)
+    };
+    assert_eq!(assign(Some("manager"), Some("worker")), ids(&["boss"]), "作ったときの役割のまま");
+    assert_eq!(assign(None, Some("worker")), ids(&["w"]), "このチャンネルでは boss が答えない");
+    assert_eq!(assign(Some("manager"), Some("manager")).len(), 1, "同じ段に 2 人いても答えるのは 1 人");
 }

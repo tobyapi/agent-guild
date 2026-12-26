@@ -2,6 +2,7 @@
 
 use guild_application::AppError;
 use guild_domain::agent::UnmentionedPolicy;
+use guild_domain::channel::ChannelRole;
 
 use crate::support::runtime::reply;
 use crate::support::{input, TestApp};
@@ -52,6 +53,38 @@ async fn an_agent_without_a_role_answers_only_when_named() {
     app.services.conversation.send_human_message(&lobby.id, "@ハル どう？", &[]).unwrap();
     app.settle().await;
     assert_eq!(app.transcript(&lobby).last().unwrap(), "ハル: はい", "名前を呼べば返事する");
+}
+
+#[tokio::test]
+async fn an_agent_left_on_its_old_switches_answers_only_when_named_and_the_row_is_not_rewritten() {
+    let app = TestApp::new();
+    let haru = app.agent("worker", "ハル");
+    let lobby = app.channel("ロビー", &[&haru]);
+    // 版14 の移行で、役割表にない肩書きの人へ前のスイッチを写した行
+    let old = ChannelRole {
+        agent_id: haru.id.clone(),
+        role: None,
+        unmentioned: UnmentionedPolicy::Lead,
+        consultable: true,
+        can_delegate: true,
+        notify: true,
+    };
+    let stored = || app.store.channels.lock().iter().find(|c| c.id == lobby.id).unwrap().roles.clone();
+    for channel in app.store.channels.lock().iter_mut().filter(|c| c.id == lobby.id) {
+        channel.roles = vec![old.clone()];
+    }
+
+    app.services.conversation.send_human_message(&lobby.id, "おはよう", &[]).unwrap();
+    app.settle().await;
+    assert!(app.runtime.requests_for(haru.id.as_str()).is_empty(), "名前のない発言には返事しない");
+
+    app.runtime.script(haru.id.as_str(), reply("はい"));
+    app.services.conversation.send_human_message(&lobby.id, "@ハル どう？", &[]).unwrap();
+    app.settle().await;
+    assert_eq!(app.transcript(&lobby).last().unwrap(), "ハル: はい", "名前を呼べば返事する");
+    let request = app.runtime.requests_for(haru.id.as_str()).pop().unwrap();
+    assert!(!request.system_prompt.contains("## 割り振りのしかた"), "割り振りも通知も役割どおり（なし）");
+    assert_eq!(stored(), [old], "行の保存値は書き換えない（版13 に戻すときのために残す）");
 }
 
 #[tokio::test]

@@ -24,9 +24,9 @@ export type SetDrag = (update: (prev: DragState | null) => DragState | null) => 
 
 export const zoneKey = (role: RoleName | null) => role ?? 'none';
 
-/** 落とすと役割が変わるか（同じ区分へは落とさない。ただし前のスイッチのままの「役割なし」の人は、落とすと全部オフの行になる） */
+/** 落とすと役割が変わるか（同じ区分へは落とさない） */
 export function changesRole(group: RoleGroup, agentId: string): boolean {
-  return !group.agents.some((agent) => agent.id === agentId) || group.oldSwitches.has(agentId);
+  return !group.agents.some((agent) => agent.id === agentId);
 }
 
 /**

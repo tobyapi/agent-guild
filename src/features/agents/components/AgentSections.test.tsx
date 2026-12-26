@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// S-2: 役割なしで前のスイッチのままの人は印が付き、同じ「役割なし」へ落としても全部オフの行を書く。
+// 区分は行の役割だけで決まる。同じ区分へ落としても行は書かない。
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { Agent, Channel, ChannelRole } from '@/shared/types/domain';
@@ -61,21 +61,13 @@ function dropOn(container: HTMLElement, agentId: string, role: string) {
   fireEvent.drop(zone as HTMLElement, { dataTransfer });
 }
 
-it('役割なしで前のスイッチのままの人だけに印が付く', () => {
-  const { container } = render(<AgentSections channel={channel} onChangeRole={vi.fn()} />);
-  const marked = [...container.querySelectorAll('[data-old-switches]')].map(
-    (mark) => mark.closest<HTMLElement>('[data-agent-row]')?.dataset.agentRow,
-  );
-  expect(marked).toEqual(['carried']);
-});
-
-it('前のスイッチのままの人は、同じ「役割なし」へ落としても役割なし（全部オフ）を書く。ほかの同じ区分へは書かない', () => {
+it('同じ区分へ落としても何も書かない（スイッチの保存値が残る役割なしの人も）。別の区分へ落とすと書く', () => {
   const change = vi.fn().mockResolvedValue(undefined);
   const { container } = render(<AgentSections channel={channel} onChangeRole={change} />);
   dropOn(container, 'carried', 'none');
-  expect(change).toHaveBeenCalledWith('carried', null);
-  change.mockClear();
   dropOn(container, 'quiet', 'none');
   dropOn(container, 'w', 'role-worker');
   expect(change).not.toHaveBeenCalled();
+  dropOn(container, 'carried', 'role-worker');
+  expect(change).toHaveBeenCalledWith('carried', 'role-worker');
 });
