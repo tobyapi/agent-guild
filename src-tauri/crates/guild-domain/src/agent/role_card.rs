@@ -4,7 +4,8 @@
 
 use std::sync::LazyLock;
 
-use super::{find_template, role_template, Agent, UnmentionedPolicy};
+use super::templates::{is_default_role_text, is_role_name};
+use super::{find_template, role_template, Agent, AgentTemplate, UnmentionedPolicy};
 use crate::channel::{Channel, ChannelRole};
 use crate::ids::AgentId;
 use crate::skill::parse_skill_file;
@@ -63,11 +64,16 @@ pub struct RoleCard {
 impl RoleCard {
     /// 人格の節の「基本の役割」行（役割表の行の文。表にない役割なら空）
     pub fn summary(&self) -> String {
-        self.name
-            .strip_prefix(PREFIX)
-            .and_then(find_template)
-            .map(|template| template.defaults.role)
-            .unwrap_or_default()
+        self.template().map(|template| template.defaults.role).unwrap_or_default()
+    }
+
+    /// 役割の表示名（役割表の行の、いまの言語の名前。サイドバーの区分の見出しと同じ）
+    pub fn label(&self) -> String {
+        self.template().map(|template| template.label).unwrap_or_default()
+    }
+
+    fn template(&self) -> Option<AgentTemplate> {
+        self.name.strip_prefix(PREFIX).and_then(find_template)
     }
 }
 
@@ -112,6 +118,29 @@ impl Agent {
         }
     }
 
+    /// 役割の名前を除いた、分類用の自由なタグ。役割はチャンネルごとに決まるので、保存したタグの役割名は指示文に出さない
+    pub fn free_tags(&self) -> Vec<&str> {
+        self.tags.iter().map(String::as_str).filter(|tag| !is_role_name(tag)).collect()
+    }
+
+    /// 利用者が書いた担当。役割表の書き出しのままなら空（作成時の役割の文で、いまの役割とは限らない）
+    pub fn own_role_text(&self) -> &str {
+        if is_default_role_text(&self.role) {
+            ""
+        } else {
+            &self.role
+        }
+    }
+
+    /// 仲間に見せる担当。役割表の書き出しのままなら、そのチャンネルでの役割の文に替える（役割なしは空）
+    pub fn role_text_in(&self, channel: &Channel) -> String {
+        if is_default_role_text(&self.role) {
+            self.role_card_in(channel).map(RoleCard::summary).unwrap_or_default()
+        } else {
+            self.role.clone()
+        }
+    }
+
     /// 新しく作った人の行（全チャンネルに入れる）。役割は先頭タグから決め、スイッチと通知はその役割の既定。
     /// 役割表にない先頭タグは役割なし（名前を呼ばれたときだけ返事する）。本人の保存したスイッチは読まない
     pub fn new_channel_role(&self) -> ChannelRole {
@@ -123,7 +152,7 @@ impl Agent {
 /// None（役割なし）は全部オフの行: 名前を呼ばれたときだけ返事し、相談相手にも割り振りにも出ない
 /// （行を消すと「本人の既定」に戻って返事してしまうので、消さずにこの行で表す）
 pub fn assigned_channel_role(agent_id: AgentId, card: Option<&RoleCard>) -> ChannelRole {
-    let template = card.and_then(|card| card.name.strip_prefix(PREFIX)).and_then(find_template);
+    let template = card.and_then(RoleCard::template);
     match template {
         Some(template) => ChannelRole {
             agent_id,

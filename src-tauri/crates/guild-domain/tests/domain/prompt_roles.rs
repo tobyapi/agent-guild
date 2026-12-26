@@ -1,0 +1,128 @@
+//! 指示文の役割: 本人の人格の節・仲間の一覧・相談相手の一覧が、保存したタグではなくチャンネルの役割を示す。
+
+use guild_domain::agent::{assigned_channel_role, effective_permissions, find_role_card, find_template, Agent};
+use guild_domain::channel::Channel;
+use guild_domain::locale::Language;
+use guild_domain::profile::Profile;
+use guild_domain::prompt::{build_system_prompt, PromptContext};
+
+use super::support::{agent_at, channel};
+
+/// 担当と得意分野が役割表の書き出しのままの作業者（作成画面で何も書かなかった人）
+fn worker() -> Agent {
+    let mut worker = agent_at("w", "worker", "ワーカー", 0);
+    worker.role = summary("worker");
+    worker.expertise = String::new();
+    worker
+}
+
+fn summary(template: &str) -> String {
+    find_template(template).unwrap_or_else(|| panic!("{template} がありません")).defaults.role
+}
+
+/// w の役割だけを変えたチャンネル（None は役割なし）
+fn room(worker: &Agent, role: Option<&str>) -> Channel {
+    let mut room = channel("c1", &["me", "w", "peer"]);
+    room.roles = vec![assigned_channel_role(worker.id.clone(), role.and_then(find_role_card))];
+    room
+}
+
+fn prompt(subject: &Agent, agents: &[Agent], channel: &Channel) -> String {
+    let me = Profile::default();
+    build_system_prompt(&PromptContext {
+        agent: subject,
+        permissions: effective_permissions(subject, None),
+        channel,
+        agents,
+        backends: &[],
+        me: &me,
+        skills: &[],
+        memory: "",
+        now_label: "",
+        time_label: &|_| String::new(),
+        attachment_path: &|_, _| String::new(),
+        delegation: None,
+        language: Language::Ja,
+        worktree_home: "/guild/worktrees",
+        consolidation: &[],
+    })
+}
+
+/// 本人の人格の節（最初の空行まで）と、仲間の一覧でのその人の行
+fn views(worker: Agent, role: Option<&str>) -> (String, String) {
+    let room = room(&worker, role);
+    // 仲間の役割の文が混ざらないよう、見る側は役割なし・自由な文にする
+    let mut peer = agent_at("peer", "worker", "仲間", 1);
+    peer.tags = Vec::new();
+    let agents = [worker, peer];
+    let [worker, peer] = &agents;
+    let own = prompt(worker, &agents, &room).split("\n\n").next().unwrap_or_default().to_owned();
+    let seen = prompt(peer, &agents, &room);
+    let line = seen.lines().find(|line| line.starts_with("- @ワーカー（")).unwrap_or_default().to_owned();
+    (own, line)
+}
+
+#[test]
+fn a_worker_moved_to_manager_is_a_manager_to_itself_and_to_peers() {
+    let (own, line) = views(worker(), Some("manager"));
+    let duty = summary("manager");
+    assert_eq!(
+        own,
+        format!(
+            "あなたは「ワーカー」です。\n- 役割: マネージャー\n- 基本の役割: {duty}\n- 性格: まじめ\n- 口調: 丁寧語"
+        )
+    );
+    assert!(line.starts_with(&format!("- @ワーカー（役割: マネージャー／担当: {duty}／できること: ")), "{line}");
+    for text in [own, line] {
+        assert!(!text.contains("作業者") && !text.contains(&summary("worker")), "{text}");
+    }
+}
+
+#[test]
+fn an_agent_without_a_role_says_so_and_shows_no_default_duty() {
+    let (own, line) = views(worker(), None);
+    assert_eq!(own, "あなたは「ワーカー」です。\n- 役割: なし\n- 性格: まじめ\n- 口調: 丁寧語");
+    assert!(line.starts_with("- @ワーカー（役割: なし／できること: "), "{line}");
+}
+
+#[test]
+fn free_tags_stay_and_role_names_in_any_language_do_not() {
+    let mut subject = worker();
+    subject.tags =
+        ["worker", "実装", "发想者", "専門家", "発想役", "작업자", "作業者見習い"].map(str::to_owned).to_vec();
+    let (own, line) = views(subject.clone(), Some("manager"));
+    // 「发想者」は役割表のどの言語の名前とも違う（簡体字は「创意者」、繁体字は「發想者」）ので残る
+    assert!(own.contains("- 役割: マネージャー\n- タグ: 実装・发想者・作業者見習い\n"), "{own}");
+    assert!(line.contains("（役割: マネージャー／タグ: 実装・发想者・作業者見習い／担当: "), "{line}");
+}
+
+#[test]
+fn a_duty_written_by_the_user_is_kept() {
+    let mut subject = worker();
+    subject.role = format!("{}。リリースも見る", summary("worker"));
+    let (own, line) = views(subject.clone(), Some("manager"));
+    assert!(own.contains(&format!("- 担当: {}\n", subject.role)), "{own}");
+    assert!(line.contains(&format!("／担当: {}／", subject.role)), "{line}");
+    let (own, line) = views(subject.clone(), None);
+    assert!(own.contains(&format!("- 担当: {}\n", subject.role)), "{own}");
+    assert!(line.contains(&format!("（役割: なし／担当: {}／", subject.role)), "{line}");
+}
+
+#[test]
+fn a_default_duty_saved_in_another_language_is_not_the_users_own() {
+    let mut subject = worker();
+    subject.role =
+        "Carry research, creation, implementation, and testing through as one continuous job and finish it".to_owned();
+    let (own, line) = views(subject, Some("expert"));
+    assert!(!own.contains("- 担当: ") && !line.contains("Carry research"), "{own}\n{line}");
+    assert!(line.contains(&format!("／担当: {}／", summary("expert"))), "{line}");
+}
+
+#[test]
+fn the_consultant_list_shows_the_duty_of_the_channel_role() {
+    let worker = worker();
+    let room = room(&worker, Some("expert"));
+    let agents = [worker, agent_at("peer", "worker", "仲間", 1)];
+    let seen = prompt(&agents[1], &agents, &room);
+    assert!(seen.contains(&format!("- @ワーカー: {}\n", summary("expert"))), "{seen}");
+}

@@ -177,6 +177,17 @@ fn row_for_tags(tags: &[String]) -> Option<&'static Row> {
     ROWS.iter().find(|row| row.role_tags().any(|tag| name_key(tag) == head))
 }
 
+/// 役割の名前か（全言語の表示名と旧版の別名。照合は先頭タグと同じ）
+pub(super) fn is_role_name(tag: &str) -> bool {
+    let key = name_key(tag.trim());
+    ROWS.iter().any(|row| row.role_tags().any(|name| name_key(name) == key))
+}
+
+/// 担当が役割表の書き出しのままか（どの役割・どの言語でも。利用者が書いた文ではない）
+pub(super) fn is_default_role_text(text: &str) -> bool {
+    ROWS.iter().any(|row| row.role.contains(&text.trim()))
+}
+
 /// アプリが実行する通知の権限。会話の割り振り設定やランナーの道具の権限とは独立。
 pub(super) fn notification_allowed(tags: &[String]) -> bool {
     row_for_tags(tags).is_some_and(|row| row.flags.can_notify)

@@ -101,7 +101,7 @@ fn every_role_leaves_skill_announcements_out_of_message_bodies() {
 fn worker_prompt_describes_writing_and_memory() {
     let prompt = system_prompt("haru", &[], "人間はコーヒー派");
     assert!(prompt.starts_with("あなたは「ハル」です。"));
-    assert!(prompt.contains("- タグ: 作業者\n"));
+    assert!(prompt.contains("- 役割: 作業者\n"));
     assert!(prompt.contains("## あなたの仕事"));
     assert!(!prompt.contains("## 相談・レビューへの答え方"), "consultable でなければ答え方の節はない");
     assert!(prompt.contains("作業場所の外も含めたファイルの読み書き"));
@@ -114,7 +114,7 @@ fn worker_prompt_describes_writing_and_memory() {
 fn permissions_and_tags_appear_in_the_prompt() {
     let prompt = system_prompt("sora", &[], "");
     assert!(prompt.contains("コマンドの実行"));
-    assert!(prompt.contains("- タグ: 作業者・実装\n"));
+    assert!(prompt.contains("- 役割: 作業者\n- タグ: 実装\n"));
     assert!(prompt.contains("作業場所の外も含めたファイルの読み書き"));
     assert!(prompt.contains("外のファイルは頼まれた範囲だけを変え"));
     assert!(prompt.contains("作業場所の外（このパソコンのほかの場所）のファイルも読み書きできます"));
@@ -176,8 +176,8 @@ fn shows_place_members_and_rules() {
     assert!(prompt.contains("チャンネル #ロビー にいます。\nチャンネルの話題: 雑談"));
     assert!(prompt.contains("現在日時: 2026年11月8日(日) 15:30"));
     assert!(prompt.contains("- ユーザー（人間・このアプリの使用者）"));
-    assert!(prompt.contains("- @ソラ（タグ: 作業者・実装／担当: ソラの役割／得意分野: ソラの専門／できること: Web 検索・Web 閲覧・ファイル作成（PC 全体）・ファイル読み取り（PC 全体）・コマンド実行・スキル／バックエンド: claude／モデル: 既定（バックエンドに任せる）／エフォート: 既定（モデルに任せる））"));
-    assert!(prompt.contains("- @ロジカ（タグ: 専門家／担当: ロジカの役割／得意分野: ロジカの専門／できること: ファイル作成・ファイル読み取り（PC 全体）・コマンド実行・スキル／バックエンド: claude／モデル: 既定（バックエンドに任せる）／エフォート: 既定（モデルに任せる））"));
+    assert!(prompt.contains("- @ソラ（役割: 作業者／タグ: 実装／担当: ソラの役割／得意分野: ソラの専門／できること: Web 検索・Web 閲覧・ファイル作成（PC 全体）・ファイル読み取り（PC 全体）・コマンド実行・スキル／バックエンド: claude／モデル: 既定（バックエンドに任せる）／エフォート: 既定（モデルに任せる））"));
+    assert!(prompt.contains("- @ロジカ（役割: 専門家／担当: ロジカの役割／得意分野: ロジカの専門／できること: ファイル作成・ファイル読み取り（PC 全体）・コマンド実行・スキル／バックエンド: claude／モデル: 既定（バックエンドに任せる）／エフォート: 既定（モデルに任せる））"));
     assert!(!prompt.contains("- @ハル（"), "自分自身はメンバー一覧に出さない");
     assert!(!prompt.contains("- @ゴースト（"), "削除済みはメンバー一覧に出さない");
     assert!(prompt.contains("名前の接頭辞（「ハル:」など）はつけないでください"));
