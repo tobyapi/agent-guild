@@ -43,7 +43,12 @@ export const ko: Messages<typeof ja> = {
     'GUILD_CLAUDE_PATH로 Claude Code가 지정되어 있어 앱에서 업데이트하지 않습니다. 지정한 파일을 직접 업데이트하세요.',
   updateNoVersion: 'Claude Code 버전을 확인할 수 없습니다.',
   updateTimedOut: '제한 시간 안에 끝나지 않아 업데이트를 중단했습니다.',
-  updateNotStarted: 'Claude Code를 시작할 수 없습니다({reason})',
-  updateUnchanged: '버전이 {version}에서 바뀌지 않았습니다({detail})',
+  updateNotStarted: 'Claude Code를 시작할 수 없습니다({reason}).',
+  updateUnchanged: '버전이 {version}에서 바뀌지 않았습니다({detail}).',
   updateNoDetail: '이유가 표시되지 않았습니다',
+  updateRetry: '{message} 다른 곳에서 열려 있는 Claude Code를 닫은 뒤 다시 눌러 주세요.',
+  updateWinget:
+    'winget으로 설치한 Claude Code는 앱에서 업데이트할 수 없습니다. 터미널에서 `winget upgrade Anthropic.ClaudeCode`를 실행하세요.',
+  updateManaged:
+    '이 Claude Code는 설치한 도구가 버전을 관리하므로 앱에서 업데이트할 수 없습니다({detail}). 해당 도구로 업데이트하세요.',
 };

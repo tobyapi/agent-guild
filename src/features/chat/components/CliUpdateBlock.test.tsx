@@ -62,6 +62,7 @@ it('出しただけでは動かず、押したときだけ、発言とバック�
   expect(update.mock.calls).toEqual([['c', 'm', 'claude']]);
   expect(button().textContent).toBe('Claude Code を更新しています…');
   expect(button().disabled).toBe(true);
+  expect(screen.getByRole('status').textContent).toContain('アプリは閉じないでください');
   await press();
   expect(update).toHaveBeenCalledTimes(1);
   await finish({ status: 'updated', message: '2.1.319 → 2.1.358' });

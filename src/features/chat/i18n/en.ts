@@ -126,7 +126,7 @@ export const en: Messages<typeof ja> = {
   cliUpdateRunning: 'Updating {cli}…',
   cliUpdateDone: '{cli} update finished',
   cliUpdateRetry: 'Try updating {cli} again',
-  cliUpdateWaiting: 'New work by agents that use this AI waits until it finishes',
+  cliUpdateWaiting: 'New work by agents that use this AI waits until it finishes. Do not close the app',
   cliUpdateUnavailable: 'Updating is not available right now. Try again once the AI is ready',
   cliUpdateArchived: 'This button predates the channel’s current work scope and cannot be pressed',
   reactionList: 'Reactions',

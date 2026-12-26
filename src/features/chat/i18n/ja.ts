@@ -123,7 +123,7 @@ export const ja = {
   cliUpdateRunning: '{cli} を更新しています…',
   cliUpdateDone: '{cli} の更新は完了しました',
   cliUpdateRetry: '{cli} をもう一度更新',
-  cliUpdateWaiting: '終わるまで、この AI を使うエージェントの新しい作業は待ちます',
+  cliUpdateWaiting: '終わるまで、この AI を使うエージェントの新しい作業は待ちます。アプリは閉じないでください',
   cliUpdateUnavailable: 'いまは更新できません。AI の準備ができてから、もう一度見てください',
   cliUpdateArchived: 'このボタンは作業範囲の変更前の履歴にあるため、押せません',
   reactionList: 'リアクション',

@@ -123,7 +123,7 @@ export const zhHant: Messages<typeof ja> = {
   cliUpdateRunning: '正在更新 {cli}…',
   cliUpdateDone: '{cli} 更新已完成',
   cliUpdateRetry: '再次更新 {cli}',
-  cliUpdateWaiting: '完成之前，使用此 AI 的代理人的新工作會等待',
+  cliUpdateWaiting: '完成之前，使用此 AI 的代理人的新工作會等待。請不要關閉應用程式',
   cliUpdateUnavailable: '目前無法更新。請在 AI 準備就緒後重試',
   cliUpdateArchived: '此按鈕屬於工作範圍變更之前的歷史，無法點擊',
   reactionList: '回應',

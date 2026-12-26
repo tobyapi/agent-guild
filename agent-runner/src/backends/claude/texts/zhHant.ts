@@ -38,7 +38,11 @@ export const zhHant: Messages<typeof ja> = {
   updatePinned: '已透過 GUILD_CLAUDE_PATH 指定 Claude Code，應用程式不會更新它。請直接更新所指定的程式。',
   updateNoVersion: '無法確認 Claude Code 的版本。',
   updateTimedOut: '更新未在規定時間內完成，已中止。',
-  updateNotStarted: '無法啟動 Claude Code（{reason}）',
-  updateUnchanged: '版本仍為 {version}（{detail}）',
+  updateNotStarted: '無法啟動 Claude Code（{reason}）。',
+  updateUnchanged: '版本仍為 {version}（{detail}）。',
   updateNoDetail: '未顯示原因',
+  updateRetry: '{message}請先關閉在其他地方開啟的 Claude Code，然後再按一次。',
+  updateWinget:
+    '透過 winget 安裝的 Claude Code 無法從應用程式更新。請在終端機執行 `winget upgrade Anthropic.ClaudeCode`。',
+  updateManaged: '此 Claude Code 的版本由安裝它的工具管理，無法從應用程式更新（{detail}）。請使用該工具更新。',
 };

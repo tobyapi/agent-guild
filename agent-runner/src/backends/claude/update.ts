@@ -4,7 +4,7 @@
 
 import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
-import { errorMessage, logInfo } from '../../log.ts';
+import { logInfo } from '../../log.ts';
 import type { CliUpdateResult } from '../../protocol-backend.ts';
 import { overridePath } from '../executables.ts';
 import { BackendError, type LoginContext } from '../types.ts';
@@ -12,15 +12,16 @@ import { claudeEnv } from './env.ts';
 import { claudeNotFound, forgetClaudeVersions, installedClaude } from './executable.ts';
 import { loginCommand } from './login.ts';
 import { t } from './texts/index.ts';
+import { notStarted, retryable, unchanged } from './update-failure.ts';
 
 const VERSION_TIMEOUT_MS = 30_000;
 /** 実行ファイルのダウンロードを含むので長めに待つ（Rust はこれより長く待つ） */
 const UPDATE_TIMEOUT_MS = 10 * 60_000;
 /** 止めたあと、終わりを確かめられるのを待つ上限 */
 const KILL_GRACE_MS = 5_000;
-/** 読む出力の上限と、理由として見せる長さ */
+/** 読む出力の上限と、そのうちログに残す長さ（どちらも終わりの側） */
 const OUTPUT_LIMIT = 64_000;
-const DETAIL_LIMIT = 200;
+const LOG_LIMIT = 4_000;
 
 export interface UpdateLookup {
   env?: NodeJS.ProcessEnv;
@@ -47,13 +48,13 @@ export async function updateClaude(
   const options = { env: claudeEnv(env), cwd: home, signal };
   const before = await versionOf(find(), options);
   const { code, output } = await execute(find(), 'update', { ...options, timeoutMs });
-  logInfo(`[claude] claude update が終わりました（終了コード ${code}）: ${output}`);
+  logInfo(`[claude] claude update が終わりました（終了コード ${code}）: ${output.slice(-LOG_LIMIT)}`);
   forgetClaudeVersions();
   // 更新で実行ファイルの場所が変わることがある（npm の cli.js → bin/claude.exe）ので、探し直す
   const after = await versionOf(find(), options);
   if (after !== before) return { status: 'updated', before, after };
   if (code === 0 && /up to date/i.test(output)) return { status: 'latest', version: after };
-  throw new BackendError('internal', t('updateUnchanged', { version: after, detail: lastLine(output) }));
+  throw unchanged(after, output, home);
 }
 
 interface ExecuteOptions {
@@ -66,27 +67,22 @@ interface ExecuteOptions {
 async function versionOf(executable: string, options: Omit<ExecuteOptions, 'timeoutMs'>): Promise<string> {
   const { output } = await execute(executable, '--version', { ...options, timeoutMs: VERSION_TIMEOUT_MS });
   const version = /\d+\.\d+\.\d+/.exec(output)?.[0];
-  if (version === undefined) throw new BackendError('internal', t('updateNoVersion'));
+  if (version === undefined) throw retryable(t('updateNoVersion'));
   return version;
 }
+
+/** CLI に渡す引数。これ以外は動かさない */
+type Argument = 'update' | '--version';
 
 /** 引数1つだけで動かし、終わるまで待つ。時間切れと中断では、子のプロセスごと止める */
 function execute(
   executable: string,
-  argument: 'update' | '--version',
+  argument: Argument,
   { env, cwd, signal, timeoutMs }: ExecuteOptions,
 ): Promise<{ code: number | null; output: string }> {
   signal.throwIfAborted();
-  const [file, ...args] = loginCommand(executable);
   return new Promise((resolve, reject) => {
-    const child = spawn(file, [...args, argument], {
-      env,
-      cwd,
-      shell: false,
-      windowsHide: true,
-      detached: process.platform !== 'win32',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    const child = launch(executable, argument, env, cwd);
     let output = '';
     const collect = (chunk: Buffer): void => {
       output = (output + chunk.toString('utf8')).slice(-OUTPUT_LIMIT);
@@ -101,18 +97,33 @@ function execute(
       setTimeout(() => settle(() => reject(reason)), KILL_GRACE_MS).unref();
     };
     const abort = (): void => stop(new BackendError('cancelled', 'cancelled'));
-    const timer = setTimeout(() => stop(new BackendError('timeout', t('updateTimedOut'))), timeoutMs);
+    const timer = setTimeout(() => stop(retryable(t('updateTimedOut'), 'timeout')), timeoutMs);
     signal.addEventListener('abort', abort, { once: true });
     const settle = (finish: () => void): void => {
       clearTimeout(timer);
       signal.removeEventListener('abort', abort);
       finish();
     };
-    child.once('error', (error) =>
-      settle(() => reject(new BackendError('internal', t('updateNotStarted', { reason: errorMessage(error) })))),
-    );
+    child.once('error', (error) => settle(() => reject(notStarted(error))));
     child.once('close', (code) => settle(() => (stopped ? reject(stopped) : resolve({ code, output }))));
   });
+}
+
+/** 壊れた実行ファイルなどでは、spawn が error イベントではなくその場で例外を投げる */
+function launch(executable: string, argument: Argument, env: Record<string, string>, cwd: string) {
+  const [file, ...args] = loginCommand(executable);
+  try {
+    return spawn(file, [...args, argument], {
+      env,
+      cwd,
+      shell: false,
+      windowsHide: true,
+      detached: process.platform !== 'win32',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (error) {
+    throw notStarted(error);
+  }
 }
 
 /** npm などの子も残さず止める */
@@ -127,14 +138,4 @@ function killTree(pid: number | undefined): void {
   } catch {
     // すでに終わっている
   }
-}
-
-/** 理由として見せる最後の行（色の指定と制御文字を除き、長さを切る） */
-function lastLine(output: string): string {
-  const lines = output
-    // eslint-disable-next-line no-control-regex
-    .replace(/\u001b\[[0-9;?]*[A-Za-z]/g, '')
-    .split(/[\r\n]+/)
-    .map((line) => line.replace(/\p{Cc}/gu, ' ').trim());
-  return (lines.findLast((line) => line !== '') ?? t('updateNoDetail')).slice(0, DETAIL_LIMIT);
 }

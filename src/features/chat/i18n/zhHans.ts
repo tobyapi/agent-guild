@@ -123,7 +123,7 @@ export const zhHans: Messages<typeof ja> = {
   cliUpdateRunning: '正在更新 {cli}…',
   cliUpdateDone: '{cli} 更新已完成',
   cliUpdateRetry: '再次更新 {cli}',
-  cliUpdateWaiting: '完成之前，使用此 AI 的智能体的新工作会等待',
+  cliUpdateWaiting: '完成之前，使用此 AI 的智能体的新工作会等待。请不要关闭应用',
   cliUpdateUnavailable: '目前无法更新。请在 AI 准备就绪后重试',
   cliUpdateArchived: '此按钮属于工作范围变更之前的历史，无法点击',
   reactionList: '回应',

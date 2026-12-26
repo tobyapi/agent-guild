@@ -125,7 +125,7 @@ export const ko: Messages<typeof ja> = {
   cliUpdateRunning: '{cli} 업데이트 중…',
   cliUpdateDone: '{cli} 업데이트가 완료되었습니다',
   cliUpdateRetry: '{cli} 다시 업데이트',
-  cliUpdateWaiting: '끝날 때까지 이 AI를 사용하는 에이전트의 새 작업은 기다립니다',
+  cliUpdateWaiting: '끝날 때까지 이 AI를 사용하는 에이전트의 새 작업은 기다립니다. 앱을 닫지 마세요',
   cliUpdateUnavailable: '지금은 업데이트할 수 없습니다. AI가 준비된 뒤 다시 시도하세요',
   cliUpdateArchived: '이 버튼은 작업 범위가 바뀌기 전의 기록에 있어 누를 수 없습니다',
   reactionList: '반응',

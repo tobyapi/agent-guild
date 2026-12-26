@@ -39,6 +39,7 @@ else { ${onUpdate} }
   };
 }
 
+const RETRY = 'ほかで開いている Claude Code を閉じてから、もう一度押してください。';
 const HANG = 'setInterval(() => {}, 1000);';
 
 // node を何度も起動するので、混んでいるときのために長めに待つ
@@ -52,19 +53,34 @@ describe('updateClaude', { timeout: 30_000 }, () => {
   it('版が同じで、CLI が最新だと答えたときだけ「最新」にする', async () => {
     const latest = fakeClaude("console.log('Claude Code is up to date (2.1.319)');");
     await expect(latest.update()).resolves.toEqual({ status: 'latest', version: '2.1.319' });
-    const managed = fakeClaude("console.log('\\u001b[33mClaude is managed by winget.\\u001b[0m\\n');");
-    await expect(managed.update()).rejects.toThrow(
-      '版が 2.1.319 から変わりませんでした（Claude is managed by winget.）',
+  });
+
+  it('失敗したら、CLI の出力から理由を選び、押し直しの案内を添える', async () => {
+    const claude = fakeClaude(
+      `console.error("Couldn't install the update\\nTry running \\"claude doctor\\" for diagnostics"); process.exitCode = 1;`,
+    );
+    await expect(claude.update()).rejects.toThrow(
+      `版が 2.1.319 から変わりませんでした（Couldn't install the update）。${RETRY}`,
     );
   });
 
-  it('失敗したら、CLI の最後の行を理由にする', async () => {
-    const claude = fakeClaude("console.error('Error: network is down'); process.exitCode = 1;");
-    await expect(claude.update()).rejects.toThrow('Error: network is down');
+  it('起動できなければ、パスを出さずにエラーコードだけを出す', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'guild-claude-secret-name-'));
+    const broken = join(root, process.platform === 'win32' ? 'claude.exe' : 'claude');
+    writeFileSync(broken, 'not a program');
+    const error: unknown = await updateClaude(
+      { signal: new AbortController().signal },
+      { env: { PATH: root }, home: root },
+    ).catch((reason: unknown) => reason);
+    expect(String(error)).toMatch(/Claude Code を起動できませんでした（[A-Z]+）。ほかで開いている/);
+    expect(String(error)).not.toContain('secret-name');
   });
 
   it('時間切れと中断では、子のプロセスを止めて失敗にする', async () => {
-    await expect(fakeClaude(HANG).update({ timeoutMs: 1500 })).rejects.toMatchObject({ code: 'timeout' });
+    await expect(fakeClaude(HANG).update({ timeoutMs: 1500 })).rejects.toMatchObject({
+      code: 'timeout',
+      message: `時間内に終わらなかったので、更新を打ち切りました。${RETRY}`,
+    });
     const abort = new AbortController();
     setTimeout(() => abort.abort(), 1500);
     await expect(fakeClaude(HANG).update({ signal: abort.signal })).rejects.toMatchObject({ code: 'cancelled' });
@@ -72,15 +88,15 @@ describe('updateClaude', { timeout: 30_000 }, () => {
 
   it('GUILD_CLAUDE_PATH で指定されていれば、何も動かさない', async () => {
     const claude = fakeClaude('');
-    await expect(claude.update({ env: { ...claude.env, GUILD_CLAUDE_PATH: 'C:/pinned/claude.exe' } })).rejects.toThrow(
-      'GUILD_CLAUDE_PATH',
-    );
+    const error = claude.update({ env: { ...claude.env, GUILD_CLAUDE_PATH: 'C:/pinned/claude.exe' } });
+    await expect(error).rejects.toThrow('GUILD_CLAUDE_PATH');
+    await expect(error).rejects.not.toThrow(RETRY);
     expect(claude.untouched()).toBe(true);
   });
 
   it('利用者の環境に入っていなければ失敗にする（SDK の同梱は使わない）', async () => {
     const claude = fakeClaude('');
-    await expect(claude.update({ env: { PATH: '' } })).rejects.toThrow('Claude Code が見つかりません');
+    await expect(claude.update({ env: { PATH: '' } })).rejects.toThrow(/^Claude Code が見つかりません。$/);
     expect(claude.untouched()).toBe(true);
   });
 });
