@@ -1,6 +1,6 @@
 import { MemberAvatar } from '@/features/frames';
 import { BackendTag, useBackend } from '@/features/runtime';
-import type { Agent } from '@/shared/types/domain';
+import type { Agent, Channel } from '@/shared/types/domain';
 import { Badge } from '@/shared/ui';
 import { tEditor } from '../../i18n/editor';
 import { behaviorSummary } from '../../model/behavior';
@@ -8,7 +8,6 @@ import type { AgentDraft } from '../../model/draft';
 import type { DraftUpdate } from '../../model/draftTypes';
 import { modelPermissions } from '@/shared/lib/permissionPolicy';
 import { leakRisk, permissionText, riskyGrants } from '../../model/permissions';
-import { TagBadge } from '../TagBadge';
 import { AuditionBooth } from './audition/AuditionBooth';
 import { RecipeActions } from './recipe/RecipeActions';
 import styles from './AgentPreview.module.css';
@@ -18,20 +17,22 @@ export interface AgentPreviewProps {
   update: DraftUpdate;
   /** 保存済みのエージェント（新規作成中は null） */
   agent: Agent | null;
+  /** 今開いているチャンネル（複製の役割をここから選ぶ） */
+  channel?: Pick<Channel, 'roles' | 'memberIds'> | null;
 }
 
 /** 編集ダイアログの左の欄: 身元のプレビュー・台本プレビュー・人格レシピ。入力するとすぐに変わる */
-export function AgentPreview({ draft, update, agent }: AgentPreviewProps) {
+export function AgentPreview({ draft, update, agent, channel = null }: AgentPreviewProps) {
   return (
     <aside className={styles.preview} aria-label={tEditor('previewLabel')}>
       <Identity draft={draft} />
       <AuditionBooth draft={draft} />
-      <RecipeActions draft={draft} update={update} agent={agent} />
+      <RecipeActions draft={draft} update={update} agent={agent} channel={channel} />
     </aside>
   );
 }
 
-/** 身元: アバター・名前・タグ・担当・口調・振る舞いと、注意の札 */
+/** 身元: アバター・名前・バックエンド・担当・口調・振る舞いと、注意の札 */
 function Identity({ draft }: { draft: AgentDraft }) {
   const name = draft.name.trim();
   // 注意の札は、エージェントの権限のうちこの AI で実際に使える操作について出す
@@ -56,12 +57,11 @@ function Identity({ draft }: { draft: AgentDraft }) {
           {name || tEditor('namePlaceholder')}
         </p>
       </div>
-      <div className={styles.badges}>
-        {draft.tags.map((tag, index) => (
-          <TagBadge key={`${index}-${tag}`} tag={tag} />
-        ))}
-        {draft.backend && <BackendTag backendId={draft.backend} />}
-      </div>
+      {draft.backend && (
+        <div className={styles.badges}>
+          <BackendTag backendId={draft.backend} />
+        </div>
+      )}
       {draft.role.trim() && <p className={styles.role}>{draft.role}</p>}
       {draft.tone.trim() && <p className={styles.tone}>{tEditor('toneLine', { tone: draft.tone })}</p>}
       {behaviors.length > 0 && (

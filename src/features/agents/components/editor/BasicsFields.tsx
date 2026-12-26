@@ -4,9 +4,8 @@ import { tEditor } from '../../i18n/editor';
 import { AvatarPresetPicker } from './AvatarPresetPicker';
 import { EditorSection } from './EditorSection';
 import type { SectionProps } from './EditorSection';
-import { TagField } from './TagField';
 
-/** 基本: 名前・タグ・アバター・アイコンの枠・個人色 */
+/** 基本: 名前・アバター・アイコンの枠・個人色 */
 export function BasicsFields({ draft, update, errors, touch }: SectionProps) {
   const setAvatar = (avatar: string) => update('avatar', avatar);
   return (
@@ -22,12 +21,6 @@ export function BasicsFields({ draft, update, errors, touch }: SectionProps) {
         autoComplete="off"
         isolateLayout
         data-autofocus
-      />
-      <TagField
-        tags={draft.tags}
-        onChange={(tags) => update('tags', tags)}
-        error={errors.tags}
-        onBlur={() => touch('tags')}
       />
       <AvatarInput
         value={draft.avatar}

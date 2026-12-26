@@ -1,13 +1,13 @@
 //! 振り分け §7-1: メンションなしの人間の発言に答える 1 人の選び方（全員がどのチャンネルのメンバーでもある前提）。
 
-use guild_domain::agent::{Agent, UnmentionedPolicy};
+use guild_domain::agent::Agent;
 use guild_domain::author::Author;
 use guild_domain::channel::Channel;
 use guild_domain::conversation::{route_human_message, DirectReplies, ResponderHistory, Routing, RoutingContext};
 use guild_domain::ids::AgentId;
 use guild_domain::message::MessageKind;
 
-use super::support::{agent_at, channel, ids, message, with_saved_roles};
+use super::support::{agent_at, channel, ids, message, with_roles};
 
 fn targets(routing: &Routing) -> Vec<AgentId> {
     routing.jobs.iter().map(|job| job.agent_id.clone()).collect()
@@ -106,19 +106,11 @@ fn answer_and_fallback_tiers_also_send_one_job() {
     let routing = pick_with(&without_leads, &lobby, &["claude", "codex"], &here, &DirectReplies::NONE);
     assert_eq!(targets(&routing), ids(&["haru2"]), "answer の段も 1 件");
 
-    let experts_only: Vec<Agent> = without_leads
-        .into_iter()
-        .map(|mut a| {
-            if a.id.as_str() != "logica" {
-                a.unmentioned = UnmentionedPolicy::Ignore;
-            }
-            a
-        })
-        .chain([agent_at("sage", "expert", "セージ", 7)])
-        .collect();
+    let experts_only: Vec<Agent> = without_leads.into_iter().chain([agent_at("sage", "expert", "セージ", 7)]).collect();
     let mut members = vec!["me"];
     members.extend(experts_only.iter().map(|agent| agent.id.as_str()));
-    let lobby = with_saved_roles(channel("c1", &members), &experts_only);
+    let lobby =
+        with_roles(channel("c1", &members), &experts_only, |id| (["logica", "sage"].contains(&id)).then_some("expert"));
     let routing = pick_with(&experts_only, &lobby, &["claude"], &DirectReplies::NONE, &DirectReplies::NONE);
     assert_eq!(targets(&routing), ids(&["logica"]), "fallback の段も 1 件");
 }

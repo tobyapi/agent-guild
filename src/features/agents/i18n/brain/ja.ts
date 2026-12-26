@@ -81,7 +81,4 @@ export const ja = {
   chooseColor: '色を選んでください',
   chooseBackend: 'バックエンドを選んでください',
   chooseToolModel: '道具に対応したモデルを選んでください',
-  tagProblem: '「{tag}」: {problem}',
-  tagCountMax: 'タグは {max} 個までにしてください',
-  untagged: 'タグなし',
 };

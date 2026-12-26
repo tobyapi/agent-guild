@@ -14,7 +14,7 @@ function sameAgent(a: Agent, b: Agent): boolean {
   if (a === b) return true;
   if (a.id !== b.id || !sameAppearance(a, b)) return false;
   if (a.deletedAt !== null || b.deletedAt !== null) return a.deletedAt !== null && b.deletedAt !== null;
-  return a.frame === b.frame && a.tags[0] === b.tags[0] && a.backend === b.backend;
+  return a.frame === b.frame && a.backend === b.backend;
 }
 
 // 直近の表示だけをフックごとに覚える。画像を含む照合は発言ごとではなく、取得時に人数分だけ。

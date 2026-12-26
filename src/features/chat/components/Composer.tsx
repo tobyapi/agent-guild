@@ -46,6 +46,7 @@ export function Composer({ channel }: { channel: Channel }) {
       {completion.open && (
         <MentionSuggestions
           id={listId}
+          channel={channel}
           query={completion.query?.query ?? ''}
           options={completion.matches}
           activeIndex={completion.activeIndex}

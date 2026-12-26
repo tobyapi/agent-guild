@@ -20,7 +20,12 @@ import { MessageList } from './MessageList';
 
 const log = vi.hoisted(() => ({ messages: [] as Message[] }));
 vi.mock('@/features/frames', () => ({ MemberAvatar: () => null }));
-vi.mock('@/features/agents', () => ({ TagBadge: () => null, getAllAgents: () => [] }));
+vi.mock('@/features/agents', () => ({
+  RoleBadge: () => null,
+  useActiveAgents: () => [],
+  useTemplates: () => [],
+  getAllAgents: () => [],
+}));
 vi.mock('@/features/channels', () => ({ useChannelsStore: { getState: () => ({ channels: [] }) } }));
 vi.mock('@/features/runtime', () => ({ BackendTag: () => null }));
 vi.mock('@/features/profile', () => ({ useProfile: () => ({ name: 'あなた' }) }));
@@ -52,7 +57,6 @@ vi.mock('../hooks/useAuthorResolver', () => {
     avatar: '',
     color: '',
     frame: '',
-    tag: null,
     backend: null,
     human: id === HUMAN_ID,
     deleted: id === 'agent-gone',

@@ -22,10 +22,6 @@
   min-block-size: 0;
 }
 
-.columns[data-members] {
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--member-panel-width);
-}
-
 .main {
   --surface: var(--bg-app);
   --glass-ink-weight: 0%;
@@ -43,21 +39,13 @@
   overflow-y: auto;
 }
 
-/* 狭い窓ではメンバーをアイコン列にし、760px 以下では両パネルを畳む */
-@media (max-width: 1120px) {
-  .columns[data-members] {
-    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--member-panel-compact-width);
-  }
-}
-
+/* 760px 以下ではサイドバーを畳む */
 @media (max-width: 760px) {
-  .columns,
-  .columns[data-members] {
+  .columns {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .columns > :first-child,
-  .columns[data-members] > :last-child {
+  .columns > :first-child {
     display: none;
   }
 }

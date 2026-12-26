@@ -80,7 +80,4 @@ export const en: Messages<typeof ja> = {
   chooseColor: 'Choose a color',
   chooseBackend: 'Choose a backend',
   chooseToolModel: 'Choose a model that supports tools',
-  tagProblem: '"{tag}": {problem}',
-  tagCountMax: 'Use at most {max} tags',
-  untagged: 'Untagged',
 };

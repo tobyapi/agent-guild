@@ -36,7 +36,7 @@ function fakeDataTransfer() {
   };
 }
 
-it('区分は役割ごとの5つで、肩書きの札は行に残る', SLOW, () => {
+it('区分は役割ごとの5つで、行の札はそのチャンネルでの役割', SLOW, () => {
   for (const role of ['role-manager', 'role-worker', 'role-expert', 'role-ideator', 'none'])
     expect(zone(role)).toBeTruthy();
   expect(zoneOf(SEED_IDS.hal)).toBe('role-worker');
@@ -53,7 +53,7 @@ it('別の区分へドラッグすると、今のチャンネルでの役割が�
   fireEvent.drop(zone('none'), { dataTransfer });
   await advance(500);
   expect(zoneOf(SEED_IDS.hal)).toBe('none');
-  expect(row(SEED_IDS.hal).textContent).toContain('作業者'); // 肩書きは変わらない
+  expect(row(SEED_IDS.hal).textContent).not.toContain('作業者'); // 札は役割に付いて動く（役割なしは札なし）
 });
 
 it('ファイルなどほかのドラッグは受けない', SLOW, async () => {

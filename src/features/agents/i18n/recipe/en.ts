@@ -3,7 +3,7 @@ import type { ja } from './ja';
 
 export const en: Messages<typeof ja> = {
   heading: 'Persona recipe',
-  hint: 'Saves the name, look, persona, and tone in one file. AI, permissions, tags, and behavior are not included.',
+  hint: 'Saves the name, look, persona, and tone in one file. AI, permissions, and behavior are not included.',
   export: 'Export recipe',
   exporting: 'Exporting…',
   import: 'Import recipe',

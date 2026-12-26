@@ -1,4 +1,4 @@
-// チャンネル（Snapshot.channels）・開いているチャンネル・メンバーパネルの開閉・作成と編集のダイアログ。
+// チャンネル（Snapshot.channels）・開いているチャンネル・作成と編集のダイアログ。
 import { create } from 'zustand';
 import type { Channel, RoleName } from '@/shared/types/domain';
 import { channelsApi } from './api';
@@ -9,14 +9,12 @@ export type ChannelDialogTarget = { mode: 'create' } | { mode: 'edit'; channelId
 interface ChannelsStoreState {
   channels: Channel[];
   activeId: string | null;
-  membersOpen: boolean;
   dialog: ChannelDialogTarget | null;
 }
 
 export const useChannelsStore = create<ChannelsStoreState>()(() => ({
   channels: [],
   activeId: null,
-  membersOpen: true,
   dialog: null,
 }));
 
@@ -35,10 +33,6 @@ export function applyChannelsSnapshot(channels: Channel[]): void {
 
 export function selectChannel(channelId: string): void {
   useChannelsStore.setState({ activeId: channelId });
-}
-
-export function toggleMemberPanel(): void {
-  useChannelsStore.setState((state) => ({ membersOpen: !state.membersOpen }));
 }
 
 export function openChannelCreator(): void {

@@ -24,7 +24,7 @@ pub struct Behavior {
 
 impl Agent {
     /// 本人の保存した振る舞い。権限と自発活動は常にここ。役割のスイッチ（unmentioned・consultable・can_delegate・notify）は
-    /// 版14 の移行で写す元と最初のロビーの値で、チャンネルの中のふるまいは behavior_in で読む
+    /// 版14 の移行で写す元の値で、チャンネルの中のふるまいには使わない（behavior_in で読む）
     pub fn behavior(&self) -> Behavior {
         Behavior {
             permissions: self.permissions,
@@ -36,17 +36,10 @@ impl Agent {
         }
     }
 
-    /// そのチャンネルでの振る舞い。役割のスイッチはチャンネルの割り当ての行から読み、行がなければ
-    /// 新しく作った人の行と同じ「先頭タグの役割の既定」（new_channel_role。役割表にない先頭タグは全部オフ）
+    /// そのチャンネルでの振る舞い。役割のスイッチは、そのチャンネルでの役割（role_card_in）の既定で決まる。
+    /// 役割なしは全部オフ（名前を呼ばれたときだけ返事する）。行に保存したスイッチは読まない（版13 に戻すときのために残すだけ）
     pub fn behavior_in(&self, channel: &Channel) -> Behavior {
-        let fallback;
-        let role = match channel.role_of(&self.id) {
-            Some(role) => role,
-            None => {
-                fallback = self.new_channel_role();
-                &fallback
-            }
-        };
+        let role = super::assigned_channel_role(self.id.clone(), self.role_card_in(channel));
         Behavior {
             unmentioned: role.unmentioned,
             consultable: role.consultable,

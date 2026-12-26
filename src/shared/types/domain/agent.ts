@@ -84,6 +84,8 @@ export interface AgentTemplate {
   builtinSkills: string[];
   /** この役割になる先頭タグ（全言語の表示名。defaults.tags の先頭はいまの言語のもの） */
   roleTags: string[];
+  /** この役割の担当の書き出し（全言語。defaults.role はいまの言語のもの） */
+  roleTexts: string[];
   defaults: AgentTemplateDefaults;
 }
 

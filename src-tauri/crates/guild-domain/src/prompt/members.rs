@@ -1,5 +1,6 @@
 //! メンバーと発言者の表示。
 
+use super::persona::role_label;
 use super::{capabilities, PromptContext};
 use crate::agent::{effective_permissions, Agent};
 use crate::author::{Author, MemberId};
@@ -26,7 +27,7 @@ pub(super) fn member_list(ctx: &PromptContext<'_>) -> String {
     }
 }
 
-/// メンバー一覧の1行: プロフィール・実効権限と、バックエンド・モデル・推論の深さの設定
+/// メンバー一覧の1行: このチャンネルでの役割・プロフィール・実効権限と、バックエンド・モデル・推論の深さの設定
 pub(super) fn profile_line(agent: &Agent, ctx: &PromptContext<'_>) -> String {
     let backend = ctx.backends.iter().find(|backend| backend.id == agent.backend);
     let permissions = effective_permissions(agent, backend);
@@ -37,9 +38,10 @@ pub(super) fn profile_line(agent: &Agent, ctx: &PromptContext<'_>) -> String {
             parts.push(format!("{label}: {value}"));
         }
     };
-    push("タグ", &agent.tags.join("・"));
-    push("担当", &agent.role);
-    push("得意分野", &agent.expertise);
+    let card = agent.role_card_in(ctx.channel);
+    push("役割", &role_label(card));
+    push("担当", &agent.role_text_in(ctx.channel));
+    push("得意分野", &agent.expertise_as(card));
     push("できること", &capabilities::summary(&permissions));
     push("バックエンド", backend.and_then(|info| non_empty(&info.label)).unwrap_or(&agent.backend));
     push("モデル", &model_setting(agent, backend));
@@ -91,12 +93,13 @@ pub(super) fn display_name(author: &Author, ctx: &PromptContext<'_>) -> String {
     }
 }
 
-/// 得意分野（なければ役割）
-pub(super) fn specialty(agent: &Agent) -> &str {
-    if !agent.expertise.trim().is_empty() {
-        &agent.expertise
+/// このチャンネルでの得意分野（なければ担当）
+pub(super) fn specialty(agent: &Agent, ctx: &PromptContext<'_>) -> String {
+    let expertise = agent.expertise_as(agent.role_card_in(ctx.channel));
+    if expertise.trim().is_empty() {
+        agent.role_text_in(ctx.channel)
     } else {
-        &agent.role
+        expertise
     }
 }
 

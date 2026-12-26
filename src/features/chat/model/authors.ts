@@ -1,4 +1,4 @@
-// 発言者の表示（人間・エージェント・削除済みのエージェント・不明）。
+// 発言者の表示（人間・エージェント・削除済みのエージェント・不明）。役割の札はチャンネルで変わるので hooks/useAuthorRole。
 import { HUMAN_ID } from '@/shared/types/domain';
 import type { Agent, Profile } from '@/shared/types/domain';
 import { t } from '../i18n';
@@ -9,8 +9,6 @@ export interface AuthorView {
   color: string;
   /** アイコンの枠の ID（'' は枠なし。削除済み・不明も枠なし） */
   frame: string;
-  /** 札に出す先頭のタグ。人間・削除済み・不明・タグのないエージェントは null（札を出さない） */
-  tag: string | null;
   /** バックエンドの札を出すときの id（人間・削除済み・不明は null） */
   backend: string | null;
   human: boolean;
@@ -23,7 +21,6 @@ const unknown = (): AuthorView => ({
   avatar: '?',
   color: '',
   frame: '',
-  tag: null,
   backend: null,
   human: false,
   deleted: true,
@@ -39,7 +36,6 @@ export function createAuthorResolver(agents: readonly Agent[], me: Profile): (au
         avatar: me.avatar,
         color: me.color,
         frame: me.frame,
-        tag: null,
         backend: null,
         human: true,
         deleted: false,
@@ -53,7 +49,6 @@ export function createAuthorResolver(agents: readonly Agent[], me: Profile): (au
       avatar: agent.avatar,
       color: agent.color,
       frame: deleted ? '' : agent.frame,
-      tag: deleted ? null : (agent.tags[0] ?? null),
       backend: deleted ? null : agent.backend,
       human: false,
       deleted,

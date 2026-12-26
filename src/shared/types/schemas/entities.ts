@@ -110,6 +110,7 @@ export const agentTemplateSchema = {
   accent: nullable(string),
   builtinSkills: arrayOf(string),
   roleTags: arrayOf(string),
+  roleTexts: arrayOf(string),
   defaults: objectOf(templateDefaultsSchema),
 } satisfies Schema<AgentTemplate>;
 

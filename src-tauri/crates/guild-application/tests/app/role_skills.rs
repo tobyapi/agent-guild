@@ -1,4 +1,5 @@
-//! 役割ごとの内蔵スキル: 作成、役割変更、手動編集の保持。
+//! 役割ごとの内蔵スキル: 作成、チャンネルの役割の変更、手動編集の保持。
+mod channel;
 mod manager_reply;
 mod voice;
 
@@ -29,25 +30,12 @@ async fn every_role_starts_with_linked_builtin_skills() {
 }
 
 #[tokio::test]
-async fn missing_ideator_skill_is_added_only_when_changing_role() {
+async fn saving_never_brings_back_a_removed_skill_or_overwrites_a_custom_one() {
     let app = TestApp::new();
     let agent = app.services.agents.create(input("ideator", "ヒラメ")).unwrap();
     let skills = app.services.skills.list(&agent.id).unwrap();
     let linked = skills.iter().find(|skill| skill.name == "introspection").unwrap();
     app.services.skills.delete(&linked.id).unwrap();
-    app.services.agents.update(&agent.id, input("ideator", "名前変更")).unwrap();
-    assert!(!app.services.skills.list(&agent.id).unwrap().iter().any(|skill| skill.name == "introspection"));
-    app.services.agents.update(&agent.id, input("worker", "ヒラメ")).unwrap();
-    app.services.agents.update(&agent.id, input("ideator", "ヒラメ")).unwrap();
-    let skills = app.services.skills.list(&agent.id).unwrap();
-    let linked = skills.iter().find(|skill| skill.name == "introspection").unwrap();
-    assert_eq!(linked.source, Some(SkillSource::Builtin { name: "introspection".into() }));
-}
-
-#[tokio::test]
-async fn role_changes_add_missing_skills_without_overwriting_or_readding_on_normal_save() {
-    let app = TestApp::new();
-    let agent = app.services.agents.create(input("ideator", "ヒラメ")).unwrap();
     let custom = app
         .services
         .skills
@@ -59,17 +47,15 @@ async fn role_changes_add_missing_skills_without_overwriting_or_readding_on_norm
             body: "独自の手順".into(),
         })
         .unwrap();
-    app.services.agents.update(&agent.id, input("expert", "ヒラメ")).unwrap();
-    let skills = app.services.skills.list(&agent.id).unwrap();
-    assert_eq!(skills.len(), 4);
-    assert!(skills.iter().any(|skill| skill.builtin_name() == Some("expert-collaboration")));
-    assert_eq!(skills.iter().find(|skill| skill.name == "universal-critique"), Some(&custom));
-    let critique = skills.iter().find(|skill| skill.name == "universal-critique").unwrap();
-    app.services.skills.delete(&critique.id).unwrap();
-    app.services.agents.update(&agent.id, input("expert", "名前変更")).unwrap();
-    let skills = app.services.skills.list(&agent.id).unwrap();
-    assert_eq!(skills.len(), 3, "通常の保存では外したスキルを復活させない");
-    assert!(skills.iter().any(|skill| skill.name == "concept-shift"), "以前のスキルは保持する");
+    // 違う役割のタグが届いても、スキルは足さない・上書きしない
+    for template in ["ideator", "expert", "manager"] {
+        app.services.agents.update(&agent.id, input(template, "ヒラメ")).unwrap();
+        let skills = app.services.skills.list(&agent.id).unwrap();
+        let mut names: Vec<_> = skills.iter().map(|skill| skill.name.as_str()).collect();
+        names.sort_unstable();
+        assert_eq!(names, ["concept-shift", "universal-critique"], "{template}");
+        assert_eq!(skills.iter().find(|skill| skill.name == "universal-critique"), Some(&custom));
+    }
 }
 
 async fn request_for(app: &TestApp, agent: &Agent, channel: &Channel) -> RuntimeRequest {
@@ -124,10 +110,7 @@ async fn leaving_expert_role_keeps_the_link_in_the_editor_only() {
     let agent = app.services.agents.create(input("expert", "担当")).unwrap();
     let channel = app.channel("相談", &[&agent]);
     for role in ["worker", "ideator", "manager"] {
-        let mut updated = input(role, &agent.name);
-        updated.tags.push("専門家".into());
-        let agent = app.services.agents.update(&agent.id, updated).unwrap();
-        // 役割はチャンネルごと。先頭タグを変えたうえで、このチャンネルの役割も変える
+        // 先頭タグは専門家のまま、このチャンネルの役割だけを変える
         let channel = app.services.channels.set_role(&channel.id, &agent.id, Some(&format!("role-{role}"))).unwrap();
         assert!(app.services.skills.list(&agent.id).unwrap().iter().any(|s| s.name == builtin.name));
         let request = request_for(&app, &agent, &channel).await;

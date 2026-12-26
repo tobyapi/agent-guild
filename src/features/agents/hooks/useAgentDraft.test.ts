@@ -30,10 +30,15 @@ function applyBackends(backends: BackendInfo[]) {
   );
 }
 
+const worker = template('作業者');
+const expert = template('専門家');
+
 /** Windows の Bash に同意した作業者を編集で開く */
 function openConsentedWorker() {
   const agent = agentFixture({
     tags: ['作業者', '補助'],
+    ...written,
+    permissions: { ...worker.defaults.permissions },
     backendOptions: { [WINDOWS_BASH_OPTION]: true, maxTurns: 5 },
   });
   applyAgentsSnapshot([agent], TEMPLATES);
@@ -50,61 +55,72 @@ afterEach(() => {
   applyLanguage('ja');
 });
 
-describe('編集中の役割の変更', () => {
-  it('担当と得意分野は書いた文面を保ち、合わせると選んだときだけ新しい役割の初期値にする', () => {
-    applyAgentsSnapshot([agentFixture({ tags: ['作業者'], ...written })], TEMPLATES);
-    const { result } = renderHook(() => useAgentDraft({ mode: 'edit', agentId: 'a1' }));
-    expect(result.current.roleFollow).toBeNull();
-    const manager = template('マネージャー');
-    act(() => result.current.chooseTemplate(manager));
-    expect(result.current.draft.tags[0]).toBe('マネージャー');
-    expect(result.current.draft).toMatchObject(written);
-    expect(result.current.roleFollow?.template.id).toBe(manager.id);
-    expect(result.current.roleTextsFollowed).toBe(false);
-
-    act(() => result.current.followRoleTexts(true));
-    expect(result.current.draft).toMatchObject({
-      role: manager.defaults.role,
-      expertise: manager.defaults.expertise,
-    });
-    expect(result.current.roleTextsFollowed).toBe(true);
-    act(() => result.current.followRoleTexts(false));
-    expect(result.current.draft).toMatchObject(written);
-
-    // 合わせたまま別の役割へ変えると、合わせる前の文面に戻してから尋ね直す
-    act(() => result.current.followRoleTexts(true));
-    const expert = template('専門家');
+describe('編集中の役割', () => {
+  it('編集画面では役割を選べない: タグ・担当・得意分野・スイッチ・同意は保存された値のまま', () => {
+    const result = openConsentedWorker();
+    const before = result.current.draft;
     act(() => result.current.chooseTemplate(expert));
-    expect(result.current.draft.tags[0]).toBe('専門家');
-    expect(result.current.draft).toMatchObject(written);
-    expect(result.current.roleFollow?.template.id).toBe(expert.id);
-    expect(result.current.roleTextsFollowed).toBe(false);
+    expect(result.current.draft).toEqual(before);
+    expect(result.current.draft).toMatchObject({ tags: ['作業者', '補助'], ...written });
   });
 });
 
 describe('隔離なし実行（Windows の Bash）の同意', () => {
-  it('update は補助タグを変えても同意を保ち、先頭タグを変えたら入力値と保存値から同意を外す', () => {
+  it('ほかの項目を変えても同意を保つ', () => {
     const result = openConsentedWorker();
-    act(() => result.current.update('tags', ['作業者', '変更']));
+    act(() => result.current.update('role', '別の担当'));
+    act(() => result.current.setPermission('webFetch', false));
     expect(result.current.draft.optionValues[WINDOWS_BASH_OPTION]).toBe(true);
     expect(result.current.draft.storedOptions[WINDOWS_BASH_OPTION]).toBe(true);
-    act(() => result.current.update('tags', ['独自タグ', '変更']));
+  });
+
+  it('「コマンドを実行」をオフにすると入力値と保存値から同意だけを外し、オンに戻しても同意はオフのまま', () => {
+    const result = openConsentedWorker();
+    act(() => result.current.setPermission('runCommands', false));
+    expect(result.current.draft.optionValues).toEqual({ maxTurns: '5' });
+    expect(result.current.draft.storedOptions).toEqual({ maxTurns: 5 });
+    act(() => result.current.setPermission('runCommands', true));
+    expect(result.current.draft.permissions.runCommands).toBe(true);
     expect(result.current.draft.optionValues).toEqual({ maxTurns: '5' });
     expect(result.current.draft.storedOptions).toEqual({ maxTurns: 5 });
   });
 
-  it('chooseTemplate は同じ役割で同意を保ち、役割を変えて戻しても同意を復活させない', () => {
-    const result = openConsentedWorker();
-    const worker = TEMPLATES.find((t) => t.id === 'worker')!;
-    const expert = TEMPLATES.find((t) => t.id === 'expert')!;
+  it('コマンドがオフのまま同意だけ残っていた人も、オンにしたときは同意し直しになる', () => {
+    const agent = agentFixture({ backendOptions: { [WINDOWS_BASH_OPTION]: true } });
+    expect(agent.permissions.runCommands).toBe(false);
+    applyAgentsSnapshot([agent], TEMPLATES);
+    applyBackends([bashBackend]);
+    const { result } = renderHook(() => useAgentDraft({ mode: 'edit', agentId: agent.id }));
+    act(() => result.current.setPermission('runCommands', true));
+    expect(result.current.draft.optionValues).toEqual({});
+  });
+
+  it('作成中は同じ役割で同意を保ち、役割を選び直すと外す（戻しても復活させない）', () => {
+    applyAgentsSnapshot([], TEMPLATES);
+    applyBackends([bashBackend]);
+    const { result } = renderHook(() => useAgentDraft({ mode: 'create', templateId: worker.id, headTag: null }));
+    act(() => result.current.update('optionValues', { [WINDOWS_BASH_OPTION]: true, maxTurns: '5' }));
     act(() => result.current.chooseTemplate(worker));
     expect(result.current.draft.optionValues[WINDOWS_BASH_OPTION]).toBe(true);
     act(() => result.current.chooseTemplate(expert));
-    expect(result.current.draft.tags).toEqual(['専門家', '補助']);
+    expect(result.current.draft.tags).toEqual(['専門家']);
     expect(result.current.draft.optionValues).toEqual({ maxTurns: '5' });
-    expect(result.current.draft.storedOptions).toEqual({ maxTurns: 5 });
     act(() => result.current.chooseTemplate(worker));
     expect(result.current.draft.optionValues[WINDOWS_BASH_OPTION]).toBeUndefined();
+  });
+
+  it('作成中に「役割の初期値に戻す」と、コマンドを許さない役割なら同意も外す', () => {
+    const quiet = { ...expert, defaults: { ...expert.defaults, permissions: { ...expert.defaults.permissions } } };
+    quiet.defaults.permissions.runCommands = false;
+    applyAgentsSnapshot([], [quiet]);
+    applyBackends([bashBackend]);
+    const { result } = renderHook(() => useAgentDraft({ mode: 'create', templateId: quiet.id, headTag: null }));
+    act(() => result.current.setPermission('runCommands', true));
+    act(() => result.current.update('optionValues', { [WINDOWS_BASH_OPTION]: true }));
+    act(() => result.current.resetPermissions());
+    expect(result.current.draft.permissions).toEqual(quiet.defaults.permissions);
+    expect(result.current.draft.explicitPermissions).toEqual([]);
+    expect(result.current.draft.optionValues).toEqual({});
   });
 });
 
@@ -155,5 +171,23 @@ describe('複製から開いた作成', () => {
     expect(name).not.toBe('ハル');
     expect(result.current.draft.persona).toMatchObject({ instructions: '結論から書く。', intensity: 'rich' });
     expect(result.current.draft.tags[0]).toBe('作業者');
+  });
+
+  it('役割は渡された今のチャンネルでの役割にし、なければ保存されたタグから選ぶ', () => {
+    const source = agentFixture({ tags: ['作業者', '調査'] });
+    const outsider = agentFixture({ id: 'a2', name: 'ソラ', tags: ['見習い'] });
+    applyAgentsSnapshot([source, outsider], TEMPLATES);
+    const opened = () => {
+      const { result, unmount } = renderHook(() => useAgentDraft(useAgentsStore.getState().editor as EditorTarget));
+      const { templateId, draft } = result.current;
+      unmount();
+      return { templateId, tags: draft.tags };
+    };
+    openAgentDuplicate(source, 'role-expert');
+    expect(opened()).toEqual({ templateId: 'expert', tags: ['専門家'] });
+    openAgentDuplicate(source, null);
+    expect(opened()).toEqual({ templateId: 'worker', tags: ['作業者'] });
+    openAgentDuplicate(outsider, null);
+    expect(opened()).toEqual({ templateId: null, tags: ['見習い'] });
   });
 });

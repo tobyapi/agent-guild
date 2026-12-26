@@ -19,6 +19,7 @@ use guild_domain::prompt::{audition_prompt, audition_system_prompt, AuditionScen
 use crate::error::{subject, AppError, AppResult};
 use crate::ports::{RuntimeError, RuntimeRequest};
 use crate::services::Ports;
+use crate::skills::role;
 
 /// 実声テストの返答を待つ上限
 pub const VOICE_TEST_TIMEOUT: Duration = Duration::from_secs(120);
@@ -56,10 +57,9 @@ impl PersonaService {
         let mut agents = self.ports.agents.list()?;
         agents.retain(|other| other.id != agent.id);
         agents.push(agent.clone());
-        let skills = match id {
-            Some(id) => self.ports.skills.list_for_agent(id)?,
-            None => Vec::new(),
-        };
+        // 会話の実行と同じ関数で数える（ロビーの役割で足すスキルも入る。新規の下書きに本人のスキルはまだない）
+        let permissions = effective_permissions(&agent, backend);
+        let skills = role::runnable_in(&self.ports, &agent, channel, &permissions)?;
         let memory = id.and_then(|id| self.ports.workspace.read_memory(id).ok()).unwrap_or_default();
         let me = self.ports.profile.get()?;
         let now_label = self.ports.clock.local_label(self.ports.clock.now_ms());
@@ -68,7 +68,7 @@ impl PersonaService {
         let attachment_path = |_: &Message, _: &guild_domain::attachment::Attachment| String::new();
         let ctx = PromptContext {
             agent: &agent,
-            permissions: effective_permissions(&agent, backend),
+            permissions,
             channel,
             agents: &agents,
             backends: &backends,
@@ -141,6 +141,9 @@ impl PersonaService {
         }
         let saved = id.and_then(|id| self.ports.agents.get(id).ok().flatten());
         input.permissions = input.permissions.or(saved.as_ref().map(|agent| agent.permissions));
+        if let Some(saved) = &saved {
+            input.tags.clone_from(&saved.tags); // 保存と同じく、届いたタグは使わない
+        }
         let id = id.cloned().unwrap_or_else(|| AgentId::new("draft"));
         Agent::new(id, input, self.ports.clock.now_ms())
     }

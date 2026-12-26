@@ -5,7 +5,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyLanguage } from '@/shared/i18n';
 import { notifyInfo } from '@/shared/ui';
-import type { Agent } from '@/shared/types/domain';
+import { assignedChannelRole } from '@/shared/lib/channelRoles';
+import type { Agent, Channel } from '@/shared/types/domain';
 import { agentsApi } from '../../../api';
 import { draftFromAgent, newDraft, type AgentDraft } from '../../../model/draft';
 import type { DraftUpdate } from '../../../model/draftTypes';
@@ -19,12 +20,18 @@ vi.mock('@/shared/ui', async (original) => ({
   notifyInfo: vi.fn(),
 }));
 
-function Harness({ initial, agent = null }: { initial: AgentDraft; agent?: Agent | null }) {
+interface HarnessProps {
+  initial: AgentDraft;
+  agent?: Agent | null;
+  channel?: Pick<Channel, 'roles' | 'memberIds'> | null;
+}
+
+function Harness({ initial, agent = null, channel }: HarnessProps) {
   const [draft, setDraft] = useState(initial);
   const update: DraftUpdate = (key, value) => setDraft((current) => ({ ...current, [key]: value }));
   return (
     <>
-      <RecipeActions draft={draft} update={update} agent={agent} />
+      <RecipeActions draft={draft} update={update} agent={agent} channel={channel} />
       <output data-testid="draft">{JSON.stringify(draft)}</output>
     </>
   );
@@ -140,5 +147,26 @@ describe('RecipeActions', () => {
     expect(notifyInfo).toHaveBeenCalledWith(
       'ルナの複製を下書きにしました。保存すると、新しいエージェントとして加わります。',
     );
+  });
+
+  it('複製の役割は今のチャンネルでの役割にし、役割なし・メンバーでない・チャンネルなしは保存されたタグから選ぶ', () => {
+    const agent = agentFixture({ name: 'ルナ', tags: ['作業者'] });
+    const roomWith = (role: 'role-expert' | null, memberIds = [agent.id]) => ({
+      memberIds,
+      roles: [assignedChannelRole(TEMPLATES, agent.id, role)],
+    });
+    const cases = [
+      [roomWith('role-expert'), 'expert'],
+      [roomWith(null), 'worker'],
+      [roomWith('role-expert', []), 'worker'],
+      [null, 'worker'],
+    ] as const;
+    for (const [channel, templateId] of cases) {
+      useAgentsStore.setState({ agents: [agent], templates: TEMPLATES, editor: { mode: 'edit', agentId: agent.id } });
+      const view = render(<Harness initial={draftFromAgent(agent, BACKENDS)} agent={agent} channel={channel} />);
+      fireEvent.click(screen.getByRole('button', { name: '複製' }));
+      expect(useAgentsStore.getState().editor).toMatchObject({ mode: 'create', templateId });
+      view.unmount();
+    }
   });
 });

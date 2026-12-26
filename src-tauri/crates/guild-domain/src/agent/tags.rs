@@ -1,4 +1,4 @@
-//! タグの規則（design.md §2）。先頭は役割とサイドバーの区分、残りは分類用。
+//! タグの規則（design.md §2）。作成のときだけ検証する。先頭は作成したときの役割で、残りは旧版の自由なタグ（使わない）。
 
 use super::name::name_key;
 use crate::error::ValidationError;

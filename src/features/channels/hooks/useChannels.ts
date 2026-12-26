@@ -19,10 +19,6 @@ export function useChannel(channelId: string | null): Channel | null {
   return useChannelsStore((state) => state.channels.find((channel) => channel.id === channelId) ?? null);
 }
 
-export function useMemberPanelOpen(): boolean {
-  return useChannelsStore((state) => state.membersOpen);
-}
-
 export function useChannelDialog(): ChannelDialogTarget | null {
   return useChannelsStore((state) => state.dialog);
 }

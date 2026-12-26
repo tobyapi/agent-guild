@@ -1,6 +1,5 @@
 // エージェントの作成・更新・削除（論理削除）・自発活動・作業フォルダ。
 import { newChannelRole } from '@/shared/lib/channelRoles';
-import { permissionRole } from '@/shared/lib/permissionPolicy';
 import { PERMISSION_ORDER } from '@/shared/lib/permissions';
 import { addRoleSkills } from '../defaultSkills';
 import type { Agent, Channel } from '@/shared/types/domain';
@@ -40,8 +39,8 @@ export const agentHandlers: HandlerGroup<AgentCommands> = {
 
   update_agent({ id, input }, runtime) {
     const agent = requireAgent(runtime, id);
-    const oldRole = permissionRole(runtime.state.templates, agent.tags);
-    const next = validateAgentInput(runtime, input, id);
+    // 届いたタグは使わず（検証もしない）、保存済みのタグを保つ。役割はチャンネルごと（set_channel_role）
+    const next = { ...validateAgentInput(runtime, { ...input, tags: [] }, id), tags: agent.tags };
     const explicitPermissions = next.explicitPermissions ?? agent.explicitPermissions;
     if (agent.legacyPermissions) {
       agent.legacyPermissions =
@@ -50,7 +49,6 @@ export const agentHandlers: HandlerGroup<AgentCommands> = {
         PERMISSION_ORDER.every((key) => agent.permissions[key] === next.permissions[key]);
     }
     Object.assign(agent, next, { explicitPermissions });
-    if (oldRole !== permissionRole(runtime.state.templates, agent.tags)) addRoleSkills(runtime, agent);
     emitStateChanged(runtime);
     return agent;
   },

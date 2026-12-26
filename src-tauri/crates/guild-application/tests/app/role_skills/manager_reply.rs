@@ -15,16 +15,15 @@ async fn only_managers_get_reply_guidance_once_on_every_backend_with_or_without_
         for template in templates() {
             let app = TestApp::new();
             *app.runtime.backends.lock() = vec![ready_backend(backend)];
-            let manager = app.services.agents.create(input("manager", "担当")).unwrap();
+            // マネージャーとして作った人（内蔵スキルも持つ）を、このチャンネルだけその役割にする
             let is_manager = template.id == "manager";
-            let mut updated = input(&template.id, &manager.name);
-            updated.backend = backend.into();
-            updated.can_delegate = !is_manager;
-            if !is_manager {
-                updated.tags.extend(manager.tags.clone());
-            }
-            let agent = app.services.agents.update(&manager.id, updated).unwrap();
+            let mut manager = input("manager", "担当");
+            manager.backend = backend.into();
+            manager.can_delegate = !is_manager;
+            let agent = app.services.agents.create(manager).unwrap();
             let channel = app.channel("相談", &[&agent]);
+            let role = format!("role-{}", template.id);
+            let channel = app.services.channels.set_role(&channel.id, &agent.id, Some(&role)).unwrap();
             for linked in [true, false] {
                 if !linked {
                     for skill in app.services.skills.list(&agent.id).unwrap() {
@@ -63,7 +62,7 @@ async fn worker_changed_to_manager_gets_reply_guidance_once() {
     assert_eq!(before.system_prompt.matches(guidance().trim_end()).count(), 0);
 
     let manager = app.services.agents.update(&worker.id, input("manager", &worker.name)).unwrap();
-    // 役割はチャンネルごと（先頭タグを変えただけではこのチャンネルの役割は変わらない）
+    // 役割はチャンネルごと（違うタグで保存しても、このチャンネルの役割は変わらない）
     assert_eq!(request_for(&app, &manager, &channel).await.system_prompt.matches(guidance().trim_end()).count(), 0);
     let channel = app.services.channels.set_role(&channel.id, &manager.id, Some("role-manager")).unwrap();
     let after = request_for(&app, &manager, &channel).await;

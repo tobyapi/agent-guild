@@ -5,6 +5,7 @@ use serde_json::{Map, Value};
 
 use super::{PermissionKey, Permissions, Persona, UnmentionedPolicy};
 use crate::autonomy::AutonomyMode;
+use crate::backend::WINDOWS_BASH_OPTION;
 use crate::ids::{AgentId, ChannelId};
 
 /// 作成・更新で受け取る項目（TS の AgentInput）
@@ -57,7 +58,7 @@ pub struct Agent {
     /// アイコンの枠の ID（空は枠なし。`builtin:<名前>` か `custom:<ID>`。guild-domain の frame）
     #[serde(default)]
     pub frame: String,
-    /// 先頭は役割。残りは表示と絞り込み用の自由なタグ
+    /// 先頭は作成したときの役割（行のないチャンネルでの既定）。残りは旧版の自由なタグで、保存だけして使わない
     pub tags: Vec<String>,
     pub role: String,
     pub personality: String,
@@ -100,6 +101,14 @@ pub struct Agent {
     pub created_at: i64,
     /// 論理削除。Some なら削除済み（過去の発言の表示にだけ使う）
     pub deleted_at: Option<i64>,
+}
+
+/// 隔離なし Bash の同意は「コマンドを実行」を許している間だけ持つ（オンに戻したら同意し直す）
+fn consented_options(mut options: Map<String, Value>, permissions: Permissions) -> Map<String, Value> {
+    if !permissions.run_commands {
+        options.remove(WINDOWS_BASH_OPTION);
+    }
+    options
 }
 
 impl Agent {
@@ -148,7 +157,7 @@ impl Agent {
             expertise,
             backend,
             model,
-            backend_options,
+            backend_options: consented_options(backend_options, permissions),
             permissions,
             explicit_permissions,
             legacy_permissions: false,

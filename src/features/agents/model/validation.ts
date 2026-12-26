@@ -5,7 +5,6 @@ import { checkAvatar } from '@/shared/lib/avatar';
 import { isHexColor } from '@/shared/lib/colors';
 import { checkAccessProgram, checkEffort, withAccessProgram, withEffort } from '@/shared/lib/models';
 import { checkMemberName } from '@/shared/lib/names';
-import { checkTags, cleanTags } from '@/shared/lib/tags';
 import type { AgentInput, BackendInfo, ErrorCode } from '@/shared/types/domain';
 import { tBrain } from '../i18n/brain';
 import { checkIntervalMin, DEFAULT_INTERVAL_MIN, parseIntervalMin } from './autonomy';
@@ -18,7 +17,6 @@ export type AgentField =
   | 'name'
   | 'avatar'
   | 'color'
-  | 'tags'
   | 'backend'
   | 'effort'
   | 'accessProgram'
@@ -30,7 +28,6 @@ const AGENT_FIELDS: readonly AgentField[] = [
   'name',
   'avatar',
   'color',
-  'tags',
   'backend',
   'permissions',
   'autonomyIntervalMin',
@@ -53,7 +50,6 @@ function fieldErrors(draft: AgentDraft, ctx: ValidationContext): AgentErrors {
     ['name', checkMemberName(draft.name, ctx.takenNames)],
     ['avatar', checkAvatar(draft.avatar)],
     ['color', isHexColor(draft.color) ? null : tBrain('chooseColor')],
-    ['tags', checkTags(draft.tags)],
     ['backend', draft.backend === '' ? tBrain('chooseBackend') : null],
     ['effort', checkEffort(backend, draft.model.trim(), draft.effort)],
     ['accessProgram', checkAccessProgram(backend, draft.model.trim(), draft.accessProgram)],
@@ -63,14 +59,14 @@ function fieldErrors(draft: AgentDraft, ctx: ValidationContext): AgentErrors {
   return Object.fromEntries(entries.filter((entry): entry is [AgentField, string] => entry[1] !== null));
 }
 
-/** 保存用の入力（前後の空白を除き、タグの重複をまとめる） */
+/** 保存用の入力（前後の空白を除く）。タグは画面で変えないので、そのまま渡す */
 function toInput(draft: AgentDraft, backendOptions: Record<string, unknown>): AgentInput {
   return {
     name: draft.name.trim(),
     avatar: draft.avatar.trim(),
     color: draft.color,
     frame: draft.frame,
-    tags: cleanTags(draft.tags),
+    tags: draft.tags,
     role: draft.role.trim(),
     personality: draft.personality.trim(),
     tone: draft.tone.trim(),

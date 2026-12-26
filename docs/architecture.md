@@ -107,7 +107,7 @@ impl RunnerClient {
 - `interface` は `infrastructure`・`bootstrap` を参照しない。`infrastructure` は `interface`・`bootstrap` を参照しない。
 - `#[tauri::command]` は `src/interface/commands/` だけ。`rusqlite` は `src/infrastructure/sqlite/` だけ。`runner_client` は `src/infrastructure/runtime/` だけ。
 - guild-domain・guild-application の Cargo.toml の依存が上の許可リストに収まっていること。
-- テンプレートの ID（`"worker"`・`"expert"` などの文字列）は guild-domain の `agent/templates.rs` の中だけ。権限は `permission_policy.rs` が先頭タグと役割表を照合して求め、その他の振る舞いはエージェントの設定で分岐する。
+- テンプレートの ID（`"worker"`・`"expert"` などの文字列）は guild-domain の `agent/templates.rs` の中だけ。作成時の権限の初期値は `permission_policy.rs` が役割表から求め、その後は本人の設定。返事のしかたはチャンネルでの役割（`Agent::behavior_in`）で決まる。
 - **スレッドの規約**: コマンドはすべて async。タスクの生成は Spawner ポート（実装は `tauri::async_runtime`）経由。parking_lot のガードを await をまたいで持たない。
 - 単体テストは長くなるなら別ファイル（`#[cfg(test)] mod tests;` で `tests.rs`）に置いてよい。どのファイルも行数規約の対象。
 

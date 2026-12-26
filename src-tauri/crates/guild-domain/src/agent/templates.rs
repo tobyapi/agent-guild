@@ -147,6 +147,7 @@ pub fn templates() -> Vec<AgentTemplate> {
             accent: Some(row.id.to_owned()),
             builtin_skills: row.builtin_skills.iter().map(|name| (*name).to_owned()).collect(),
             role_tags: row.role_tags().map(str::to_owned).collect(),
+            role_texts: row.role.iter().map(|text| (*text).to_owned()).collect(),
             defaults: AgentTemplateDefaults {
                 tags: vec![locale::pick(row.label).to_owned()],
                 role: locale::pick(row.role).to_owned(),
@@ -175,6 +176,17 @@ pub fn role_template(tags: &[String]) -> Option<AgentTemplate> {
 fn row_for_tags(tags: &[String]) -> Option<&'static Row> {
     let head = name_key(tags.first()?.trim());
     ROWS.iter().find(|row| row.role_tags().any(|tag| name_key(tag) == head))
+}
+
+/// 担当が役割表の書き出しのままか（どの役割・どの言語でも。利用者が書いた文ではない）
+pub(super) fn is_default_role_text(text: &str) -> bool {
+    ROWS.iter().any(|row| row.role.contains(&text.trim()))
+}
+
+/// 得意分野が役割表の書き出しのままか（どの役割・どの言語でも）。書き出しが空の役割が多いので、空は書き出しとみなさない
+pub(super) fn is_default_expertise(text: &str) -> bool {
+    let text = text.trim();
+    !text.is_empty() && ROWS.iter().any(|row| row.expertise.contains(&text))
 }
 
 /// アプリが実行する通知の権限。会話の割り振り設定やランナーの道具の権限とは独立。

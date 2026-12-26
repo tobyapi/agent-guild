@@ -15,7 +15,6 @@ export const en: Messages<typeof ja> = {
   welcomed: 'Welcomed {name}',
   addAgent: 'Add agent',
   createFromTemplate: 'Create {label}',
-  createWithTag: 'Create an agent tagged "{tag}"',
   busyActivity: '(working: {detail})',
   saving: 'Saving…',
   create: 'Create',
@@ -38,14 +37,6 @@ export const en: Messages<typeof ja> = {
   basicsSection: 'Basics',
   nameLabel: 'Name',
   nameHint: 'Call it with @name. Spaces and @ are not allowed.',
-  tagLabel: 'Tags',
-  tagFullHint: 'Up to {max} tags',
-  tagHint: 'Change the role with the cards above. Extra tags are for grouping. Add with Enter or a comma.',
-  tagPlaceholderFirst: 'e.g. Research',
-  tagPlaceholderMore: 'Add tag',
-  tagChipsLabel: 'Tags added',
-  tagRoleLead: 'Role',
-  removeTag: 'Remove tag "{tag}"',
   avatarGallery: 'Character gallery',
   avatarDialogTitle: 'Character icons',
   avatarDialogDescription:
@@ -91,13 +82,8 @@ export const en: Messages<typeof ja> = {
   roleSection: 'Role',
   roleQuestion: 'What role will it take on?',
   roleHelp:
-    'Start with a single Worker. Add members when you need ideas, expert review, or project management. What it can do is set by its role. Built-in skills that fit the role are added when you create it or change its role; you can remove the ones you do not need later.',
+    'Start with a single Worker. Add members when you need ideas, expert review, or project management. What it can do is set by its role. Built-in skills that fit the role are added when you create it; you can remove the ones you do not need later. You can change the role for each channel later in the list on the left.',
   templateReplaced: 'What you entered will be replaced with the selected template’s values',
-  roleTextsLabel: 'Also match the responsibility and expertise to "{label}"',
-  roleTextsHint:
-    'Sets the responsibility to "{role}" and the expertise to "{expertise}". Turn it off to bring your text back.',
-  roleTextsHintBlank:
-    'Sets the responsibility to "{role}" and clears the expertise. Turn it off to bring your text back.',
   personaExampleLabel: 'Persona examples',
   personaExampleHint: 'Fills in a starting point for the name, responsibility, and more.',
   personaExamplePlaceholder: 'Choose a persona example…',

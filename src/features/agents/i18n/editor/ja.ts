@@ -15,7 +15,6 @@ export const ja = {
   // サイドバー
   addAgent: 'エージェントを追加',
   createFromTemplate: '{label}を作成',
-  createWithTag: 'タグ「{tag}」のエージェントを作成',
   busyActivity: '（動作中: {detail}）',
   // 足元
   saving: '保存中…',
@@ -41,14 +40,6 @@ export const ja = {
   basicsSection: '基本',
   nameLabel: '名前',
   nameHint: '@名前 で呼びかけます。空白と @ は使えません。',
-  tagLabel: 'タグ',
-  tagFullHint: 'タグは {max} 個までです',
-  tagHint: '役割は上のカードで変更できます。追加のタグは分類用です。Enter・読点・カンマで追加できます。',
-  tagPlaceholderFirst: '例: リサーチ',
-  tagPlaceholderMore: 'タグを追加',
-  tagChipsLabel: '付けたタグ',
-  tagRoleLead: '役割',
-  removeTag: 'タグ「{tag}」を外す',
   // キャラ図鑑
   avatarGallery: 'キャラ図鑑',
   avatarDialogTitle: 'キャラクターアイコン',
@@ -97,11 +88,8 @@ export const ja = {
   roleSection: '役割',
   roleQuestion: 'どんな役割を任せますか',
   roleHelp:
-    'まずは作業者1人から。案出し・専門的な確認・進行管理が必要になったら仲間を加えられます。できることは役割ごとに決まります。作成・役割変更時に、その役割に合う内蔵スキルも追加します。不要なスキルは後から外せます。',
+    'まずは作業者1人から。案出し・専門的な確認・進行管理が必要になったら仲間を加えられます。できることは役割ごとに決まります。作成時に、その役割に合う内蔵スキルも追加します。不要なスキルは後から外せます。役割は後から、左の一覧でチャンネルごとに変えられます。',
   templateReplaced: '入力した内容は、選んだテンプレートの値に置き換わります',
-  roleTextsLabel: '担当と得意分野も「{label}」に合わせる',
-  roleTextsHint: '担当を「{role}」、得意分野を「{expertise}」にします。オフに戻すと、元の文面に戻ります。',
-  roleTextsHintBlank: '担当を「{role}」にし、得意分野は空欄にします。オフに戻すと、元の文面に戻ります。',
   personaExampleLabel: '人格の例',
   personaExampleHint: '名前や担当などの書き出し例を流し込みます。',
   personaExamplePlaceholder: '人格の例を選ぶ…',

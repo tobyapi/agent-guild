@@ -11,9 +11,9 @@ import {
 } from '@/shared/lib/models';
 import { checkMemberName } from '@/shared/lib/names';
 import { normalizePersona, PERSONA_INSTRUCTIONS_MAX } from '@/shared/lib/persona';
-import { rolePermissions } from '@/shared/lib/permissionPolicy';
+import { rolePermissions, WINDOWS_BASH_OPTION } from '@/shared/lib/permissionPolicy';
 import { checkTags, cleanTags } from '@/shared/lib/tags';
-import type { AgentInput, BackendInfo, OptionSpec } from '@/shared/types/domain';
+import type { AgentInput, BackendInfo, OptionSpec, Permissions } from '@/shared/types/domain';
 import { activeAgents, fail } from '../runtime';
 import type { MockCore } from '../runtime';
 import { checkFrameId } from './frames';
@@ -50,12 +50,21 @@ function checkedPersona(input: AgentInput): AgentInput['persona'] {
   );
 }
 
+/** 保存する権限: 届いた値、なければ保存済みの値、作成なら役割の既定 */
+function permissionsOf(core: MockCore, input: AgentInput, selfId: string | null): Permissions {
+  return (
+    input.permissions ??
+    core.state.agents.find((agent) => agent.id === selfId)?.permissions ??
+    rolePermissions(core.state.templates, input.tags)
+  );
+}
+
 /** 問題があれば validation で失敗させ、保存してよい形にそろえた入力を返す */
 export function validateAgentInput(
   core: MockCore,
   input: AgentInput,
   selfId: string | null,
-): AgentInput & { permissions: ReturnType<typeof rolePermissions> } {
+): AgentInput & { permissions: Permissions } {
   const taken = activeAgents(core)
     .filter((agent) => agent.id !== selfId)
     .map((agent) => agent.name);
@@ -75,6 +84,10 @@ export function validateAgentInput(
     backend.models.find((model) => model.id === (input.model || backend.defaultModel))?.tools !== true
   )
     fail('validation', '道具に対応したモデルを選んでください', 'permissions');
+  const permissions = permissionsOf(core, input, selfId);
+  const backendOptions = pickOptions(backend, input);
+  // 隔離なし Bash の同意は「コマンドを実行」を許している間だけ持つ（Rust の Agent::new と同じ）
+  if (!permissions.runCommands) delete backendOptions[WINDOWS_BASH_OPTION];
   return {
     ...input,
     persona: checkedPersona(input),
@@ -82,10 +95,7 @@ export function validateAgentInput(
     name: input.name.trim(),
     frame: checkFrameId(input.frame),
     tags: cleanTags(input.tags),
-    permissions:
-      input.permissions ??
-      core.state.agents.find((agent) => agent.id === selfId)?.permissions ??
-      rolePermissions(core.state.templates, input.tags),
-    backendOptions: pickOptions(backend, input),
+    permissions,
+    backendOptions,
   };
 }

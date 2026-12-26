@@ -8,7 +8,7 @@ pub(super) fn section(ctx: &PromptContext<'_>) -> String {
         .agents
         .iter()
         .filter(|agent| agent.is_active() && agent.behavior_in(ctx.channel).consultable && agent.id != ctx.agent.id)
-        .map(|agent| format!("- @{}: {}", agent.name, specialty(agent)))
+        .map(|agent| format!("- @{}: {}", agent.name, specialty(agent, ctx)))
         .collect();
     if consultants.is_empty() {
         return String::new();

@@ -4,6 +4,7 @@ import { localTimeZone } from '@/shared/lib/time';
 import { Icon } from '@/shared/ui';
 import type { Channel } from '@/shared/types/domain';
 import { useAuthorResolver, useKnownNames } from '../hooks/useAuthorResolver';
+import { useAuthorRole } from '../hooks/useAuthorRole';
 import { useChannelDelegations } from '../hooks/useChannelDelegations';
 import { useChannelLog } from '../hooks/useChannelLog';
 import { useMessageRenderer } from '../hooks/useMessageRenderer';
@@ -164,8 +165,9 @@ function useRenderRow(
   timeZone: string,
 ) {
   const today = useToday();
-  const renderBody = useMessageRenderer();
+  const renderBody = useMessageRenderer(channel);
   const resolveAuthor = useAuthorResolver();
+  const roleOf = useAuthorRole(channel);
   const choiceFor = useChoiceViews(log.messages, resolveAuthor, channel);
   const names = useKnownNames();
   const mentionsMe = useMentionsMe(channel.memberIds, resolveAuthor);
@@ -179,6 +181,7 @@ function useRenderRow(
         message={message}
         timeZone={timeZone}
         author={author}
+        role={roleOf(message.authorId)}
         head={item.type === 'head'}
         live={live}
         mentionsMe={mentionsMe(message)}

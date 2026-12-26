@@ -19,7 +19,7 @@ import { MessageItem } from './MessageItem';
 
 const sending = vi.hoisted(() => ({ sendChoice: vi.fn(), startOtherReply: vi.fn() }));
 vi.mock('@/features/frames', () => ({ MemberAvatar: () => null }));
-vi.mock('@/features/agents', () => ({ TagBadge: () => null, getAllAgents: () => [] }));
+vi.mock('@/features/agents', () => ({ RoleBadge: () => null, getAllAgents: () => [] }));
 vi.mock('@/features/channels', () => ({ useChannelsStore: { getState: () => ({ channels: [] }) } }));
 vi.mock('@/features/runtime', () => ({ BackendTag: () => null }));
 vi.mock('./MessageBody', () => ({ MessageBody: ({ content }: { content: string }) => <pre>{content}</pre> }));
@@ -33,7 +33,6 @@ const author: AuthorView = {
   avatar: '',
   color: '',
   frame: '',
-  tag: null,
   backend: null,
   human: false,
   deleted: false,
@@ -44,6 +43,7 @@ function show(item: Message, gate: ChoiceGate = 'open', human = false, answer?: 
     <MessageItem
       message={item}
       author={{ ...author, human }}
+      role={null}
       head={false}
       live={false}
       mentionsMe={false}

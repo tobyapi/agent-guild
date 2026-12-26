@@ -24,7 +24,8 @@ interface PermissionFieldsProps {
   onChange: (key: PermissionKey, value: boolean) => void;
   /** バックエンド固有設定の1項目を変える（Windows の Bash の同意） */
   onOption: (key: string, value: boolean) => void;
-  onReset: () => void;
+  /** 役割の初期値に戻す（作成中だけ。編集では役割が決まらないので渡さない） */
+  onReset?: () => void;
   error?: string;
 }
 
@@ -99,9 +100,11 @@ export function PermissionFields({
           );
         })}
       </ul>
-      <Button size="sm" onClick={onReset}>
-        {tBrain('resetPermissions')}
-      </Button>
+      {onReset && (
+        <Button size="sm" onClick={onReset}>
+          {tBrain('resetPermissions')}
+        </Button>
+      )}
     </EditorSection>
   );
 }

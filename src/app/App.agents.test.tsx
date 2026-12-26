@@ -121,7 +121,7 @@ const enabledPermissions = () =>
     .filter((item) => item.querySelector('[id$="-hint"]')?.textContent === 'オン・使用可能')
     .map((item) => item.querySelector('[id$="-label"]')?.textContent);
 
-it('役割は4つで、発案者を作ると左の発案者の区分に入る。編集画面に役割のスイッチは無い', SLOW, async () => {
+it('役割は4つで、発案者を作ると左の発案者の区分に入る。編集画面に役割の選択もスイッチも無い', SLOW, async () => {
   fireEvent.click(screen.getByRole('button', { name: 'エージェントを追加' }));
   const roles = within(openDialog()).getByRole('radiogroup', { name: 'どんな役割を任せますか' });
   const cards = within(roles).getAllByRole('radio');
@@ -145,8 +145,7 @@ it('役割は4つで、発案者を作ると左の発案者の区分に入る。
   expect(nameField().value).toBe('ヒラメ');
   await submitName('ヒラメ');
   expect(within(openDialog()).getByRole('heading', { name: 'ヒラメ を編集' })).toBeTruthy();
-  const chosenRole = within(openDialog()).getByRole('radio', { name: /^発案者/ });
-  expect(chosenRole.getAttribute('aria-checked')).toBe('true');
+  expect(within(openDialog()).queryByRole('radio', { name: /^発案者/ })).toBeNull();
   // 新しく作った人は先頭タグの役割（発案者）で、今のチャンネルの左の区分に入る
   expect(document.querySelector('[data-role="role-ideator"]')?.textContent).toContain('ヒラメ');
   expect(screen.getByRole('button', { name: '発案者を作成' })).toBeTruthy();

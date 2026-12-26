@@ -1,9 +1,9 @@
 import { memo, useMemo } from 'react';
-import { TagBadge } from '@/features/agents';
+import { RoleBadge } from '@/features/agents';
 import { BackendTag } from '@/features/runtime';
 import { formatDateTime, formatTime, isoTime } from '@/shared/lib/time';
 import { Badge, Icon } from '@/shared/ui';
-import type { Delegation, Message } from '@/shared/types/domain';
+import type { Delegation, Message, RoleName } from '@/shared/types/domain';
 import { useLanguage } from '@/shared/i18n';
 import { jumpToMessage, messageElementId } from '../jump';
 import type { HighlightPhase } from '../jump';
@@ -26,6 +26,8 @@ export interface MessageItemProps {
   message: Message;
   timeZone?: string;
   author: AuthorView;
+  /** このチャンネルでの発言者の今の役割（見出しの札）。人間・削除済み・不明・役割なしは null */
+  role: RoleName | null;
   /** まとまりの先頭（アバターと見出しを出す） */
   head: boolean;
   /** ライブで届いた発言（登場の動きをつける） */
@@ -54,7 +56,7 @@ export interface MessageItemProps {
 export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
   // memo で親の描き直しを飛ばすので、言語が変わったら自分で描き直す
   useLanguage();
-  const { message, author, head, live, mentionsMe, highlight, taskLink, timeZone, resolveAuthor } = props;
+  const { message, author, role, head, live, mentionsMe, highlight, taskLink, timeZone, resolveAuthor } = props;
   return (
     <article
       id={messageElementId(message.id)}
@@ -77,7 +79,7 @@ export const MessageItem = memo(function MessageItem(props: MessageItemProps) {
           {formatTime(message.createdAt, timeZone)}
         </time>
       )}
-      {head && <MessageHeader message={message} author={author} taskLink={taskLink} timeZone={timeZone} />}
+      {head && <MessageHeader message={message} author={author} role={role} taskLink={taskLink} timeZone={timeZone} />}
       <MessageContent {...props} />
       <MessageReactions messageId={message.id} reactions={message.reactions} resolveAuthor={resolveAuthor} />
     </article>
@@ -115,11 +117,13 @@ function MessageContent({ message, author, renderBody, delegation, choiceGate, c
 function MessageHeader({
   message,
   author,
+  role,
   taskLink,
   timeZone,
 }: {
   message: Message;
   author: AuthorView;
+  role: RoleName | null;
   taskLink: TaskLink | undefined;
   timeZone?: string;
 }) {
@@ -127,7 +131,7 @@ function MessageHeader({
     <header className={styles.header}>
       <span className={styles.name}>{author.name}</span>
       {author.deleted && <span className={styles.deletedNote}>{t('deletedNote')}</span>}
-      {author.tag && <TagBadge tag={author.tag} />}
+      <RoleBadge role={role} />
       {author.backend && <BackendTag backendId={author.backend} showStatus={false} />}
       {message.kind === 'autonomous' && <Badge tone="autonomous">💡 {t('autonomous')}</Badge>}
       {message.kind === 'progress' && (

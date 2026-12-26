@@ -82,7 +82,14 @@ fn the_upgrade_copies_the_saved_values_to_every_channel_and_keeps_old_data() {
         channel.roles = rows.clone();
         assert_eq!(rows.iter().map(|r| r.agent_id.as_str()).collect::<Vec<_>>(), ["boss", "w", "free"]);
         for a in all.iter().filter(|a| a.is_active()) {
-            assert_eq!(a.behavior_in(&channel), a.behavior(), "{} の動きは移行の前と同じ", a.id.as_str());
+            let (row, saved) = (channel.role_of(&a.id).unwrap(), a.behavior());
+            assert_eq!(
+                (row.unmentioned, row.consultable, row.can_delegate, row.notify),
+                (saved.unmentioned, saved.consultable, saved.can_delegate, saved.notify),
+                "{} の行には保存値を写す（版13 に戻すときの控え）",
+                a.id.as_str()
+            );
+            assert_eq!(a.behavior_in(&channel), a.behavior_in(&room("empty")), "動きは役割の既定で、保存値は読まない");
         }
         assert_eq!((rows[0].role.as_deref(), rows[0].notify), (Some("role-manager"), true));
         assert_eq!(

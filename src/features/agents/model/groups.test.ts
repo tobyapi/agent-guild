@@ -50,16 +50,6 @@ describe('groupByRole（サイドバーの役割の区分）', () => {
     expect(groups[1]?.agents.map((member) => member.id)).toEqual(['boss', 'old']);
   });
 
-  it('役割なしで前のスイッチのままの人（移行で写した自由なタグの人）だけに印を付ける', () => {
-    const carried: ChannelRole = { ...row('free', null), unmentioned: 'answer', consultable: true };
-    const groups = groupByRole(agents, { roles: [...channel.roles, carried] }, TEMPLATES);
-    expect(groups[4]?.agents.map((member) => member.id)).toEqual(['quiet', 'free']);
-    expect([...(groups[4]?.oldSwitches ?? [])]).toEqual(['free']); // quiet は全部オフの行
-    expect(groups.slice(0, 4).every((group) => group.oldSwitches.size === 0)).toBe(true);
-    // 行がない人（新しく作る人と同じ既定で動く）には付けない
-    expect(groupByRole(agents, channel, TEMPLATES)[4]?.oldSwitches.size).toBe(0);
-  });
-
   it('キーボードの移動先は隣の区分（端より先はない）', () => {
     expect(neighborRole('role-manager', -1)).toBeUndefined();
     expect(neighborRole('role-manager', 1)).toBe('role-worker');

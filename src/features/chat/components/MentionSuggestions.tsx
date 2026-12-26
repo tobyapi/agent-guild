@@ -1,7 +1,9 @@
 import { Fragment } from 'react';
-import { PrimaryTagBadge } from '@/features/agents';
+import { ChannelRoleBadge, useTemplates } from '@/features/agents';
 import { BackendTag, useBackend } from '@/features/runtime';
+import { roleTextIn } from '@/shared/lib/channelRoles';
 import { Avatar } from '@/shared/ui';
+import type { Channel } from '@/shared/types/domain';
 import { highlightParts } from '../model/mentionQuery';
 import type { MentionOption } from '../model/mentionQuery';
 import { tComposer } from '../i18n/composer';
@@ -10,6 +12,8 @@ import styles from './MentionSuggestions.module.css';
 export interface MentionSuggestionsProps {
   /** listbox の id（入力欄の aria-controls から指す）。各候補の id は `${id}-${index}` */
   id: string;
+  /** 開いているチャンネル（候補の札はここでの役割） */
+  channel: Pick<Channel, 'roles'>;
   query: string;
   options: readonly MentionOption[];
   activeIndex: number;
@@ -18,7 +22,8 @@ export interface MentionSuggestionsProps {
 }
 
 /** メンション補完のポップオーバー（入力欄の上。docs/ui-design.md §5.6） */
-export function MentionSuggestions({ id, query, options, activeIndex, onPick, onHover }: MentionSuggestionsProps) {
+export function MentionSuggestions(props: MentionSuggestionsProps) {
+  const { id, channel, query, options, activeIndex, onPick, onHover } = props;
   const firstOutsider = options.findIndex((option) => !option.isMember);
   return (
     <div className={styles.popover}>
@@ -36,6 +41,7 @@ export function MentionSuggestions({ id, query, options, activeIndex, onPick, on
               )}
               <Suggestion
                 id={`${id}-${index}`}
+                channel={channel}
                 option={option}
                 query={query}
                 active={index === activeIndex}
@@ -57,6 +63,7 @@ export function MentionSuggestions({ id, query, options, activeIndex, onPick, on
 
 interface SuggestionProps {
   id: string;
+  channel: Pick<Channel, 'roles'>;
   option: MentionOption;
   query: string;
   active: boolean;
@@ -68,9 +75,10 @@ interface SuggestionProps {
  * 候補の行。マウスは動かしたときだけ選択を移す（onMouseEnter だと、開いた一覧やスクロールで止まっているマウスの
  * 下に来た候補にも選択が移り、キーボードで選んだ相手が奪われる。スクロールでは mousemove は起きない）
  */
-function Suggestion({ id, option, query, active, onPick, onHover }: SuggestionProps) {
+function Suggestion({ id, channel, option, query, active, onPick, onHover }: SuggestionProps) {
   const { agent } = option;
   const backend = useBackend(agent.backend);
+  const templates = useTemplates();
   return (
     <li
       id={id}
@@ -87,9 +95,9 @@ function Suggestion({ id, option, query, active, onPick, onHover }: SuggestionPr
           part.match ? <mark key={index}>{part.text}</mark> : <Fragment key={index}>{part.text}</Fragment>,
         )}
       </span>
-      <PrimaryTagBadge tags={agent.tags} />
+      <ChannelRoleBadge channel={channel} agent={agent} />
       {backend && backend.status !== 'ready' && <BackendTag backendId={agent.backend} />}
-      <span className={styles.role}>{agent.role}</span>
+      <span className={styles.role}>{roleTextIn(channel, agent, templates)}</span>
     </li>
   );
 }

@@ -8,7 +8,6 @@ const materials = [
   ['src/shared/ui/theme/ThemeBackdrop.module.css', '.backdrop'],
   ['src/app/AppShell.module.css', '.shell::after'],
   ['src/app/Sidebar.module.css', '.sidebar'],
-  ['src/features/channels/components/MemberPanel.module.css', '.panel'],
   ['src/features/channels/components/ChannelHeader.module.css', '.header'],
   ['src/features/chat/components/MessageList.module.css', '.jump'],
   ['src/features/chat/components/Composer.module.css', '.composer:not([data-dragging])'],

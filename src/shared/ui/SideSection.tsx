@@ -20,7 +20,7 @@ export interface SideSectionProps {
   children?: ReactNode;
 }
 
-/** サイドバー・メンバーパネルの区画（docs/ui-design.md §5.2） */
+/** サイドバーの区画（docs/ui-design.md §5.2） */
 export function SideSection({ title, mark, count, onAdd, addLabel, emptyText, isEmpty, children }: SideSectionProps) {
   const headingId = useId();
   return (

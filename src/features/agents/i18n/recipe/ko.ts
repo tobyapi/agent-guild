@@ -3,7 +3,7 @@ import type { ja } from './ja';
 
 export const ko: Messages<typeof ja> = {
   heading: '페르소나 레시피',
-  hint: '이름·외형·페르소나·말투를 하나의 파일로 만듭니다. AI·권한·태그·행동 설정은 포함하지 않습니다.',
+  hint: '이름·외형·페르소나·말투를 하나의 파일로 만듭니다. AI·권한·행동 설정은 포함하지 않습니다.',
   export: '레시피 내보내기',
   exporting: '내보내는 중…',
   import: '레시피 불러오기',

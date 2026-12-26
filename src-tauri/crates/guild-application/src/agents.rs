@@ -2,7 +2,6 @@
 
 use guild_domain::agent::{ensure_unique_name, normalize_agent_input, Agent, AgentInput};
 use guild_domain::author::MemberId;
-use guild_domain::backend::WINDOWS_BASH_OPTION;
 use guild_domain::ids::AgentId;
 
 use crate::channels::ChannelService;
@@ -44,22 +43,16 @@ impl AgentService {
         Ok(())
     }
 
-    /// 実行中のジョブには影響しない（次のジョブから反映）
+    /// 実行中のジョブには影響しない（次のジョブから反映）。役割はチャンネルごとに決まるので、保存ではタグを変えない:
+    /// 届いたタグは使わず（検証もしない。いまの入力規則に合わないタグの人も保存できる）、保存済みのタグを保つ
     pub fn update(&self, id: &AgentId, mut input: AgentInput) -> AppResult<Agent> {
         let mut agent = self.require(id)?;
         input.permissions.get_or_insert(agent.permissions);
+        input.tags.clear();
         let mut input = self.validate(input, Some(id))?;
-        // 同じ役割の別名や独自タグへの変更も、編集画面と同じく先頭タグそのもので判定する。
-        if input.tags.first() != agent.tags.first() {
-            input.backend_options.remove(WINDOWS_BASH_OPTION);
-        }
-        let changed_role =
-            guild_domain::agent::role_template(&agent.tags) != guild_domain::agent::role_template(&input.tags);
+        input.tags.clone_from(&agent.tags);
         agent.apply(input);
         self.ports.agents.update(&agent)?;
-        if changed_role {
-            SkillService::new(self.ports.clone()).add_role_defaults(&agent)?;
-        }
         self.ports.events.state_changed();
         Ok(agent)
     }
