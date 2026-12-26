@@ -3,6 +3,7 @@
 
 mod builtin;
 pub mod library;
+pub(crate) mod role;
 pub(crate) mod sources;
 
 use guild_domain::ids::{AgentId, SkillId};

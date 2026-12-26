@@ -1,4 +1,5 @@
 //! 役割ごとの内蔵スキル: 作成、チャンネルの役割の変更、手動編集の保持。
+mod channel;
 mod manager_reply;
 mod voice;
 

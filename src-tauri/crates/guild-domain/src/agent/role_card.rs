@@ -77,6 +77,11 @@ impl RoleCard {
         self.template().map(|template| template.label).unwrap_or_default()
     }
 
+    /// 役割表の行の内蔵スキル（name。作成のときに本人に付くものと同じ）
+    pub fn builtin_skills(&self) -> Vec<String> {
+        self.template().map(|template| template.builtin_skills).unwrap_or_default()
+    }
+
     fn template(&self) -> Option<AgentTemplate> {
         self.name.strip_prefix(PREFIX).and_then(find_template)
     }

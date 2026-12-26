@@ -17,7 +17,7 @@ use super::history::history;
 use crate::error::AppResult;
 use crate::ports::{ImagePayload, RuntimeRequest, SkillFilePayload, SkillPayload};
 use crate::services::Ports;
-use crate::skills::sources;
+use crate::skills::role;
 
 /// エージェントが削除・除外されているか、チャンネルがなければ None（実行しない）
 pub(super) fn build(ports: &Ports, job: &JobSpec, timeout_minutes: Option<u16>) -> AppResult<Option<RuntimeRequest>> {
@@ -31,7 +31,7 @@ pub(super) fn build(ports: &Ports, job: &JobSpec, timeout_minutes: Option<u16>) 
     }
     let super::request_scope::RunScope { permissions, usable, paths, memory } =
         super::request_scope::prepare(ports, &agent, backend);
-    let skills = if usable.skills { runnable_skills(ports, &agent)? } else { Vec::new() };
+    let skills = role::runnable_in(ports, &agent, &channel, &usable)?;
     let agents = ports.agents.list()?;
     let me = ports.profile.get()?;
     let history: Vec<_> = history(ports, job)?.into_iter().filter(|m| m.seq > channel.history_after_seq).collect();
@@ -154,12 +154,6 @@ fn delegation_of(ports: &Ports, job: &JobSpec) -> AppResult<Option<Delegation>> 
         Some(id) => ports.delegations.get(id),
         None => Ok(None),
     }
-}
-
-/// linked のスキルは SKILL.md を読み直したもの（読めなければ外す）
-fn runnable_skills(ports: &Ports, agent: &Agent) -> AppResult<Vec<Skill>> {
-    let skills = ports.skills.list_for_agent(&agent.id)?;
-    Ok(sources::runnable(ports.library.as_ref(), &agent.name, skills))
 }
 
 fn payload(skill: &Skill) -> SkillPayload {
