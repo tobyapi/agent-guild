@@ -1,6 +1,6 @@
 //! 操作の確認に渡す依頼の情報: この会話の人間の発言と、エージェントの役割・できること（置き場に書ける AI なら git worktree の置き場）だけを入れる。
 
-use guild_domain::agent::{effective_permissions, Agent, Permissions};
+use guild_domain::agent::{effective_permissions, find_template, Agent, Permissions};
 use guild_domain::author::Author;
 use guild_domain::conversation::{JobMode, JobSpec};
 use guild_domain::ids::{AgentId, MessageId};
@@ -9,7 +9,7 @@ use guild_domain::message::Message;
 use guild_domain::profile::Profile;
 use guild_domain::prompt::{build_intent, PromptContext, INTENT_MESSAGE_LIMIT};
 
-use super::support::{agent, by, channel, message};
+use super::support::{agent, by, channel, message, with_roles};
 
 /// m1（人間の起点）に続く会話の発言
 fn in_conversation(seq: i64, author: Author, content: &str) -> Message {
@@ -24,8 +24,19 @@ fn intent(history: &[Message], job: &JobSpec) -> String {
 fn intent_with(history: &[Message], job: &JobSpec, permissions: Option<Permissions>) -> String {
     let mut haru: Agent = agent("haru", "worker", "ハル");
     haru.role = "調べものの担当".to_owned();
-    let agents = vec![haru];
-    let lobby = channel("c1", &["me", "haru"]);
+    intent_in(history, job, permissions, haru, Some("worker"))
+}
+
+/// role はこのチャンネルでの役割（役割表の ID。None は役割なし）
+fn intent_in(
+    history: &[Message],
+    job: &JobSpec,
+    permissions: Option<Permissions>,
+    subject: Agent,
+    role: Option<&'static str>,
+) -> String {
+    let agents = vec![subject];
+    let lobby = with_roles(channel("c1", &["me", "haru"]), &agents, |_| role);
     let me = Profile::default();
     let ctx = PromptContext {
         agent: &agents[0],
@@ -108,4 +119,74 @@ fn agents_that_cannot_use_the_worktree_home_do_not_carry_it() {
         let text = intent_with(&history, &job, Some(permissions));
         assert!(!text.contains("git worktree") && !text.contains("/guild/worktrees"), "{permissions:?}: {text}");
     }
+}
+
+/// 「# エージェント」の役割と得意分野の行だけ
+fn role_lines(subject: &Agent, role: Option<&'static str>) -> Vec<String> {
+    let history = vec![in_conversation(1, Author::Human, "調べて")];
+    let job = JobSpec::respond(AgentId::new("haru"), &history[0], JobMode::Reply, Vec::new());
+    let text = intent_in(&history, &job, None, subject.clone(), role);
+    assert!(!text.contains("担当: ") && !text.contains("基本の役割"), "役割の文は1つの行だけで渡す: {text}");
+    text.lines()
+        .filter(|line| line.starts_with("役割: ") || line.starts_with("得意分野: "))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// 役割表の書き出し（役割の文と得意分野）
+fn defaults(template: &str) -> (String, String) {
+    let template = find_template(template).unwrap_or_else(|| panic!("役割表に {template} がない"));
+    (template.defaults.role, template.defaults.expertise)
+}
+
+/// 担当と得意分野が、作ったときの役割の書き出しのままの人
+fn untouched(template: &str) -> Agent {
+    let (role, expertise) = defaults(template);
+    Agent { role, expertise, ..agent("haru", template, "ハル") }
+}
+
+#[test]
+fn an_untouched_role_text_follows_the_role_of_the_channel() {
+    let worker = untouched("worker");
+    for role in ["worker", "expert"] {
+        assert_eq!(role_lines(&worker, Some(role)), [format!("役割: {}", defaults(role).0)], "{role}");
+    }
+    let (role, expertise) = defaults("manager");
+    assert_eq!(
+        role_lines(&untouched("manager"), Some("manager")),
+        [format!("役割: {role}"), format!("得意分野: {expertise}")]
+    );
+}
+
+#[test]
+fn a_role_text_the_user_wrote_is_passed_as_it_is_in_every_role() {
+    let mut own = untouched("worker");
+    own.role = " 議事録の担当 ".to_owned();
+    own.expertise = "要約".to_owned();
+    for role in [Some("worker"), Some("manager"), None] {
+        assert_eq!(role_lines(&own, role), ["役割: 議事録の担当", "得意分野: 要約"], "{role:?}");
+    }
+}
+
+#[test]
+fn no_role_and_no_text_is_stated_as_none() {
+    let mut subject = untouched("manager");
+    assert_eq!(role_lines(&subject, None), ["役割: なし"], "作ったときの役割の文は出さない");
+    subject.role = String::new();
+    assert_eq!(role_lines(&subject, None), ["役割: なし"]);
+}
+
+#[test]
+fn an_empty_role_text_is_left_out_while_the_agent_has_a_role() {
+    let mut subject = untouched("worker");
+    subject.role = "  ".to_owned();
+    assert!(role_lines(&subject, Some("expert")).is_empty(), "空欄を役割の文で補わない");
+}
+
+#[test]
+fn the_managers_expertise_does_not_stay_after_the_role_changes() {
+    let manager = untouched("manager");
+    let (role, expertise) = defaults("worker");
+    assert!(expertise.is_empty(), "前提: 作業者の得意分野は空");
+    assert_eq!(role_lines(&manager, Some("worker")), [format!("役割: {role}")]);
 }
