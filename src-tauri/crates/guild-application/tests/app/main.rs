@@ -11,6 +11,7 @@ mod channel_roles;
 mod cli_update;
 mod delegation;
 mod delegation_stopping;
+mod deleting_agents;
 mod flow;
 mod frames;
 mod global_instructions;

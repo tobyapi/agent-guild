@@ -57,13 +57,14 @@ impl AgentService {
         Ok(agent)
     }
 
-    /// 論理削除: 待機を除いて実行中を中断し、全チャンネルから外し、スキルと作業フォルダを消す（発言は残る）
+    /// 論理削除: 全チャンネルから外してスキルを消し、待機を除いて実行中を中断し、作業フォルダを消す（発言は残る）。
+    /// 先に削除済みにするので、このあとに積まれた仕事は、始めるときの確認（executor の participants）で実行されない
     pub async fn delete(&self, id: &AgentId) -> AppResult<()> {
         self.require(id)?;
-        self.conversation.remove_agent(id).await;
         self.ports.channels.remove_member_everywhere(&MemberId::Agent(id.clone()))?;
         self.ports.skills.delete_for_agent(id)?;
         self.ports.agents.mark_deleted(id, self.ports.clock.now_ms())?;
+        self.conversation.remove_agent(id).await;
         if let Err(error) = self.ports.workspace.remove(id) {
             log::warn!("作業フォルダを削除できませんでした: {error}");
         }
