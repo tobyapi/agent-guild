@@ -2,6 +2,7 @@
 import { HUMAN_ID } from '@/shared/types/domain';
 import type { Agent, Message, MessageKind, Skill } from '@/shared/types/domain';
 import { choiceCountOf, choiceReply } from './choiceReplies';
+import { asksForUpdateButton, updateReply } from './updateReplies';
 import { managerPlan, reportPlan, taskPlan } from './delegationReplies';
 import type { MockJob } from './routing';
 
@@ -120,6 +121,9 @@ export function planReply(ctx: ReplyContext): ReplyPlan {
   if (ctx.job.mode === 'report') return reportPlan(ctx);
   const trigger = ctx.job.triggers.at(-1);
   const topic = topicOf(trigger);
+  if (ctx.job.mode === 'reply' && asksForUpdateButton(trigger)) {
+    return { steps: steps(ctx, topic), content: updateReply(), kind: 'chat' };
+  }
   const choices = ctx.job.mode === 'reply' ? choiceCountOf(trigger) : null;
   if (choices !== null) {
     const detailed = trigger?.content.includes('詳細な比較');

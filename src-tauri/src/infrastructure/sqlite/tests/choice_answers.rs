@@ -48,3 +48,16 @@ fn choice_queries_restore_the_link_and_do_not_save_twice() {
     db.with(|conn| conn.execute("UPDATE agents SET deleted_at=123 WHERE id='a'", [])).unwrap();
     assert!(restored.publish_choice_answer(answer("h4", &third.id), &third.id).unwrap().is_none());
 }
+
+#[test]
+fn only_a_system_reply_marks_the_message_as_done() {
+    let db = member_database();
+    SqliteChannelRepository::new(db.clone()).insert(&lobby()).unwrap();
+    add_root(&db);
+    let repository = SqliteMessageRepository::new(db);
+    let button = repository.insert(new_message("q1", "a2ui")).unwrap();
+    repository.insert(answer("h1", &button.id)).unwrap();
+    assert!(!repository.has_system_reply(&button).unwrap());
+    repository.insert(NewMessage { author_id: Author::System, ..answer("s1", &button.id) }).unwrap();
+    assert!(repository.has_system_reply(&button).unwrap());
+}

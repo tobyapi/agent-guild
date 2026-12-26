@@ -1,5 +1,13 @@
 // BackendInfo のうち、アダプタが申告するバックエンドごとの違い（アプリからのセットアップ）のスキーマ。
-import type { ApiKeySpec, BackendSetup, InstallGuide, LoginSpec, StartSpec } from '../domain';
+import type {
+  ApiKeySpec,
+  BackendSetup,
+  CliUpdateReport,
+  InstallGuide,
+  LoginSpec,
+  StartSpec,
+  UpdateSpec,
+} from '../domain';
 import { nullable, objectOf, oneOf, optional, recordOf, string } from '../schema';
 import type { Schema } from '../schema';
 
@@ -23,6 +31,13 @@ const apiKeySpecSchema = {
   url: optional(string),
 } satisfies Schema<ApiKeySpec>;
 
+const updateSpecSchema = { cli: string, signal: string } satisfies Schema<UpdateSpec>;
+
+export const cliUpdateReportSchema = {
+  status: oneOf({ updated: true, latest: true, failed: true, busy: true }),
+  message: string,
+} satisfies Schema<CliUpdateReport>;
+
 export const backendSetupSchema = {
   authMode: optional(oneOf({ desktop: true, api: true })),
   manualCli: optional(objectOf({ binary: string, docsUrl: string, loginCommand: optional(string) })),
@@ -30,4 +45,5 @@ export const backendSetupSchema = {
   start: nullable(objectOf(startSpecSchema)),
   login: nullable(objectOf(loginSpecSchema)),
   apiKey: nullable(objectOf(apiKeySpecSchema)),
+  update: optional(objectOf(updateSpecSchema)),
 } satisfies Schema<BackendSetup>;

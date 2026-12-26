@@ -5,7 +5,7 @@ import { logError } from './log.ts';
 import type { RunnerEvent } from './protocol.ts';
 import { t } from './texts/index.ts';
 
-type Work = (signal: AbortSignal, isCurrent: () => boolean, budget?: JobTimeBudget) => Promise<string>;
+export type Work = (signal: AbortSignal, isCurrent: () => boolean, budget?: JobTimeBudget) => Promise<string>;
 type Interruption = Extract<RunnerEvent, { type: 'error' }>;
 type JobOptions = { workspace: string; timeoutMinutes?: number; prepareWorkspace?: boolean };
 type ActiveJob = {

@@ -36,4 +36,6 @@ export const en: Messages<typeof ja> = {
   skillDir: 'Cannot read the folder of skill {name} (an absolute folder path is required): {dir}',
   skillAssetOutside: 'Attached file points outside the destination: {path}',
   skillBundledPath: 'Invalid attached file path in skill {name}: {path}',
+  waitingForUpdate: 'Waiting for the CLI update to finish',
+  noUpdate: 'The {backend} CLI cannot be updated from the app',
 };

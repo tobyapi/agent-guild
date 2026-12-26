@@ -27,6 +27,17 @@ fn choices_rule_has_one_sample_block_in_the_output_rules() {
 }
 
 #[test]
+fn cli_update_button_is_a_fixed_signal_and_only_for_old_versions_or_requests() {
+    let history = history();
+    let job = task_job(&history);
+    let (system, _) = build("haru", &[], Language::Ja, &history[..3], &job, None);
+    let rules = &system[system.find("## 出力のルール").unwrap()..];
+    assert_eq!(rules.matches("\"component\":\"claude-update\"").count(), 1);
+    assert!(rules.contains("新しいモデルを選べないときか、人間に頼まれたときだけ"));
+    assert!(rules.contains("人間が押すと始まり"));
+}
+
+#[test]
 fn skill_usage_and_notify_after_a2ui_block_are_still_read() {
     let raw = format!(
         "どこまで進める？\n\n{BLOCK}\n\n```notify\n選んでください\n```\n\n```skill-usage\n[\"clean-code\"]\n```"

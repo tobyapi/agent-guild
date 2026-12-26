@@ -9,6 +9,10 @@ const CHOICES: &str = r#"- 人間に2〜5択を尋ねる最終返答でのみ、
 {"version":"1.0","createSurface":{"surfaceId":"s","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","dataModel":{"o":[{"t":"A. 調査だけ進める"},{"t":"B. 設計案まで作る"},{"t":"C. ここで止める"}]},"components":[{"id":"root","component":"Row","children":{"componentId":"b","path":"/o"}},{"id":"b","component":"Button","child":"t","action":{"event":{"name":"pick"}}},{"id":"t","component":"Text","text":{"@path":"t"}}]}}
 ```"#;
 
+/// 「Claude Code を更新」ボタンの合図（画面側の検証は src/features/chat/model/a2uiUpdate.ts。この JSON と同じものだけを受け付ける）
+const CLI_UPDATE: &str = r#"- Claude Code が遅れて新しいモデルを選べないときか、人間に頼まれたときだけ、a2ui ブロックの中身を次の1行にすると「Claude Code を更新」ボタンが出ます（変更・選択肢との併用は不可）。人間が押すと始まり、結果はアプリが出します。
+  `{"version":"1.0","createSurface":{"surfaceId":"u","catalogId":"agent-guild","components":[{"id":"root","component":"claude-update"}]}}`"#;
+
 pub(super) fn section(ctx: &PromptContext<'_>) -> String {
     let topic = ctx.channel.topic.trim();
     let topic = if topic.is_empty() { String::new() } else { format!("\nチャンネルの話題: {topic}") };
@@ -40,6 +44,7 @@ pub(super) fn section(ctx: &PromptContext<'_>) -> String {
 - チャットらしく、要点から簡潔に。長い成果物は見出しや箇条書きで読みやすく。Markdown が使えます。
 - 表現用の書式も使えます。`:t[文字]{{color=red size=2.5 rotate=180}}`、`:chars[文字]{{bend=6 drift=0.3}}`、`:path[文字]{{d=M0,80C100,20,200,20,300,80}}`、`:::layout{{vertical rotate=-8}}` ～ `:::` は必要なときだけ使ってください。
 {choices}
+{cli_update}
 - 最終返答の末尾は本文・a2ui→tasks→記憶→空行→notify→skill-usageの順（必要な欄だけ）。大文字・小文字厳守。{memory}
 - あなた宛ての発言への相槌は最終返答に [PASS:react=👍] 単独。相談・割り振り・まとめは無回答扱い。
 - 返答する必要がない、他のメンバーがすでに十分答えている、などの場合は [PASS] とだけ出力してください（何も投稿されません）。
@@ -50,6 +55,7 @@ pub(super) fn section(ctx: &PromptContext<'_>) -> String {
         me = ctx.me.name,
         name = ctx.agent.name,
         choices = CHOICES,
+        cli_update = CLI_UPDATE,
         memory = super::memory::ops_rules(ctx),
         posting = posting(ctx),
     )

@@ -1,9 +1,9 @@
 //! 人間の発言に直接返した記録（メンションなしの発言に答える 1 人を選ぶ手がかり）。
 
 use guild_application::AppResult;
-use guild_domain::author::{Author, HUMAN_ID};
+use guild_domain::author::{Author, HUMAN_ID, SYSTEM_ID};
 use guild_domain::ids::{AgentId, ChannelId};
-use guild_domain::message::MessageKind;
+use guild_domain::message::{Message, MessageKind};
 use rusqlite::params;
 
 use super::super::codec::{parsed_column, storage};
@@ -33,4 +33,11 @@ pub(super) fn latest_to_human(db: &Database, channel: Option<&ChannelId>) -> App
         .into_iter()
         .filter_map(|(author, kind)| Author::from(author).agent_id().cloned().map(|agent| (agent, kind)))
         .collect())
+}
+
+/// その発言に返信したシステムの発言があるか
+pub(super) fn has_system(db: &Database, message: &Message) -> AppResult<bool> {
+    let sql = "SELECT EXISTS (SELECT 1 FROM messages WHERE channel_id = ?1 AND reply_to_id = ?2 AND author_id = ?3)";
+    let args = params![message.channel_id.as_str(), message.id.as_str(), SYSTEM_ID];
+    db.with(|conn| conn.query_row(sql, args, |row| row.get(0))).map_err(storage)
 }

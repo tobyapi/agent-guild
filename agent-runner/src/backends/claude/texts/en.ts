@@ -39,4 +39,15 @@ export const en: Messages<typeof ja> = {
   ruleWrite: 'To allow writing outside the workspace, also allow writing files',
   ruleCommand:
     'Commands can read outside the workspace. To allow commands, also allow reading files and reading outside the workspace',
+  updatePinned: 'Claude Code is pinned by GUILD_CLAUDE_PATH, so the app does not update it. Update that copy directly.',
+  updateNoVersion: 'Could not check the Claude Code version.',
+  updateTimedOut: 'The update did not finish in time and was stopped.',
+  updateNotStarted: 'Could not start Claude Code ({reason}).',
+  updateUnchanged: 'The version is still {version} ({detail}).',
+  updateNoDetail: 'no reason was given',
+  updateRetry: '{message} Close Claude Code anywhere else it is open, then press the button again.',
+  updateWinget:
+    'Claude Code installed with winget cannot be updated from the app. Run `winget upgrade Anthropic.ClaudeCode` in a terminal.',
+  updateManaged:
+    'The tool that installed this Claude Code manages its version, so the app cannot update it ({detail}). Update it with that tool.',
 };

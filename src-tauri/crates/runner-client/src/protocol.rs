@@ -15,7 +15,7 @@ pub use background::BackgroundRequest;
 pub use image::ImageRequest;
 pub use quota::{QuotaPeriod, QuotaReading, QuotaScope, QuotaState, QuotaTokens, QuotaWindow};
 pub use run::RunRequest;
-pub use setup::{ApiKeySpec, BackendSetup, InstallGuide, LoginSpec, ManualCli, StartSpec};
+pub use setup::{ApiKeySpec, BackendSetup, InstallGuide, LoginSpec, ManualCli, StartSpec, UpdateSpec};
 
 /// この実行で取得できた使用量の増分。省略された値は未取得。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

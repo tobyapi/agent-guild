@@ -2,20 +2,41 @@
   "ja": {
     "stopped": "停止しました",
     "noResponder": "いま返答できるエージェントがいません（バックエンドの準備ができていないか、答える設定のメンバーがいません）",
-    "joined": { "name": "ロジカ", "text": "ロジカ がチャンネルに参加しました" },
-    "undeliverable": { "name": "ロジカ", "text": "ロジカ はこのチャンネルにいないため、メッセージは届きませんでした" },
-    "didNotAnswer": { "name": "ロジカ", "text": "ロジカ は回答しませんでした" },
-    "failed": { "name": "ロジカ", "text": "ロジカ は失敗しました" },
+    "joined": {
+      "name": "ロジカ",
+      "text": "ロジカ がチャンネルに参加しました"
+    },
+    "undeliverable": {
+      "name": "ロジカ",
+      "text": "ロジカ はこのチャンネルにいないため、メッセージは届きませんでした"
+    },
+    "didNotAnswer": {
+      "name": "ロジカ",
+      "text": "ロジカ は回答しませんでした"
+    },
+    "failed": {
+      "name": "ロジカ",
+      "text": "ロジカ は失敗しました"
+    },
     "unassignable": {
-      "names": ["だれか", "カナメ"],
+      "names": [
+        "だれか",
+        "カナメ"
+      ],
       "text": "だれか・カナメ には割り振れませんでした（見つからないか、自分自身です）"
     },
     "tooManyTasks": {
-      "names": ["キュウ", "ジュウ"],
+      "names": [
+        "キュウ",
+        "ジュウ"
+      ],
       "text": "サブタスクは8件までです。キュウ・ジュウ への割り振りは飛ばしました"
     },
     "interrupted": {
-      "names": ["ハル", "ソラ"],
+      "names": [
+        "ハル",
+        "ソラ"
+      ],
       "text": "前回アプリが終了したときに、ハル・ソラの返答が中断されました。続けるには、もう一度話しかけてください。"
     },
     "subtaskNotes": {
@@ -23,25 +44,51 @@
       "runFailed": "失敗しました",
       "assigneeRemoved": "担当者が外れました",
       "notStarted": "実行されませんでした"
-    }
+    },
+    "cliUpdated": "Claude Code を更新しました（2.1.319 → 2.1.358）",
+    "cliLatest": "Claude Code はすでに最新です（2.1.358）",
+    "cliUpdateFailed": "Claude Code を更新できませんでした: 時間切れ",
+    "cliInUse": "Claude Code を使っているエージェントが作業中なので、更新を始めませんでした。終わってからもう一度押してください",
+    "cliUpdating": "ほかの更新が進んでいます。終わるまでお待ちください"
   },
   "en": {
     "stopped": "Stopped.",
     "noResponder": "No agent can reply right now (the backend isn't ready, or no member is set to answer).",
-    "joined": { "name": "ロジカ", "text": "ロジカ joined the channel." },
-    "undeliverable": { "name": "ロジカ", "text": "ロジカ is not in this channel, so the message was not delivered." },
-    "didNotAnswer": { "name": "ロジカ", "text": "ロジカ did not answer." },
-    "failed": { "name": "ロジカ", "text": "ロジカ failed." },
+    "joined": {
+      "name": "ロジカ",
+      "text": "ロジカ joined the channel."
+    },
+    "undeliverable": {
+      "name": "ロジカ",
+      "text": "ロジカ is not in this channel, so the message was not delivered."
+    },
+    "didNotAnswer": {
+      "name": "ロジカ",
+      "text": "ロジカ did not answer."
+    },
+    "failed": {
+      "name": "ロジカ",
+      "text": "ロジカ failed."
+    },
     "unassignable": {
-      "names": ["だれか", "カナメ"],
+      "names": [
+        "だれか",
+        "カナメ"
+      ],
       "text": "Could not delegate to だれか, カナメ (not found, or it is yourself)."
     },
     "tooManyTasks": {
-      "names": ["キュウ", "ジュウ"],
+      "names": [
+        "キュウ",
+        "ジュウ"
+      ],
       "text": "Up to 8 subtasks are allowed. Skipped delegating to キュウ, ジュウ."
     },
     "interrupted": {
-      "names": ["ハル", "ソラ"],
+      "names": [
+        "ハル",
+        "ソラ"
+      ],
       "text": "The reply from ハル, ソラ was interrupted when the app last closed. Send a message again to continue."
     },
     "subtaskNotes": {
@@ -49,25 +96,51 @@
       "runFailed": "Failed.",
       "assigneeRemoved": "The assignee was removed.",
       "notStarted": "Never ran."
-    }
+    },
+    "cliUpdated": "Updated Claude Code (2.1.319 → 2.1.358).",
+    "cliLatest": "Claude Code is already up to date (2.1.358).",
+    "cliUpdateFailed": "Could not update Claude Code: 時間切れ",
+    "cliInUse": "An agent using Claude Code is working, so the update was not started. Press again when it finishes.",
+    "cliUpdating": "Another update is in progress. Wait until it finishes."
   },
   "zh-Hans": {
     "stopped": "已停止。",
     "noResponder": "目前没有可以回复的智能体（后端尚未就绪，或没有设置为回答的成员）。",
-    "joined": { "name": "ロジカ", "text": "ロジカ 加入了频道。" },
-    "undeliverable": { "name": "ロジカ", "text": "ロジカ 不在此频道中，消息未送达。" },
-    "didNotAnswer": { "name": "ロジカ", "text": "ロジカ 没有回答。" },
-    "failed": { "name": "ロジカ", "text": "ロジカ 执行失败。" },
+    "joined": {
+      "name": "ロジカ",
+      "text": "ロジカ 加入了频道。"
+    },
+    "undeliverable": {
+      "name": "ロジカ",
+      "text": "ロジカ 不在此频道中，消息未送达。"
+    },
+    "didNotAnswer": {
+      "name": "ロジカ",
+      "text": "ロジカ 没有回答。"
+    },
+    "failed": {
+      "name": "ロジカ",
+      "text": "ロジカ 执行失败。"
+    },
     "unassignable": {
-      "names": ["だれか", "カナメ"],
+      "names": [
+        "だれか",
+        "カナメ"
+      ],
       "text": "无法分派给 だれか、カナメ（找不到，或是自己）。"
     },
     "tooManyTasks": {
-      "names": ["キュウ", "ジュウ"],
+      "names": [
+        "キュウ",
+        "ジュウ"
+      ],
       "text": "子任务最多 8 个。已跳过对 キュウ、ジュウ 的分派。"
     },
     "interrupted": {
-      "names": ["ハル", "ソラ"],
+      "names": [
+        "ハル",
+        "ソラ"
+      ],
       "text": "上次关闭应用时，ハル、ソラ 的回复被中断了。如需继续，请再发一次消息。"
     },
     "subtaskNotes": {
@@ -75,25 +148,51 @@
       "runFailed": "执行失败。",
       "assigneeRemoved": "负责人已被移除。",
       "notStarted": "未执行。"
-    }
+    },
+    "cliUpdated": "已更新 Claude Code（2.1.319 → 2.1.358）。",
+    "cliLatest": "Claude Code 已是最新版本（2.1.358）。",
+    "cliUpdateFailed": "无法更新 Claude Code：時間切れ",
+    "cliInUse": "有智能体正在使用 Claude Code 工作，因此未开始更新。请等其完成后再按一次。",
+    "cliUpdating": "另一个更新正在进行，请等待其完成。"
   },
   "zh-Hant": {
     "stopped": "已停止。",
     "noResponder": "目前沒有可以回覆的代理人（後端尚未就緒，或沒有設定為回答的成員）。",
-    "joined": { "name": "ロジカ", "text": "ロジカ 加入了頻道。" },
-    "undeliverable": { "name": "ロジカ", "text": "ロジカ 不在此頻道中，訊息未送達。" },
-    "didNotAnswer": { "name": "ロジカ", "text": "ロジカ 沒有回答。" },
-    "failed": { "name": "ロジカ", "text": "ロジカ 執行失敗。" },
+    "joined": {
+      "name": "ロジカ",
+      "text": "ロジカ 加入了頻道。"
+    },
+    "undeliverable": {
+      "name": "ロジカ",
+      "text": "ロジカ 不在此頻道中，訊息未送達。"
+    },
+    "didNotAnswer": {
+      "name": "ロジカ",
+      "text": "ロジカ 沒有回答。"
+    },
+    "failed": {
+      "name": "ロジカ",
+      "text": "ロジカ 執行失敗。"
+    },
     "unassignable": {
-      "names": ["だれか", "カナメ"],
+      "names": [
+        "だれか",
+        "カナメ"
+      ],
       "text": "無法分派給 だれか、カナメ（找不到，或是自己）。"
     },
     "tooManyTasks": {
-      "names": ["キュウ", "ジュウ"],
+      "names": [
+        "キュウ",
+        "ジュウ"
+      ],
       "text": "子任務最多 8 個。已略過對 キュウ、ジュウ 的分派。"
     },
     "interrupted": {
-      "names": ["ハル", "ソラ"],
+      "names": [
+        "ハル",
+        "ソラ"
+      ],
       "text": "上次關閉應用程式時，ハル、ソラ 的回覆被中斷了。如需繼續，請再傳一次訊息。"
     },
     "subtaskNotes": {
@@ -101,25 +200,51 @@
       "runFailed": "執行失敗。",
       "assigneeRemoved": "負責人已被移除。",
       "notStarted": "未執行。"
-    }
+    },
+    "cliUpdated": "已更新 Claude Code（2.1.319 → 2.1.358）。",
+    "cliLatest": "Claude Code 已是最新版本（2.1.358）。",
+    "cliUpdateFailed": "無法更新 Claude Code：時間切れ",
+    "cliInUse": "有代理人正在使用 Claude Code 工作，因此未開始更新。請等其完成後再按一次。",
+    "cliUpdating": "另一個更新正在進行，請等待其完成。"
   },
   "ko": {
     "stopped": "중지했습니다.",
     "noResponder": "지금 답할 수 있는 에이전트가 없습니다(백엔드가 준비되지 않았거나, 답하도록 설정된 멤버가 없습니다).",
-    "joined": { "name": "ロジカ", "text": "ロジカ 님이 채널에 참여했습니다." },
-    "undeliverable": { "name": "ロジカ", "text": "ロジカ 님은 이 채널에 없어서 메시지가 전달되지 않았습니다." },
-    "didNotAnswer": { "name": "ロジカ", "text": "ロジカ 님은 답하지 않았습니다." },
-    "failed": { "name": "ロジカ", "text": "ロジカ 님은 실패했습니다." },
+    "joined": {
+      "name": "ロジカ",
+      "text": "ロジカ 님이 채널에 참여했습니다."
+    },
+    "undeliverable": {
+      "name": "ロジカ",
+      "text": "ロジカ 님은 이 채널에 없어서 메시지가 전달되지 않았습니다."
+    },
+    "didNotAnswer": {
+      "name": "ロジカ",
+      "text": "ロジカ 님은 답하지 않았습니다."
+    },
+    "failed": {
+      "name": "ロジカ",
+      "text": "ロジカ 님은 실패했습니다."
+    },
     "unassignable": {
-      "names": ["だれか", "カナメ"],
+      "names": [
+        "だれか",
+        "カナメ"
+      ],
       "text": "だれか, カナメ 님에게는 위임할 수 없었습니다(찾을 수 없거나 자기 자신입니다)."
     },
     "tooManyTasks": {
-      "names": ["キュウ", "ジュウ"],
+      "names": [
+        "キュウ",
+        "ジュウ"
+      ],
       "text": "하위 작업은 8개까지입니다. キュウ, ジュウ 님에 대한 위임은 건너뛰었습니다."
     },
     "interrupted": {
-      "names": ["ハル", "ソラ"],
+      "names": [
+        "ハル",
+        "ソラ"
+      ],
       "text": "지난번 앱이 종료될 때 ハル, ソラ 님의 답변이 중단되었습니다. 계속하려면 다시 말을 걸어 주세요."
     },
     "subtaskNotes": {
@@ -127,6 +252,11 @@
       "runFailed": "실패했습니다.",
       "assigneeRemoved": "담당자가 빠졌습니다.",
       "notStarted": "실행되지 않았습니다."
-    }
+    },
+    "cliUpdated": "Claude Code을(를) 업데이트했습니다(2.1.319 → 2.1.358).",
+    "cliLatest": "Claude Code은(는) 이미 최신 버전입니다(2.1.358).",
+    "cliUpdateFailed": "Claude Code을(를) 업데이트할 수 없습니다: 時間切れ",
+    "cliInUse": "Claude Code을(를) 사용하는 에이전트가 작업 중이라 업데이트를 시작하지 않았습니다. 끝난 뒤 다시 눌러 주세요.",
+    "cliUpdating": "다른 업데이트가 진행 중입니다. 끝날 때까지 기다려 주세요."
   }
 }

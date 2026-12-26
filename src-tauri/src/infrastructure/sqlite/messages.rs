@@ -133,6 +133,10 @@ impl MessageRepository for SqliteMessageRepository {
         choices::publish(&self.db, message, question)
     }
 
+    fn has_system_reply(&self, message: &Message) -> AppResult<bool> {
+        replies::has_system(&self.db, message)
+    }
+
     fn list_in_conversations(
         &self,
         channel: &ChannelId,

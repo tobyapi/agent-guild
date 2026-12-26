@@ -24,6 +24,7 @@
 | ipc/activity-state.json | ActivityState（activity-changed のペイロード） |
 | ipc/skills-changed.json | { agentId }（skills-changed のペイロード） |
 | ipc/storage-info.json | StorageInfo |
+| ipc/cli-update-report.json | CliUpdateReport（update_backend_cli の結果。status は updated / latest / failed / busy） |
 | ipc/update-status.json | UpdateStatus（check_update） |
 | ipc/boot-status-recovery.json | BootStatus |
 | ipc/command-error.json | CommandError（validation の例。field はどの入力のことか） |

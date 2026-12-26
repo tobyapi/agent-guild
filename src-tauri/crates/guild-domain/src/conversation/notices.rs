@@ -3,6 +3,8 @@
 
 use crate::locale::Language;
 
+pub mod cli;
+
 /// 名前を並べる区切り
 fn list(language: Language, names: &[String]) -> String {
     names.join(language.pick(["・", ", ", "、", "、", ", "]))

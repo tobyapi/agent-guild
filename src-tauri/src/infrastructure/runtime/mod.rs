@@ -24,9 +24,9 @@ use async_trait::async_trait;
 use guild_application::ports::{
     AgentRuntime, EventPublisher, ImageRuntimeRequest, RuntimeError, RuntimeRequest, Spawner, UpdateSink,
 };
-use guild_domain::backend::{BackendInfo, InstallGuide, QuotaReading, RuntimeStatus, StartSpec};
+use guild_domain::backend::{BackendInfo, CliUpdate, InstallGuide, QuotaReading, RuntimeStatus, StartSpec};
 use guild_domain::locale::Language;
-use runner_client::{RunnerClient, RunnerStatus};
+use runner_client::{RunnerClient, RunnerError, RunnerStatus};
 use tokio::sync::watch;
 
 pub struct RunnerRuntime {
@@ -191,6 +191,12 @@ impl AgentRuntime for RunnerRuntime {
 
     async fn set_language(&self, language: Language) {
         self.client.set_language(language.code()).await;
+    }
+
+    async fn update_cli(&self, backend: &str) -> Result<CliUpdate, RuntimeError> {
+        let id = format!("cli-update-{}", self.logins.fetch_add(1, Ordering::Relaxed) + 1);
+        let text = self.client.update_cli(&id, backend).await.map_err(failure::error)?;
+        serde_json::from_str(&text).map_err(|error| failure::error(RunnerError::Protocol(error.to_string())))
     }
 
     async fn login(&self, backend: &str) -> Result<(), RuntimeError> {

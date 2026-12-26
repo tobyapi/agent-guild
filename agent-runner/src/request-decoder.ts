@@ -54,7 +54,7 @@ export function decodeRequest(value: JsonObject): DecodeResult {
     case 'apiKey':
       return decodeApiKey(value, id);
     case 'login':
-      return decodeLogin(value, id);
+      return decodeBackendWork('login', value, id);
     case 'cancel':
       return decodeCancel(id);
     case 'probe':
@@ -96,10 +96,10 @@ function decodeSetLanguage(value: JsonObject, id: string | null): DecodeResult {
   return { ok: true, request: { type: 'setLanguage', language } };
 }
 
-function decodeLogin(value: JsonObject, id: string | null): DecodeResult {
-  if (id === null) return reject(null, 'login には id（文字列）が必要です');
-  if (!isString(value.backend)) return reject(id, 'login の backend は文字列である必要があります');
-  return { ok: true, request: { type: 'login', id, backend: value.backend } };
+function decodeBackendWork(type: 'login' | 'updateCli', value: JsonObject, id: string | null): DecodeResult {
+  if (id === null) return reject(null, `${type} には id（文字列）が必要です`);
+  if (!isString(value.backend)) return reject(id, `${type} の backend は文字列である必要があります`);
+  return { ok: true, request: { type, id, backend: value.backend } };
 }
 
 function decodeRun(value: JsonObject, id: string | null): DecodeResult {
@@ -201,6 +201,7 @@ function decodeQuota(id: string | null): DecodeResult {
 function decodeSpecial(value: JsonObject, id: string | null): DecodeResult | undefined {
   if (value.type === 'approvalResponse') return decodeApprovalResponse(value, id);
   if (value.type === 'quota') return decodeQuota(id);
+  if (value.type === 'updateCli') return decodeBackendWork('updateCli', value, id);
   if (value.type === 'backendAuthMode') return decodeBackendAuthMode(value, id);
   if (value.type === 'theme') return decodeTheme(value, id);
   if (value.type === 'background' || value.type === 'backgroundCancel') return decodeBackground(value, id);

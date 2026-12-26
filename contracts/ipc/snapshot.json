@@ -339,7 +339,8 @@
           "issuer": "Anthropic",
           "url": "https://platform.claude.com/keys/api-keys"
         },
-        "authMode": "desktop"
+        "authMode": "desktop",
+        "update": { "cli": "Claude Code", "signal": "claude-update" }
       },
       "strictPermissionRules": [
         {

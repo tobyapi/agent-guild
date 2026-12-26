@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { arrayOf, boolean, nullValue, objectOf, string } from './schema';
 import type { Validator } from './schema';
 import { parseCandidate } from '@/shared/theme/candidate';
+import { cliUpdateReportSchema } from './schemas/backendSetup';
 import { delegationSchema } from './schemas/delegation';
 import { agentInputSchema, agentTemplateSchema, messageSchema } from './schemas/entities';
 import {
@@ -79,6 +80,7 @@ const CASES: Record<string, Validator> = {
   'activity-state.json': objectOf(activityStateSchema),
   'skills-changed.json': objectOf(skillsChangedSchema),
   'storage-info.json': objectOf(storageInfoSchema),
+  'cli-update-report.json': objectOf(cliUpdateReportSchema),
   'update-status.json': objectOf(updateStatusSchema),
   'boot-status-recovery.json': objectOf(bootStatusSchema),
   'command-error.json': objectOf(commandErrorSchema),

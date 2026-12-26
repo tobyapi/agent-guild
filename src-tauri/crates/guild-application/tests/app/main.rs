@@ -8,6 +8,7 @@ mod background_generation;
 mod builtin_skills;
 mod channel_icons;
 mod channel_roles;
+mod cli_update;
 mod delegation;
 mod delegation_stopping;
 mod flow;

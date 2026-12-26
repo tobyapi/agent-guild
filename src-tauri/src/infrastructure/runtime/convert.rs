@@ -9,7 +9,7 @@ use approval::{approval_request, approval_status};
 use guild_application::ports::{ImagePayload, ImageRuntimeRequest, RunUpdate, RuntimeRequest, SkillPayload};
 use guild_domain::backend::{
     ApiKeySpec, BackendInfo, BackendSetup, BackendStatus, InstallGuide, LoginSpec, ManualCli, MidRunPost, ModelSpec,
-    OptionSpec, OptionType, RuntimeState, RuntimeStatus, StartSpec,
+    OptionSpec, OptionType, RuntimeState, RuntimeStatus, StartSpec, UpdateSpec,
 };
 use permissions::{key, permissions_from, permissions_to, rule, runner_key};
 pub(super) use quota::quota;
@@ -76,6 +76,7 @@ fn setup(setup: runner::BackendSetup) -> BackendSetup {
         start: setup.start.map(|spec| StartSpec { mac_bundle_id: spec.mac_bundle_id }),
         login: setup.login.map(|spec| LoginSpec { label: spec.label, waiting: spec.waiting }),
         api_key: setup.api_key.map(|spec| ApiKeySpec { env_var: spec.env_var, issuer: spec.issuer, url: spec.url }),
+        update: setup.update.map(|spec| UpdateSpec { cli: spec.cli, signal: spec.signal }),
     }
 }
 

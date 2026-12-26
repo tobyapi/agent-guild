@@ -120,6 +120,11 @@ impl MessageRepository for MemoryStore {
         choice_records::publish(self, message, question)
     }
 
+    fn has_system_reply(&self, message: &Message) -> AppResult<bool> {
+        let messages = self.messages.lock();
+        Ok(messages.iter().any(|m| m.author_id == Author::System && m.reply_to_id.as_ref() == Some(&message.id)))
+    }
+
     fn list_in_conversations(
         &self,
         channel: &ChannelId,

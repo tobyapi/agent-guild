@@ -4,6 +4,7 @@ pub mod attachments;
 pub mod backends;
 pub mod backgrounds;
 mod choice_records;
+pub mod cli_updates;
 pub mod events;
 pub mod expressions;
 pub mod frames;

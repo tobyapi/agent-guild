@@ -1,8 +1,10 @@
 import { DispatcherJobs } from './dispatcher-jobs.ts';
 import { apiKeyWork } from './dispatcher-api-key.ts';
+import { CliUpdates, updateCliWork } from './cli-updates.ts';
+import { imageWork, loginWork, runWork, type WorkTools } from './dispatcher-work.ts';
 import { applyBackendAuthMode } from './backends/auth-mode-request.ts';
 import type { BackendRegistry } from './backends/registry.ts';
-import { enforceableRequest, type BackendAdapter, type ImageRequest, type RunRequest } from './backends/types.ts';
+import type { BackendAdapter, ImageRequest, RunRequest } from './backends/types.ts';
 import type { ParsedLine } from './line-parser.ts';
 import { setLanguage } from './i18n.ts';
 import { logError } from './log.ts';
@@ -11,8 +13,6 @@ import type { ApprovalResponse } from './protocol-approval.ts';
 import { PROTOCOL_VERSION, type ErrorCode, type RunnerEvent, type RunnerRequest } from './protocol.ts';
 import { decodeRequest } from './request-decoder.ts';
 import { t } from './texts/index.ts';
-import { runContext } from './dispatcher-run-context.ts';
-import { prepareRunWorkspace, validateImageWorkspace } from './dispatcher-workspace.ts';
 import { BackgroundJobs } from './backgrounds/jobs.ts';
 import { themeWork } from './themes/codex.ts';
 import { forwardLiveQuotas, quotaWork } from './dispatcher-quota.ts';
@@ -29,12 +29,14 @@ export class Dispatcher {
   readonly #options: DispatcherOptions;
   readonly #jobs: DispatcherJobs;
   readonly #approvals: OperationApprovals;
+  readonly #tools: WorkTools;
   #closed = false;
   readonly #backgrounds: BackgroundJobs;
   constructor(options: DispatcherOptions) {
     this.#options = options;
     this.#approvals = new OperationApprovals(options.send);
     this.#jobs = new DispatcherJobs(options.send);
+    this.#tools = { updates: new CliUpdates(), approvals: this.#approvals, send: options.send };
     this.#backgrounds = new BackgroundJobs(options.registry, options.send);
     forwardLiveQuotas(options.send, () => !this.#closed);
   }
@@ -56,6 +58,7 @@ export class Dispatcher {
     if (decoded.ok) {
       if (decoded.request.type === 'approvalResponse') this.#approvals.respond(decoded.request);
       else if (decoded.request.type === 'quota') this.#quota(decoded.request.id);
+      else if (decoded.request.type === 'updateCli') this.#updateCli(decoded.request);
       else this.#handle(decoded.request);
     } else if (decoded.id !== null) this.#fail(decoded.id, 'bad_request', decoded.message);
     else logError(`不正な要求を無視しました: ${decoded.message}`);
@@ -76,7 +79,7 @@ export class Dispatcher {
     this.#options.exit();
   }
 
-  #handle(request: Exclude<RunnerRequest, ApprovalResponse | { type: 'quota' }>): void {
+  #handle(request: Exclude<RunnerRequest, ApprovalResponse | { type: 'quota' | 'updateCli' }>): void {
     if (request.type === 'theme') this.#jobs.start(request.id, themeWork(this.#options.registry, request));
     else if (request.type === 'background') this.#backgrounds.start(request);
     else if (request.type === 'backgroundCancel') this.#backgrounds.cancel(request.id);
@@ -138,30 +141,13 @@ export class Dispatcher {
   }
 
   #run(request: RunRequest): void {
-    const { id } = request;
-    const adapter = this.#claim(id, request.backend);
+    const adapter = this.#claim(request.id, request.backend);
     if (!adapter) return;
-    this.#jobs.start(
-      id,
-      async (signal, isCurrent, budget) => {
-        const run = enforceableRequest(request, adapter.info());
-        if (request.prepareWorkspace) {
-          await prepareRunWorkspace(request, signal);
-          signal.throwIfAborted();
-        }
-        const context = runContext(id, signal, isCurrent, this.#options.send, this.#approvals, budget);
-        try {
-          return await adapter.run(run, context);
-        } finally {
-          this.#approvals.cancelRun(id);
-        }
-      },
-      {
-        workspace: request.workspace,
-        timeoutMinutes: request.timeoutMinutes,
-        prepareWorkspace: request.prepareWorkspace,
-      },
-    );
+    this.#jobs.start(request.id, runWork(this.#tools, request, adapter), {
+      workspace: request.workspace,
+      timeoutMinutes: request.timeoutMinutes,
+      prepareWorkspace: request.prepareWorkspace,
+    });
   }
 
   /** 画像を描く（枠の生成を申告して image を持つアダプタだけ）。PNG を output に書いたら result（text は空） */
@@ -174,18 +160,26 @@ export class Dispatcher {
       this.#fail(id, 'bad_request', t('noImage', { backend: adapter.info().label }));
       return;
     }
-    this.#jobs.start(id, async (signal, isCurrent) => {
-      const onActivity = (detail: string): void => {
-        if (isCurrent()) this.#options.send({ type: 'activity', id, detail });
-      };
-      await validateImageWorkspace(request, signal);
-      await image(request, { signal, onActivity });
-      return '';
-    });
+    this.#jobs.start(id, imageWork(this.#tools, request, image));
   }
 
-  /** ログインが終わったら（成否にかかわらず）状態を確かめ直してから終端イベントを送る */
-  #login({ id, backend }: Extract<RunnerRequest, { type: 'login' }>): void {
+  /** 利用者の環境の CLI を更新する（更新を申告したアダプタだけ）。その CLI を使う仕事があれば始めない */
+  #updateCli({ id, backend }: Extract<RunnerRequest, { type: 'updateCli' }>): void {
+    const adapter = this.#claim(id, backend);
+    if (!adapter) return;
+    const { updateCli } = adapter;
+    if (!updateCli || !adapter.info().setup.update) {
+      this.#fail(id, 'bad_request', t('noUpdate', { backend: adapter.info().label }));
+      return;
+    }
+    this.#jobs.start(
+      id,
+      updateCliWork(this.#tools.updates, backend, updateCli, (changed) => this.#probe(changed)),
+    );
+  }
+
+  #login(request: Extract<RunnerRequest, { type: 'login' }>): void {
+    const { id, backend } = request;
     const adapter = this.#claim(id, backend);
     if (!adapter) return;
     const { login } = adapter;
@@ -193,14 +187,10 @@ export class Dispatcher {
       this.#fail(id, 'bad_request', t('noLogin', { backend: adapter.info().label }));
       return;
     }
-    this.#jobs.start(id, async (signal) => {
-      try {
-        await login({ signal });
-        return '';
-      } finally {
-        await this.#probe(backend);
-      }
-    });
+    this.#jobs.start(
+      id,
+      loginWork(this.#tools, request, login, (changed) => this.#probe(changed)),
+    );
   }
 
   /** 登録済みのアダプタを返す。未知のバックエンドには error を返す */

@@ -37,4 +37,16 @@ export const ja = {
   ruleWrite: '作業場所の外への書き込みを許すなら、ファイルの書き込みも許してください',
   ruleCommand:
     'コマンドは作業場所の外も読めるため、コマンドを使うには、ファイルの読み取りと作業場所の外の読み取りも許してください',
+  updatePinned:
+    'GUILD_CLAUDE_PATH で使う Claude Code が指定されているため、アプリからは更新しません。指定した場所のものを直接更新してください。',
+  updateNoVersion: 'Claude Code の版を確かめられませんでした。',
+  updateTimedOut: '時間内に終わらなかったので、更新を打ち切りました。',
+  updateNotStarted: 'Claude Code を起動できませんでした（{reason}）。',
+  updateUnchanged: '版が {version} から変わりませんでした（{detail}）。',
+  updateNoDetail: '理由は表示されませんでした',
+  updateRetry: '{message}ほかで開いている Claude Code を閉じてから、もう一度押してください。',
+  updateWinget:
+    'winget で入れた Claude Code は、アプリからは更新できません。ターミナルで `winget upgrade Anthropic.ClaudeCode` を実行してください。',
+  updateManaged:
+    'この Claude Code は入れたときのツールが版を管理しているので、アプリからは更新できません（{detail}）。そのツールで更新してください。',
 };

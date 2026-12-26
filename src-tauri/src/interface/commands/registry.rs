@@ -24,6 +24,7 @@ macro_rules! commands {
             snapshot::refresh_backends,
             snapshot::refresh_quotas,
             snapshot::install_backend_cli,
+            snapshot::update_backend_cli,
             snapshot::start_backend,
             snapshot::backend_api_key,
             snapshot::get_backend_auth_modes,

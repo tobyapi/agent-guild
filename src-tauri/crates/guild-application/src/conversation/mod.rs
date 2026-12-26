@@ -4,6 +4,7 @@
 mod activity;
 mod attachments;
 mod choices;
+mod cli_update;
 mod dispatcher;
 mod executor;
 mod interrupted;
@@ -43,6 +44,8 @@ pub struct ConversationService {
     ports: Ports,
     dispatcher: DispatcherHandle,
     maintenance: Maintenance,
+    /// CLI の更新は1つずつ
+    cli_update: Arc<tokio::sync::Mutex<()>>,
 }
 
 impl ConversationService {
@@ -56,7 +59,7 @@ impl ConversationService {
         }
         interrupted::announce(&ports);
         let dispatcher = dispatcher::start(ports.clone(), settings);
-        Self { ports, dispatcher, maintenance }
+        Self { ports, dispatcher, maintenance, cli_update: Arc::default() }
     }
 
     pub async fn run_limits(&self) -> AppResult<RunLimits> {

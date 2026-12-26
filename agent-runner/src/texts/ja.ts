@@ -34,4 +34,6 @@ export const ja = {
   skillDir: 'スキル {name} のフォルダを読めません（絶対パスのフォルダが必要です）: {dir}',
   skillAssetOutside: '展開先の外を指す付属ファイルです: {path}',
   skillBundledPath: 'スキル {name} の付属ファイルのパスが不正です: {path}',
+  waitingForUpdate: 'CLI の更新が終わるのを待っています',
+  noUpdate: '{backend} の CLI はアプリから更新できません',
 };

@@ -76,6 +76,12 @@ export type RunnerRequest =
   | { type: 'quota'; id: string }
   /** ログインを始める（setup.login のあるものだけ）。終わったら backends を送り、result（text は空）か error で終える。cancel で打ち切れる */
   | { type: 'login'; id: string; backend: string }
+  /**
+   * 利用者の環境に入っている CLI を更新する（setup.update のあるものだけ）。人間が更新ボタンを押したときだけ Rust が送る。
+   * その CLI を使う仕事があれば始めない。更新中に届いた run・image・login は終わるまで待つ。
+   * 終わったら backends を送り、result（text は CliUpdateResult の JSON）か error で終える
+   */
+  | { type: 'updateCli'; id: string; backend: string }
   /** ランナーが作る文字列（BackendInfo の説明・途中経過・エラー）の言語を変え、backends を送り直す。id も返事もない */
   | { type: 'setLanguage'; language: Language }
   | { type: 'shutdown' };

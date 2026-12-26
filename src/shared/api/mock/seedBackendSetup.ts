@@ -20,6 +20,7 @@ export const CLAUDE_SETUP: BackendSetup = {
   },
   authMode: 'desktop',
   apiKey: { envVar: 'ANTHROPIC_API_KEY', issuer: 'Anthropic', url: 'https://platform.claude.com/keys/api-keys' },
+  update: { cli: 'Claude Code', signal: 'claude-update' },
 };
 
 export const CODEX_SETUP: BackendSetup = {

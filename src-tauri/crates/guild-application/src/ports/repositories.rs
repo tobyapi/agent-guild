@@ -104,6 +104,8 @@ pub trait MessageRepository: Send + Sync {
     ) -> AppResult<Vec<Message>>;
     /// 選択への返信を一度だけ保存する。既存の回答は false、質問者が参加していなければ None。
     fn publish_choice_answer(&self, message: NewMessage, question: &MessageId) -> AppResult<Option<(Message, bool)>>;
+    /// その発言に返信したシステムの発言があるか（更新ボタンの完了の印）
+    fn has_system_reply(&self, message: &Message) -> AppResult<bool>;
     /// filter に合う発言のうち、seq が before_seq より小さい最新 limit 件を、seq の昇順で返す
     fn list(
         &self,

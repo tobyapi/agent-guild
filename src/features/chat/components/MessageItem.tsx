@@ -9,8 +9,9 @@ import { jumpToMessage, messageElementId } from '../jump';
 import type { HighlightPhase } from '../jump';
 import type { AuthorView } from '../model/authors';
 import type { TaskLink } from '../model/delegations';
-import { choiceSource, readChoiceView, type ChoiceGate } from '../model/choiceRead';
+import { choiceSource, readChoiceView, type ChoiceGate, type ChoiceRead } from '../model/choiceRead';
 import { ChoiceBlock } from './ChoiceBlock';
+import { CliUpdateBlock } from './CliUpdateBlock';
 import { MessageAttachments } from './MessageAttachments';
 import { MessageAvatar } from './MessageAvatar';
 import { MessageBody } from './MessageBody';
@@ -96,22 +97,27 @@ function MessageContent({ message, author, renderBody, delegation, choiceGate, c
       {message.kind !== 'error' && content !== '' && (
         <MessageBody content={content} render={renderBody} agentId={author.human ? null : message.authorId} />
       )}
-      {read && (
-        <ChoiceBlock
-          read={read}
-          gate={choiceGate}
-          answer={choiceAnswer}
-          channelId={message.channelId}
-          messageId={message.id}
-          authorId={message.authorId}
-        />
-      )}
+      {read && <ReadBlock read={read} message={message} gate={choiceGate} answer={choiceAnswer} />}
       <MessageAttachments message={message} />
       {eligible && <SkillUsageLabels usage={message.skillUsage} messageId={message.id} />}
       {message.delegationId !== null &&
         (delegation ? <TaskCard delegation={delegation} /> : <p className={styles.taskLoading}>{t('taskLoading')}</p>)}
     </>
   );
+}
+
+interface ReadBlockProps {
+  read: ChoiceRead;
+  message: Message;
+  gate: ChoiceGate;
+  answer: number | null | undefined;
+}
+
+/** a2ui ブロックの代わりに出すもの: 選択肢か、CLI の更新ボタン */
+function ReadBlock({ read, message, gate, answer }: ReadBlockProps) {
+  const target = { gate, channelId: message.channelId, messageId: message.id };
+  if (read.kind === 'update') return <CliUpdateBlock signal={read.signal} {...target} />;
+  return <ChoiceBlock read={read} answer={answer} authorId={message.authorId} {...target} />;
 }
 
 function MessageHeader({

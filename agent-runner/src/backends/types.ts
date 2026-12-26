@@ -9,6 +9,7 @@ import { WINDOWS_BASH_OPTION } from '../protocol.ts';
 import type {
   BackendInfo,
   BackendSetup,
+  CliUpdateResult,
   ErrorCode,
   PermissionRule,
   Permissions,
@@ -56,7 +57,7 @@ export interface ImageContext {
 }
 
 export interface LoginContext {
-  /** cancel・shutdown で中断される（ログインの窓を閉じる） */
+  /** cancel・shutdown で中断される（ログインの窓を閉じる・更新を打ち切る） */
   signal: AbortSignal;
 }
 
@@ -84,6 +85,8 @@ export interface BackendAdapter {
    * 完了しなかったら BackendError で投げる。終わったあとの状態の確認し直しは Dispatcher が行う
    */
   login?: (context: LoginContext) => Promise<void>;
+  /** 利用者の環境の CLI を更新する。info().setup.update があるときだけ呼ばれる。できなければ BackendError で投げる */
+  updateCli?: (context: LoginContext) => Promise<CliUpdateResult>;
 }
 
 /** プロトコルの ErrorCode つきの失敗 */
