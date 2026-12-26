@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { Agent, Channel, ChannelRole, RoleName } from '@/shared/types/domain';
 import { TEMPLATES } from '../model/fixtures.test-support';
+import { tRoles } from '../i18n/roles';
 import { AgentSections } from './AgentSections';
 
 const agent = (id: string, tags: string[]) =>
@@ -46,8 +47,8 @@ const row = (agentId: string, role: RoleName | null): ChannelRole => ({
 });
 
 /** 落とすとチャンネルの行を書き換える（ストアの代わり） */
-function Harness() {
-  const [roles, setRoles] = useState<ChannelRole[]>([row('w', 'role-worker')]);
+function Harness({ initial = row('w', 'role-worker') }: { initial?: ChannelRole }) {
+  const [roles, setRoles] = useState<ChannelRole[]>([initial]);
   const channel = { id: 'c1', name: 'c1', roles } as unknown as Channel;
   return (
     <AgentSections
@@ -92,4 +93,16 @@ it('役割なしへ移すと札を出さない（見出しの「役割なし」�
   dragTo(container, 'w', 'none');
   await vi.waitFor(() => expect(badge(container)).toBeNull());
   expect(container.querySelector('[data-role="none"] [data-agent-row="w"]')).not.toBeNull();
+});
+
+it('前の設定の人は役割の札を出さず「前の設定」の印だけ。役割へ移すと印が消えて札が出る', async () => {
+  const { container } = render(<Harness initial={{ ...row('w', null), consultable: true }} />);
+  const text = () => container.querySelector('[data-agent-row="w"]')?.textContent;
+  expect(badge(container)).toBeNull();
+  expect(text()).toContain(tRoles('oldSwitches'));
+  expect(text()).not.toContain(labelOf('worker')); // タグは出ない
+
+  dragTo(container, 'w', 'role-expert');
+  await vi.waitFor(() => expect(badge(container)?.dataset.roleBadge).toBe('role-expert'));
+  expect(text()).not.toContain(tRoles('oldSwitches'));
 });
