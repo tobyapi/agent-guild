@@ -99,10 +99,7 @@ export function useAgentDraft(target: EditorTarget) {
     setEdited(false);
     setPersonaRevision((revision) => revision + 1);
     setDraft((current) => {
-      const next = {
-        ...applyTemplate(current, template, backendEdited ? [] : backends),
-        ...(current.explicitPermissions.length > 0 ? { permissions: current.permissions } : {}),
-      };
+      const next = applyTemplate(current, template, backendEdited ? [] : backends);
       // 役割が変われば、隔離なし実行（Windows の Bash）の同意は引き継がない
       return changed ? withoutBashConsent(next) : next;
     });

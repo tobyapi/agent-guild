@@ -14,6 +14,7 @@ export function withPermission(draft: AgentDraft, key: PermissionKey, checked: b
     ...(key === 'runCommands' ? withoutBashConsent(draft) : draft),
     permissions: { ...draft.permissions, [key]: checked },
     explicitPermissions: PERMISSION_ORDER.filter((item) => item === key || draft.explicitPermissions.includes(item)),
+    permissionsEdited: true,
   };
 }
 
@@ -21,15 +22,20 @@ export function withPermission(draft: AgentDraft, key: PermissionKey, checked: b
 export function withRolePermissions(draft: AgentDraft, templates: readonly AgentTemplate[]): AgentDraft {
   const permissions = rolePermissions(templates, draft.tags);
   const base = permissions.runCommands ? draft : withoutBashConsent(draft);
-  return { ...base, permissions, explicitPermissions: [], permissionLimit: null };
+  return { ...base, permissions, explicitPermissions: [], permissionsEdited: false, permissionLimit: null };
 }
 
 function withinLimit(permissions: Permissions, limit: Permissions | null): Permissions {
   return limit ? effectivePermissions(permissions, limit) : permissions;
 }
 
+/** 作成中に、初期値が initial の役割で残る権限。この画面でスイッチを操作していれば変えず、複製なら元の人の範囲に絞る */
+export function permissionsInRole(draft: AgentDraft, initial: Permissions): Permissions {
+  return draft.permissionsEdited ? draft.permissions : withinLimit(initial, draft.permissionLimit);
+}
+
 /**
- * 画面に出す権限。作成中は、明示した権限がなければ役割の既定に合わせる（複製なら、元の人の範囲に絞る）。
+ * 画面に出す権限。作成中は、選んでいる役割で残る権限（permissionsInRole）に合わせる。
  * 編集中は、保存済みの旧形式の権限をそのまま保っているかを legacyPermissions に記す
  */
 export function resolvePermissions(
@@ -45,7 +51,5 @@ export function resolvePermissions(
       PERMISSION_ORDER.every((key) => agent.permissions[key] === draft.permissions[key]);
     return draft.legacyPermissions === legacyPermissions ? draft : { ...draft, legacyPermissions };
   }
-  return draft.explicitPermissions.length > 0
-    ? draft
-    : { ...draft, permissions: withinLimit(rolePermissions(templates, draft.tags), draft.permissionLimit) };
+  return { ...draft, permissions: permissionsInRole(draft, rolePermissions(templates, draft.tags)) };
 }

@@ -6,9 +6,10 @@ import { applyRuntimeSnapshot, currentActivityRevision } from '@/features/runtim
 
 import { applyLanguage } from '@/shared/i18n';
 import { backendInfo } from '@/shared/lib/backends.test-support';
+import { WINDOWS_BASH_OPTION } from '@/shared/lib/permissionPolicy';
 import { PERMISSION_ORDER } from '@/shared/lib/permissions';
 import { checkTags } from '@/shared/lib/tags';
-import type { Agent, AgentInput, RoleName } from '@/shared/types/domain';
+import type { Agent, AgentInput, BackendInfo, RoleName } from '@/shared/types/domain';
 import { agentsApi } from '../api';
 import { agentFixture, allCapabilities, TEMPLATES } from '../model/fixtures.test-support';
 import { applyAgentsSnapshot, closeAgentEditor, openAgentDuplicate } from '../store';
@@ -18,12 +19,26 @@ const all = { ...allCapabilities, readAnywhere: true };
 const none = Object.fromEntries(PERMISSION_ORDER.map((key) => [key, false])) as typeof all;
 const readOnly = { ...none, readFiles: true };
 
-function duplicate(source: Agent, role: RoleName | null = null) {
+const plainClaude = backendInfo({ id: 'claude', label: 'Claude', capabilities: all });
+/** Windows の申告: Claude はコマンドに同意が要り、Codex は「外も読む」とコマンドを止められない */
+const windowsClaude: BackendInfo = {
+  ...plainClaude,
+  options: [{ key: WINDOWS_BASH_OPTION, type: 'boolean', label: 'Bash', description: '', choices: [], default: false }],
+};
+const windowsCodex = backendInfo({
+  id: 'codex',
+  label: 'Codex',
+  capabilities: all,
+  requiredPermissions: ['readFiles', 'skills'],
+  unrestricted: ['readAnywhere', 'runCommands'],
+});
+
+function duplicate(source: Agent, role: RoleName | null = null, backends: BackendInfo[] = [plainClaude]) {
   applyAgentsSnapshot([source], TEMPLATES);
   applyRuntimeSnapshot(
     {
       runtime: { state: 'ready', message: '' },
-      backends: [backendInfo({ id: 'claude', label: 'Claude', capabilities: all })],
+      backends,
       activity: { activities: [], queues: [] },
     },
     currentActivityRevision(),
@@ -122,5 +137,60 @@ describe('役割のある人の複製', () => {
     fireEvent.click(screen.getByRole('button', { name: '役割の初期値に戻す' }));
     const worker = TEMPLATES.find((template) => template.id === 'worker')!;
     expect((await submit()).permissions).toEqual(worker.defaults.permissions);
+  });
+});
+
+describe('明示してオフにした権限のある人の複製', () => {
+  const windows = [windowsCodex, windowsClaude];
+  const insideOnly = { permissions: { ...all, readAnywhere: false }, explicitPermissions: ['readAnywhere' as const] };
+
+  it('開いた直後に、そのオフを守れず実行を断る AI を選ばない', async () => {
+    duplicate(agentFixture(insideOnly), null, windows);
+    const input = await submit();
+    expect(input).toMatchObject({ backend: 'claude', explicitPermissions: ['readAnywhere'] });
+    expect(input.permissions).toMatchObject({ readAnywhere: false, runCommands: true });
+  });
+
+  it.each([/作業者/, /専門家/])('役割カード %s を選び直しても、実行を断る AI を選ばない', async (name) => {
+    duplicate(agentFixture({ ...insideOnly, tags: [] }), null, windows);
+    fireEvent.click(card(name));
+    expect(await submit()).toMatchObject({ backend: 'claude', explicitPermissions: ['readAnywhere'] });
+  });
+
+  it('役割カードの選び直しでは、役割の初期値でなく、残る権限に合う AI を選ぶ', async () => {
+    duplicate(agentFixture({ permissions: readOnly }), null, [windowsClaude, backendInfo({ id: 'other' })]);
+    fireEvent.click(card(/作業者/));
+    const input = await submit();
+    expect(granted(input)).toEqual(['readFiles']);
+    expect(input.backend).toBe('claude');
+  });
+
+  it('役割を選び直すと、権限は新しい役割の初期値と元の人の範囲に収まり、オフの印は残る', async () => {
+    const source = { permissions: { ...all, webSearch: false }, explicitPermissions: ['webSearch' as const] };
+    duplicate(agentFixture(source));
+    fireEvent.click(card(/専門家/));
+    const input = await submit();
+    const initial = TEMPLATES.find((template) => template.id === 'expert')!.defaults.permissions;
+    expect(input.permissions).toEqual({ ...initial, webSearch: false });
+    expect(input.explicitPermissions).toEqual(['webSearch']);
+  });
+
+  it('この画面でスイッチを操作した後は、役割を選び直しても権限を変えない', async () => {
+    duplicate(agentFixture(insideOnly));
+    openPermissions();
+    fireEvent.click(screen.getByRole('switch', { name: 'Web 検索' }));
+    fireEvent.click(screen.getByRole('tab', { name: /基本/ }));
+    fireEvent.click(card(/専門家/));
+    const input = await submit();
+    const worker = TEMPLATES.find((template) => template.id === 'worker')!;
+    expect(input.permissions).toEqual({ ...worker.defaults.permissions, webSearch: false, readAnywhere: false });
+    expect(input.explicitPermissions).toEqual(['webSearch', 'readAnywhere']);
+  });
+
+  it('オフを守れる AI が1つもなければ、準備済みの AI を選び、実行できないことを「AI と権限」に出す', async () => {
+    duplicate(agentFixture(insideOnly), null, [windowsCodex]);
+    openPermissions();
+    expect(screen.getAllByRole('note').some((note) => /Codex/.test(note.textContent ?? ''))).toBe(true);
+    expect((await submit()).backend).toBe('codex');
   });
 });

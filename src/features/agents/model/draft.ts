@@ -8,7 +8,7 @@ import { defaultPersona } from '@/shared/lib/persona';
 import type { Agent, AgentTemplate, AgentTemplateDefaults, BackendInfo } from '@/shared/types/domain';
 import { DEFAULT_INTERVAL_MIN } from './autonomy';
 import { loadStoredOptions } from './backendOptions';
-import { resolvePermissions } from './draftPermissions';
+import { permissionsInRole, resolvePermissions } from './draftPermissions';
 import type { AgentDraft } from './draftTypes';
 import { presetPersona } from './presets';
 import type { AgentPreset } from './presets';
@@ -41,10 +41,10 @@ function fromDefaults(defaults: AgentTemplateDefaults): Pick<AgentDraft, keyof A
   return { ...defaults, tags: [...defaults.tags], permissions: { ...defaults.permissions } };
 }
 
-/** 権限をそのまま使えるバックエンドを優先し、その中で準備済みのものから選ぶ。 */
+/** 権限をそのまま使えるバックエンドを優先し、その中で準備済みのものから選ぶ（明示したオフを守れず実行を断るものは後回し）。 */
 function withCompatibleBackend(draft: AgentDraft, backends: readonly BackendInfo[]): AgentDraft {
   const runnable = backends.filter(
-    (backend) => missingRequiredPermissions(draft.permissions, backend, '', {}).length === 0,
+    (backend) => missingRequiredPermissions(draft.permissions, backend, '', {}, draft.explicitPermissions).length === 0,
   );
   const compatible = runnable.filter(
     (backend) =>
@@ -62,15 +62,17 @@ function withCompatibleBackend(draft: AgentDraft, backends: readonly BackendInfo
 }
 
 /**
- * テンプレートの既定値（タグ・担当・得意分野・権限・振る舞い・自発活動）を一括で入れる。入力済みの値も上書きする。
- * 作成時だけ使う
+ * テンプレートの既定値（タグ・担当・得意分野・権限・振る舞い・自発活動）を一括で入れる。入力済みの値も上書きする
+ * （権限は、この画面で操作していれば保ち、複製なら元の人の範囲に絞る）。バックエンドは、その残る権限で選ぶ。作成時だけ使う
  */
 export function applyTemplate(
   draft: AgentDraft,
   template: AgentTemplate | undefined,
   backends: readonly BackendInfo[] = [],
 ): AgentDraft {
-  return withCompatibleBackend({ ...draft, ...fromDefaults(template?.defaults ?? BLANK_DEFAULTS) }, backends);
+  const defaults = fromDefaults(template?.defaults ?? BLANK_DEFAULTS);
+  const permissions = permissionsInRole(draft, defaults.permissions);
+  return withCompatibleBackend({ ...draft, ...defaults, permissions }, backends);
 }
 
 export function newDraft(
@@ -94,6 +96,7 @@ export function newDraft(
     storedOptions: {},
     optionsLoaded: true,
     explicitPermissions: [],
+    permissionsEdited: false,
     permissionLimit: null,
     legacyPermissions: false,
     autonomyIntervalMin: String(DEFAULT_INTERVAL_MIN),
@@ -144,6 +147,7 @@ export function draftFromAgent(agent: Agent, backends: readonly BackendInfo[]): 
     optionsLoaded: false,
     permissions: agent.permissions,
     explicitPermissions: agent.explicitPermissions ?? [],
+    permissionsEdited: false,
     permissionLimit: null,
     legacyPermissions: agent.legacyPermissions ?? false,
     unmentioned: agent.unmentioned,
