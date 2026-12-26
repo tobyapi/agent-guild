@@ -72,10 +72,17 @@ impl SkillRepository for MemoryStore {
 
 impl ProfileRepository for MemoryStore {
     fn get(&self) -> AppResult<Profile> {
-        Ok(self.profile.lock().clone().unwrap_or_default())
+        let profile = self.profile.lock().clone().unwrap_or_default();
+        self.interrupt();
+        Ok(profile)
     }
     fn set(&self, profile: &Profile) -> AppResult<()> {
         *self.profile.lock() = Some(profile.clone());
+        Ok(())
+    }
+    fn clear_frame(&self, frame_id: &str) -> AppResult<()> {
+        self.interrupt();
+        self.profile.lock().iter_mut().filter(|me| me.frame == frame_id).for_each(|me| me.frame.clear());
         Ok(())
     }
 }

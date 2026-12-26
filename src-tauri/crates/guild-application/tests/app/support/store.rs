@@ -53,12 +53,12 @@ pub struct MemoryStore {
 }
 
 impl MemoryStore {
-    /// 次にエージェントを読んだ直後（読まずに列だけを書くなら、その直前）に、1回だけ割り込む編集
+    /// 次にエージェントか人間のプロフィールを読んだ直後（読まずに列だけを書くなら、その直前）に、1回だけ割り込む編集
     pub fn edit_in_between(&self, edit: impl FnOnce() + Send + 'static) {
         *self.between.lock() = Some(Box::new(edit));
     }
 
-    fn interrupt(&self) {
+    pub(super) fn interrupt(&self) {
         let edit = self.between.lock().take();
         if let Some(edit) = edit {
             edit();

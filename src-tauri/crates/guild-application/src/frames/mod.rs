@@ -107,11 +107,7 @@ impl FrameService {
         }
         self.ports.frames.delete(id)?;
         self.ports.agents.clear_frame(id)?;
-        let mut me = self.ports.profile.get()?;
-        if me.frame == id {
-            me.frame.clear();
-            self.ports.profile.set(&me)?;
-        }
+        self.ports.profile.clear_frame(id)?;
         self.ports.events.state_changed();
         Ok(())
     }

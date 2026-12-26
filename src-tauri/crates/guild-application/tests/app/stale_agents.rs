@@ -7,6 +7,7 @@ use guild_domain::autonomy::AutonomyMode;
 use guild_domain::backend::WINDOWS_BASH_OPTION;
 use guild_domain::channel::Channel;
 use guild_domain::frame::{CustomFrame, FrameArt};
+use guild_domain::profile::Profile;
 
 use crate::role_permissions::windows_claude;
 use crate::support::{input, TestApp, STARTED_AT};
@@ -140,6 +141,26 @@ async fn deleting_a_frame_keeps_edits_saved_meanwhile_and_other_frames() {
     assert_edit_is_kept(&after);
     assert_eq!(after.frame, "builtin:gears", "別の枠に変えた人の選択は消さない");
     assert_eq!(app.store.agents.lock()[1], Agent { frame: String::new(), ..sora }, "枠のほかは変えない");
+}
+
+#[tokio::test]
+async fn deleting_a_frame_keeps_a_profile_saved_meanwhile() {
+    for (chosen, kept) in [("custom:rose", ""), ("builtin:gears", "builtin:gears")] {
+        let (app, _, _) = app_with_haru();
+        app.store.frames.lock().push(rose());
+        let before = Profile { frame: rose().id, ..Profile::default() };
+        app.store.profile.lock().replace(before.clone());
+        // 枠を消している間（人間のプロフィールを読んだ直後か、その枠を外す直前）に、人間が名前と枠を変えて保存する
+        let edited = Profile { name: "新しい名前".to_owned(), frame: chosen.to_owned(), ..before };
+        let (store, saved) = (app.store.clone(), edited.clone());
+        app.store.edit_in_between(move || {
+            let later = store.clone();
+            store.edit_in_between(move || *later.profile.lock() = Some(saved));
+        });
+        app.services.frames.delete(&rose().id).unwrap();
+        let after = app.store.profile.lock().clone();
+        assert_eq!(after, Some(Profile { frame: kept.to_owned(), ..edited }), "消した枠だけを外す: {chosen}");
+    }
 }
 
 #[tokio::test]

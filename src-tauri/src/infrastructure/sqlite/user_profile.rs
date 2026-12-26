@@ -39,6 +39,11 @@ impl ProfileRepository for SqliteProfileRepository {
         Ok(stored.unwrap_or_default())
     }
 
+    fn clear_frame(&self, frame_id: &str) -> AppResult<()> {
+        let sql = "UPDATE user_profile SET frame_id=NULL WHERE frame_id=?1";
+        self.db.with(|conn| conn.execute(sql, [frame_id])).map(|_| ()).map_err(storage)
+    }
+
     fn set(&self, profile: &Profile) -> AppResult<()> {
         self.db
             .with(|conn| {

@@ -171,6 +171,8 @@ pub trait ProfileRepository: Send + Sync {
     /// 未設定なら既定のプロフィール
     fn get(&self) -> AppResult<Profile>;
     fn set(&self, profile: &Profile) -> AppResult<()>;
+    /// いまその枠を選んでいれば枠なしに戻す（枠だけを書く）
+    fn clear_frame(&self, frame_id: &str) -> AppResult<()>;
 }
 
 /// 生成したアイコンの枠（ギルドのデータ）

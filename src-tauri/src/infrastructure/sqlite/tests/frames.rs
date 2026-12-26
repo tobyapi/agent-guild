@@ -26,3 +26,17 @@ fn frames_and_choices_are_saved() {
     SqliteAgentRepository::new(db.clone()).update(&agent).unwrap();
     assert_eq!(SqliteAgentRepository::new(db).list().unwrap()[0].frame, "builtin:gears");
 }
+
+#[test]
+fn clearing_a_frame_changes_only_the_frame_the_profile_still_wears() {
+    let db = memory();
+    let profile = SqliteProfileRepository::new(db);
+    profile.clear_frame("custom:1").unwrap();
+    assert_eq!(profile.get().unwrap(), Profile::default(), "保存前は何もしない");
+    let mine = Profile { name: "ランド".to_owned(), frame: "custom:1".to_owned(), ..Profile::default() };
+    profile.set(&mine).unwrap();
+    profile.clear_frame("custom:2").unwrap();
+    assert_eq!(profile.get().unwrap(), mine, "別の枠なら変えない");
+    profile.clear_frame("custom:1").unwrap();
+    assert_eq!(profile.get().unwrap(), Profile { frame: String::new(), ..mine });
+}
