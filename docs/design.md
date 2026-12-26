@@ -37,7 +37,7 @@ React (src/) ──invoke/listen──▶ Rust (src-tauri/) ──stdio JSON Lin
 **役割の表**（Rust の guild-domain が唯一の定義。`Snapshot.templates` で React に届く）は、役割ごとの作成時の既定値（権限・スキル・担当・スイッチ）を持つ。権限は作成時にこの既定値を入れ、あとは本人の設定として編集画面で1つずつ変える（docs/role-permissions.md）。チャンネルで役割を変えても、権限・同意・人格・モデル・履歴は変わらない。
 **権限はエージェントごとに保存する。** Snapshot とランナーには保存値を渡す。バックエンドの能力と依存関係から使用可能な操作を求め、許可を追加しない。Ollama の道具は、対応モデルで明示的に有効化したときに使える。
 readAnywhere は Claude・Codex の読み取りを PC 全体へ広げる。コマンドは作業場所の外も読めるので、コマンドを許す4つの役割はすべて初期値で readAnywhere を持つ（作業者・発案者は 1.0.26 から）。実効権限と OS ごとの制約は [バックエンドの権限](role-permissions.md) を参照。
-作成時は役割の初期設定に対応するバックエンドを優先する。編集時に役割を変えると基本の応答方法（unmentioned・consultable・canDelegate）が切り替わる。保存済みの権限は、そのスイッチを変更するときに更新する。
+作成時は役割の初期設定に対応するバックエンドを優先する。作成後の役割は編集画面では変えず、左のサイドバーでチャンネルごとに変える。基本の応答方法（unmentioned・consultable・canDelegate）はそのチャンネルでの役割で決まる（§7）。保存済みの権限は、そのスイッチを変更するときに更新する。
 
 | テンプレート（表の順） | tags | permissions | unmentioned | consultable | canDelegate | autonomyEnabled | accent |
 |---|---|---|---|---|---|---|---|
