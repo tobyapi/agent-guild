@@ -38,10 +38,11 @@ pub(super) fn profile_line(agent: &Agent, ctx: &PromptContext<'_>) -> String {
             parts.push(format!("{label}: {value}"));
         }
     };
-    push("役割", &role_label(agent.role_card_in(ctx.channel)));
+    let card = agent.role_card_in(ctx.channel);
+    push("役割", &role_label(card));
     push("タグ", &agent.free_tags().join("・"));
     push("担当", &agent.role_text_in(ctx.channel));
-    push("得意分野", &agent.expertise);
+    push("得意分野", &agent.expertise_as(card));
     push("できること", &capabilities::summary(&permissions));
     push("バックエンド", backend.and_then(|info| non_empty(&info.label)).unwrap_or(&agent.backend));
     push("モデル", &model_setting(agent, backend));
@@ -93,12 +94,13 @@ pub(super) fn display_name(author: &Author, ctx: &PromptContext<'_>) -> String {
     }
 }
 
-/// 得意分野（なければ、このチャンネルでの担当）
+/// このチャンネルでの得意分野（なければ担当）
 pub(super) fn specialty(agent: &Agent, ctx: &PromptContext<'_>) -> String {
-    if !agent.expertise.trim().is_empty() {
-        agent.expertise.clone()
-    } else {
+    let expertise = agent.expertise_as(agent.role_card_in(ctx.channel));
+    if expertise.trim().is_empty() {
         agent.role_text_in(ctx.channel)
+    } else {
+        expertise
     }
 }
 

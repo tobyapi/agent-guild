@@ -4,7 +4,7 @@
 
 use std::sync::LazyLock;
 
-use super::templates::{is_default_role_text, is_role_name};
+use super::templates::{is_default_expertise, is_default_role_text, is_role_name};
 use super::{find_template, role_template, Agent, AgentTemplate, UnmentionedPolicy};
 use crate::channel::{Channel, ChannelRole};
 use crate::ids::AgentId;
@@ -65,6 +65,11 @@ impl RoleCard {
     /// 人格の節の「基本の役割」行（役割表の行の文。表にない役割なら空）
     pub fn summary(&self) -> String {
         self.template().map(|template| template.defaults.role).unwrap_or_default()
+    }
+
+    /// 役割表の行の得意分野（空の役割もある）
+    pub fn expertise(&self) -> String {
+        self.template().map(|template| template.defaults.expertise).unwrap_or_default()
     }
 
     /// 役割の表示名（役割表の行の、いまの言語の名前。サイドバーの区分の見出しと同じ）
@@ -138,6 +143,16 @@ impl Agent {
             self.role_card_in(channel).map(RoleCard::summary).unwrap_or_default()
         } else {
             self.role.clone()
+        }
+    }
+
+    /// 指示文に出す得意分野。役割表の書き出しのままなら、いまの役割 card の書き出しに替える（役割なしは空）。
+    /// 保存値が空なら空のまま（役割の書き出しで補わない）
+    pub fn expertise_as(&self, card: Option<&RoleCard>) -> String {
+        if is_default_expertise(&self.expertise) {
+            card.map(RoleCard::expertise).unwrap_or_default()
+        } else {
+            self.expertise.clone()
         }
     }
 

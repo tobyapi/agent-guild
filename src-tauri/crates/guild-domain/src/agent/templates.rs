@@ -188,6 +188,12 @@ pub(super) fn is_default_role_text(text: &str) -> bool {
     ROWS.iter().any(|row| row.role.contains(&text.trim()))
 }
 
+/// 得意分野が役割表の書き出しのままか（どの役割・どの言語でも）。書き出しが空の役割が多いので、空は書き出しとみなさない
+pub(super) fn is_default_expertise(text: &str) -> bool {
+    let text = text.trim();
+    !text.is_empty() && ROWS.iter().any(|row| row.expertise.contains(&text))
+}
+
 /// アプリが実行する通知の権限。会話の割り振り設定やランナーの道具の権限とは独立。
 pub(super) fn notification_allowed(tags: &[String]) -> bool {
     row_for_tags(tags).is_some_and(|row| row.flags.can_notify)

@@ -118,6 +118,73 @@ fn a_default_duty_saved_in_another_language_is_not_the_users_own() {
     assert!(line.contains(&format!("／担当: {}／", summary("expert"))), "{line}");
 }
 
+/// マネージャーとして作り、担当も得意分野も書き換えていない人
+fn manager() -> Agent {
+    let mut manager = agent_at("w", "manager", "ワーカー", 0);
+    manager.role = summary("manager");
+    manager.expertise = expertise("manager");
+    manager
+}
+
+fn expertise(template: &str) -> String {
+    find_template(template).unwrap_or_else(|| panic!("{template} がありません")).defaults.expertise
+}
+
+#[test]
+fn a_default_expertise_leaves_with_the_role_it_came_from() {
+    let field = expertise("manager");
+    assert!(!field.is_empty());
+    let (own, line) = views(manager(), Some("manager"));
+    assert!(own.contains(&format!("- 得意分野: {field}\n")), "{own}");
+    assert!(line.contains(&format!("／得意分野: {field}／")), "{line}");
+    for role in [Some("worker"), None] {
+        let (own, line) = views(manager(), role);
+        assert!(!own.contains("得意分野") && !line.contains("得意分野"), "{own}\n{line}");
+    }
+}
+
+#[test]
+fn a_default_expertise_saved_in_another_language_follows_the_channel_role() {
+    let mut subject = manager();
+    subject.expertise = "Deciding direction, priorities, and assignments, and integrating results".to_owned();
+    let (own, line) = views(subject.clone(), Some("worker"));
+    assert!(!own.contains("得意分野") && !line.contains("得意分野"), "{own}\n{line}");
+    let (own, line) = views(subject, Some("manager"));
+    assert!(own.contains(&format!("- 得意分野: {}\n", expertise("manager"))), "{own}");
+    assert!(line.contains(&format!("／得意分野: {}／", expertise("manager"))), "{line}");
+}
+
+#[test]
+fn an_expertise_written_by_the_user_is_kept() {
+    let mut subject = manager();
+    subject.expertise = format!("{}とリリース", expertise("manager"));
+    for role in [Some("worker"), None] {
+        let (own, line) = views(subject.clone(), role);
+        assert!(own.contains(&format!("- 得意分野: {}\n", subject.expertise)), "{own}");
+        assert!(line.contains(&format!("／得意分野: {}／", subject.expertise)), "{line}");
+    }
+}
+
+#[test]
+fn an_empty_expertise_is_not_filled_in() {
+    let (own, line) = views(worker(), Some("manager"));
+    assert!(!own.contains("得意分野") && !line.contains("得意分野"), "{own}\n{line}");
+}
+
+#[test]
+fn the_consultant_list_drops_a_default_expertise_and_keeps_the_users_own() {
+    let mut subject = manager();
+    let room = room(&subject, Some("expert"));
+    let list_line = |subject: &Agent| {
+        let agents = [subject.clone(), agent_at("peer", "worker", "仲間", 1)];
+        let seen = prompt(&agents[1], &agents, &room);
+        seen.lines().find(|line| line.starts_with("- @ワーカー: ")).unwrap_or_default().to_owned()
+    };
+    assert_eq!(list_line(&subject), format!("- @ワーカー: {}", summary("expert")));
+    subject.expertise = "決済の設計".to_owned();
+    assert_eq!(list_line(&subject), "- @ワーカー: 決済の設計");
+}
+
 #[test]
 fn the_consultant_list_shows_the_duty_of_the_channel_role() {
     let worker = worker();
