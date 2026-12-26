@@ -22,8 +22,10 @@ export interface AgentDraft {
   accessProgram: string;
   /** バックエンド固有設定の入力値（OptionSpec.key → 値） */
   optionValues: OptionValues;
-  /** 保存されていた backendOptions（バックエンドの一覧が届いていないときにそのまま保つ） */
+  /** 保存する形の固有設定（バックエンドの一覧が届いていない・途切れたときは、これをそのまま保存する） */
   storedOptions: Record<string, unknown>;
+  /** storedOptions を optionValues に写したか（一覧が届く前に編集画面を開くと false。届いたら写す） */
+  optionsLoaded: boolean;
   permissions: Agent['permissions'];
   explicitPermissions: NonNullable<Agent['explicitPermissions']>;
   legacyPermissions: boolean;

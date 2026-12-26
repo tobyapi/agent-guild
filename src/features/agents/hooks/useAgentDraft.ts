@@ -5,7 +5,7 @@ import { useLanguage } from '@/shared/i18n';
 import { permissionRole } from '@/shared/lib/permissionPolicy';
 import type { Agent, AgentTemplate, BackendInfo, PermissionKey } from '@/shared/types/domain';
 import { applyPreset, applyTemplate, changeBackend, changeModel, draftFromAgent, newDraft } from '../model/draft';
-import { withoutBashConsent } from '../model/backendOptions';
+import { changeOptionValues, loadStoredOptions, withoutBashConsent } from '../model/backendOptions';
 import type { AgentDraft, DraftUpdate } from '../model/draft';
 import { resolvePermissions, withPermission, withRolePermissions } from '../model/draftPermissions';
 import { followPresetLanguage } from '../model/personas/presetLanguage';
@@ -47,6 +47,11 @@ function useFollowPresetLanguage(setDraft: SetDraft): void {
   }
 }
 
+/** AI の一覧が届く前に開いたら、届いたときに保存済みの固有設定を入力値に写す（写さないと、保存で消える） */
+function useLoadStoredOptions(values: AgentDraft, backends: readonly BackendInfo[], setDraft: SetDraft): void {
+  if (loadStoredOptions(values, backends) !== values) setDraft((current) => loadStoredOptions(current, backends));
+}
+
 export function useAgentDraft(target: EditorTarget) {
   const agents = useAllAgents();
   const backends = useBackends();
@@ -59,6 +64,7 @@ export function useAgentDraft(target: EditorTarget) {
   const [backendEdited, setBackendEdited] = useState(false);
   const [personaRevision, setPersonaRevision] = useState(0);
   useFollowPresetLanguage(setDraft);
+  useLoadStoredOptions(values, backends, setDraft);
   const change = useCallback((next: (current: AgentDraft) => AgentDraft) => {
     setEdited(true);
     setDraft(next);
@@ -66,9 +72,12 @@ export function useAgentDraft(target: EditorTarget) {
   const update: DraftUpdate = useCallback(
     (key, value) => {
       if (key === 'effort' || key === 'optionValues') setBackendEdited(true);
-      change((current) => ({ ...current, [key]: value }));
+      change((current) => {
+        const next = { ...current, [key]: value };
+        return key === 'optionValues' ? changeOptionValues(current, next.optionValues, backends) : next;
+      });
     },
-    [change],
+    [change, backends],
   );
   const setPermission = (key: PermissionKey, checked: boolean) =>
     change((current) => withPermission(resolvePermissions(current, agent, templates), key, checked));

@@ -1,6 +1,6 @@
 // バックエンド固有設定（BackendInfo.options の OptionSpec）を汎用フォームで扱う（docs/ui-design.md §5.10）。
 // 入力中の値は、boolean はそのまま、それ以外は文字列で持つ。値がない・空欄 = 既定値（キーを保存しない）。
-import type { OptionSpec } from '@/shared/types/domain';
+import type { BackendInfo, OptionSpec } from '@/shared/types/domain';
 import { migrateSearchProvider, WINDOWS_BASH_OPTION } from '@/shared/lib/permissionPolicy';
 import { tBrain } from '../i18n/brain';
 import type { AgentDraft } from './draft';
@@ -14,6 +14,24 @@ export function withoutBashConsent(draft: AgentDraft): AgentDraft {
   const storedOptions = { ...draft.storedOptions };
   delete optionValues[WINDOWS_BASH_OPTION];
   delete storedOptions[WINDOWS_BASH_OPTION];
+  return { ...draft, optionValues, storedOptions };
+}
+
+/** 一覧が届く前に開いた下書きに、保存されていた固有設定を写す（届いていない・写し終えているなら、そのまま返す） */
+export function loadStoredOptions(draft: AgentDraft, backends: readonly BackendInfo[]): AgentDraft {
+  const backend = draft.optionsLoaded ? undefined : backends.find((candidate) => candidate.id === draft.backend);
+  if (!backend) return draft;
+  return { ...draft, optionValues: optionValuesFrom(backend.options, draft.storedOptions), optionsLoaded: true };
+}
+
+/** 固有設定の入力値を変える。このあと一覧が途切れても同じ内容で保存できるよう、保存する形もそろえる */
+export function changeOptionValues(
+  draft: AgentDraft,
+  optionValues: OptionValues,
+  backends: readonly BackendInfo[],
+): AgentDraft {
+  const backend = backends.find((candidate) => candidate.id === draft.backend);
+  const storedOptions = backend ? parseOptionValues(backend.options, optionValues).options : draft.storedOptions;
   return { ...draft, optionValues, storedOptions };
 }
 

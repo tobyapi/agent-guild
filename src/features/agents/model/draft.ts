@@ -7,7 +7,7 @@ import { hasBashConsent, missingRequiredPermissions } from '@/shared/lib/permiss
 import { defaultPersona } from '@/shared/lib/persona';
 import type { Agent, AgentTemplate, AgentTemplateDefaults, BackendInfo } from '@/shared/types/domain';
 import { DEFAULT_INTERVAL_MIN } from './autonomy';
-import { optionValuesFrom } from './backendOptions';
+import { loadStoredOptions } from './backendOptions';
 import type { AgentDraft } from './draftTypes';
 import { presetPersona } from './presets';
 import type { AgentPreset } from './presets';
@@ -91,6 +91,7 @@ export function newDraft(
     accessProgram: '',
     optionValues: {},
     storedOptions: {},
+    optionsLoaded: true,
     explicitPermissions: [],
     legacyPermissions: false,
     autonomyIntervalMin: String(DEFAULT_INTERVAL_MIN),
@@ -103,8 +104,7 @@ export function newDraft(
 }
 
 export function draftFromAgent(agent: Agent, backends: readonly BackendInfo[]): AgentDraft {
-  const specs = backends.find((backend) => backend.id === agent.backend)?.options ?? [];
-  return {
+  const draft: AgentDraft = {
     name: agent.name,
     avatar: agent.avatar,
     color: agent.color,
@@ -119,8 +119,9 @@ export function draftFromAgent(agent: Agent, backends: readonly BackendInfo[]): 
     model: agent.model,
     effort: effortFrom(agent.backendOptions),
     accessProgram: accessProgramFrom(agent.backendOptions),
-    optionValues: optionValuesFrom(specs, agent.backendOptions),
+    optionValues: {},
     storedOptions: agent.backendOptions,
+    optionsLoaded: false,
     permissions: agent.permissions,
     explicitPermissions: agent.explicitPermissions ?? [],
     legacyPermissions: agent.legacyPermissions ?? false,
@@ -133,6 +134,7 @@ export function draftFromAgent(agent: Agent, backends: readonly BackendInfo[]): 
     autonomyMode: agent.autonomyMode,
     persona: structuredClone(agent.persona),
   };
+  return loadStoredOptions(draft, backends);
 }
 
 /** 人格の書き出し例を流し込む（設定の値には触れない） */
@@ -144,7 +146,8 @@ export function applyPreset(draft: AgentDraft, preset: AgentPreset): AgentDraft 
 /** バックエンドを変える。モデル・推論の深さ・利用枠・固有設定はバックエンドごとに違うので既定に戻す */
 export function changeBackend(draft: AgentDraft, backend: string): AgentDraft {
   if (draft.backend === backend) return draft;
-  return { ...draft, backend, model: '', effort: '', accessProgram: '', optionValues: {}, storedOptions: {} };
+  const options = { effort: '', accessProgram: '', optionValues: {}, storedOptions: {}, optionsLoaded: true };
+  return { ...draft, backend, model: '', ...options };
 }
 
 /** モデルを変える。いまの推論の深さ・利用枠が新しいモデルで選べなければ既定に戻す */
