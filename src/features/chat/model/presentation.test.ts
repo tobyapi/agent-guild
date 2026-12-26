@@ -64,10 +64,10 @@ describe('createAuthorResolver', () => {
   const resolve = createAuthorResolver(agents, me);
 
   it('人間・エージェント・削除済み・不明を見分ける', () => {
-    expect(resolve('me')).toMatchObject({ name: 'あなた', tag: null, human: true });
-    expect(resolve('hal')).toMatchObject({ name: 'ハル', tag: '作業者', backend: 'claude', deleted: false });
-    expect(resolve('sora')).toMatchObject({ name: 'ソラ', tag: null, backend: null, deleted: true });
-    expect(resolve('ghost')).toMatchObject({ deleted: true, tag: null });
+    expect(resolve('me')).toMatchObject({ name: 'あなた', human: true });
+    expect(resolve('hal')).toMatchObject({ name: 'ハル', backend: 'claude', deleted: false });
+    expect(resolve('sora')).toMatchObject({ name: 'ソラ', backend: null, deleted: true });
+    expect(resolve('ghost')).toMatchObject({ name: expect.any(String) as string, deleted: true });
   });
 
   it('同じ resolver 内では発言者 ID ごとに表示を再利用する', () => {
@@ -82,7 +82,7 @@ describe('createAuthorResolver', () => {
     const next = createAuthorResolver(updated, { ...me, name: '私' });
     for (const id of ['me', 'hal', 'sora', 'ghost']) expect(next(id)).not.toBe(resolve(id));
     expect(next('me').name).toBe('私');
-    expect(next('hal')).toMatchObject({ name: '秋', avatar: '🍂', deleted: true, tag: null, backend: null, frame: '' });
+    expect(next('hal')).toMatchObject({ name: '秋', avatar: '🍂', deleted: true, backend: null, frame: '' });
     expect(resolve('hal').name).toBe('ハル');
   });
 

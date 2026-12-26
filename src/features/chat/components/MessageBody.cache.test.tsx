@@ -14,6 +14,8 @@ vi.mock('./LocalImageView', () => ({
   ),
 }));
 
+const ROOM = { roles: [] };
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -23,7 +25,7 @@ it('再マウントでは無害化済みの HTML だけを再利用し、差し�
   const sanitize = vi.spyOn(sanitizer, 'sanitizeHtml');
   const content = '<span data-embed="image">raw</span>\n\n```ts\nconst x = 1;\n```';
   function Body() {
-    return <MessageBody render={useMessageRenderer()} content={content} />;
+    return <MessageBody render={useMessageRenderer(ROOM)} content={content} />;
   }
   const first = render(<Body />);
   const html = first.container.innerHTML;
@@ -38,7 +40,7 @@ it('再マウントでは無害化済みの HTML だけを再利用し、差し�
 
 it('同じ :path を2件並べても ID と参照を分離し、再描画で採番し直さない', () => {
   const content = ':path[曲線]{d="M10,85 Q300,10 580,85" size=2.4}';
-  const { result } = renderHook(useMessageRenderer);
+  const { result } = renderHook(() => useMessageRenderer(ROOM));
   const bodies = () => [1, 2].map((key) => <MessageBody key={key} content={content} render={result.current} />);
   const view = render(<>{bodies()}</>);
   const svgs = [...view.container.querySelectorAll('svg')];
@@ -83,7 +85,7 @@ it('キーと値の合計で追い出し、上限を超える単体は入れず�
 
 it('小さい項目の件数にも上限を設け、押し出された本文を再び無害化する', () => {
   const sanitize = vi.spyOn(sanitizer, 'sanitizeHtml');
-  const { result } = renderHook(useMessageRenderer);
+  const { result } = renderHook(() => useMessageRenderer(ROOM));
   const content = '**最初**';
   const first = result.current(content);
   for (let i = 0; i < 1024; i++) result.current('号' + i);

@@ -28,7 +28,6 @@ const author = {
   frame: '',
   human: false,
   deleted: false,
-  tag: null,
   backend: null,
 };
 const resolve = () => author;

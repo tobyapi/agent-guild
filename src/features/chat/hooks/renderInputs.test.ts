@@ -17,7 +17,8 @@ const agent = { ...seed.agents[0]!, id: 'a', name: 'ハル', tags: ['作業者']
 const template = { ...seed.templates[0]!, roleTags: ['作業者'], accent: 'worker' };
 const me = { name: 'アキ', avatar: '🌸', frame: '', color: '#aa3355' };
 const content = '@ハル と @アキ ![図](example.txt)';
-const useInputs = () => ({ resolve: useAuthorResolver(), render: useMessageRenderer() });
+const room = { roles: [] };
+const useInputs = () => ({ resolve: useAuthorResolver(), render: useMessageRenderer(room) });
 
 beforeEach(() => {
   applyLanguage('ja');
@@ -54,7 +55,6 @@ it('発言者の表示値が変わるたびに全IDで別の表示を作り、�
     { avatar: '🍁' },
     { color: '#cc0000' },
     { frame: 'builtin:harbor' },
-    { tags: ['専門家'] },
     { backend: 'other' },
     { deletedAt: 1 },
     { id: 'b' },
@@ -104,7 +104,7 @@ it('チップの色・削除・言語に追従し、元のサニタイズ結果�
   expect(resolve('missing')).not.toBe(unknown);
   expect(resolve('missing').name).toBe('(Unknown member)');
   expect(result.current.render).not.toBe(render);
-  const markdown = createMarkdownRenderer(mentionChipTargets([deleted], [changed], me));
+  const markdown = createMarkdownRenderer(mentionChipTargets([deleted], [changed], room, me));
   expect(result.current.render(content)).toBe(sanitizeHtml(markdown(content)));
   expect(result.current.render(content)).toContain('Deleted agent');
 });

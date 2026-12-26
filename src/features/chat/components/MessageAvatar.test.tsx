@@ -28,7 +28,6 @@ const hal: AuthorView = {
   avatar: '🦊',
   color: '',
   frame: '',
-  tag: null,
   backend: null,
   human: false,
   deleted: false,

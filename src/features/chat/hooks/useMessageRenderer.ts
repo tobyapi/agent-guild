@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useAllAgents, useTemplates } from '@/features/agents';
 import { useProfile } from '@/features/profile';
 import { currentLanguage, useLanguage } from '@/shared/i18n';
-import type { Language } from '@/shared/types/domain';
+import type { Channel, Language } from '@/shared/types/domain';
 import { mentionChipTargets } from '../model/chipTargets';
 import { createMarkdownRenderer, type ChipTarget } from '../model/markdown';
 import { sanitizeHtml } from '../model/sanitize';
@@ -70,14 +70,14 @@ function rendererFor(language: Language, targets: ChipTarget[]): Renderer {
   return render;
 }
 
-/** 本文を表示用の安全な HTML にする関数（メンションのチップの色は mentionChipTargets が決める） */
-export function useMessageRenderer(): Renderer {
+/** そのチャンネルの本文を表示用の安全な HTML にする関数（メンションのチップの色は mentionChipTargets が役割から決める） */
+export function useMessageRenderer({ roles }: Pick<Channel, 'roles'>): Renderer {
   const agents = useAllAgents();
   const templates = useTemplates();
   const me = useProfile();
   const language = useLanguage();
   return useMemo(
-    () => rendererFor(language, mentionChipTargets(agents, templates, { name: me.name })),
-    [agents, templates, me.name, language],
+    () => rendererFor(language, mentionChipTargets(agents, templates, { roles }, { name: me.name })),
+    [agents, templates, roles, me.name, language],
   );
 }

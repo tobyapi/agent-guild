@@ -6,7 +6,7 @@ import { MessageItem } from './MessageItem';
 import type { AuthorView } from '../model/authors';
 
 vi.mock('@/features/frames', () => ({ MemberAvatar: () => null }));
-vi.mock('@/features/agents', () => ({ TagBadge: () => null }));
+vi.mock('@/features/agents', () => ({ RoleBadge: () => null }));
 vi.mock('@/features/runtime', () => ({ BackendTag: () => null }));
 vi.mock('./MessageBody', () => ({ MessageBody: ({ content }: { content: string }) => <div>{content}</div> }));
 vi.mock('./MessageAttachments', () => ({ MessageAttachments: () => null }));
@@ -20,7 +20,6 @@ const author: AuthorView = {
   avatar: '',
   color: '',
   frame: '',
-  tag: null,
   backend: null,
   human: false,
   deleted: false,
@@ -46,6 +45,7 @@ function show(overrides: Partial<Message> = {}, human = false) {
     <MessageItem
       message={{ ...message, ...overrides }}
       author={{ ...author, human }}
+      role={null}
       head={false}
       live={false}
       mentionsMe={false}

@@ -13,7 +13,6 @@ const view = (name: string, extra: Partial<AuthorView> = {}): AuthorView => ({
   avatar: '',
   color: '',
   frame: '',
-  tag: null,
   backend: null,
   human: false,
   deleted: false,

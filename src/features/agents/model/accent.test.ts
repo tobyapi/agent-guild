@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentTemplate } from '@/shared/types/domain';
-import { agentAccent, primaryTag, tagAccent } from './accent';
-import { agentFixture, TEMPLATES } from './fixtures.test-support';
+import { tagAccent } from './accent';
+import { TEMPLATES } from './fixtures.test-support';
 
-describe('tagAccent / agentAccent', () => {
+describe('tagAccent', () => {
   it('タグを先頭に持つテンプレートの accent（NFKC＋大文字小文字無視で照合）', () => {
     expect(tagAccent(TEMPLATES, '作業者')).toBe('worker');
     expect(tagAccent(TEMPLATES, ' 専門家 ')).toBe('expert');
@@ -19,12 +19,6 @@ describe('tagAccent / agentAccent', () => {
     ];
     expect(tagAccent(neutral, 'draft')).toBeNull();
     expect(tagAccent(neutral, '作業者')).toBeNull();
-  });
-
-  it('エージェントの色は先頭のタグで決まる', () => {
-    expect(agentAccent(TEMPLATES, agentFixture({ tags: ['専門家', '作業者'] }))).toBe('expert');
-    expect(agentAccent(TEMPLATES, agentFixture({ tags: ['実装', '作業者'] }))).toBeNull();
-    expect(primaryTag(agentFixture({ tags: [] }))).toBeNull();
   });
 });
 
