@@ -35,4 +35,10 @@ export const zhHans: Messages<typeof ja> = {
   imageRead: '无法读取附件图片（{path}）',
   ruleWrite: '如果允许写入工作区之外，也请允许写入文件',
   ruleCommand: '命令也能读取工作区之外的内容。如果允许命令，也请允许读取文件和读取工作区之外',
+  updatePinned: '已通过 GUILD_CLAUDE_PATH 指定 Claude Code，应用不会更新它。请直接更新所指定的程序。',
+  updateNoVersion: '无法确认 Claude Code 的版本。',
+  updateTimedOut: '更新未在规定时间内完成，已中止。',
+  updateNotStarted: '无法启动 Claude Code（{reason}）',
+  updateUnchanged: '版本仍为 {version}（{detail}）',
+  updateNoDetail: '未显示原因',
 };

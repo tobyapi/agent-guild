@@ -112,6 +112,24 @@ export interface BackendSetup {
   login: LoginSpec | null;
   /** アプリに API キーを保存できる（backend_api_key。できないなら null） */
   apiKey: ApiKeySpec | null;
+  /** 利用者の環境に入っている CLI を、更新ボタンから更新できる（update_backend_cli。省略時はできない） */
+  update?: UpdateSpec;
+}
+
+/** 更新ボタン。signal は AI が a2ui ブロックに書ける合図の名前 */
+export interface UpdateSpec {
+  /** 更新する CLI の名前（ボタンに使う） */
+  cli: string;
+  signal: string;
+}
+
+/**
+ * 更新ボタンを押した結果。message はいまの言語の文面。busy は、使用中かほかの更新中なので始めなかった
+ * （チャットに残らない）。failed は押し直せる
+ */
+export interface CliUpdateReport {
+  status: 'updated' | 'latest' | 'failed' | 'busy';
+  message: string;
 }
 
 /** CLI の公式インストーラー（macOS・Linux 用のシェルスクリプト） */

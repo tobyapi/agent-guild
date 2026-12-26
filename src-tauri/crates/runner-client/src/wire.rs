@@ -43,6 +43,11 @@ pub(crate) enum Request<'a> {
         id: &'a str,
         backend: &'a str,
     },
+    /// 利用者の環境の CLI を更新する（終わると text が結果の JSON の result）
+    UpdateCli {
+        id: &'a str,
+        backend: &'a str,
+    },
     Cancel {
         id: &'a str,
     },

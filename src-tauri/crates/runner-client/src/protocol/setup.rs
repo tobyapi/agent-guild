@@ -21,6 +21,9 @@ pub struct BackendSetup {
     pub login: Option<LoginSpec>,
     /// アプリに API キーを保存できる（apiKey 要求を受け付ける）
     pub api_key: Option<ApiKeySpec>,
+    /// 利用者の環境に入っている CLI を、アプリから更新できる（updateCli 要求を受け付ける）
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub update: Option<UpdateSpec>,
 }
 
 /// 自動インストールに対応しない CLI 向けの手動操作ガイド
@@ -80,4 +83,14 @@ pub struct ApiKeySpec {
     pub issuer: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
+}
+
+/// 利用者の環境に入っている CLI の、アプリからの更新
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateSpec {
+    /// 更新する CLI の名前（ボタンとお知らせに使う）
+    pub cli: String,
+    /// AI が a2ui ブロックに書ける合図の名前。実行するものはランナーのアダプタが決める
+    pub signal: String,
 }

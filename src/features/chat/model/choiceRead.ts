@@ -6,6 +6,7 @@ import { findA2uiBlock, removeA2uiBlock } from '@/shared/lib/a2uiBlock';
 import { removeTasksBlock } from '@/shared/lib/tasksBlock';
 import { isAppend } from './messages';
 import type { AuthorView } from './authors';
+import { readUpdateSurface, type UpdateSignal } from './a2uiUpdate';
 import { A2UI_MAX_LENGTH, CHOICE_MAX, CHOICE_MIN, readChoiceSurface, readJson } from './a2uiChoices';
 
 /** unsupported: 2〜5つ読めたがボタンにできない / partial: 一部だけ読めた / unreadable: 読めない */
@@ -13,6 +14,8 @@ export type ChoiceFallbackReason = 'unsupported' | 'partial' | 'unreadable';
 
 export type ChoiceRead =
   | { kind: 'buttons'; labels: string[] }
+  /** CLI の更新ボタン。質問ではないので、押せる提案・回答・「あとで答える」には数えない */
+  | { kind: 'update'; signal: UpdateSignal }
   | { kind: 'fallback'; reason: ChoiceFallbackReason; labels: string[]; raw: string | null };
 
 export interface ChoiceView {
@@ -71,6 +74,8 @@ function fallback(labels: string[], raw: string | null, complete: boolean): Choi
 export function readChoiceBlock(body: string, closed: boolean): ChoiceRead {
   const json = readJson(body);
   if (!json.ok) return fallback(salvageLabels(body), body, false);
+  const signal = closed ? readUpdateSurface(json.value) : null;
+  if (signal) return { kind: 'update', signal };
   const labels = closed ? readChoiceSurface(json.value) : null;
   return labels ? { kind: 'buttons', labels } : fallback(labelsFromValue(json.value), body, true);
 }
@@ -106,7 +111,7 @@ export function findActiveProposal(messages: readonly Message[]): string | null 
     if (!message) continue;
     if (message.authorId === HUMAN_ID) return null;
     const read = readChoiceView(message, choiceSource(message)).read;
-    if (read) return read.kind === 'buttons' ? message.id : null;
+    if (read && read.kind !== 'update') return read.kind === 'buttons' ? message.id : null;
   }
   return null;
 }
@@ -132,7 +137,7 @@ export function findAnswers(
     }
     if (!nextHuman) continue;
     const read = readChoiceView(message, choiceSource(message)).read;
-    if (!read) continue;
+    if (!read || read.kind === 'update') continue;
     // 人間の発言に対応するのは直前の提案1件だけ（壊れていても数える。findActiveProposal と同じ数え方）
     const reply = nextHuman.content;
     nextHuman = null;

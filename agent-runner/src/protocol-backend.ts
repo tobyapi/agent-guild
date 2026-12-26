@@ -14,7 +14,20 @@ export interface BackendSetup {
   login: LoginSpec | null;
   /** アプリに API キーを保存できる（apiKey 要求を受け付ける。できないなら null） */
   apiKey: ApiKeySpec | null;
+  /** 利用者の環境に入っている CLI を、アプリから更新できる（updateCli 要求を受け付ける。省略時はできない） */
+  update?: UpdateSpec;
 }
+
+/** 更新のボタン。signal は AI が a2ui ブロックに書ける合図の名前（実行するものは、アダプタの中で決める） */
+export interface UpdateSpec {
+  /** 更新する CLI の名前（ボタンとお知らせに使う） */
+  cli: string;
+  signal: string;
+}
+
+/** updateCli の result の text（JSON）。busy は使用中・更新中なので始めなかった */
+export type CliUpdateResult =
+  { status: 'busy' } | { status: 'updated'; before: string; after: string } | { status: 'latest'; version: string };
 
 /** CLI の公式インストーラー（macOS・Linux 用のシェルスクリプト）。Rust が取得して実行する */
 export interface InstallGuide {

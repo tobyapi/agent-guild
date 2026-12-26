@@ -35,6 +35,8 @@ pub(crate) enum Work<'a> {
     },
     /// バックエンドのログイン（値はバックエンドの ID）
     Login(&'a str),
+    /// CLI の更新（値はバックエンドの ID）
+    UpdateCli(&'a str),
     Probe,
     /// 利用枠の読み直し
     Quota,
@@ -49,6 +51,7 @@ fn request<'a>(work: Work<'a>, id: &'a str) -> Request<'a> {
         Work::Run(request) => Request::Run { id, request },
         Work::Image(request) => Request::Image { id, request },
         Work::Login(backend) => Request::Login { id, backend },
+        Work::UpdateCli(backend) => Request::UpdateCli { id, backend },
         Work::Probe => Request::Probe { id },
         Work::Quota => Request::Quota { id },
     }

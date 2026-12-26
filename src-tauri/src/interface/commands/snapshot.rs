@@ -1,5 +1,7 @@
 //! 全体像とバックエンドの再確認・アプリからのログイン。
 
+use guild_domain::backend::CliUpdateReport;
+use guild_domain::ids::{ChannelId, MessageId};
 use guild_domain::snapshot::Snapshot;
 use tauri::State;
 
@@ -48,6 +50,18 @@ pub async fn refresh_quotas(state: State<'_, AppState>) -> CommandResult<()> {
 #[tauri::command]
 pub async fn install_backend_cli(state: State<'_, AppState>, backend_id: String) -> CommandResult<()> {
     state.services()?.backends.install_cli(&backend_id).await.map_err(reject)
+}
+
+/// AI の発言に付いた更新ボタンを人間が押した。更新が終わるまで待ち、結果を返す（結果はチャットにも残る）
+#[tauri::command]
+pub async fn update_backend_cli(
+    state: State<'_, AppState>,
+    channel_id: ChannelId,
+    message_id: MessageId,
+    backend_id: String,
+) -> CommandResult<CliUpdateReport> {
+    let services = state.services()?;
+    services.conversation.update_backend_cli(&channel_id, &message_id, &backend_id).await.map_err(reject)
 }
 
 /// 止まっているバックエンドのアプリを開き、使えるようになるまで待つ（起動を申告しているバックエンドだけ）

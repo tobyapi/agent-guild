@@ -19,7 +19,7 @@
 //   書き込みを許していないエージェントに作業場所を書かせる例外は置かない（1ファイルに絞れる道具を持つアダプタだけが、
 //   手書きのメモ MEMORY.md の読み書きを残している）。
 
-export const PROTOCOL_VERSION = 9;
+export const PROTOCOL_VERSION = 10;
 
 import type { ApprovalEvent } from './protocol-approval.ts';
 import type { BackendSetup } from './protocol-backend.ts';
@@ -28,7 +28,15 @@ import type { QuotaReading } from './protocol-quota.ts';
 
 export type { RunnerRequest } from './protocol-requests.ts';
 
-export type { ApiKeySpec, BackendSetup, InstallGuide, LoginSpec, StartSpec } from './protocol-backend.ts';
+export type {
+  ApiKeySpec,
+  BackendSetup,
+  CliUpdateResult,
+  InstallGuide,
+  LoginSpec,
+  StartSpec,
+  UpdateSpec,
+} from './protocol-backend.ts';
 export type { ImagePayload, RunUsage, SkillFilePayload, SkillPayload } from './protocol-payloads.ts';
 export type { QuotaPeriod, QuotaReading, QuotaState, QuotaTokens, QuotaWindow } from './protocol-quota.ts';
 

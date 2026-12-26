@@ -45,7 +45,15 @@ describe('使う Claude Code を探す', () => {
     expect(findClaude({ env, platform: 'win32', home: root, bundled: none })).toBeNull();
   });
 
-  it('Windows の npm の claude.cmd なら、隣のパッケージの cli.js を使う', () => {
+  it('Windows の npm の claude.cmd なら、隣のパッケージの bin/claude.exe を cli.js より先に使う', () => {
+    const files = ['bin/claude.exe', 'cli.js'].map((file) => `npm/node_modules/@anthropic-ai/claude-code/${file}`);
+    const root = tree(['npm/claude.cmd', ...files]);
+    expect(findClaude({ env: { PATH: join(root, 'npm') }, platform: 'win32', home: root, bundled: none })).toBe(
+      join(root, 'npm', 'node_modules', '@anthropic-ai', 'claude-code', 'bin', 'claude.exe'),
+    );
+  });
+
+  it('古い版の npm のパッケージなら、cli.js を使う', () => {
     const root = tree(['npm/claude.cmd', 'npm/node_modules/@anthropic-ai/claude-code/cli.js']);
     const cli = join(root, 'npm', 'node_modules', '@anthropic-ai', 'claude-code', 'cli.js');
     expect(findClaude({ env: { PATH: join(root, 'npm') }, platform: 'win32', home: root, bundled: none })).toBe(cli);

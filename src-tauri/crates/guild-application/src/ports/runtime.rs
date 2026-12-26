@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use async_trait::async_trait;
 use guild_domain::agent::Permissions;
-use guild_domain::backend::{BackendInfo, InstallGuide, QuotaReading, RuntimeStatus, StartSpec};
+use guild_domain::backend::{BackendInfo, CliUpdate, InstallGuide, QuotaReading, RuntimeStatus, StartSpec};
 use guild_domain::locale::Language;
 use guild_domain::statistics::RunUsage;
 use serde_json::{Map, Value};
@@ -162,6 +162,11 @@ pub trait AgentRuntime: Send + Sync {
     async fn probe(&self) -> Result<(), RuntimeError>;
     /// 利用者の操作で、バックエンドの CLI を公式のインストーラーで入れる（できない OS では Failed）
     async fn install_cli(&self, guide: &InstallGuide) -> Result<(), RuntimeError>;
+    /// 人間が更新ボタンを押したときに、利用者の環境に入っている CLI を更新し、終わるまで待つ。
+    /// その CLI を使う実行があれば始めずに Busy。更新中に頼まれた run などは、ランナーが終わるまで待たせる
+    async fn update_cli(&self, _backend: &str) -> Result<CliUpdate, RuntimeError> {
+        Err(RuntimeError::Failed("CLI update is unavailable".into()))
+    }
     /// 利用者の操作で、止まっているバックエンドのアプリを開く（できない OS では Failed）。label は案内に出す名前
     async fn start(&self, label: &str, spec: &StartSpec) -> Result<(), RuntimeError>;
     /// バックエンドのログインを始め、利用者が終える（窓が閉じる）まで待つ。終わると状態の確認し直しが届く。

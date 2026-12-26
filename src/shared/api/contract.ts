@@ -14,6 +14,7 @@ import type {
   Channel,
   CustomFrame,
   ChannelStatistics,
+  CliUpdateReport,
   DataDirMode,
   Language,
   Delegation,
@@ -134,6 +135,14 @@ export interface CommandMap extends MessageCommands, MemoryCommands, PersonaComm
   refresh_quotas: { args: NoArgs; result: null };
   /** 公式の CLI を入れ、バックエンドの状態を更新する（BackendInfo.setup.install のあるバックエンドだけ。macOS） */
   install_backend_cli: { args: { backendId: string }; result: null };
+  /**
+   * AI の発言の更新ボタンを人間が押した（BackendInfo.setup.update のあるバックエンドだけ）。終わるまで待つ。
+   * 結果はシステムの発言としてチャットにも残る（busy を除く）。完了した発言のボタンなら validation
+   */
+  update_backend_cli: {
+    args: { channelId: string; messageId: string; backendId: string };
+    result: CliUpdateReport;
+  };
   /** 止まっているバックエンドのアプリを開き、モデル一覧を更新する（BackendInfo.setup.start のあるバックエンドだけ） */
   start_backend: { args: { backendId: string }; result: null };
   /** ログインを始め、利用者が終える（窓が閉じる）まで待つ。終わった後の状態は state-changed で届く */

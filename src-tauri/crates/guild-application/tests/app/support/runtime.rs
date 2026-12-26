@@ -8,7 +8,7 @@ use async_trait::async_trait;
 use guild_application::ports::{
     AgentRuntime, ImageRuntimeRequest, RunUpdate, RuntimeError, RuntimeRequest, UpdateSink,
 };
-use guild_domain::backend::{BackendInfo, InstallGuide, RuntimeState, RuntimeStatus, StartSpec};
+use guild_domain::backend::{BackendInfo, CliUpdate, InstallGuide, RuntimeState, RuntimeStatus, StartSpec};
 use guild_domain::locale::Language;
 use guild_domain::operation_approval::ApprovalDecision;
 use parking_lot::Mutex;
@@ -36,6 +36,7 @@ pub struct FakeRuntime {
     pub probes: AtomicUsize,
     /// login を頼まれたバックエンド（頼まれた順）
     pub logins: Mutex<Vec<String>>,
+    pub cli_updates: super::cli_updates::CliUpdates,
     /// set_language で伝えられた言語（伝えられた順）
     pub languages: Mutex<Vec<Language>>,
     /// 画像の依頼の返し方（足した順に使う。なければ描けたことにする）と、届いた依頼
@@ -198,6 +199,10 @@ impl AgentRuntime for FakeRuntime {
 
     async fn start(&self, _label: &str, _spec: &StartSpec) -> Result<(), RuntimeError> {
         Ok(())
+    }
+
+    async fn update_cli(&self, backend: &str) -> Result<CliUpdate, RuntimeError> {
+        self.cli_updates.run(backend).await
     }
 
     async fn login(&self, backend: &str) -> Result<(), RuntimeError> {

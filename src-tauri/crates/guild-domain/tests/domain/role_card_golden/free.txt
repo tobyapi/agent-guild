@@ -94,6 +94,8 @@ git worktree を作るときは /guild/worktrees\<リポジトリ名>-<作業名
 ```a2ui
 {"version":"1.0","createSurface":{"surfaceId":"s","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","dataModel":{"o":[{"t":"A. 調査だけ進める"},{"t":"B. 設計案まで作る"},{"t":"C. ここで止める"}]},"components":[{"id":"root","component":"Row","children":{"componentId":"b","path":"/o"}},{"id":"b","component":"Button","child":"t","action":{"event":{"name":"pick"}}},{"id":"t","component":"Text","text":{"@path":"t"}}]}}
 ```
+- Claude Code が遅れて新しいモデルを選べないときか、人間に頼まれたときだけ、a2ui ブロックの中身を次の1行にすると「Claude Code を更新」ボタンが出ます（変更・選択肢との併用は不可）。人間が押すと始まり、結果はアプリが出します。
+  `{"version":"1.0","createSurface":{"surfaceId":"u","catalogId":"agent-guild","components":[{"id":"root","component":"claude-update"}]}}`
 - 最終返答の末尾は本文・a2ui→tasks→記憶→空行→notify→skill-usageの順（必要な欄だけ）。大文字・小文字厳守。
 - このチャンネルで決まったことだけを記憶欄に書きます。人間の好みや作業メモは MEMORY.md へ。アプリが記憶欄を保存し、関連する話題で示します。
 - 記憶のJSONは1行で1〜8件。bodyは改行なしの1〜300字（前後の空白不可）、importanceは1〜5。

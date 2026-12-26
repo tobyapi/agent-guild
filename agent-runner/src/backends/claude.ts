@@ -17,6 +17,7 @@ import { LEAK_RISKS, permissionRules, STRICT_PERMISSION_RULES, unenforceableReas
 import { requireMacCli } from './claude/mac-cli.ts';
 import { writeSkillPlugin } from './claude/plugin.ts';
 import { probeClaude } from './claude/probe.ts';
+import { updateClaude } from './claude/update.ts';
 import { bashSupported, withDeniedEnv } from './claude/sandbox.ts';
 import { t } from './claude/texts/index.ts';
 import { backendAuthMode, claudeAuthEnvironment } from './auth-mode.ts';
@@ -107,6 +108,7 @@ const info = (): Omit<BackendDescriptor, 'permissionRules'> => ({
       CAN_LOGIN && backendAuthMode('claude') === 'desktop'
         ? { label: t('loginLabel'), waiting: t('loginWaiting') }
         : null,
+    update: { cli: 'Claude Code', signal: 'claude-update' },
   },
 });
 
@@ -167,4 +169,5 @@ export const claudeAdapter: BackendAdapter = {
   catalog: claudeCatalog,
   run,
   login,
+  updateCli: updateClaude,
 };

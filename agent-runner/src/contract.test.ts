@@ -51,6 +51,7 @@ describe('contracts/runner', () => {
       'theme',
       'approvalResponse',
       'quota',
+      'updateCli',
     ]);
     for (const expected of requests) {
       const decoded = decodeRequest(expected);

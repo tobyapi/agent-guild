@@ -23,6 +23,7 @@ fn requests_fixture_round_trips() {
     assert!(lines.len() >= 4, "run / cancel / probe / shutdown の実例があること");
     for expected in lines {
         let id = expected["id"].as_str().unwrap_or_default();
+        let backend = expected["backend"].as_str().unwrap_or_default();
         let actual = match expected["type"].as_str() {
             Some("theme") => serde_json::to_value(Request::Theme {
                 id,
@@ -44,10 +45,8 @@ fn requests_fixture_round_trips() {
                     serde_json::from_value(expected.clone()).expect("image を ImageRequest として読めない");
                 serde_json::to_value(Request::Image { id, request: &request })
             }
-            Some("login") => {
-                let backend = expected["backend"].as_str().unwrap_or_default();
-                serde_json::to_value(Request::Login { id, backend })
-            }
+            Some("login") => serde_json::to_value(Request::Login { id, backend }),
+            Some("updateCli") => serde_json::to_value(Request::UpdateCli { id, backend }),
             Some("apiKey") => serde_json::to_value(Request::ApiKey {
                 id,
                 backend: expected["backend"].as_str().unwrap_or_default(),

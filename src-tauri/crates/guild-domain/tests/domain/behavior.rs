@@ -96,6 +96,11 @@ fn notices_in(language: Language, expected: &Value) -> Value {
         "unassignable": many("unassignable", notices::unassignable),
         "tooManyTasks": many("tooManyTasks", notices::too_many_tasks),
         "interrupted": many("interrupted", notices::interrupted),
+        "cliUpdated": notices::cli::updated(language, "Claude Code", "2.1.319", "2.1.358"),
+        "cliLatest": notices::cli::latest(language, "Claude Code", "2.1.358"),
+        "cliUpdateFailed": notices::cli::failed(language, "Claude Code", "時間切れ"),
+        "cliInUse": notices::cli::in_use(language, "Claude Code"),
+        "cliUpdating": notices::cli::updating(language),
         "subtaskNotes": {
             "noAnswer": note(SubtaskNote::NoAnswer),
             "runFailed": note(SubtaskNote::RunFailed),

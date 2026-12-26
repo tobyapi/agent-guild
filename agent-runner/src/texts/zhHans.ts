@@ -36,4 +36,6 @@ export const zhHans: Messages<typeof ja> = {
   skillDir: '无法读取技能 {name} 的文件夹（需要绝对路径的文件夹）: {dir}',
   skillAssetOutside: '附属文件指向展开位置之外: {path}',
   skillBundledPath: '技能 {name} 的附属文件路径无效: {path}',
+  waitingForUpdate: '正在等待 CLI 更新完成',
+  noUpdate: '无法从应用更新 {backend} 的 CLI',
 };

@@ -14,6 +14,7 @@ import {
 } from '@/shared/types/schema';
 import type { Validator } from '@/shared/types/schema';
 import { operationApprovalSchema } from '@/shared/types/schemas/operationApproval';
+import { cliUpdateReportSchema } from '@/shared/types/schemas/backendSetup';
 import { delegationSchema } from '@/shared/types/schemas/delegation';
 import { customFrameSchema, guildProfileSchema } from '@/shared/types/schemas/guild';
 import { agentSchema, channelSchema, messageSchema, profileSchema } from '@/shared/types/schemas/entities';
@@ -120,6 +121,7 @@ export const RESULT_VALIDATORS: { readonly [C in CommandName]: Validator } = {
   refresh_backends: nullValue,
   refresh_quotas: nullValue,
   install_backend_cli: nullValue,
+  update_backend_cli: objectOf(cliUpdateReportSchema),
   start_backend: nullValue,
   login_backend: nullValue,
   get_storage_info: objectOf(storageInfoSchema),

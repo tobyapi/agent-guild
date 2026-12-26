@@ -142,6 +142,7 @@ fn storage_and_boot() {
 #[test]
 fn update_status() {
     assert_round_trip::<UpdateStatus>("update-status.json");
+    assert_round_trip::<guild_domain::backend::CliUpdateReport>("cli-update-report.json");
 }
 
 #[test]

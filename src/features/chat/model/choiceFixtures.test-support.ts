@@ -14,6 +14,9 @@ export const PROMPT_SAMPLE = (() => {
   return lines[at + 1] ?? '';
 })();
 
+/** 指示文に載っている更新ボタンの合図の JSON */
+export const UPDATE_SAMPLE = /`(\{.*"claude-update".*\})`/.exec(rules)?.[1] ?? '';
+
 export const SAMPLE_LABELS = ['A. 調査だけ進める', 'B. 設計案まで作る', 'C. ここで止める'];
 
 export type Surface = {

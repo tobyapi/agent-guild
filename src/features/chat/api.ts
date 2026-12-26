@@ -15,6 +15,9 @@ export const chatApi = {
     invoke('list_choice_activity', { beforeSeq, legacyBeforeMs, limit }),
   sendChoice: (channelId: string, questionId: string, label: string) =>
     invoke('send_choice_answer', { channelId, questionId, label }),
+  /** 更新ボタンを押した（終わるまで待つ） */
+  updateCli: (channelId: string, messageId: string, backendId: string) =>
+    invoke('update_backend_cli', { channelId, messageId, backendId }),
   /** 画像・ファイルだけなら content は空でよい */
   send: (channelId: string, content: string, attachments: AttachmentInput[]) =>
     invoke('send_message', { channelId, content, attachments }),

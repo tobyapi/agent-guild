@@ -19,7 +19,8 @@ const FALLBACK_NOTES = {
 } as const;
 
 export interface ChoiceBlockProps {
-  read: ChoiceRead;
+  /** 更新ボタンは CliUpdateBlock が出す */
+  read: Exclude<ChoiceRead, { kind: 'update' }>;
   gate: ChoiceGate;
   channelId: string;
   messageId: string;

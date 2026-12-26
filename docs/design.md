@@ -176,6 +176,7 @@ JS の引数は camelCase、Rust の引数は snake_case（Tauri 2 が自動変�
 | `get_backend_auth_modes` | – | 保存済みの認証方式（バックエンド ID → `desktop` / `api`） | – | storage |
 | `set_backend_auth_mode` | `{ backendId, mode }`（`setup.authMode` を申告しているツール。`desktop` / `api`） | `null`（方式を保存し、ランナーでの再確認を待つ） | state-changed | not_found, validation, storage, runtime |
 | `install_backend_cli` | `{ backendId }`（`setup.install` を申告しているバックエンドだけ） | `null`（macOS で、申告された公式インストーラーで CLI を利用者の `~/.local/bin` に入れ、probe で検出を確認する） | state-changed | runtime, validation |
+| `update_backend_cli` | `{ channelId, messageId, backendId }`（`setup.update` を申告しているバックエンドだけ。発言は、その合図のある AI の発言） | `CliUpdateReport`（`{ status, message }`。status は updated / latest / failed / busy。更新が終わるまで待つ。busy を除き、結果はシステムの発言としても残る。§7.2） | message-created・state-changed | validation（申告がない・合図のある発言でない・完了済み） |
 | `start_backend` | `{ backendId }`（`setup.start` を申告しているバックエンドだけ） | `null`（macOS で、申告されたアプリを開き、停止中でなくなるまで probe する。待機は最長20秒） | state-changed | not_found, validation, runtime |
 | `login_backend` | `{ backendId }` | `null`（ランナーに login を送り、利用者がログインを終える＝窓が閉じるまで待つ。終わったときの状態は state-changed で届く） | state-changed | not_found, validation（`setup.login` を申告していない）, runtime（ログインが完了しなかった・中断した） |
 | `get_storage_info` | – | `StorageInfo` | – | – |
@@ -226,7 +227,7 @@ JS の引数は camelCase、Rust の引数は snake_case（Tauri 2 が自動変�
 - **起動のしかた**
   - **開発中**（`npm run app`）: リポジトリの `agent-runner/src/main.ts` を直接動かす（Node の型ストリップ）。環境変数 `GUILD_RUNNER_SCRIPT` で別のスクリプトにできる。
   - **配布版**（`npm run bundle` = `tauri build --config src-tauri/tauri.bundle.conf.json`）: `scripts/stage-runner.mjs` が runner を JS にし、実行に要る npm パッケージ（JS が読み込むパッケージとその dependencies・peerDependencies。OS ごとの CLI パッケージは除く）と一緒にアプリのリソースの `runner/` に同梱する。`scripts/stage-node.mjs` がビルド対象に合った公式 Node.js の配布物を SHA-256 で検証し、Node.js を Tauri の `bundle.externalBin` で `guild-node`（Windows は `guild-node.exe`）として、ライセンスを `runner/LICENSE.node.txt` として同梱する。Rust は `runner/agent-runner/src/main.js` があれば、アプリ本体の隣にある `guild-node` を絶対パスで起動する。macOS では CLI を探すために、ログインシェルの PATH に Homebrew などのよく使う場所を足してランナーに渡す。
-  - **Claude Code と Codex CLI は同梱しない**（OS ごとの実行ファイルのパッケージは入れない）。アダプタが利用者の環境のものを探す: 環境変数 `GUILD_CLAUDE_PATH`・`GUILD_CODEX_PATH` > PATH（Windows の npm の `.cmd` は起動できないので、Claude は隣の `cli.js`、Codex は隣のパッケージの中の `codex.exe` とその ripgrep のフォルダ）> よく入れる場所（`~/.local/bin`・`/opt/homebrew/bin` や Windows の公式 Codex CLI インストール先 `%LOCALAPPDATA%\Programs\OpenAI\Codex\bin`）> SDK の同梱（開発中に node_modules にあるときだけ）。Claude は、開発中に SDK の同梱のほうが利用者のものより新しい版なら同梱を使う（古い Claude Code は新しいモデルを一覧に出さないため。`--version` で比べ、読めなければ利用者のもの）。見つからなければ、そのバックエンドは `unavailable` で、入れ方を `statusMessage` で伝える。
+  - **Claude Code と Codex CLI は同梱しない**（OS ごとの実行ファイルのパッケージは入れない）。アダプタが利用者の環境のものを探す: 環境変数 `GUILD_CLAUDE_PATH`・`GUILD_CODEX_PATH` > PATH（Windows の npm の `.cmd` は起動できないので、Claude は隣のパッケージの `bin/claude.exe`（古い版は `cli.js`）、Codex は隣のパッケージの中の `codex.exe` とその ripgrep のフォルダ）> よく入れる場所（`~/.local/bin`・`/opt/homebrew/bin` や Windows の公式 Codex CLI インストール先 `%LOCALAPPDATA%\Programs\OpenAI\Codex\bin`）> SDK の同梱（開発中に node_modules にあるときだけ）。Claude は、開発中に SDK の同梱のほうが利用者のものより新しい版なら同梱を使う（古い Claude Code は新しいモデルを一覧に出さないため。`--version` で比べ、読めなければ利用者のもの）。見つからなければ、そのバックエンドは `unavailable` で、入れ方を `statusMessage` で伝える。
 - **配布の名前とログ**: インストール先のフォルダ名・実行ファイル・macOS の .app は製品名の `agent-guild`（英数字だけにする）。ウィンドウのタイトルは「AIギルド」。配布版のログは `<app_log_dir>/agent-guild.log`（Windows は `%LOCALAPPDATA%\com.agentguild.app\logs`、起動のたびに前回のものを `agent-guild.old.log` に回す）で、ランナーの stderr もここに入る。Windows ではリソースのフォルダが `\\?\C:\...` の形で届くことがあり、Node はそれを扱えないので、ランナーに渡す前にふつうのパスに直す。
 - **配布のビルド**: `.github/workflows/build.yml` が、手動実行か `v*` のタグの push で、Windows（x64、NSIS のインストーラー）と macOS（Apple Silicon、.app と .dmg）を作る。署名はしない（macOS はアドホック署名）。
 - **CI の確認**: `.github/workflows/check.yml` が、main への push・プルリクエスト・手動実行で `npm run check` を走らせる。開発している環境に合わせて Windows で動かし、改行は LF のまま取り出す（Windows の runner の git は既定で CRLF に変えるため、取り出す前に `core.autocrlf` を false にする）。
@@ -237,6 +238,7 @@ JS の引数は camelCase、Rust の引数は snake_case（Tauri 2 が自動変�
 - **中断**: 会話の `run` は cancel 後も終端イベントか接続断まで Rust の実行枠を保持し、その後に `Cancelled` として扱う。画像などの依頼は終端イベントか猶予（10秒）で `Cancelled` として扱う。中断自体の error 発言は出さない。
 - **認証状態**: アダプタは ready / probe のときに認証の有無を確認し、`status` と `statusMessage` に載せる。Claude Code は macOS、Codex CLI は macOS・Windows で CLI のログイン状態を確認する。API キー方式では保存済みキーまたは環境変数の有無を確認する。キーの保存や存在だけでは API に接続できるかは分からない。
 - **ログイン**: `BackendInfo.setup.login` を申告したアダプタは `login` 要求を受け付ける。アダプタは利用者がログインを終えるまで待つ。成功時は result（text は空）、失敗時は error（auth）で終える。Dispatcher は終端イベントの前に状態を確かめ直して `backends` を送る。cancel でログインを中断する。
+- **CLI の更新**: `BackendInfo.setup.update` を申告したアダプタは `updateCli` 要求を受け付け、終わったら `backends` を送り直してから result（text は `CliUpdateResult` の JSON）か error で終える。同じバックエンドの run・image・login があれば busy を返して始めず、更新中に届いたものは終わるまで待たせる（§7.2）。
 - **言語**: ランナーが作る画面向けの文字列（`BackendInfo` の説明・設定項目・セットアップの文言・途中経過・エラーの文面）は「いまの言語」で作る（`agent-runner/src/i18n.ts`。docs/i18n.md）。起動時は環境変数 `GUILD_LANGUAGE`（`ja` / `en` / `zh-Hans` / `zh-Hant` / `ko`。ない・知らない値なら `ja`）、以後は `setLanguage`（`{ type: 'setLanguage', language }`。id も返事もない。知らない言語は bad_request の扱い）で変わる。ランナーは言語を変えたら状態を確かめ直して `backends` を送り直す（状態の説明は確かめた時点の言語で作るため）。モデルへの指示と道具の結果は訳さない。
 - **バックエンドごとの違いの申告**: Rust と React は、バックエンドの ID で分岐しない。違いはアダプタが `BackendInfo` で申告する。
   - `toolsOption`: 道具を使うかどうかを切り替える設定（`options` の真偽値の項目の key）。`null` なら保存した権限をもとに使う。key があるバックエンドは、その設定が true で、選んだモデルが道具に対応している（`ModelSpec.tools`）ときだけ道具を使い、それまでは会話専用。
@@ -358,7 +360,7 @@ Ollama はローカルの会話モデルを使う。画像は vision 対応モ�
 
 ### 7.2 選択肢ボタン（a2ui ブロック）
 
-AI が人間に2〜5択を尋ねる返答に、A2UI v1.0 の `createSurface` を書いた ```a2ui ブロックを1つ付けると、画面がボタンにし、最後にアプリの「そのほか」ボタンを足す。指示と見本は全員共通の「出力のルール」（`prompt/rules.rs` の `CHOICES`）。Rust はこのブロックを読まない（画面側だけ）。
+AI が人間に2〜5択を尋ねる返答に、A2UI v1.0 の `createSurface` を書いた ```a2ui ブロックを1つ付けると、画面がボタンにし、最後にアプリの「そのほか」ボタンを足す（CLI の更新ボタンは 6）。指示と見本は全員共通の「出力のルール」（`prompt/rules.rs` の `CHOICES`）。Rust はこのブロックを読まない（画面側だけ）。
 
 1. **対象**: 確定した AI の発言（kind=chat）の、最上位にある ```a2ui ブロックがちょうど1つのとき。見つけ方は tasks ブロックと同じ（ほかのコードブロック・引用の中は読まない。`src/shared/lib/a2uiBlock.ts`）。人間の発言・途中投稿・自発投稿・エラーは本文そのまま。
 2. **検証**（`src/features/chat/model/a2uiChoices.ts`）: 閉じていて、4000字以内の JSON。`version` が `"1.0"`、`catalogId` が Basic Catalog、キーは見本と同じだけ。`root` の `Row` が `children: {componentId, path: "/o"}` で `Button`（`action.event.name` が `pick`、`child` は `Text`、`text: {"@path": "t"}`）を `dataModel.o` の2〜5件へ展開する形。部品 ID は字種（XID）・重複・参照を確かめる（名前は見本と違ってよい）。ラベルは i 番目が A.／B.／C.／D.／E. の i 番目で始まる1行・60字以内で、NFKC 後に `@`（`＠` も）・リンク（`http`・`www.`・Markdown のリンクと画像の `](`。`[推奨]` のような括弧だけは可）・`<` `>` `` ` ``・制御文字・単独のサロゲートを含まない。指示文の目安は30字以内・2〜5択のときだけ（見本は3択のまま）。同じ本文のラベル（A. 進める／B. 進める）は接頭辞で見分けられるので通す。
@@ -366,7 +368,13 @@ AI が人間に2〜5択を尋ねる返答に、A2UI v1.0 の `createSurface` を
 4. **押せる提案**: チャンネル内は、人間の発言より新しい a2ui ブロックを持つ最新の発言1件がボタンにできる場合に押せる。割り振りのある発言は tasks ブロックを外して読む。「あとで答える」では全チャンネルの未回答の質問を扱う。発言者が削除済み・不明・チャンネル外なら押せない。回答済み・閉じた質問も押せない。選択肢ボタンは長いラベルを折り返す。ボタン群の幅が 28rem 未満なら縦1列・全幅にする。
 5. **押したとき**（\`src/features/chat/choiceStore.ts\`）: チャンネルごとの送信中フラグで連打を防ぐ。発言者・所属・ラベルを確かめ、\`send_choice_answer\` で \`@{発言者の今の名前} {ラベル}\` と返信 ID を持つ人間の発言を保存する。成功したらチャンネルとキューに反映する。「あとで答える」の状態・保存・AI へ渡す文脈は [設計メモ](choice-queue.md) を参照。
    - **「そのほか」**: アプリが必ず最後に足すボタン（AI の出力からは作らない。接頭辞なし・点線枠・✎。選ぶボタンではないので `aria-pressed` も ✓ もない）。押せる条件は選択肢と同じ（送信中・押せない提案では無効）。押しても**送らず**、押した時点の履歴・発言者・所属を確かめ直し、そのチャンネルの入力欄に `@{発言者の今の名前} ` を用意してフォーカスする。下書きが空なら置き換え、すでにその相手を呼んでいれば（削除されていない全エージェントを候補にした `parseMentions`。§8 と同じ規則）変えずにフォーカスだけ、ほかの文なら消さずに先頭へ足す。`@名前 ` は取り消しの履歴に載る方法（`execCommand('insertText')`。使えない環境では下書きを直接書き換える）で入れ、押した直後の Ctrl+Z 1回で `@名前 ` だけが消える。Enter で送ったあと入力欄を空にするときも同じ方法で消す（直接空にすると古い取り消しがずれて当たり文字が混ざるため）。送信ボタンで送ったときは今までどおり入力欄を直接空にする（`useComposer.ts` の `clearBox` がフォーカスを見て分けている）ので、2回目以降の Ctrl+Z で書きかけが混ざることがありうる（コードを読んでの推論で、未確認）。Enter で送った直後に Ctrl+Z を押すと送った文が入力欄に戻り、そのまま Enter を押すと同じ文をもう一度送れる。macOS 版（WKWebView）での取り消しのまとまり方とフォーカスの動きは確かめていない。Enter の押しっぱなし（repeat）では送らない。受け渡しは `composerRequests`（チャンネルごとに入力欄が受け手を登録し、押されたらその場で呼ぶ。受け手がいなければ何もしない。要求は残さない）。AI が「E. そのほか」のようなラベルを書いても、それは押すと送る選択肢として扱う。
-6. **並び順**: 質問 → tasks → a2ui → notify → skill-usage（notify と skill-usage は本文の末尾から読むため）。
+6. **更新ボタン**（同じ a2ui ブロックの、もう1つの形）: Claude Code が古くて新しいモデルを選べないときや、人間に頼まれたときに、AI が「Claude Code を更新」ボタンを出せる。
+   - **合図**: AI が書けるのは指示文（`prompt/rules.rs` の `CLI_UPDATE`）と同じ JSON だけ。アプリ専用の目録（`catalogId` が `agent-guild`）の、属性を持たない部品 `claude-update` を1つ置く形。`src/features/chat/model/a2uiUpdate.ts` が全体を見本と比べ、余分・不足のキーや違う値があればボタンにしない（3 の代わりの表示）。コマンド・引数・パス・文言を受け取る場所はない。
+   - **何を更新するか**: アダプタの申告 `BackendInfo.setup.update`（`cli` は表示名、`signal` は合図の名前）と合図を照らし合わせて決める。実行するもの（利用者の環境の Claude Code に引数 `update` だけ。シェルは通さない）は `agent-runner/src/backends/claude/update.ts` に固定する。SDK の同梱は対象外。`GUILD_CLAUDE_PATH` の指定があるときは、利用者が版を選んでいるので更新せずに理由を出す。Windows の npm 版は `bin/claude.exe`（古い版は `cli.js` を node で）を動かす。
+   - **始める条件**: 人間が画面のボタンを押したとき（`update_backend_cli`）だけ。Rust は、発言がそのチャンネルの AI の発言（kind=chat）で合図を含み、まだ完了していないことを確かめる。ランナーは、そのバックエンドの run・image・login が1つでも動いていれば始めずに busy を返し、更新中に届いたものは終わるまで待たせる（途中経過に出し、実行時間に数えない。中断はできる。`cli-updates.ts`）。モデルの一覧や状態の確認（probe）は待たせない。
+   - **結果**: 前後の `--version` を比べ、「前の版 → 後の版」「すでに最新」「失敗と理由」をシステムの発言としてチャットに残す（busy は残さず、ボタンの下にだけ出す）。版が変わらず、CLI が最新とも答えなければ失敗にする（winget などが管理しているとき）。10分で打ち切り、子のプロセスごと止める。終わるとランナーがそのバックエンドのモデルの一覧を聞き直して `backends` を送るので、開き直さなくても新しいモデルが出る。
+   - **ボタンの状態**: 押せる・更新中・完了・失敗。更新できた・すでに最新だったお知らせはボタンの発言への返信（`replyToId`）にして、完了の印にする（開き直しても押せない。DB の形は変えない）。失敗には印を付けず、押し直せる。質問ではないので、押せる提案（4）・回答の印・「あとで答える」には数えず、あとから人間の発言があっても押せる。
+7. **並び順**: 質問 → tasks → a2ui → notify → skill-usage（notify と skill-usage は本文の末尾から読むため）。
 
 ## 8. メンション解析とプロンプトの入力
 

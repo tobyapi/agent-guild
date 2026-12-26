@@ -30,11 +30,11 @@ pub use protocol::{
     ApiKeySpec, BackendInfo, BackendSetup, BackendStatus, BackgroundRequest, ImagePayload, ImageRequest, InstallGuide,
     LoginSpec, ManualCli, MidRunPost, ModelSpec, OptionKind, OptionSpec, PermissionKey, PermissionRule, Permissions,
     QuotaPeriod, QuotaReading, QuotaScope, QuotaState, QuotaTokens, QuotaWindow, RunRequest, RunUsage,
-    SkillFilePayload, SkillPayload, StartSpec,
+    SkillFilePayload, SkillPayload, StartSpec, UpdateSpec,
 };
 
 /// プロトコルの版。ランナーの `ready.protocolVersion` と完全に一致しなければ、そのランナーは使わない。
-pub const PROTOCOL_VERSION: u32 = 9;
+pub const PROTOCOL_VERSION: u32 = 10;
 
 /// ランナーの起動方法。配布時はアプリに同梱した Node とスクリプトを使う。
 #[derive(Debug, Clone)]

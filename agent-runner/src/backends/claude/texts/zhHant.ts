@@ -35,4 +35,10 @@ export const zhHant: Messages<typeof ja> = {
   imageRead: '無法讀取附件圖片（{path}）',
   ruleWrite: '如果允許寫入工作區之外，也請允許寫入檔案',
   ruleCommand: '命令也能讀取工作區之外的內容。如果允許命令，也請允許讀取檔案與讀取工作區之外',
+  updatePinned: '已透過 GUILD_CLAUDE_PATH 指定 Claude Code，應用程式不會更新它。請直接更新所指定的程式。',
+  updateNoVersion: '無法確認 Claude Code 的版本。',
+  updateTimedOut: '更新未在規定時間內完成，已中止。',
+  updateNotStarted: '無法啟動 Claude Code（{reason}）',
+  updateUnchanged: '版本仍為 {version}（{detail}）',
+  updateNoDetail: '未顯示原因',
 };

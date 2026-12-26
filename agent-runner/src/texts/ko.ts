@@ -36,4 +36,6 @@ export const ko: Messages<typeof ja> = {
   skillDir: '스킬 {name}의 폴더를 읽을 수 없습니다(절대 경로 폴더가 필요합니다): {dir}',
   skillAssetOutside: '압축 해제 위치 밖을 가리키는 첨부 파일입니다: {path}',
   skillBundledPath: '스킬 {name}의 첨부 파일 경로가 올바르지 않습니다: {path}',
+  waitingForUpdate: 'CLI 업데이트가 끝나기를 기다리고 있습니다',
+  noUpdate: '{backend} CLI는 앱에서 업데이트할 수 없습니다',
 };

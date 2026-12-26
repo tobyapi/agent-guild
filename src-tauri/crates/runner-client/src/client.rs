@@ -104,6 +104,12 @@ impl RunnerClient {
         run::run(&self.shared, job_id, run::Work::Login(backend), Box::new(|_| {})).await.map(|_| ())
     }
 
+    /// 利用者の環境の CLI を更新し、終わるまで待つ。返すのは結果の JSON（protocol-backend.ts の CliUpdateResult）。
+    /// 時間切れはランナーが決める（ここでは待ち続ける。ランナーが落ちたら `Disconnected`）
+    pub async fn update_cli(&self, id: &str, backend: &str) -> Result<String, RunnerError> {
+        run::run(&self.shared, id, run::Work::UpdateCli(backend), Box::new(|_| {})).await
+    }
+
     pub async fn api_key(
         &self,
         id: &str,

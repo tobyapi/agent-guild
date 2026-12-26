@@ -1,5 +1,5 @@
 // 使う Claude Code の実行ファイル。利用者の環境に入っているものを使う（配布版のアプリには同梱しない）:
-// 環境変数 GUILD_CLAUDE_PATH > PATH の claude（Windows の npm の claude.cmd なら、そのパッケージの cli.js）>
+// 環境変数 GUILD_CLAUDE_PATH > PATH の claude（Windows の npm の claude.cmd なら、そのパッケージの bin/claude.exe か cli.js）>
 // よく入れる場所（公式のインストーラーの ~/.local/bin など）> SDK の同梱（開発中に node_modules にあるときだけ）。
 // ただし開発中に SDK の同梱のほうが新しければ同梱を使う（古い Claude Code は新しいモデルを一覧に出さない。
 // 例: 2.1.319 の opus は Opus 5.5、SDK 0.3.358 の同梱の 2.1.358 では Opus 5.6）。
@@ -37,8 +37,8 @@ export function findClaude(lookup: ClaudeLookup = {}): string | null {
   return isNewerVersion(version(bundled), version(installed)) ? bundled : installed;
 }
 
-/** 利用者の環境に入っている Claude Code（PATH > npm の cli.js > よく入れる場所） */
-function installedClaude(env: NodeJS.ProcessEnv, platform: NodeJS.Platform, home: string): string | null {
+/** 利用者の環境に入っている Claude Code（PATH > npm のパッケージ > よく入れる場所） */
+export function installedClaude(env: NodeJS.ProcessEnv, platform: NodeJS.Platform, home: string): string | null {
   const names = [platform === 'win32' ? 'claude.exe' : 'claude'];
   return findInDirs(pathDirs(env), names) ?? npmCli(env, platform) ?? findInDirs(commonDirs(platform, home), names);
 }
@@ -61,6 +61,9 @@ function parseVersion(text: string | null): number[] | null {
 
 /** 版の控え（実行ファイルの場所と更新時刻ごと。更新されたら聞き直す） */
 const versions = new Map<string, string | null>();
+
+/** 控えを捨てる（更新のあと。npm のファイルの更新時刻は版が変わっても同じなので、時刻だけでは気づけない） */
+export const forgetClaudeVersions = (): void => versions.clear();
 
 /** claude --version の出力（.js なら node で動かす）。動かなければ null */
 function claudeVersion(executable: string): string | null {
@@ -87,12 +90,12 @@ function claudeVersion(executable: string): string | null {
   return version;
 }
 
-/** Windows の npm のグローバルな claude.cmd の隣にある、パッケージの cli.js */
+/** Windows の npm のグローバルな claude.cmd の隣にある、パッケージの実行ファイル（いまの版は bin/claude.exe、古い版は cli.js） */
 function npmCli(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string | null {
   const shim = platform === 'win32' ? findInDirs(pathDirs(env), ['claude.cmd']) : null;
   if (shim === null) return null;
-  const cli = join(dirname(shim), 'node_modules', '@anthropic-ai', 'claude-code', 'cli.js');
-  return isFile(cli) ? cli : null;
+  const root = join(dirname(shim), 'node_modules', '@anthropic-ai', 'claude-code');
+  return [join(root, 'bin', 'claude.exe'), join(root, 'cli.js')].find(isFile) ?? null;
 }
 
 /** PATH になくても見る、Claude Code をよく入れる場所 */

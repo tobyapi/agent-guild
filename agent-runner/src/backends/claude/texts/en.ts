@@ -39,4 +39,10 @@ export const en: Messages<typeof ja> = {
   ruleWrite: 'To allow writing outside the workspace, also allow writing files',
   ruleCommand:
     'Commands can read outside the workspace. To allow commands, also allow reading files and reading outside the workspace',
+  updatePinned: 'Claude Code is pinned by GUILD_CLAUDE_PATH, so the app does not update it. Update that copy directly.',
+  updateNoVersion: 'Could not check the Claude Code version.',
+  updateTimedOut: 'The update did not finish in time and was stopped.',
+  updateNotStarted: 'Could not start Claude Code ({reason})',
+  updateUnchanged: 'The version is still {version} ({detail})',
+  updateNoDetail: 'no reason was given',
 };

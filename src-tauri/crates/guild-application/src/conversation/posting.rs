@@ -60,10 +60,21 @@ pub(crate) fn new_root(
 
 /// 会話の中のお知らせ（起点と depth を引き継ぐシステム発言）
 pub(crate) fn post_notice(ports: &Ports, origin: &Origin, content: &str) -> AppResult<Message> {
+    post_reply_notice(ports, origin, None, content)
+}
+
+/// 会話の中のお知らせのうち、特定の発言への返信にするもの
+pub(crate) fn post_reply_notice(
+    ports: &Ports,
+    origin: &Origin,
+    reply_to: Option<MessageId>,
+    content: &str,
+) -> AppResult<Message> {
     let mut message =
         new_root(ports, &origin.channel_id, Author::System, content.to_owned(), MessageKind::System, Vec::new());
     message.root_id = origin.root_id.clone();
     message.depth = origin.depth;
+    message.reply_to_id = reply_to;
     publish(ports, message)
 }
 
