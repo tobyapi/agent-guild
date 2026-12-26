@@ -3,8 +3,8 @@ import type { DragEvent } from 'react';
 import { BackendTag, useAgentActivity, useBackend } from '@/features/runtime';
 import { MemberAvatar } from '@/features/frames';
 import { cx } from '@/shared/lib/cx';
-import { Badge, Button, Icon, SideRow, SideSection, VisuallyHidden } from '@/shared/ui';
-import type { Agent, Channel } from '@/shared/types/domain';
+import { Button, Icon, SideRow, SideSection, VisuallyHidden } from '@/shared/ui';
+import type { Agent, Channel, RoleName } from '@/shared/types/domain';
 import { tEditor } from '../i18n/editor';
 import { tRoles } from '../i18n/roles';
 import { useActiveAgents, useTemplates } from '../hooks/useAgents';
@@ -14,6 +14,7 @@ import { AGENT_DRAG_TYPE, changesRole, hasAgent, moveByKey, setRowDragImage, zon
 import type { ChangeRole, DragState, SetDrag } from '../model/agentDrag';
 import { openAgentCreator, openAgentEditor } from '../store';
 import { AccentMark } from './AccentMark';
+import { RoleBadge } from './RoleBadge';
 import styles from './AgentSections.module.css';
 
 export type { ChangeRole } from '../model/agentDrag';
@@ -117,7 +118,7 @@ function AgentSection({ group, onChangeRole, drag, setDrag }: AgentSectionProps)
           <AgentRow
             key={agent.id}
             agent={agent}
-            group={group}
+            role={group.role}
             oldSwitches={group.oldSwitches.has(agent.id)}
             onChangeRole={onChangeRole}
             dragging={drag?.agentId === agent.id}
@@ -132,8 +133,8 @@ function AgentSection({ group, onChangeRole, drag, setDrag }: AgentSectionProps)
 
 interface AgentRowProps {
   agent: Agent;
-  /** いる区画（role が役割。札は見出しと同じ label・accent で出す） */
-  group: Pick<RoleGroup, 'role' | 'label' | 'accent'>;
+  /** いる区画の役割（札は見出しと同じ言葉・色で出す） */
+  role: RoleName | null;
   /** 役割なしだが前のスイッチのまま（名前なしでも返事することがある） */
   oldSwitches: boolean;
   onChangeRole?: ChangeRole;
@@ -142,12 +143,11 @@ interface AgentRowProps {
   setDrag: SetDrag;
 }
 
-function AgentRow({ agent, group, oldSwitches, onChangeRole, dragging, setDrag }: AgentRowProps) {
+function AgentRow({ agent, role, oldSwitches, onChangeRole, dragging, setDrag }: AgentRowProps) {
   const activity = useAgentActivity(agent.id);
   const backend = useBackend(agent.backend);
   const backendDown = backend !== undefined && backend.status !== 'ready';
   const movable = onChangeRole !== undefined;
-  const { role } = group;
   return (
     <li
       draggable={movable}
@@ -186,11 +186,7 @@ function AgentRow({ agent, group, oldSwitches, onChangeRole, dragging, setDrag }
                 {tRoles('oldSwitches')}
               </span>
             )}
-            {role !== null && (
-              <span className={styles.roleBadge} data-role-badge={role}>
-                <Badge accent={group.accent}>{group.label}</Badge>
-              </span>
-            )}
+            <RoleBadge role={role} />
             <BackendTag backendId={agent.backend} />
           </span>
         }

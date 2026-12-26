@@ -1,0 +1,4 @@
+/* data-role-badge を持つだけの入れ物（並びには影響しない） */
+.badge {
+  display: contents;
+}

@@ -2,7 +2,8 @@
 export { AccentMark } from './components/AccentMark';
 export { AgentEditorDialog } from './components/AgentEditorDialog';
 export { AgentSections } from './components/AgentSections';
-export { PrimaryTagBadge, TagBadge } from './components/TagBadge';
+export { ChannelRoleBadge } from './components/RoleBadge';
+export { TagBadge } from './components/TagBadge';
 export { AvatarPresetPicker } from './components/editor/AvatarPresetPicker';
 export { AVATAR_PRESETS, avatarGalleryUrl, type AvatarPresetId } from './model/avatarPresets';
 export { useActiveAgents, useAllAgents, useTemplates } from './hooks/useAgents';

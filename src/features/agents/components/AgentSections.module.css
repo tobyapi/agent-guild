@@ -52,11 +52,6 @@
   min-inline-size: 0;
 }
 
-/* 役割の札の入れ物（試験の目印だけ。並びは札そのものに任せる） */
-.roleBadge {
-  display: contents;
-}
-
 /* 役割なしだが前のスイッチのままの人の印（文字の札。説明は title） */
 .oldSwitches {
   font-size: var(--text-xs);

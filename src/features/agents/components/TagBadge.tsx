@@ -6,9 +6,3 @@ export function TagBadge({ tag }: { tag: string }) {
   const accent = useTagAccent(tag);
   return <Badge accent={accent}>{tag}</Badge>;
 }
-
-/** エージェントの先頭のタグの札（タグがなければ何も出さない） */
-export function PrimaryTagBadge({ tags }: { tags: readonly string[] }) {
-  const [tag] = tags;
-  return tag === undefined ? null : <TagBadge tag={tag} />;
-}
