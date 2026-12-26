@@ -70,6 +70,9 @@ async fn a_consent_revoked_while_a_tick_queues_the_activity_stays_revoked() {
     assert_edit_is_kept(&after);
     assert_eq!(after.last_autonomous_at, Some(DUE));
     assert_eq!(after.autonomy_seen_seq, app.messages(&lobby)[0].seq, "見た位置は進める");
+    let ran = app.runtime.requests_for(haru.id.as_str());
+    let consents: Vec<_> = ran.iter().map(|request| request.options.contains_key(WINDOWS_BASH_OPTION)).collect();
+    assert_eq!(consents, [false], "積んだ1回は、取り消した同意なしで実行する");
 }
 
 #[tokio::test]
