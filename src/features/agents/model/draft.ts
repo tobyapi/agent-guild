@@ -8,6 +8,7 @@ import { defaultPersona } from '@/shared/lib/persona';
 import type { Agent, AgentTemplate, AgentTemplateDefaults, BackendInfo } from '@/shared/types/domain';
 import { DEFAULT_INTERVAL_MIN } from './autonomy';
 import { loadStoredOptions } from './backendOptions';
+import { resolvePermissions } from './draftPermissions';
 import type { AgentDraft } from './draftTypes';
 import { presetPersona } from './presets';
 import type { AgentPreset } from './presets';
@@ -93,6 +94,7 @@ export function newDraft(
     storedOptions: {},
     optionsLoaded: true,
     explicitPermissions: [],
+    permissionLimit: null,
     legacyPermissions: false,
     autonomyIntervalMin: String(DEFAULT_INTERVAL_MIN),
     autonomyChannelId: null,
@@ -101,6 +103,24 @@ export function newDraft(
     ...fromDefaults(BLANK_DEFAULTS),
   };
   return applyTemplate(blank, template, backends);
+}
+
+/** 複製の元の人の権限（explicitPermissions は利用者が明示した項目） */
+export type PermissionSource = Pick<AgentDraft, 'permissions'> & Partial<Pick<AgentDraft, 'explicitPermissions'>>;
+
+/** 作成の下書きの権限を、複製の元の人の範囲に絞る。元の人が明示してオフにした項目は、明示したまま引き継ぐ */
+export function limitPermissions(
+  draft: AgentDraft,
+  source: PermissionSource,
+  templates: readonly AgentTemplate[],
+  backends: readonly BackendInfo[],
+): AgentDraft {
+  const { permissions: limit, explicitPermissions = [] } = source;
+  const limited = resolvePermissions({ ...draft, permissionLimit: { ...limit } }, null, templates);
+  return withCompatibleBackend(
+    { ...limited, explicitPermissions: explicitPermissions.filter((key) => !limit[key]) },
+    backends,
+  );
 }
 
 export function draftFromAgent(agent: Agent, backends: readonly BackendInfo[]): AgentDraft {
@@ -124,6 +144,7 @@ export function draftFromAgent(agent: Agent, backends: readonly BackendInfo[]): 
     optionsLoaded: false,
     permissions: agent.permissions,
     explicitPermissions: agent.explicitPermissions ?? [],
+    permissionLimit: null,
     legacyPermissions: agent.legacyPermissions ?? false,
     unmentioned: agent.unmentioned,
     consultable: agent.consultable,

@@ -6,6 +6,7 @@ import { templateOfRole } from '@/shared/lib/channelRoles';
 import type { Agent, AgentInput, AgentTemplate, RoleName } from '@/shared/types/domain';
 import { agentsApi } from './api';
 import { tRecipe } from './i18n/recipe';
+import type { PermissionSource } from './model/draft';
 import type { AgentDraft } from './model/draftTypes';
 import { recipeFromDraft, type PersonaRecipe, type RecipeSource } from './model/recipe';
 import { copyName } from './model/recipeCopy';
@@ -14,11 +15,11 @@ import { copyName } from './model/recipeCopy';
 export { applyRecipe } from './model/recipe';
 
 /**
- * 作成はテンプレートを選んだ状態で始める（null は白紙）。headTag は役割表にない肩書きの人の複製で引き継ぐタグ（役割なしで始める）。
- * recipe は下書きに当てはめる人格レシピ（複製・読み込みから来たとき）
+ * 作成はテンプレートを選んだ状態で始める（null は先頭のもの。複製では役割なし）。
+ * copy は複製から来たときの、下書きに当てはめる人格レシピと、権限の範囲にする元の人の権限
  */
 export type EditorTarget =
-  | { mode: 'create'; templateId: string | null; headTag: string | null; recipe?: PersonaRecipe }
+  | { mode: 'create'; templateId: string | null; copy?: { recipe: PersonaRecipe; source: PermissionSource } }
   | { mode: 'edit'; agentId: string };
 
 interface AgentsStoreState {
@@ -49,21 +50,18 @@ export function applyAgentsSnapshot(agents: Agent[], templates: AgentTemplate[])
   }));
 }
 
-export function openAgentCreator(
-  templateId: string | null,
-  headTag: string | null = null,
-  recipe?: PersonaRecipe,
-): void {
-  useAgentsStore.setState({ editor: { mode: 'create', templateId, headTag, ...(recipe ? { recipe } : {}) } });
+export function openAgentCreator(templateId: string | null): void {
+  useAgentsStore.setState({ editor: { mode: 'create', templateId } });
 }
 
 /** 複製の元（保存済みのエージェントでも、編集中の下書きでもよい） */
-export type DuplicateSource = RecipeSource & Pick<AgentDraft, 'tags'>;
+export type DuplicateSource = RecipeSource & PermissionSource & Pick<AgentDraft, 'tags'>;
 
 /**
  * 複製: 元の人格と見た目を当てはめた作成画面を開く。名前は「〜のコピー」（使われていない名前）。
  * 役割は今のチャンネルでの元の人の役割（role）にし、なければ（役割なし・メンバーでない・チャンネルが分からない）
- * 元の先頭のタグから選ぶ。AI・権限・振る舞いはその役割の既定にする（レシピと同じく引き継がない）。
+ * 元の先頭のタグから選ぶ。それでも決まらなければ役割なしで始める（使わなくなった自由なタグは引き継がない）。
+ * AI・権限・振る舞いはその役割の既定にし、権限は元の人も持つものだけにする。
  * この端末の中の複製なので、画像のアバターも引き継ぐ。開いた下書きの名前を返す
  */
 export function openAgentDuplicate(source: DuplicateSource, role: RoleName | null = null): string {
@@ -76,7 +74,9 @@ export function openAgentDuplicate(source: DuplicateSource, role: RoleName | nul
   const avatar = source.avatar.trim();
   const recipe: PersonaRecipe = { ...recipeFromDraft(source), name, ...(avatar ? { avatar } : {}) };
   const template = (role && templateOfRole(templates, role)) || permissionRole(templates, source.tags);
-  openAgentCreator(template?.id ?? null, template ? null : (source.tags[0] ?? null), recipe);
+  const { permissions, explicitPermissions } = source;
+  const copy = { recipe, source: { permissions, explicitPermissions } };
+  useAgentsStore.setState({ editor: { mode: 'create', templateId: template?.id ?? null, copy } });
   return name;
 }
 

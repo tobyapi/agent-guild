@@ -39,10 +39,10 @@ export function AgentEditorDialog(props: AgentEditorDialogProps) {
   return <AgentEditor key={editorKey(target)} target={target} {...props} />;
 }
 
-/** 対象が変わったら作り直す（下書きを初めから作る）。レシピから開いた作成は、レシピの名前でも見分ける */
+/** 対象が変わったら作り直す（下書きを初めから作る）。複製は、その名前でも見分ける */
 function editorKey(target: EditorTarget): string {
   if (target.mode === 'edit') return target.agentId;
-  return `new-${target.templateId ?? ''}-${target.headTag ?? ''}-${target.recipe?.name ?? ''}`;
+  return `new-${target.templateId ?? ''}-${target.copy?.recipe.name ?? ''}`;
 }
 
 function AgentEditor({ target, ...props }: AgentEditorDialogProps & { target: EditorTarget }) {

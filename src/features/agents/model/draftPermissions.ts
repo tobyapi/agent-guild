@@ -1,7 +1,7 @@
 // 編集中の下書きの権限: 1つずつの切り替えと、画面に出す値の解決。純粋な関数。
 import { rolePermissions } from '@/shared/lib/permissionPolicy';
-import { PERMISSION_ORDER } from '@/shared/lib/permissions';
-import type { Agent, AgentTemplate, PermissionKey } from '@/shared/types/domain';
+import { effectivePermissions, PERMISSION_ORDER } from '@/shared/lib/permissions';
+import type { Agent, AgentTemplate, PermissionKey, Permissions } from '@/shared/types/domain';
 import { withoutBashConsent } from './backendOptions';
 import type { AgentDraft } from './draftTypes';
 
@@ -17,15 +17,19 @@ export function withPermission(draft: AgentDraft, key: PermissionKey, checked: b
   };
 }
 
-/** 作成中に、選んでいる役割の初期値へ戻す（その役割がコマンドを許さなければ、隔離なし実行の同意も外す） */
+/** 作成中に、選んでいる役割の初期値へ戻す（複製の元の範囲も外す。その役割がコマンドを許さなければ、隔離なし実行の同意も外す） */
 export function withRolePermissions(draft: AgentDraft, templates: readonly AgentTemplate[]): AgentDraft {
   const permissions = rolePermissions(templates, draft.tags);
   const base = permissions.runCommands ? draft : withoutBashConsent(draft);
-  return { ...base, permissions, explicitPermissions: [] };
+  return { ...base, permissions, explicitPermissions: [], permissionLimit: null };
+}
+
+function withinLimit(permissions: Permissions, limit: Permissions | null): Permissions {
+  return limit ? effectivePermissions(permissions, limit) : permissions;
 }
 
 /**
- * 画面に出す権限。作成中は、明示した権限がなければ役割の既定に合わせる。
+ * 画面に出す権限。作成中は、明示した権限がなければ役割の既定に合わせる（複製なら、元の人の範囲に絞る）。
  * 編集中は、保存済みの旧形式の権限をそのまま保っているかを legacyPermissions に記す
  */
 export function resolvePermissions(
@@ -43,5 +47,5 @@ export function resolvePermissions(
   }
   return draft.explicitPermissions.length > 0
     ? draft
-    : { ...draft, permissions: rolePermissions(templates, draft.tags) };
+    : { ...draft, permissions: withinLimit(rolePermissions(templates, draft.tags), draft.permissionLimit) };
 }

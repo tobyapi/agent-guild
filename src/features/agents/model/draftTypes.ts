@@ -28,6 +28,8 @@ export interface AgentDraft {
   optionsLoaded: boolean;
   permissions: Agent['permissions'];
   explicitPermissions: NonNullable<Agent['explicitPermissions']>;
+  /** 複製の元の人の権限。役割の初期値をこの範囲に絞る（権限のスイッチと「役割の初期値に戻す」では広げられる） */
+  permissionLimit: Agent['permissions'] | null;
   legacyPermissions: boolean;
   unmentioned: Agent['unmentioned'];
   consultable: boolean;

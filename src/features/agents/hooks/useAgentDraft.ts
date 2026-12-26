@@ -4,7 +4,15 @@ import { useBackends } from '@/features/runtime';
 import { useLanguage } from '@/shared/i18n';
 import { permissionRole } from '@/shared/lib/permissionPolicy';
 import type { Agent, AgentTemplate, BackendInfo, PermissionKey } from '@/shared/types/domain';
-import { applyPreset, applyTemplate, changeBackend, changeModel, draftFromAgent, newDraft } from '../model/draft';
+import {
+  applyPreset,
+  applyTemplate,
+  changeBackend,
+  changeModel,
+  draftFromAgent,
+  limitPermissions,
+  newDraft,
+} from '../model/draft';
 import { changeOptionValues, loadStoredOptions, withoutBashConsent } from '../model/backendOptions';
 import type { AgentDraft, DraftUpdate } from '../model/draft';
 import { resolvePermissions, withPermission, withRolePermissions } from '../model/draftPermissions';
@@ -130,9 +138,9 @@ function initialDraft(
 ): AgentDraft {
   if (agent) return draftFromAgent(agent, backends);
   const template = templates.find((candidate) => target.mode === 'create' && candidate.id === target.templateId);
-  const headTag = target.mode === 'create' ? target.headTag : undefined;
-  const created = newDraft(template ?? (headTag ? undefined : templates[0]), backends, agentCount);
-  const tagged = headTag ? { ...created, tags: [headTag] } : created;
-  // 複製・レシピから開いたときは、見た目と人格を当てはめる（AI・権限・振る舞いはテンプレートの初期値のまま）
-  return target.mode === 'create' && target.recipe ? applyRecipe(tagged, target.recipe) : tagged;
+  const copy = target.mode === 'create' ? target.copy : undefined;
+  // 役割の決まらない人の複製は、先頭のテンプレート（作業者）の広い権限で始めず、役割なしで始める
+  const created = newDraft(template ?? (copy ? undefined : templates[0]), backends, agentCount);
+  // 複製は見た目と人格を当てはめる。AI・権限・振る舞いは役割の初期値で、権限は元の人の範囲に絞る
+  return copy ? applyRecipe(limitPermissions(created, copy.source, templates, backends), copy.recipe) : created;
 }

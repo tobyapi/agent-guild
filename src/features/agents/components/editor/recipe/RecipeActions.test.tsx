@@ -143,7 +143,10 @@ describe('RecipeActions', () => {
     render(<Harness initial={draftFromAgent(agent, BACKENDS)} agent={agent} />);
     fireEvent.click(screen.getByRole('button', { name: '複製' }));
     const { editor } = useAgentsStore.getState();
-    expect(editor).toMatchObject({ mode: 'create', recipe: { name: 'ルナのコピー', tone: '丁寧', avatar: '🌱' } });
+    expect(editor).toMatchObject({
+      mode: 'create',
+      copy: { recipe: { name: 'ルナのコピー', tone: '丁寧', avatar: '🌱' } },
+    });
     expect(notifyInfo).toHaveBeenCalledWith(
       'ルナの複製を下書きにしました。保存すると、新しいエージェントとして加わります。',
     );

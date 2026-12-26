@@ -98,7 +98,7 @@ describe('隔離なし実行（Windows の Bash）の同意', () => {
   it('作成中は同じ役割で同意を保ち、役割を選び直すと外す（戻しても復活させない）', () => {
     applyAgentsSnapshot([], TEMPLATES);
     applyBackends([bashBackend]);
-    const { result } = renderHook(() => useAgentDraft({ mode: 'create', templateId: worker.id, headTag: null }));
+    const { result } = renderHook(() => useAgentDraft({ mode: 'create', templateId: worker.id }));
     act(() => result.current.update('optionValues', { [WINDOWS_BASH_OPTION]: true, maxTurns: '5' }));
     act(() => result.current.chooseTemplate(worker));
     expect(result.current.draft.optionValues[WINDOWS_BASH_OPTION]).toBe(true);
@@ -114,7 +114,7 @@ describe('隔離なし実行（Windows の Bash）の同意', () => {
     quiet.defaults.permissions.runCommands = false;
     applyAgentsSnapshot([], [quiet]);
     applyBackends([bashBackend]);
-    const { result } = renderHook(() => useAgentDraft({ mode: 'create', templateId: quiet.id, headTag: null }));
+    const { result } = renderHook(() => useAgentDraft({ mode: 'create', templateId: quiet.id }));
     act(() => result.current.setPermission('runCommands', true));
     act(() => result.current.update('optionValues', { [WINDOWS_BASH_OPTION]: true }));
     act(() => result.current.resetPermissions());
@@ -127,7 +127,7 @@ describe('隔離なし実行（Windows の Bash）の同意', () => {
 describe('画面の言語の切り替え', () => {
   it('プリセットそのままの性格は新しい言語の文面にし、書き換えた口調には触れない', () => {
     applyAgentsSnapshot([], TEMPLATES);
-    const { result } = renderHook(() => useAgentDraft({ mode: 'create', templateId: null, headTag: null }));
+    const { result } = renderHook(() => useAgentDraft({ mode: 'create', templateId: null }));
     const preset = personalitiesIn('ja')[1]!;
     act(() => {
       result.current.update('personality', preset.text);
@@ -188,6 +188,6 @@ describe('複製から開いた作成', () => {
     openAgentDuplicate(source, null);
     expect(opened()).toEqual({ templateId: 'worker', tags: ['作業者'] });
     openAgentDuplicate(outsider, null);
-    expect(opened()).toEqual({ templateId: null, tags: ['見習い'] });
+    expect(opened()).toEqual({ templateId: null, tags: [] });
   });
 });
