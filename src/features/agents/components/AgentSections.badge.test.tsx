@@ -26,7 +26,7 @@ vi.mock('../hooks/useAgents', () => ({
   useTemplates: () => TEMPLATES,
 }));
 vi.mock('@/features/runtime', () => ({
-  BackendTag: () => null,
+  BackendTag: ({ compact }: { compact?: boolean }) => <i data-compact={compact} />,
   useAgentActivity: () => undefined,
   useBackend: () => undefined,
 }));
@@ -105,4 +105,9 @@ it('スイッチの保存値が残る役割なしの行でも、ほかの役割�
 
   dragTo(container, 'w', 'role-expert');
   await vi.waitFor(() => expect(badge(container)?.dataset.roleBadge).toBe('role-expert'));
+});
+
+it('AI の札は、状態を印だけで出す狭い形にする（名前の場所を残す）', () => {
+  const { container } = render(<Harness />);
+  expect(container.querySelector('[data-agent-row="w"] [data-compact="true"]')).not.toBeNull();
 });

@@ -179,7 +179,7 @@ function AgentRow({ agent, role, onChangeRole, dragging, setDrag }: AgentRowProp
         trailing={
           <span className={styles.trailing}>
             <RoleBadge role={role} />
-            <BackendTag backendId={agent.backend} />
+            <BackendTag backendId={agent.backend} compact />
           </span>
         }
         title={activity?.detail ?? (backendDown ? backend.statusMessage : undefined)}
