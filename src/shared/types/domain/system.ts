@@ -14,8 +14,10 @@ export interface Snapshot {
   agents: Agent[];
   channels: Channel[];
   backends: BackendInfo[];
-  /** エージェント作成のテンプレート（作業者・専門家など） */
+  /** エージェント作成のテンプレート（作業者・レビュアーなど） */
   templates: AgentTemplate[];
+  /** いまは無い役割の担当の書き出し（全言語）。保存した担当を、利用者が書いた文と見分ける */
+  retiredRoleTexts: string[];
   /** 生成したアイコンの枠（作成順。内蔵の枠は React が持つ） */
   frames: CustomFrame[];
   runtime: RuntimeStatus;

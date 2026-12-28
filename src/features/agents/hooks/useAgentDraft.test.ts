@@ -31,7 +31,7 @@ function applyBackends(backends: BackendInfo[]) {
 }
 
 const worker = template('作業者');
-const expert = template('専門家');
+const expert = template('レビュアー');
 
 /** Windows の Bash に同意した作業者を編集で開く */
 function openConsentedWorker() {
@@ -103,7 +103,7 @@ describe('隔離なし実行（Windows の Bash）の同意', () => {
     act(() => result.current.chooseTemplate(worker));
     expect(result.current.draft.optionValues[WINDOWS_BASH_OPTION]).toBe(true);
     act(() => result.current.chooseTemplate(expert));
-    expect(result.current.draft.tags).toEqual(['専門家']);
+    expect(result.current.draft.tags).toEqual(['レビュアー']);
     expect(result.current.draft.optionValues).toEqual({ maxTurns: '5' });
     act(() => result.current.chooseTemplate(worker));
     expect(result.current.draft.optionValues[WINDOWS_BASH_OPTION]).toBeUndefined();
@@ -121,6 +121,22 @@ describe('隔離なし実行（Windows の Bash）の同意', () => {
     expect(result.current.draft.permissions).toEqual(quiet.defaults.permissions);
     expect(result.current.draft.explicitPermissions).toEqual([]);
     expect(result.current.draft.optionValues).toEqual({});
+  });
+});
+
+describe('新規作成で権限のスイッチを操作した後の、役割の選び直し', () => {
+  /** Codex は「外も読む」を止められないので、オフを明示すると実行を断る */
+  const codex = backendInfo({ id: 'codex', unrestricted: ['readAnywhere'] });
+
+  it.each(['ready', 'needs_auth'] as const)('「外も読む」をオフにすると Codex でなく Claude（%s）を選ぶ', (status) => {
+    applyAgentsSnapshot([], TEMPLATES);
+    applyBackends([codex, { ...bashBackend, status }]);
+    const { result } = renderHook(() => useAgentDraft({ mode: 'create', templateId: worker.id }));
+    expect(result.current.draft.backend).toBe('codex');
+    act(() => result.current.setPermission('readAnywhere', false));
+    act(() => result.current.chooseTemplate(expert));
+    expect(result.current.draft).toMatchObject({ backend: 'claude', tags: ['レビュアー'] });
+    expect(result.current.draft.permissions).toEqual({ ...worker.defaults.permissions, readAnywhere: false });
   });
 });
 
@@ -184,7 +200,7 @@ describe('複製から開いた作成', () => {
       return { templateId, tags: draft.tags };
     };
     openAgentDuplicate(source, 'role-expert');
-    expect(opened()).toEqual({ templateId: 'expert', tags: ['専門家'] });
+    expect(opened()).toEqual({ templateId: 'expert', tags: ['レビュアー'] });
     openAgentDuplicate(source, null);
     expect(opened()).toEqual({ templateId: 'worker', tags: ['作業者'] });
     openAgentDuplicate(outsider, null);

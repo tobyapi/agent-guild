@@ -27,12 +27,7 @@ describe('モックのコマンド', () => {
       },
     ]);
     expect(snapshot.agents[0]?.avatar).toBe('🧭');
-    expect(snapshot.templates.map((template) => template.label)).toEqual([
-      '作業者',
-      '発案者',
-      '専門家',
-      'マネージャー',
-    ]);
+    expect(snapshot.templates.map((template) => template.label)).toEqual(['作業者', 'レビュアー', 'マネージャー']);
     expect(snapshot.channels).toMatchObject([{ name: 'ロビー', memberIds: [HUMAN_ID, SEED_IDS.starter] }]);
     expect(snapshot.backends.find((backend) => backend.id === 'codex')?.status).toBe('needs_auth');
     const messages = await transport.invoke('list_messages', { channelId: SEED_IDS.lobby, beforeSeq: null, limit: 20 });
@@ -114,7 +109,7 @@ describe('モックのコマンド', () => {
       id: created.id,
       input: { ...codex, permissions, explicitPermissions: [...explicitPermissions] },
     });
-    await mock.transport.invoke('update_agent', { id: created.id, input: { ...codex, tags: ['専門家'] } });
+    await mock.transport.invoke('update_agent', { id: created.id, input: { ...codex, tags: ['レビュアー'] } });
     const snapshot = await mock.transport.invoke('get_snapshot', {});
     expect(snapshot.agents.find((agent) => agent.id === created.id)).toMatchObject({
       tags: ['作業者'],
@@ -126,7 +121,7 @@ describe('モックのコマンド', () => {
   it('update_agent: 届いたタグは使わず（規則に合わなくても断らない）、保存済みのタグを保つ', async () => {
     const mock = await createHarness();
     const created = await mock.transport.invoke('create_agent', { input: agentInput() });
-    const input = agentInput({ tags: ['#設計', '専門家'], role: '別の担当' });
+    const input = agentInput({ tags: ['#設計', 'レビュアー'], role: '別の担当' });
     const updated = await mock.transport.invoke('update_agent', { id: created.id, input });
     expect(updated).toMatchObject({ tags: ['作業者'], role: '別の担当' });
   });

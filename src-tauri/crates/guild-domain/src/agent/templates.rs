@@ -62,7 +62,7 @@ const WORKSPACE_TOOLS: Permissions =
     Permissions { web_search: false, web_fetch: false, write_anywhere: false, ..FULL_ACCESS };
 
 /// UI に並べる順。調査や利用者目線は担当・得意分野で表す。
-const ROWS: [Row; 4] = [
+const ROWS: [Row; 3] = [
     Row {
         id: "worker",
         builtin_skills: &[],
@@ -82,28 +82,10 @@ const ROWS: [Row; 4] = [
         flags: QUIET,
     },
     Row {
-        id: "ideator",
-        builtin_skills: &["concept-shift", "introspection"],
-        label: ["発案者", "Ideator", "创意者", "發想者", "아이디어담당"],
-        legacy_tags: &["発想役"],
-        description: [
-            "複数のアイデアや別の切り口を提案します。呼ばれたときに案をまとめて返します。",
-            "Proposes multiple ideas and alternative angles. When called on, returns the options in summary.",
-            "提出多个创意和不同的切入点。被叫到时整理好方案后回复。",
-            "提出多個點子和不同的切入點。被呼叫時整理好方案後回覆。",
-            "여러 아이디어와 다른 관점을 제안합니다. 호출되면 안을 정리해서 답합니다.",
-        ],
-        role: texts::IDEATOR_ROLE,
-        expertise: texts::EMPTY,
-        permissions: Permissions { web_search: true, web_fetch: true, ..WORKSPACE_TOOLS },
-        unmentioned: UnmentionedPolicy::Ignore,
-        flags: Flags { consultable: true, ..QUIET },
-    },
-    Row {
         id: "expert",
         builtin_skills: &[expert_collaboration::NAME, "universal-critique"],
-        label: ["専門家", "Expert", "专家", "專家", "전문가"],
-        legacy_tags: &[],
+        label: ["レビュアー", "Reviewer", "评审者", "審查者", "리뷰어"],
+        legacy_tags: &["専門家", "Expert", "专家", "專家", "전문가"],
         description: [
             "専門知識や指定された目線で案・成果物を評価し、根拠と改善案を返します。",
             "Evaluates proposals and deliverables with expert knowledge or a given perspective, returning reasons and improvements.",
@@ -178,9 +160,14 @@ fn row_for_tags(tags: &[String]) -> Option<&'static Row> {
     ROWS.iter().find(|row| row.role_tags().any(|tag| name_key(tag) == head))
 }
 
-/// 担当が役割表の書き出しのままか（どの役割・どの言語でも。利用者が書いた文ではない）
+/// 担当が役割表の書き出しのままか（いまは無い役割も含む、どの役割・どの言語でも。利用者が書いた文ではない）
 pub(super) fn is_default_role_text(text: &str) -> bool {
-    ROWS.iter().any(|row| row.role.contains(&text.trim()))
+    ROWS.iter().map(|row| &row.role).chain(&texts::RETIRED_ROLES).any(|role| role.contains(&text.trim()))
+}
+
+/// いまは無い役割の担当の書き出し（全言語）。画面が、保存した担当を書き出しのままと見分けるのに使う
+pub fn retired_role_texts() -> Vec<String> {
+    texts::RETIRED_ROLES.iter().flatten().map(|text| (*text).to_owned()).collect()
 }
 
 /// 得意分野が役割表の書き出しのままか（どの役割・どの言語でも）。書き出しが空の役割が多いので、空は書き出しとみなさない

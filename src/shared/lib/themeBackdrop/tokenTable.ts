@@ -160,7 +160,6 @@ function addSpecialRows(
     '--autonomous',
     '--kind-human',
     '--kind-worker',
-    '--kind-ideator',
     '--kind-manager',
     '--kind-expert',
   ])

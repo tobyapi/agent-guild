@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { CanUseTool } from '@anthropic-ai/claude-agent-sdk';
 import { afterAll, beforeAll, vi } from 'vitest';
-import cases from '../../../../contracts/behavior/role-permissions.json' with { type: 'json' };
+import { usableByRole } from '../../role-permissions.test-support.ts';
 import type { RunRequest } from '../types.ts';
 import { fileAccessPolicy } from './permissions.ts';
 
@@ -106,7 +106,7 @@ afterAll(async () => {
   vi.unstubAllEnvs();
   await rm(root, { recursive: true, force: true });
 });
-export function request(role = '専門家'): RunRequest {
+export function request(role = 'レビュアー'): RunRequest {
   return {
     type: 'run',
     id: 'secret-test',
@@ -115,7 +115,7 @@ export function request(role = '専門家'): RunRequest {
     workspace,
     stateDir: join(root, 'state'),
     readableDirs: [peer],
-    permissions: cases.find((row) => row.name === `${role} / claude`)!.usable,
+    permissions: usableByRole(role, 'claude'),
     systemPrompt: '',
     prompt: '',
     intent: '',
@@ -127,5 +127,5 @@ export function request(role = '専門家'): RunRequest {
 }
 export const call = (policy: CanUseTool, tool: string, input: Record<string, unknown>) =>
   policy(tool, input, { signal: new AbortController().signal, toolUseID: 'secret-test' } as Parameters<CanUseTool>[2]);
-export const read = (path: string, role = '専門家') =>
+export const read = (path: string, role = 'レビュアー') =>
   call(fileAccessPolicy(request(role)), 'Read', { file_path: path });

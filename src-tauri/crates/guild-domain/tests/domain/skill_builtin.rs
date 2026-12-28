@@ -1,6 +1,6 @@
 //! 内蔵スキル: 同梱の SKILL.md がすべて Agent Skills 標準に合い、フォルダ名と name がそろっていること。付属ファイルも渡せること。
 
-use guild_domain::agent::find_template;
+use guild_domain::agent::{find_template, templates};
 use guild_domain::skill::{builtin_skill_files, builtin_skills, bundled_skills, find_builtin_skill, parse_skill_file};
 
 #[test]
@@ -10,9 +10,11 @@ fn manager_template_includes_management_reflection_and_eli5() {
 }
 
 #[test]
-fn ideator_template_includes_concept_shift_and_introspection() {
-    let ideator = find_template("ideator").expect("ideator template");
-    assert_eq!(ideator.builtin_skills, ["concept-shift", "introspection"]);
+fn skills_of_the_retired_role_stay_in_the_library_without_a_role() {
+    for name in ["concept-shift", "introspection"] {
+        assert!(find_builtin_skill(name).is_some(), "{name}");
+        assert!(templates().iter().all(|t| !t.builtin_skills.iter().any(|skill| skill == name)), "{name}");
+    }
 }
 
 // eli5 は MIT の許諾表示とともに上流の出典を残すため、この一覧から除く。

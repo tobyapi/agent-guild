@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { ChannelRoleBadge, useTemplates } from '@/features/agents';
+import { ChannelRoleBadge, useRoleTextTable } from '@/features/agents';
 import { BackendTag, useBackend } from '@/features/runtime';
 import { roleTextIn } from '@/shared/lib/channelRoles';
 import { Avatar } from '@/shared/ui';
@@ -78,7 +78,7 @@ interface SuggestionProps {
 function Suggestion({ id, channel, option, query, active, onPick, onHover }: SuggestionProps) {
   const { agent } = option;
   const backend = useBackend(agent.backend);
-  const templates = useTemplates();
+  const roleTexts = useRoleTextTable();
   return (
     <li
       id={id}
@@ -97,7 +97,7 @@ function Suggestion({ id, channel, option, query, active, onPick, onHover }: Sug
       </span>
       <ChannelRoleBadge channel={channel} agent={agent} />
       {backend && backend.status !== 'ready' && <BackendTag backendId={agent.backend} />}
-      <span className={styles.role}>{roleTextIn(channel, agent, templates)}</span>
+      <span className={styles.role}>{roleTextIn(channel, agent, roleTexts)}</span>
     </li>
   );
 }

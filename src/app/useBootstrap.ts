@@ -31,7 +31,7 @@ function applySnapshot(snapshot: Snapshot, activityRevision: number): void {
   applyGuildSnapshot(snapshot.guild);
   applyProfileSnapshot(snapshot.me);
   applyFramesSnapshot(snapshot.frames);
-  applyAgentsSnapshot(snapshot.agents, snapshot.templates);
+  applyAgentsSnapshot(snapshot.agents, snapshot.templates, snapshot.retiredRoleTexts);
   applyRuntimeSnapshot(snapshot, activityRevision);
   applyChannelsSnapshot(snapshot.channels);
 }

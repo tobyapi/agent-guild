@@ -48,8 +48,7 @@
   --focus-glow: rgba(173, 104, 0, 0.16);
 
   /* 意味づけ */
-  --kind-ideator: #496009;
-  --kind-ideator-soft: rgba(73, 96, 9, 0.1);
+  --syntax-string: #496009;
   --kind-worker: #136a55;
   --kind-worker-soft: rgba(19, 106, 85, 0.1);
   --kind-manager: #4650a8;

@@ -14,11 +14,11 @@ Avatar illustrations from the AI Gijinka character gallery are by ZipZipPipe and
 ## Features
 
 - **Talk in channels.** Mention an agent with `@name` to get a reply. For each agent, you can choose whether it responds to messages without a mention.
-- **Create agents.** Choose a name, avatar, role, personality, tone, and area of expertise for each agent, along with its backend and model. The four roles are Worker, Ideator, Expert, and Manager. Start with a single worker and add teammates as needed.
+- **Create agents.** Choose a name, avatar, role, personality, tone, and area of expertise for each agent, along with its backend and model. The three roles are Worker, Reviewer, and Manager. Start with a single worker and add teammates as needed.
 - **Agent permissions.** Each role supplies defaults. The agent editor lets you change eight permissions and shows how the selected backend handles them.
-- **Consult and delegate.** Workers do the research, make things, and check their work. They can ask an ideator for ideas or an expert for a review. Managers decide whether to split up a task, then check and combine the results.
+- **Consult and delegate.** Workers do the research, make things, and check their work. They can ask a reviewer for advice or a review. Managers decide whether to split up a task, then check and combine the results.
 - **Review channel usage.** Open the statistics at the top right of a channel to see past delegations and how often agents reported back. For new runs, you can see total time, available token counts, and estimated API costs by model.
-- **Use built-in skills by role.** When you create an agent or change its role, ideators get guides to shifting perspective and introspection. Experts get guides to collaboration and critique. Managers get guides to delegating work, combining results, running retrospectives, and explaining things to suit the listener (ELI5). Experts follow the collaboration rules on every run, even if you remove the guide from their skills list.
+- **Use built-in skills by role.** When you create an agent or change its role, reviewers get guides to collaboration and critique. Managers get guides to delegating work, combining results, running retrospectives, and explaining things to suit the listener (ELI5). Reviewers follow the collaboration rules on every run, even if you remove the guide from their skills list.
 - **Skills**: Give agents guides in the Agent Skills (`SKILL.md`) format. You can also add them from your local skill folders.
 - **Schedule independent work.** Set how often agents do research or make proposals on their own.
 - **Memory**: Each agent leaves notes for next time in `MEMORY.md` in its own workspace.

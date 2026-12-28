@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fileAccessPolicy } from './permissions.ts';
 import { checkedPolicy } from './check.ts';
 import { claudeOptions } from './options.ts';
+import { WEB_REVIEWER } from '../../role-permissions.test-support.ts';
 import {
   root,
   home,
@@ -33,7 +34,7 @@ describe('readAnywhere の秘密の場所の除外', () => {
       behavior: 'deny',
     });
   });
-  it.each(['専門家', 'マネージャー'])('%s と check.ts の経路も同じ判定を通る', async (role) => {
+  it.each(['レビュアー', 'マネージャー'])('%s と check.ts の経路も同じ判定を通る', async (role) => {
     const judge = vi.fn().mockResolvedValue({ allow: true, reason: '' });
     const req = request(role);
     const path = join(home, '.ssh/config');
@@ -134,7 +135,7 @@ describe('readAnywhere の秘密の場所の除外', () => {
   );
   it.each(['省略', '作業場所'])('Glob の path が%sでも絶対 pattern を拒否する', async (kind) => {
     const input = { pattern: join(home, '.ssh/*'), ...(kind === '作業場所' ? { path: workspace } : {}) };
-    for (const role of ['専門家', 'マネージャー']) {
+    for (const role of ['レビュアー', 'マネージャー']) {
       const req = request(role);
       for (const policy of [fileAccessPolicy(req), checkedPolicy(req, vi.fn(), vi.fn())]) {
         const result = await call(policy, 'Glob', input);
@@ -161,13 +162,13 @@ describe('readAnywhere の秘密の場所の除外', () => {
     await fixture(path, 'report');
     expect(await read(path)).toMatchObject({ behavior: 'allow' });
   });
-  it('書き込み・作業者・発案者の既存権限を変えない', async () => {
+  it('書き込み・作業者・Web も使うレビュアーの既存権限を変えない', async () => {
     const secret = join(home, '.ssh/config');
     for (const tool of ['Read', 'Write']) {
       expect(await call(fileAccessPolicy(request('作業者')), tool, { file_path: secret })).toMatchObject({
         behavior: 'allow',
       });
-      expect(await call(fileAccessPolicy(request('発案者')), tool, { file_path: secret })).toMatchObject({
+      expect(await call(fileAccessPolicy(request(WEB_REVIEWER)), tool, { file_path: secret })).toMatchObject({
         behavior: 'deny',
       });
     }

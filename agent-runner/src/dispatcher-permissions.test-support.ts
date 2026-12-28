@@ -4,7 +4,7 @@ import { Dispatcher } from './dispatcher.ts';
 import { parseLine } from './line-parser.ts';
 import type { Permissions, RunnerEvent } from './protocol.ts';
 
-/** 専門家の権限（作業フォルダ内の読み書きとコマンド・スキル、外も読む。Web と外への書き込みはなし） */
+/** レビュアーの権限（作業フォルダ内の読み書きとコマンド・スキル、外も読む。Web と外への書き込みはなし） */
 export const EXPERT: Permissions = {
   webSearch: false,
   webFetch: false,

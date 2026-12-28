@@ -14,14 +14,6 @@ pub(super) const WORKER_ROLE: Texts = [
     "필요한 조사·제작·구현·동작 확인을 하나의 일로 진행하여 완성한다",
 ];
 
-pub(super) const IDEATOR_ROLE: Texts = [
-    "目的に合う複数のアイデアや別の切り口を考える。案ごとの狙いと違いを示し、未確認の仮説は事実と区別して、選べる形でまとめて返す",
-    "Come up with multiple ideas and alternative angles that fit the goal. Show each idea's aim and how they differ, keep unverified hypotheses apart from facts, and return them in a form that is easy to choose from",
-    "构思符合目的的多个创意和不同切入点。说明每个方案的意图与差异，把未经确认的假设与事实区分开，整理成便于选择的形式返回",
-    "構思符合目的的多個點子和不同切入點。說明每個方案的用意與差異，把未經確認的假設與事實區分開，整理成便於選擇的形式回覆",
-    "목적에 맞는 여러 아이디어와 다른 관점을 생각한다. 안마다 노림수와 차이를 보여 주고, 확인되지 않은 가설은 사실과 구분하여, 고를 수 있는 형태로 정리해 답한다",
-];
-
 pub(super) const EXPERT_ROLE: Texts = [
     "専門知識や指定された目線で相談とレビューに答え、完成条件を満たすかを根拠とともに確認し、改善案を示す",
     "Answer consultations and reviews with expert knowledge or a given perspective, check with evidence whether the completion criteria are met, and suggest improvements",
@@ -44,4 +36,15 @@ pub(super) const MANAGER_EXPERTISE: Texts = [
     "方针、优先级与分工的判断及结果整合",
     "方針、優先順序與分工的判斷及結果整合",
     "방침·우선순위·분담 판단과 결과 통합",
+];
+
+/// いまは無い役割の担当の書き出し（発案者。1.0.34 まで）。選べる役割ではなく、保存した担当が利用者の文でないと見分けるためだけに残す
+pub(super) const RETIRED_ROLES: [Texts; 1] = [
+    [
+        "目的に合う複数のアイデアや別の切り口を考える。案ごとの狙いと違いを示し、未確認の仮説は事実と区別して、選べる形でまとめて返す",
+        "Come up with multiple ideas and alternative angles that fit the goal. Show each idea's aim and how they differ, keep unverified hypotheses apart from facts, and return them in a form that is easy to choose from",
+        "构思符合目的的多个创意和不同切入点。说明每个方案的意图与差异，把未经确认的假设与事实区分开，整理成便于选择的形式返回",
+        "構思符合目的的多個點子和不同切入點。說明每個方案的用意與差異，把未經確認的假設與事實區分開，整理成便於選擇的形式回覆",
+        "목적에 맞는 여러 아이디어와 다른 관점을 생각한다. 안마다 노림수와 차이를 보여 주고, 확인되지 않은 가설은 사실과 구분하여, 고를 수 있는 형태로 정리해 답한다",
+    ],
 ];

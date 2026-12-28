@@ -11,7 +11,7 @@ import { applyLanguage } from '@/shared/i18n';
 import { defaultRoleName } from '@/shared/lib/channelRoles';
 import type { AgentTemplate } from '@/shared/types/domain';
 
-test('the Korean ideator card saves one agent that starts as the ideator role card', async () => {
+test('the Korean reviewer card saves one agent that starts as the reviewer role card', async () => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
@@ -28,7 +28,7 @@ test('the Korean ideator card saves one agent that starts as the ideator role ca
   const create = vi.spyOn(agentsApi, 'create');
   openAgentCreator(null);
   render(<AgentEditorDialog channels={[]} onOpenSkillLibrarySettings={() => {}} />);
-  fireEvent.click(screen.getByRole('radio', { name: /아이디어담당/ }));
+  fireEvent.click(screen.getByRole('radio', { name: /리뷰어/ }));
   fireEvent.change(screen.getByRole('textbox', { name: /이름/ }), { target: { value: '모래' } });
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: '만들기' }));
@@ -38,6 +38,6 @@ test('the Korean ideator card saves one agent that starts as the ideator role ca
 
   expect(getAllAgents()).toHaveLength(1);
   const saved = getAllAgents()[0]!;
-  expect(saved).toMatchObject({ name: '모래', tags: ['아이디어담당'] });
-  expect(defaultRoleName(templates, saved)).toBe('role-ideator');
+  expect(saved).toMatchObject({ name: '모래', tags: ['리뷰어'] });
+  expect(defaultRoleName(templates, saved)).toBe('role-expert');
 });

@@ -31,7 +31,7 @@ it(
     fireEvent.click(dialog.getByRole('button', { name: '役割の初期値に戻す' }));
     expect(dialog.queryByText(/実行を開始できません/)).toBeNull();
     fireEvent.click(dialog.getByRole('tab', { name: '基本' }));
-    fireEvent.click(dialog.getByRole('radio', { name: /^専門家/ }));
+    fireEvent.click(dialog.getByRole('radio', { name: /^レビュアー/ }));
     brain();
     const switches = permissionSwitches();
     expect(switches).toHaveLength(8);

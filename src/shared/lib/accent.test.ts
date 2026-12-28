@@ -7,8 +7,8 @@ describe('accentVars / accentStyleText', () => {
       '--tag-fg': 'var(--kind-manager, var(--kind-neutral))',
       '--tag-bg': 'var(--b-kind-manager-soft, var(--kind-manager-soft, var(--kind-neutral-soft)))',
     });
-    expect(accentStyleText('ideator')).toBe(
-      '--tag-fg: var(--kind-ideator, var(--kind-neutral)); --tag-bg: var(--b-kind-ideator-soft, var(--kind-ideator-soft, var(--kind-neutral-soft)))',
+    expect(accentStyleText('expert')).toBe(
+      '--tag-fg: var(--kind-expert, var(--kind-neutral)); --tag-bg: var(--b-kind-expert-soft, var(--kind-expert-soft, var(--kind-neutral-soft)))',
     );
   });
 

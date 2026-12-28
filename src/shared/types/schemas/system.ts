@@ -124,6 +124,7 @@ export const snapshotSchema = {
   channels: arrayOf(objectOf(channelSchema)),
   backends: arrayOf(objectOf(backendInfoSchema)),
   templates: arrayOf(objectOf(agentTemplateSchema)),
+  retiredRoleTexts: arrayOf(string),
   frames: arrayOf(customFrameSchema),
   runtime: objectOf(runtimeStatusSchema),
   activity: objectOf(activityStateSchema),

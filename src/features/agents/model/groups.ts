@@ -20,7 +20,7 @@ const ROLE_ORDER: ReadonlyArray<RoleName | null> = [...ROLE_NAMES, null];
 
 /**
  * サイドバーの区分: 今のチャンネルでの役割（channel.roles の行。行がなければ先頭タグからの既定）ごと。
- * ドラッグの落とし先になるので、空の区分も含めて「マネージャー → 作業者 → 専門家 → 発案者 → 役割なし」の5つを必ず返す
+ * ドラッグの落とし先になるので、空の区分も含めて「マネージャー → 作業者 → レビュアー → 役割なし」の4つを必ず返す
  */
 export function groupByRole(
   agents: readonly Agent[],

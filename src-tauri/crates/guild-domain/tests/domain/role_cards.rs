@@ -78,8 +78,8 @@ fn the_channel_row_decides_the_card_not_the_first_tag() {
     assert!(!prompt_in(&worker, &with_role(&worker, Some("role-worker")), worker.permissions).contains(MANAGER_LINE));
 
     let as_expert = prompt_in(&worker, &with_role(&worker, Some("role-expert")), worker.permissions);
-    assert!(as_expert.contains("# 専門家としての協働"));
-    assert!(!as_expert.contains("## 相談・レビューへの答え方"), "専門家のカードは答え方の節の代わり");
+    assert!(as_expert.contains("# レビュアーとしての協働"));
+    assert!(!as_expert.contains("## 割り振りのしかた"), "レビュアーのカードは協働の節の代わり");
 }
 
 #[test]

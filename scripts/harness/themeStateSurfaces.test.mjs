@@ -15,7 +15,7 @@ function declarations(css) {
   }));
 }
 
-test('all 48 raw state inputs retain their source ink and alpha without precomposing B', () => {
+test('all 46 raw state inputs retain their source ink and alpha without precomposing B', () => {
   const raw = declarations(inputs);
   let count = 0;
   for (const file of ['tokens.css', 'tokens-light.css', 'tokens-accent.css']) {
@@ -33,7 +33,7 @@ test('all 48 raw state inputs retain their source ink and alpha without precompo
       }
     }
   }
-  assert.equal(count, 48);
+  assert.equal(count, 46);
 });
 
 test('B uses one sRGB mix of opaque raw ink and local surface, with no integer output', () => {
@@ -42,7 +42,7 @@ test('B uses one sRGB mix of opaque raw ink and local surface, with no integer o
       /--b-([\w-]+): color-mix\(\s*in srgb,\s*var\(--raw-\1-ink\) var\(--raw-\1-weight\),\s*var\(--surface\)\s*\)/g,
     ),
   ];
-  assert.equal(names.length, 12);
+  assert.equal(names.length, 11);
   assert.doesNotMatch(states, /#[\da-f]{3,8}\b|rgba?\(|Math\.round|toFixed|transparent/);
   assert.ok(states.includes(":root[data-background='active'] *"));
   assert.ok(states.includes('--b-kind-neutral-soft: var(--bg-active);'));

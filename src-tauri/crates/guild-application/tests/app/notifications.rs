@@ -26,15 +26,13 @@ async fn notifications_titles_remove_controls_and_preserve_normal_names() {
 
 #[tokio::test]
 async fn notifications_only_a_current_manager_final_reply_can_submit() {
-    for (role, backend, can_delegate, enabled) in
-        ["worker", "expert", "ideator", "manager"].into_iter().flat_map(|role| {
-            ["claude", "codex", "future-backend"].into_iter().flat_map(move |backend| {
-                [false, true]
-                    .into_iter()
-                    .flat_map(move |delegate| [false, true].map(move |enabled| (role, backend, delegate, enabled)))
-            })
+    for (role, backend, can_delegate, enabled) in ["worker", "expert", "manager"].into_iter().flat_map(|role| {
+        ["claude", "codex", "future-backend"].into_iter().flat_map(move |backend| {
+            [false, true]
+                .into_iter()
+                .flat_map(move |delegate| [false, true].map(move |enabled| (role, backend, delegate, enabled)))
         })
-    {
+    }) {
         let app = TestApp::new();
         app.runtime.backends.lock().push(crate::support::runtime::ready_backend(backend));
         app.notifications.set_enabled(enabled).unwrap();

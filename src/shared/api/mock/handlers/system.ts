@@ -7,6 +7,7 @@ import { DEFAULT_RUN_LIMITS } from '@/shared/types/domain';
 import { runLimitsSchema } from '@/shared/types/schemas/system';
 import { activeAgents, emitStateChanged, fail } from '../runtime';
 import { RESTART_DELAY_MS } from './types';
+import { MOCK_RETIRED_ROLE_TEXTS } from '../seedTemplates';
 import { checkFrameId } from './frames';
 import type { HandlerGroup } from './types';
 
@@ -84,6 +85,7 @@ export const systemHandlers: HandlerGroup<SystemCommands> = {
     channels: state.channels,
     backends: state.backends,
     templates: state.templates,
+    retiredRoleTexts: MOCK_RETIRED_ROLE_TEXTS,
     frames: state.frames,
     runtime: state.runtime,
     activity: conversation.activityState(),

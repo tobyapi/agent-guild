@@ -151,7 +151,7 @@ describe('明示してオフにした権限のある人の複製', () => {
     expect(input.permissions).toMatchObject({ readAnywhere: false, runCommands: true });
   });
 
-  it.each([/作業者/, /専門家/])('役割カード %s を選び直しても、実行を断る AI を選ばない', async (name) => {
+  it.each([/作業者/, /レビュアー/])('役割カード %s を選び直しても、実行を断る AI を選ばない', async (name) => {
     duplicate(agentFixture({ ...insideOnly, tags: [] }), null, windows);
     fireEvent.click(card(name));
     expect(await submit()).toMatchObject({ backend: 'claude', explicitPermissions: ['readAnywhere'] });
@@ -168,7 +168,7 @@ describe('明示してオフにした権限のある人の複製', () => {
   it('役割を選び直すと、権限は新しい役割の初期値と元の人の範囲に収まり、オフの印は残る', async () => {
     const source = { permissions: { ...all, webSearch: false }, explicitPermissions: ['webSearch' as const] };
     duplicate(agentFixture(source));
-    fireEvent.click(card(/専門家/));
+    fireEvent.click(card(/レビュアー/));
     const input = await submit();
     const initial = TEMPLATES.find((template) => template.id === 'expert')!.defaults.permissions;
     expect(input.permissions).toEqual({ ...initial, webSearch: false });
@@ -180,7 +180,7 @@ describe('明示してオフにした権限のある人の複製', () => {
     openPermissions();
     fireEvent.click(screen.getByRole('switch', { name: 'Web 検索' }));
     fireEvent.click(screen.getByRole('tab', { name: /基本/ }));
-    fireEvent.click(card(/専門家/));
+    fireEvent.click(card(/レビュアー/));
     const input = await submit();
     const worker = TEMPLATES.find((template) => template.id === 'worker')!;
     expect(input.permissions).toEqual({ ...worker.defaults.permissions, webSearch: false, readAnywhere: false });

@@ -41,7 +41,7 @@ describe('newDraft / draftFromAgent', () => {
     const draft = newDraft(expert, BACKENDS, 0);
     expect(draft.backend).toBe('codex');
     expect(draft).toMatchObject({
-      tags: ['専門家'],
+      tags: ['レビュアー'],
       unmentioned: 'fallback',
       consultable: true,
       autonomyEnabled: false,
@@ -75,14 +75,14 @@ describe('変更', () => {
     expect(changed).toMatchObject({
       role: expert?.defaults.role,
       expertise: '',
-      tags: ['専門家'],
+      tags: ['レビュアー'],
       unmentioned: 'fallback',
     });
     expect(changed).toMatchObject({ consultable: true, canDelegate: false, personality: '寡黙', name: draft.name });
     expect(changed.permissions).toEqual(expert?.defaults.permissions);
     changed.tags.push('変更');
     changed.permissions.readFiles = false;
-    expect(expert?.defaults.tags).toEqual(['専門家']);
+    expect(expert?.defaults.tags).toEqual(['レビュアー']);
     expect(expert?.defaults.permissions.readFiles).toBe(true);
   });
 
@@ -98,7 +98,7 @@ describe('変更', () => {
 
   it('人格の例は人格だけを流し込み、性格・口調はプリセットの表の文面を引く', () => {
     const [preset] = presetsFor('expert');
-    if (!preset) throw new Error('専門家の人格の例がありません');
+    if (!preset) throw new Error('レビュアーの人格の例がありません');
     const applied = applyPreset(draft, preset);
     expect(applied).toMatchObject({ name: preset.values.name, expertise: preset.values.expertise, tags: draft.tags });
     expect(applied.personality).toBe(findPreset(personalities(), preset.values.personality)?.text);
@@ -126,7 +126,7 @@ describe('変更', () => {
     expect(presetsFor('expert').map((preset) => preset.id)).toEqual(
       expect.arrayContaining(['devils-advocate', 'first-timer']),
     );
-    expect(presetsFor('ideator').map((preset) => preset.id)).toEqual(['idea-maker', 'new-angle']);
+    expect(presetsFor('ideator')).toEqual([]);
   });
 
   it('バックエンドを変えるとモデル・推論の深さ・固有設定を既定に戻す', () => {

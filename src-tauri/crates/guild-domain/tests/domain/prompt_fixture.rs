@@ -1,4 +1,4 @@
-//! 指示文のテスト用の固定入力: マネージャー・作業者・専門家のいるチャンネルで、人間の起点 → 割り振り → 結果まで。
+//! 指示文のテスト用の固定入力: マネージャー・作業者・レビュアーのいるチャンネルで、人間の起点 → 割り振り → 結果まで。
 
 use guild_domain::agent::{effective_permissions, Agent};
 use guild_domain::author::Author;

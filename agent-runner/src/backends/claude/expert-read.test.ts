@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import cases from '../../../../contracts/behavior/role-permissions.json' with { type: 'json' };
+import { usableByRole, WEB_REVIEWER } from '../../role-permissions.test-support.ts';
 import type { RunRequest } from '../types.ts';
 import { fileAccessPolicy } from './permissions.ts';
 import { claudeOptions, toolsFor } from './options.ts';
@@ -26,7 +26,7 @@ afterAll(async () => {
   await rm(root, { recursive: true, force: true });
 });
 function request(role: string, backend = 'claude'): RunRequest {
-  const permissions = cases.find((example) => example.name === `${role} / ${backend}`)!.usable;
+  const permissions = usableByRole(role, backend);
   return {
     type: 'run',
     id: 'read-test',
@@ -58,7 +58,7 @@ async function decision(role: string, tool: string, path: string) {
 }
 pretendPlatform('linux');
 
-describe.each(['専門家', 'マネージャー'])('%s の独立した読み取り範囲', (role) => {
+describe.each(['レビュアー', 'マネージャー'])('%s の独立した読み取り範囲', (role) => {
   it('相談元以外のファイルを読めて、作業場所内に結果を作れる', async () => {
     expect(await decision(role, 'Read', join(outside, 'source.txt'))).toMatchObject({ behavior: 'allow' });
     expect(await readFile(join(outside, 'source.txt'), 'utf8')).toBe('review source');
@@ -78,13 +78,12 @@ describe.each(['専門家', 'マネージャー'])('%s の独立した読み取�
     }
     expect(await readFile(join(outside, 'source.txt'), 'utf8')).toBe('review source');
   });
-  it('作業者は外へも読み書きでき、発案者は外を読めるが書けない', async () => {
+  it('作業者は外へも読み書きでき、Web も使うレビュアーは外を読めるが書けない', async () => {
     for (const tool of ['Read', 'Write']) {
       expect(await decision('作業者', tool, join(outside, 'source.txt'))).toMatchObject({ behavior: 'allow' });
     }
-    // 1.0.26 から発案者の初期値も外の読み取りを含む。書き込みは作業場所の中だけ
-    expect(await decision('発案者', 'Read', join(outside, 'source.txt'))).toMatchObject({ behavior: 'allow' });
-    expect(await decision('発案者', 'Write', join(outside, 'source.txt'))).toMatchObject({ behavior: 'deny' });
+    expect(await decision(WEB_REVIEWER, 'Read', join(outside, 'source.txt'))).toMatchObject({ behavior: 'allow' });
+    expect(await decision(WEB_REVIEWER, 'Write', join(outside, 'source.txt'))).toMatchObject({ behavior: 'deny' });
   });
   it('Claude の書き込み許可ディレクトリを広げず、コマンドと Web の道具を増やさない', () => {
     const req = request(role);

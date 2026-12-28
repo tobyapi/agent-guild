@@ -91,8 +91,8 @@ it('ドラッグ中は元の行を薄くして残し、落とせる別の区画�
   expect(zone('role-worker').querySelector('ul > li:last-child')?.hasAttribute('data-drop-slot')).toBe(true);
 
   // 空の区画: 「ここへドラッグ」の文の代わりに空きの行を出す
-  fireEvent.dragEnter(zone('role-ideator'), { dataTransfer });
-  expect(zone('role-ideator').querySelector('ul > [data-drop-slot]')).not.toBeNull();
+  fireEvent.dragEnter(zone('role-expert'), { dataTransfer });
+  expect(zone('role-expert').querySelector('ul > [data-drop-slot]')).not.toBeNull();
   expect(slots()).toHaveLength(1);
 
   fireEvent.dragEnd(item('m2'), { dataTransfer });

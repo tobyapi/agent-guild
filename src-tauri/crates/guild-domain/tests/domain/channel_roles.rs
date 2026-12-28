@@ -76,8 +76,12 @@ fn the_default_row_copies_the_saved_values_not_the_template() {
 #[test]
 fn the_role_name_of_the_row_decides_the_switches_and_the_stored_values_are_ignored() {
     let worker = agent_at("w", "worker", "ワーカー", 1);
-    let roles: Vec<_> =
-        templates().iter().map(|template| Some(format!("role-{}", template.id))).chain([None]).collect();
+    // role-ideator は旧版の行に残る、いまは無い役割（役割なしと同じ）
+    let roles: Vec<_> = templates()
+        .iter()
+        .map(|t| Some(format!("role-{}", t.id)))
+        .chain([Some("role-ideator".to_owned()), None])
+        .collect();
     for role in &roles {
         let expected = assigned_channel_role(worker.id.clone(), role.as_deref().and_then(find_role_card));
         for on in [true, false] {

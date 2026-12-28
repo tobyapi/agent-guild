@@ -1,6 +1,8 @@
 //! 指示文の役割: 本人の人格の節・仲間の一覧・相談相手の一覧が、保存したタグではなくチャンネルの役割を示す。
 
-use guild_domain::agent::{assigned_channel_role, effective_permissions, find_role_card, find_template, Agent};
+use guild_domain::agent::{
+    assigned_channel_role, effective_permissions, find_role_card, find_template, retired_role_texts, Agent,
+};
 use guild_domain::channel::Channel;
 use guild_domain::locale::Language;
 use guild_domain::profile::Profile;
@@ -119,6 +121,25 @@ fn a_default_duty_saved_in_another_language_is_not_the_users_own() {
     let (own, line) = views(subject, Some("expert"));
     assert!(!own.contains("- 担当: ") && !line.contains("Carry research"), "{own}\n{line}");
     assert!(line.contains(&format!("／担当: {}／", summary("expert"))), "{line}");
+}
+
+/// 発案者だった人: 担当の書き出し（どの言語でも）は利用者の文ではないので、役割なしなら出さない
+#[test]
+fn a_default_duty_of_the_retired_role_is_not_shown() {
+    let texts = retired_role_texts();
+    assert_eq!(texts.len(), 5, "5言語");
+    for text in texts {
+        let mut subject = worker();
+        subject.tags = vec!["発案者".to_owned()];
+        subject.role = text.clone();
+        for role in [None, Some("worker")] {
+            let (own, line) = views(subject.clone(), role);
+            assert!(!own.contains(&text) && !line.contains(&text), "{own}\n{line}");
+        }
+        subject.role = format!("{text}。名前も考える");
+        let (own, line) = views(subject.clone(), None);
+        assert!(own.contains(&subject.role) && line.contains(&subject.role), "書き足した文は残す: {own}\n{line}");
+    }
 }
 
 /// マネージャーとして作り、担当も得意分野も書き換えていない人

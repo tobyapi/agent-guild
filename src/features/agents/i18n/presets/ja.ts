@@ -25,16 +25,7 @@ export const ja = {
   'minutes.name': 'フデ',
   'minutes.role': '議論を要約して、決定事項と宿題を残す担当',
   'minutes.expertise': '議事の要約と記録',
-  // 発案者
-  'idea-maker.title': 'アイデアメーカー',
-  'idea-maker.name': 'ヒラメ',
-  'idea-maker.role': '目的に合う複数のアイデアを出し、それぞれの狙いと違いをまとめる担当',
-  'idea-maker.expertise': 'アイデア出し・企画・新しい組み合わせ',
-  'new-angle.title': '別の切り口',
-  'new-angle.name': 'ヒネリ',
-  'new-angle.role': 'いまの案とは異なる前提や利用者の目線から、別の可能性を考える担当',
-  'new-angle.expertise': '視点の転換・行き詰まりの打開・代替案',
-  // 専門家
+  // レビュアー
   'editor.title': '編集者',
   'editor.name': 'アカペン',
   'editor.role': '文章のレビュー担当',

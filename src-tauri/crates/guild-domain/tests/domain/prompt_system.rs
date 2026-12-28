@@ -21,7 +21,9 @@ fn agents() -> Vec<Agent> {
     let mut sora = agent("sora", "worker", "ソラ");
     sora.tags.push("実装".to_owned());
     let logica = agent("logica", "expert", "ロジカ");
-    let mut reader = agent("reader", "ideator", "参照係");
+    // 発案者として作った人（いまは役割なし）で、権限は参照とスキルだけ
+    let mut reader = agent("reader", "worker", "参照係");
+    reader.tags = vec!["発案者".to_owned()];
     reader.permissions = guild_domain::agent::role_permissions(&[]);
     vec![haru, sora, logica, agent("gear", "expert", "ギア"), ghost, reader]
 }
@@ -102,7 +104,7 @@ fn worker_prompt_describes_writing_and_memory() {
     assert!(prompt.starts_with("あなたは「ハル」です。"));
     assert!(prompt.contains("- 役割: 作業者\n"));
     assert!(prompt.contains("## あなたの仕事"));
-    assert!(!prompt.contains("## 相談・レビューへの答え方"), "consultable でなければ答え方の節はない");
+    assert!(!prompt.contains("# レビュアーとしての協働"), "レビューの答え方はレビュアーの役割カードだけにある");
     assert!(prompt.contains("作業場所の外も含めたファイルの読み書き"));
     assert!(prompt.contains("コマンドの実行"));
     assert!(prompt.contains("MEMORY.md に追記してください"));
@@ -147,9 +149,9 @@ fn everyone_sees_the_active_consultants_and_the_return_flow() {
 }
 
 #[test]
-fn a_consultable_reader_answers_consultations_and_remembers_through_the_app() {
+fn a_reader_of_the_retired_role_has_no_role_and_remembers_through_the_app() {
     let prompt = system_prompt("reader", &[], "前回のメモ");
-    assert!(prompt.contains("## 相談・レビューへの答え方"));
+    assert!(prompt.contains("- 役割: なし\n") && !prompt.contains("発案者"), "保存したタグの名前は出さない");
     assert!(prompt.contains("- 得意分野: 参照係の専門"));
     assert!(prompt.contains("ファイルの読み取り"));
     assert!(prompt.contains("ファイルの作成・編集はできません"));
@@ -158,8 +160,8 @@ fn a_consultable_reader_answers_consultations_and_remembers_through_the_app() {
     assert!(prompt.contains("MEMORY.md は読むだけです") && prompt.contains("これがあなたのメモです"));
     assert!(prompt.contains("### MEMORY.md の現在の内容（末尾）\n前回のメモ"), "書けなくても前回のメモは届く");
     assert!(!prompt.contains("自由にファイルを置けます"), "作業場所に自由に置けるのは書き込める人だけ");
-    assert!(prompt.contains("- @ギア: ギアの専門") && !prompt.contains("- @参照係: "), "自分以外の相談相手だけ");
-    assert!(prompt.contains("✅ 問題なし / ⚠️ 要修正 / ❌ 作り直し推奨"));
+    assert!(prompt.contains("- @ギア: ギアの専門"));
+    assert!(!system_prompt("haru", &[], "").contains("- @参照係: "), "役割なしの人は相談相手の一覧に出ない");
 }
 
 #[test]
@@ -176,7 +178,7 @@ fn shows_place_members_and_rules() {
     assert!(prompt.contains("現在日時: 2026年11月8日(日) 15:30"));
     assert!(prompt.contains("- ユーザー（人間・このアプリの使用者）"));
     assert!(prompt.contains("- @ソラ（役割: 作業者／担当: ソラの役割／得意分野: ソラの専門／できること: Web 検索・Web 閲覧・ファイル作成（PC 全体）・ファイル読み取り（PC 全体）・コマンド実行・スキル／バックエンド: claude／モデル: 既定（バックエンドに任せる）／エフォート: 既定（モデルに任せる））"));
-    assert!(prompt.contains("- @ロジカ（役割: 専門家／担当: ロジカの役割／得意分野: ロジカの専門／できること: ファイル作成・ファイル読み取り（PC 全体）・コマンド実行・スキル／バックエンド: claude／モデル: 既定（バックエンドに任せる）／エフォート: 既定（モデルに任せる））"));
+    assert!(prompt.contains("- @ロジカ（役割: レビュアー／担当: ロジカの役割／得意分野: ロジカの専門／できること: ファイル作成・ファイル読み取り（PC 全体）・コマンド実行・スキル／バックエンド: claude／モデル: 既定（バックエンドに任せる）／エフォート: 既定（モデルに任せる））"));
     assert!(!prompt.contains("- @ハル（"), "自分自身はメンバー一覧に出さない");
     assert!(!prompt.contains("- @ゴースト（"), "削除済みはメンバー一覧に出さない");
     assert!(prompt.contains("名前の接頭辞（「ハル:」など）はつけないでください"));

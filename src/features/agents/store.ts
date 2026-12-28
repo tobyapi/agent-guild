@@ -26,10 +26,17 @@ interface AgentsStoreState {
   /** 削除済み（deletedAt あり）も含む。過去の発言の作者表示に使う */
   agents: Agent[];
   templates: AgentTemplate[];
+  /** いまは無い役割の担当の書き出し（Snapshot.retiredRoleTexts） */
+  retiredRoleTexts: string[];
   editor: EditorTarget | null;
 }
 
-export const useAgentsStore = create<AgentsStoreState>()(() => ({ agents: [], templates: [], editor: null }));
+export const useAgentsStore = create<AgentsStoreState>()(() => ({
+  agents: [],
+  templates: [],
+  retiredRoleTexts: [],
+  editor: null,
+}));
 
 /** 削除済みも含む全員をいま読む（フックの外で、押した時点の状態を確かめるとき） */
 export function getAllAgents(): Agent[] {
@@ -42,10 +49,15 @@ function isEditable(editor: EditorTarget | null, agents: readonly Agent[]): bool
 }
 
 /** スナップショットを反映する。編集中のエージェントが消えていたらダイアログを閉じる */
-export function applyAgentsSnapshot(agents: Agent[], templates: AgentTemplate[]): void {
+export function applyAgentsSnapshot(
+  agents: Agent[],
+  templates: AgentTemplate[],
+  retiredRoleTexts: string[] = [],
+): void {
   useAgentsStore.setState((state) => ({
     agents,
     templates,
+    retiredRoleTexts,
     editor: isEditable(state.editor, agents) ? state.editor : null,
   }));
 }

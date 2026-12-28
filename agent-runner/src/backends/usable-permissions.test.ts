@@ -39,8 +39,9 @@ describe('役割の権限と、バックエンドで使える操作（Rust・画
     const descriptor = snapshot.backends.find((backend) => backend.id === example.backend)! as BackendDescriptor;
     expect(usablePermissions(example.permissions, descriptor, true)).toEqual(example.usable);
   });
-  it('発案者を Grok に渡すと、書き込みとコマンドを除く', () => {
-    const granted = cases.find((example) => example.tags[0] === '発案者')!.permissions;
+  it('Web も使うレビュアーを Grok に渡すと、書き込みとコマンドを除く', () => {
+    const reviewer = cases.find((example) => example.tags[0] === 'レビュアー')!.permissions;
+    const granted = { ...reviewer, webSearch: true, webFetch: true };
     const backend = info('grok');
     const usable = usablePermissions(granted, backend);
     expect(usable).toEqual({ ...granted, writeFiles: false, writeAnywhere: false, runCommands: false });

@@ -23,7 +23,7 @@ async fn skill_names(app: &TestApp, agent: &Agent, channel: &Channel) -> Vec<Str
     request_for(app, agent, channel).await.skills.into_iter().map(|skill| skill.name).collect()
 }
 
-/// 指示文のスキル一覧に批評のスキルが出ているか（専門家の指示文は名前にだけ触れるので、一覧の行で見る）
+/// 指示文のスキル一覧に批評のスキルが出ているか（レビュアーの指示文は名前にだけ触れるので、一覧の行で見る）
 fn listed(request: &RuntimeRequest) -> bool {
     request.system_prompt.contains(&format!("- {CRITIQUE}: "))
 }
@@ -58,11 +58,7 @@ async fn the_role_skills_reach_only_the_channel_with_that_role_and_are_never_sav
         .unwrap();
     let (here, there) = (app.channel("相談", &[&agent]), app.channel("作業", &[&agent]));
     let saved = app.store.skills.lock().clone();
-    for (role, added) in [
-        ("manager", vec!["universal-manager", "reflection", "eli5"]),
-        ("ideator", vec!["concept-shift", "introspection"]),
-        ("expert", vec![CRITIQUE]),
-    ] {
+    for (role, added) in [("manager", vec!["universal-manager", "reflection", "eli5"]), ("expert", vec![CRITIQUE])] {
         move_to(&app, &here, &agent, Some(role));
         let request = request_for(&app, &agent, &here).await;
         let names: Vec<_> = request.skills.iter().map(|skill| skill.name.as_str()).collect();

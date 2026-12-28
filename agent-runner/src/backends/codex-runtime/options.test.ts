@@ -19,7 +19,7 @@ describe('threadOptions', () => {
     });
   });
 
-  it('書き込みを許していない専門家は read-only。Web の権限がなければ検索もネットワークも閉じる。readableDirs は渡さない', () => {
+  it('書き込みを許していないレビュアーは read-only。Web の権限がなければ検索もネットワークも閉じる。readableDirs は渡さない', () => {
     const options = threadOptions(
       request({ ...EXPERT, webSearch: false, webFetch: false }, { effort: 'deepest' }, 'gpt-x'),
     );
@@ -125,7 +125,7 @@ describe('codexConfig', () => {
 });
 
 describe('unenforceableReason', () => {
-  it('作業者は runCommands つきなら、専門家はそのままで受け付ける', () => {
+  it('作業者は runCommands つきなら、レビュアーはそのままで受け付ける', () => {
     expect(unenforceableReason(WORKER)).toBeNull();
     expect(unenforceableReason(EXPERT)).toBeNull();
   });

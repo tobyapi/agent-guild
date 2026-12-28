@@ -3,7 +3,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AgentSections, applyAgentsSnapshot } from '@/features/agents';
-import { MOCK_TEMPLATES } from '@/shared/api/mock/seedTemplates';
+import { MOCK_RETIRED_ROLE_TEXTS, MOCK_TEMPLATES } from '@/shared/api/mock/seedTemplates';
 import type { Agent, Channel, RoleName } from '@/shared/types/domain';
 import { buildMentionOptions } from '../model/mentionQuery';
 import { MentionSuggestions } from './MentionSuggestions';
@@ -90,6 +90,20 @@ it('担当が書き出しのままなら、役割を移すと候補の文も変�
 
   rerender(suggestions(channelWith(null), agent));
   for (const { defaults } of MOCK_TEMPLATES) expect(container.textContent).not.toContain(defaults.role);
+});
+
+it('いまは無い役割（発案者）の書き出しのままの担当は、役割なしなら出さず、別の役割ならその役割の文にする', () => {
+  applyAgentsSnapshot([AGENT], MOCK_TEMPLATES, MOCK_RETIRED_ROLE_TEXTS);
+  for (const text of MOCK_RETIRED_ROLE_TEXTS) {
+    const agent = { ...AGENT, tags: ['発案者'], role: text };
+    const { container, unmount } = render(suggestions(channelWith('role-ideator' as RoleName), agent));
+    expect(container.textContent).not.toContain(text);
+    expect(badgeIn(container)).toBeNull();
+    unmount();
+    const moved = render(suggestions(channelWith('role-worker'), agent));
+    expect(moved.container.textContent).toContain(templateOf('worker').defaults.role);
+    moved.unmount();
+  }
 });
 
 it('利用者が書いた担当は、役割を移しても役割なしでもそのまま', () => {

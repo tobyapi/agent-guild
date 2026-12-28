@@ -30,7 +30,7 @@ pub use persona::{
 pub use role_card::{assigned_channel_role, find_role_card, role_cards, CardPlacement, RoleCard};
 pub use tags::{normalize_tags, TAG_MAX_CHARS, TAG_MAX_COUNT};
 pub use template_model::{AgentTemplate, AgentTemplateDefaults};
-pub use templates::{find_template, role_template, templates};
+pub use templates::{find_template, retired_role_texts, role_template, templates};
 pub use validation::{normalize_agent_input, AUTONOMY_INTERVAL_MIN, AVATAR_MAX_BYTES};
 
 use serde::{Deserialize, Serialize};

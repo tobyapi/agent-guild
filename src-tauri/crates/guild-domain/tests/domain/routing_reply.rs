@@ -132,9 +132,9 @@ fn consultability_follows_the_role_in_the_channel() {
     let (message, job) = reply("haru", 1, &["kai"], &[]);
     let agents = agents();
     let lobby = channel("c1", &["me", "haru"]);
-    let lobby = with_roles(lobby, &agents, |id| Some(if id == "kai" { "ideator" } else { "worker" }));
+    let lobby = with_roles(lobby, &agents, |id| Some(if id == "kai" { "expert" } else { "worker" }));
     let ctx =
         RoutingContext { channel: &lobby, agents: &agents, ready_backends: &[], history: ResponderHistory::default() };
     let routing = route_reply(&message, &job, &ctx);
-    assert_eq!(routing.joins, ids(&["kai"]), "ここで発案者（相談相手）なら、作業者として作った人でも参加する");
+    assert_eq!(routing.joins, ids(&["kai"]), "ここでレビュアー（相談相手）なら、作業者として作った人でも参加する");
 }

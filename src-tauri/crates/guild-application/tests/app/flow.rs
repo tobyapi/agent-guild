@@ -1,8 +1,10 @@
-//! 会話の一連の流れ（design.md §7）: 人間 → 作業者 → 専門家への相談 → 回答 → 作業者に戻る。
+//! 会話の一連の流れ（design.md §7）: 人間 → 作業者 → レビュアーへの相談 → 回答 → 作業者に戻る。
 
 use std::path::PathBuf;
 
 use guild_domain::activity::ActivityState;
+use guild_domain::agent::retired_role_texts;
+use guild_domain::channel::ChannelRole;
 
 use crate::support::runtime::{reply, Script};
 use crate::support::TestApp;
@@ -39,7 +41,10 @@ async fn a_consultation_goes_to_the_expert_and_comes_back() {
     let haru_work = PathBuf::from("/ws").join(haru.id.as_str()).join("work");
     assert_eq!(consult.readable_dirs, vec![haru_work]);
     assert!(consult.prompt.contains("これは ハル からの相談です"));
-    assert!(consult.permissions.write_files && !consult.permissions.write_anywhere, "専門家は作業フォルダにだけ書く");
+    assert!(
+        consult.permissions.write_files && !consult.permissions.write_anywhere,
+        "レビュアーは作業フォルダにだけ書く"
+    );
     let back = &app.runtime.requests_for(haru.id.as_str())[1];
     assert!(back.prompt.contains("# 相談の結果が届きました"));
     assert!(back.prompt.contains("⚠️ 要修正"));
@@ -149,7 +154,7 @@ async fn an_unmentioned_message_goes_to_one_worker_and_the_human_picks_the_next_
         vec!["人間: おはよう", "ハル: ハルです"],
         "記録がなければ作成が一番古い 1 人だけ"
     );
-    assert!(app.runtime.requests_for(logica.id.as_str()).is_empty(), "作業者がいれば専門家は答えない");
+    assert!(app.runtime.requests_for(logica.id.as_str()).is_empty(), "作業者がいればレビュアーは答えない");
 
     app.services.conversation.send_human_message(&lobby.id, "@ソラ どう？", &[]).unwrap();
     app.settle().await;
@@ -174,27 +179,39 @@ async fn says_so_when_no_backend_is_ready() {
     assert!(last.starts_with("システム: いま返答できるエージェントがいません"), "{last}");
 }
 
+/// 1.0.34 までの発案者（先頭タグ・行・担当の書き出しが残っている人）は役割なしとして動き、残した値は書き換えない
 #[tokio::test]
-async fn an_ideator_waits_for_a_request_and_returns_ideas_to_the_worker() {
+async fn a_former_ideator_answers_only_when_named_and_keeps_its_saved_values() {
     let app = TestApp::new();
     let haru = app.agent("worker", "ハル");
-    let ideator = app.agent("ideator", "ヒラメ");
-    let lobby = app.channel("ロビー", &[&haru, &ideator]);
+    let former = app.agent("worker", "ヒラメ");
+    let duty = retired_role_texts().remove(0);
+    for agent in app.store.agents.lock().iter_mut().filter(|agent| agent.id == former.id) {
+        agent.tags = vec!["発案者".to_owned()];
+        agent.role = duty.clone();
+        agent.permissions.write_anywhere = false;
+    }
+    let lobby = app.channel("ロビー", &[&haru, &former]);
+    for channel in app.store.channels.lock().iter_mut().filter(|channel| channel.id == lobby.id) {
+        channel.roles = vec![ChannelRole { role: Some("role-ideator".to_owned()), ..former.default_channel_role() }];
+    }
+    let saved = || (app.store.agents.lock().clone(), app.store.channels.lock().clone());
+    let before = saved();
     app.runtime.script(haru.id.as_str(), reply("調べて試します。"));
     app.services.conversation.send_human_message(&lobby.id, "進めて", &[]).unwrap();
     app.settle().await;
-    assert!(app.runtime.requests_for(ideator.id.as_str()).is_empty(), "発案者は自動で割り込まない");
+    assert!(app.runtime.requests_for(former.id.as_str()).is_empty(), "名前のない発言には返事しない");
+    let worker_prompt = app.runtime.requests_for(haru.id.as_str())[0].system_prompt.clone();
+    assert!(!worker_prompt.contains("- @ヒラメ: "), "相談相手の一覧には出ない");
+    assert!(worker_prompt.contains("- @ヒラメ（役割: なし／"));
 
-    app.runtime.script(haru.id.as_str(), reply("@ヒラメ 別の切り口で3案考えて"));
-    app.runtime.script(ideator.id.as_str(), reply("違う切り口の3案です。"));
-    app.runtime.script(haru.id.as_str(), reply("案を選んで制作を続けます。"));
-    app.services.conversation.send_human_message(&lobby.id, "ほかの可能性も検討して", &[]).unwrap();
+    app.runtime.script(former.id.as_str(), reply("3案です。"));
+    app.services.conversation.send_human_message(&lobby.id, "@ヒラメ 案を出して", &[]).unwrap();
     app.settle().await;
-    let requests = app.runtime.requests_for(ideator.id.as_str());
-    assert_eq!(requests.len(), 1);
-    assert!(requests[0].system_prompt.contains("基本の役割: 目的に合う複数のアイデア"));
-    assert!(requests[0].system_prompt.contains("発想・企画の依頼には、異なる切り口の候補を複数"));
-    assert!(!requests[0].permissions.write_anywhere && requests[0].permissions.web_fetch);
-    assert!(app.runtime.requests_for(haru.id.as_str()).last().unwrap().prompt.contains("# 相談の結果が届きました"));
-    assert_eq!(app.transcript(&lobby).last().unwrap(), "ハル: 案を選んで制作を続けます。");
+    let requests = app.runtime.requests_for(former.id.as_str());
+    assert_eq!(requests.len(), 1, "名前を呼べば返事する");
+    assert!(requests[0].system_prompt.contains("- 役割: なし\n") && !requests[0].system_prompt.contains(&duty));
+    assert_eq!(requests[0].permissions, before.0.iter().find(|agent| agent.id == former.id).unwrap().permissions);
+    assert_eq!(saved().0, before.0, "本人の保存値は変えない");
+    assert_eq!(saved().1[0].roles, before.1[0].roles, "行も書き換えない");
 }

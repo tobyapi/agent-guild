@@ -93,9 +93,9 @@ describe('applyRecipe', () => {
   });
 
   it('AI・権限・タグ・振る舞いは下書きのまま', () => {
-    const base = draft({ name: '', backend: 'codex', tags: ['発案者'], consultable: true });
+    const base = draft({ name: '', backend: 'codex', tags: ['レビュアー'], consultable: true });
     const applied = applyRecipe(base, recipe);
-    expect(applied).toMatchObject({ backend: 'codex', tags: ['発案者'], consultable: true });
+    expect(applied).toMatchObject({ backend: 'codex', tags: ['レビュアー'], consultable: true });
     expect(applied.permissions).toBe(base.permissions);
   });
 });

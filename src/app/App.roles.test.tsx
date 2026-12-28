@@ -36,12 +36,12 @@ function fakeDataTransfer() {
   };
 }
 
-it('区分は役割ごとの5つで、行の札はそのチャンネルでの役割', SLOW, () => {
-  for (const role of ['role-manager', 'role-worker', 'role-expert', 'role-ideator', 'none'])
-    expect(zone(role)).toBeTruthy();
+it('区分は役割ごとの4つで、行の札はそのチャンネルでの役割', SLOW, () => {
+  for (const role of ['role-manager', 'role-worker', 'role-expert', 'none']) expect(zone(role)).toBeTruthy();
+  expect(document.querySelectorAll('[data-role]')).toHaveLength(4);
   expect(zoneOf(SEED_IDS.hal)).toBe('role-worker');
   expect(row(SEED_IDS.hal).textContent).toContain('作業者');
-  expect(zone('role-ideator').textContent).toContain('ここへドラッグで役割を変える');
+  expect(zone('none').textContent).toContain('ここへドラッグで役割を変える');
 });
 
 it('別の区分へドラッグすると、今のチャンネルでの役割が変わる', SLOW, async () => {
@@ -68,9 +68,9 @@ it('行で Alt+↑ を押すと上の区分へ移り、フォーカスは同じ�
   act(() => row(SEED_IDS.hal).focus());
   fireEvent.keyDown(row(SEED_IDS.hal), { key: 'ArrowUp', altKey: true });
   await advance(500);
-  expect(zoneOf(SEED_IDS.hal)).toBe('role-ideator');
+  expect(zoneOf(SEED_IDS.hal)).toBe('role-expert');
   expect(document.activeElement).toBe(row(SEED_IDS.hal));
   fireEvent.keyDown(row(SEED_IDS.hal), { key: 'ArrowUp' });
   await advance(500);
-  expect(zoneOf(SEED_IDS.hal)).toBe('role-ideator'); // Alt なしでは動かない
+  expect(zoneOf(SEED_IDS.hal)).toBe('role-expert'); // Alt なしでは動かない
 });

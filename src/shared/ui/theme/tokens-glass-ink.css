@@ -16,8 +16,6 @@
   --glass-kind-expert: var(--solid-kind-expert);
   --solid-kind-human: var(--kind-human);
   --glass-kind-human: var(--solid-kind-human);
-  --solid-kind-ideator: var(--kind-ideator);
-  --glass-kind-ideator: var(--solid-kind-ideator);
   --solid-kind-manager: var(--kind-manager);
   --glass-kind-manager: var(--solid-kind-manager);
   --solid-kind-worker: var(--kind-worker);
@@ -78,7 +76,6 @@
   --glass-danger: var(--solid-danger);
   --glass-kind-expert: var(--solid-kind-expert);
   --glass-kind-human: var(--solid-kind-human);
-  --glass-kind-ideator: var(--solid-kind-ideator);
   --glass-kind-manager: var(--solid-kind-manager);
   --glass-kind-worker: var(--solid-kind-worker);
   --glass-success: var(--solid-success);
@@ -96,7 +93,6 @@
   --glass-danger: #a01e2b;
   --glass-warning: #863e08;
   --glass-success: #1a5f30;
-  --glass-kind-ideator: #455a08;
   --glass-kind-worker: #115d4b;
   --glass-kind-manager: #414b9d;
   --glass-kind-expert: #643f98;
@@ -148,11 +144,6 @@
     --danger: color-mix(in srgb, var(--glass-danger) var(--glass-ink-weight, 0%), var(--solid-danger));
     --kind-expert: color-mix(in srgb, var(--glass-kind-expert) var(--glass-ink-weight, 0%), var(--solid-kind-expert));
     --kind-human: color-mix(in srgb, var(--glass-kind-human) var(--glass-ink-weight, 0%), var(--solid-kind-human));
-    --kind-ideator: color-mix(
-      in srgb,
-      var(--glass-kind-ideator) var(--glass-ink-weight, 0%),
-      var(--solid-kind-ideator)
-    );
     --kind-manager: color-mix(
       in srgb,
       var(--glass-kind-manager) var(--glass-ink-weight, 0%),

@@ -24,6 +24,8 @@ pub struct Snapshot {
     pub backends: Vec<BackendInfo>,
     /// エージェント作成のテンプレート
     pub templates: Vec<AgentTemplate>,
+    /// いまは無い役割の担当の書き出し（全言語）。保存した担当を、利用者が書いた文と見分ける
+    pub retired_role_texts: Vec<String>,
     /// 生成したアイコンの枠（作成順。内蔵の枠は React が持つ）
     pub frames: Vec<CustomFrame>,
     pub runtime: RuntimeStatus,

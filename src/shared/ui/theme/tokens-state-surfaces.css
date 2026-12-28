@@ -18,11 +18,6 @@
     var(--raw-kind-human-soft-ink) var(--raw-kind-human-soft-weight),
     var(--surface)
   );
-  --b-kind-ideator-soft: color-mix(
-    in srgb,
-    var(--raw-kind-ideator-soft-ink) var(--raw-kind-ideator-soft-weight),
-    var(--surface)
-  );
   --b-kind-manager-soft: color-mix(
     in srgb,
     var(--raw-kind-manager-soft-ink) var(--raw-kind-manager-soft-weight),

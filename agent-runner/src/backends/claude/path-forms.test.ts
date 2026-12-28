@@ -4,11 +4,12 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { checkedPolicy } from './check.ts';
 import { claudeOptions } from './options.ts';
 import { fileAccessHook, fileAccessPolicy } from './permissions.ts';
+import { WEB_REVIEWER } from '../../role-permissions.test-support.ts';
 import { call, fixture, home, outside, peer, read, request, root, workspace } from './secret-read.test-support.ts';
 
 vi.mock('node:os', async (original) => ({ ...(await original<typeof import('node:os')>()), homedir: () => home }));
 
-const ROLES = ['作業者', '専門家', '発案者', 'マネージャー'];
+const ROLES = ['作業者', 'レビュアー', WEB_REVIEWER, 'マネージャー'];
 const policies = (role: string) => {
   const req = request(role);
   return [fileAccessPolicy(req), checkedPolicy(req, vi.fn().mockResolvedValue({ allow: true, reason: '' }), vi.fn())];
@@ -44,7 +45,7 @@ beforeAll(async () => {
 
 describe('Windows・Linux の秘密の場所', () => {
   it.each(OTHER_OS_SECRETS)('readAnywhere でも %s は読めない', async (path) => {
-    for (const role of ['専門家', 'マネージャー']) {
+    for (const role of ['レビュアー', 'マネージャー']) {
       expect(await read(join(home, path), role)).toMatchObject({ behavior: 'deny' });
     }
   });
@@ -83,7 +84,7 @@ describe('判定するパスと道具が使うパスの食い違い', () => {
 
 describe('リンクを通じた範囲外の読み取り（readAnywhere のない役割）', () => {
   const scoped = () => {
-    const req = request('発案者');
+    const req = request(WEB_REVIEWER);
     return { ...req, permissions: { ...req.permissions, readAnywhere: false, writeAnywhere: false } };
   };
 
@@ -114,7 +115,7 @@ describe('リンクを通じた範囲外の読み取り（readAnywhere のない
 
 describe('Glob の pattern で起点の外を一覧させない（writeAnywhere のない役割）', () => {
   it.each(['../../**/*', '{.,x}{.,x}/**', '../peer/.env'])('pattern %s を拒否する', async (pattern) => {
-    for (const role of ['専門家', '発案者', 'マネージャー']) {
+    for (const role of ['レビュアー', WEB_REVIEWER, 'マネージャー']) {
       for (const policy of policies(role)) {
         for (const path of [undefined, workspace, outside]) {
           const result = await call(policy, 'Glob', { pattern, ...(path ? { path } : {}) });
@@ -125,7 +126,7 @@ describe('Glob の pattern で起点の外を一覧させない（writeAnywhere 
   });
 
   it('普通の pattern は引き続き通る', async () => {
-    for (const policy of policies('発案者')) {
+    for (const policy of policies(WEB_REVIEWER)) {
       expect(await call(policy, 'Glob', { pattern: '**/*.{md,txt}', path: peer })).toMatchObject({
         behavior: 'allow',
       });
@@ -142,21 +143,26 @@ describe('canUseTool が呼ばれない呼び出し（PreToolUse のフック）
     );
   const denied = { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny' } };
 
-  it.each(['発案者', '専門家'])('%s: 作業場所の中から外を指す呼び出しを拒否し、許可は返さない', async (role) => {
-    const hook = fileAccessHook(request(role));
-    expect(await hookCall(hook, 'Glob', { pattern: '../../**/*' })).toMatchObject(denied);
-    expect(await hookCall(hook, 'Read', { file_path: join(workspace, 'secret-link', 'config') })).toMatchObject(denied);
-    expect(
-      await hookCall(hook, 'Grep', { pattern: 'x', file_path: workspace, path: join(home, '.ssh') }),
-    ).toMatchObject(denied);
-    expect(await hookCall(hook, 'Read', { file_path: join(workspace, 'notes.md') })).toEqual({});
-    expect(await hookCall(hook, 'Glob', { pattern: '**/*.md', path: peer })).toEqual({});
-    expect(await hookCall(hook, 'Bash', { command: 'ls' })).toEqual({});
-    expect(await hookCall(hook, 'WebSearch', { query: 'x' })).toEqual({});
-  });
+  it.each([WEB_REVIEWER, 'レビュアー'])(
+    '%s: 作業場所の中から外を指す呼び出しを拒否し、許可は返さない',
+    async (role) => {
+      const hook = fileAccessHook(request(role));
+      expect(await hookCall(hook, 'Glob', { pattern: '../../**/*' })).toMatchObject(denied);
+      expect(await hookCall(hook, 'Read', { file_path: join(workspace, 'secret-link', 'config') })).toMatchObject(
+        denied,
+      );
+      expect(
+        await hookCall(hook, 'Grep', { pattern: 'x', file_path: workspace, path: join(home, '.ssh') }),
+      ).toMatchObject(denied);
+      expect(await hookCall(hook, 'Read', { file_path: join(workspace, 'notes.md') })).toEqual({});
+      expect(await hookCall(hook, 'Glob', { pattern: '**/*.md', path: peer })).toEqual({});
+      expect(await hookCall(hook, 'Bash', { command: 'ls' })).toEqual({});
+      expect(await hookCall(hook, 'WebSearch', { query: 'x' })).toEqual({});
+    },
+  );
 
   it('通常実行のオプションに、登録の確認のあとに入っている', async () => {
-    const sdk = claudeOptions(request('発案者'), {
+    const sdk = claudeOptions(request(WEB_REVIEWER), {
       abortController: new AbortController(),
       pluginDir: null,
       onPost: vi.fn(),

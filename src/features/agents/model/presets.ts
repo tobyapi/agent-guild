@@ -4,14 +4,13 @@ import { personalities } from './personas/personalities';
 import { findPreset } from './personas/presetText';
 import { tones } from './personas/tones';
 import { WORKER_PRESETS } from './presets/worker';
-import { IDEATOR_PRESETS } from './presets/ideator';
 import { EXPERT_PRESETS } from './presets/expert';
 import { MANAGER_PRESETS } from './presets/manager';
 import { localizePreset } from './presets/types';
 import type { AgentPreset, PresetValues } from './presets/types';
 export type { AgentPreset, PresetValues } from './presets/types';
 
-const ENTRIES = [...WORKER_PRESETS, ...IDEATOR_PRESETS, ...EXPERT_PRESETS, ...MANAGER_PRESETS];
+const ENTRIES = [...WORKER_PRESETS, ...EXPERT_PRESETS, ...MANAGER_PRESETS];
 
 /** すべての人格の例（いまの言語） */
 export function agentPresets(): AgentPreset[] {

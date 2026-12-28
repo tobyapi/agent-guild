@@ -63,17 +63,21 @@ fn restricted_roles_never_gain_outside_access_to_enable_commands() {
     let mut claude = backend("claude");
     claude.permission_rules =
         vec![PermissionRule { when: PermissionKey::RunCommands, requires: vec![PermissionKey::WriteAnywhere] }];
-    for role in ["ideator", "expert", "manager"] {
+    // 役割の初期値のままの人と、本人の設定で Web だけを足した人
+    for (role, web) in [("expert", false), ("manager", false), ("expert", true)] {
         let raw = input(role, "ハル");
         let permissions =
             guild_domain::agent::role_permissions(&normalize_agent_input(raw, Some(&claude)).unwrap().tags);
         assert!(!permissions.write_anywhere, "{role}: 役割にない許可は増えない");
-        assert_eq!((permissions.web_search, permissions.web_fetch), (role == "ideator", role == "ideator"));
+        assert_eq!((permissions.web_search, permissions.web_fetch), (false, false));
         assert!(permissions.write_files && permissions.read_files && permissions.skills);
         // コマンドを隔離できないバックエンドでは、外への書き込みを足して使えるようにはせず、コマンドを使わない
-        let usable = effective_permissions(&agent("a", role, "ハル"), Some(&claude));
+        let mut subject = agent("a", role, "ハル");
+        subject.permissions.web_search = web;
+        subject.permissions.web_fetch = web;
+        let usable = effective_permissions(&subject, Some(&claude));
         assert!(!usable.run_commands && !usable.write_anywhere, "{role}");
-        assert_eq!((usable.web_search, usable.web_fetch), (role == "ideator", role == "ideator"));
+        assert_eq!((usable.web_search, usable.web_fetch), (web, web), "{role}");
         assert!(usable.write_files && usable.read_files && usable.skills, "{role}");
     }
     assert_eq!(
@@ -117,7 +121,7 @@ fn apply_keeps_identity_history_and_deletion() {
 #[test]
 fn templates_match_the_design_table() {
     let ids: Vec<String> = templates().into_iter().map(|t| t.id).collect();
-    assert_eq!(ids, ["worker", "ideator", "expert", "manager"]);
+    assert_eq!(ids, ["worker", "expert", "manager"]);
     for template in templates() {
         assert_eq!(template.accent.as_deref(), Some(template.id.as_str()), "accent はテンプレート ID と同じ名前");
         assert_eq!(template.defaults.tags, vec![template.label.clone()]);
@@ -126,10 +130,21 @@ fn templates_match_the_design_table() {
 }
 
 #[test]
-fn saved_japanese_ideator_tag_resolves_to_the_renamed_role() {
-    let ideator = find_template("ideator").unwrap();
-    assert_eq!(ideator.defaults.tags, ["発案者"]);
-    assert_eq!(role_template(&["発想役".to_owned()]), Some(ideator));
+fn saved_tags_of_the_old_reviewer_name_resolve_to_the_renamed_role() {
+    let reviewer = find_template("expert").unwrap();
+    assert_eq!(reviewer.defaults.tags, ["レビュアー"]);
+    for tag in ["専門家", "Expert", "专家", "專家", "전문가", "Reviewer", "评审者", "審查者", "리뷰어"]
+    {
+        assert_eq!(role_template(&[tag.to_owned()]), Some(reviewer.clone()), "{tag}");
+    }
+}
+
+#[test]
+fn saved_tags_of_the_retired_role_resolve_to_no_role() {
+    assert!(find_template("ideator").is_none());
+    for tag in ["発案者", "発想役", "Ideator", "创意者", "發想者", "아이디어담당"] {
+        assert_eq!(role_template(&[tag.to_owned()]), None, "{tag}");
+    }
 }
 
 #[test]
@@ -153,13 +168,7 @@ fn roles_start_with_their_default_permissions_and_response_policy() {
         (UnmentionedPolicy::Lead, true, false)
     );
     assert_eq!(templates().iter().filter(|t| t.defaults.can_delegate).count(), 1, "割り振れるのはマネージャーだけ");
-    let ideator = defaults("ideator");
-    assert_eq!(
-        ideator.permissions,
-        guild_domain::agent::Permissions { web_search: true, web_fetch: true, read_anywhere: true, ..workspace_only }
-    );
-    assert_eq!((ideator.unmentioned, ideator.consultable), (UnmentionedPolicy::Ignore, true));
-    assert!(!ideator.can_delegate && !ideator.autonomy_enabled);
+    assert_eq!(templates().iter().filter(|t| t.defaults.consultable).count(), 1, "相談相手はレビュアーだけ");
     assert!(templates().iter().all(|t| !t.defaults.autonomy_enabled), "勝手に会話を増やさない");
 }
 

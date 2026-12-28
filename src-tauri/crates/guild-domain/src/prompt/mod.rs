@@ -1,6 +1,6 @@
 //! システムプロンプトと会話プロンプトの組み立て（design.md §8）。
 //! I/O はしない: 現在日時の文字列・MEMORY.md の内容・スキル・実効権限・時刻の表示方法は引数で受け取る。
-//! 基本の役割・専門家の協働指示・マネージャーの返答指示は、そのチャンネルでの役割カード（Agent::role_card_in）から、それ以外の節は振る舞いの設定（Agent::behavior）と実効権限から組み立てる。
+//! 基本の役割・レビュアーの協働指示・マネージャーの返答指示は、そのチャンネルでの役割カード（Agent::role_card_in）から、それ以外の節は振る舞いの設定（Agent::behavior）と実効権限から組み立てる。
 
 mod answering;
 mod attachments;
@@ -82,7 +82,7 @@ pub struct PromptContext<'a> {
     pub consolidation: &'a [MemoryCard],
 }
 
-/// システムプロンプト: 会話の言語（日本語以外のとき）→ 人格 → 仕事 → ユーザーへの話し方 → 相談・レビューへの答え方 → 割り振りのしかた → 相談のしかた → スキル →
+/// システムプロンプト: 会話の言語（日本語以外のとき）→ 人格 → 仕事 → ユーザーへの話し方 → 役割カード → 割り振りのしかた → 相談のしかた → スキル →
 /// 作業場所とメモ → 外の資料の扱いと操作の前の確認 → 場所と共通ルール
 pub fn build_system_prompt(ctx: &PromptContext<'_>) -> String {
     build_system_prompt_with_global(ctx, "")
@@ -100,9 +100,9 @@ pub fn build_system_prompt_with_settings(
     expressiveness: Expressiveness,
 ) -> String {
     let card = ctx.agent.role_card_in(ctx.channel);
-    let (consultation, delegation) = match card {
-        Some(card) if card.placement == CardPlacement::ReplacesCollaboration => (String::new(), String::new()),
-        _ => (answering::consultee_section(ctx), delegating::section(ctx)),
+    let delegation = match card {
+        Some(card) if card.placement == CardPlacement::ReplacesCollaboration => String::new(),
+        _ => delegating::section(ctx),
     };
     let sections = [
         language::section(ctx.language),
@@ -111,7 +111,6 @@ pub fn build_system_prompt_with_settings(
         global_instructions_section(instructions),
         answering::work_section(ctx),
         card.map(|card| card.body.clone()).unwrap_or_default(),
-        consultation,
         delegation,
         notifications::section(ctx),
         consult::section(ctx),

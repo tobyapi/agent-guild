@@ -1,6 +1,6 @@
 //! 全体像（Snapshot）の組み立て。
 
-use guild_domain::agent::templates;
+use guild_domain::agent::{retired_role_texts, templates};
 use guild_domain::snapshot::Snapshot;
 
 use crate::conversation::ConversationService;
@@ -34,6 +34,7 @@ impl SnapshotService {
             channels: self.ports.channels.list()?,
             backends,
             templates: templates(),
+            retired_role_texts: retired_role_texts(),
             frames: self.ports.frames.list()?,
             runtime: self.ports.runtime.status(),
             activity: self.conversation.activity(),

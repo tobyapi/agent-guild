@@ -19,6 +19,18 @@ const RETIRED: [(&str, &str, &str); 5] = [
 const UNCHANGED: [(&str, &str); 4] =
     [("worker", "Worker"), ("ideator", "発想役"), ("expert", "專家"), ("manager", "매니저")];
 
+/// 発案者の当時の権限（移行の凍結表と同じ値）
+const FORMER_IDEATOR: Permissions = Permissions {
+    web_search: true,
+    web_fetch: true,
+    write_files: true,
+    write_anywhere: false,
+    read_files: true,
+    read_anywhere: false,
+    run_commands: true,
+    skills: true,
+};
+
 fn seed_v9(path: &std::path::Path) {
     let conn = Connection::open(path).unwrap();
     schema::create_v9(&conn).unwrap();
@@ -55,9 +67,10 @@ fn assert_migrated_agents(repo: &SqliteAgentRepository, limited: Permissions) {
     for (id, tag) in UNCHANGED {
         let agent = repo.get(&AgentId::new(id)).unwrap().unwrap();
         assert_eq!(agent.tags, [tag, "手動タグ"]);
-        // 移行は当時の役割の値で確定する。1.0.26 で作業者・発案者の初期値に足した外の読み取りは、旧データには付けない
-        let mut previous = role_permissions(&agent.tags);
-        previous.read_anywhere &= !matches!(id, "worker" | "ideator");
+        // 移行は当時の役割の値で確定する。1.0.26 で作業者の初期値に足した外の読み取りは、旧データには付けない。
+        // 発案者（発想役）はいまは無い役割なので、いまの初期値ではなく当時の値で確かめる
+        let mut previous = if id == "ideator" { FORMER_IDEATOR } else { role_permissions(&agent.tags) };
+        previous.read_anywhere &= id != "worker";
         assert_eq!(agent.permissions, previous, "{id}");
     }
 }

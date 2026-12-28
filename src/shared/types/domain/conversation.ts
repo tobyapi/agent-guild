@@ -18,7 +18,7 @@ export interface Channel {
 }
 
 /** チャンネルでの役割の名前（役割カード）。null は役割なし（名前を呼ばれたときだけ返事する） */
-export type RoleName = 'role-manager' | 'role-worker' | 'role-expert' | 'role-ideator';
+export type RoleName = 'role-manager' | 'role-worker' | 'role-expert';
 
 /** あるエージェントの、あるチャンネルでの役割とスイッチ（行がない人は本人の既定でふるまう） */
 export interface ChannelRole {

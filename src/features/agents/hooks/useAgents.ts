@@ -1,5 +1,6 @@
 // エージェントとテンプレートを読むフック。配列を新しく作るものは useShallow で再描画を抑える。
 import { useShallow } from 'zustand/react/shallow';
+import type { RoleTextTable } from '@/shared/lib/channelRoles';
 import type { Agent, AgentTemplate } from '@/shared/types/domain';
 import { useAgentsStore } from '../store';
 import type { EditorTarget } from '../store';
@@ -17,6 +18,11 @@ export function useActiveAgents(): Agent[] {
 /** エージェント作成のテンプレート（Snapshot.templates の順） */
 export function useTemplates(): AgentTemplate[] {
   return useAgentsStore((state) => state.templates);
+}
+
+/** 担当が役割表の書き出しのままかを見分ける表（いまの役割と、いまは無い役割） */
+export function useRoleTextTable(): RoleTextTable {
+  return useAgentsStore(useShallow(({ templates, retiredRoleTexts }) => ({ templates, retiredRoleTexts })));
 }
 
 export function useEditorTarget(): EditorTarget | null {

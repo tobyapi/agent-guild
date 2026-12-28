@@ -4,11 +4,11 @@ import type { Agent, AgentTemplate, Channel, ChannelRole, RoleName } from '@/sha
 import { permissionRole } from './permissionPolicy';
 
 /** サイドバーの区分の順（役割なしは最後に別に置く） */
-export const ROLE_NAMES: readonly RoleName[] = ['role-manager', 'role-worker', 'role-expert', 'role-ideator'];
+export const ROLE_NAMES: readonly RoleName[] = ['role-manager', 'role-worker', 'role-expert'];
 
 const PREFIX = 'role-';
 
-/** 役割の名前を役割カードの名前にそろえる。古い行の役割表の id（"manager"）も読み替える。知らない名前は null */
+/** 役割の名前を役割カードの名前にそろえる。古い行の役割表の id（"manager"）も読み替える。知らない名前（いまは無い発案者など）は null */
 export function normalizeRoleName(role: string | null): RoleName | null {
   if (role === null) return null;
   const trimmed = role.trim();
@@ -37,19 +37,26 @@ export function roleNameIn(
   return row ? normalizeRoleName(row.role) : defaultRoleName(templates, agent);
 }
 
-/** 担当が役割表の書き出しのままか（どの役割・どの言語でも。Rust の is_default_role_text と同じ） */
-function isDefaultRoleText(templates: readonly AgentTemplate[], text: string): boolean {
+/** 役割表の書き出し: いまの役割と、いまは無い役割（Snapshot.retiredRoleTexts）の担当の文 */
+export interface RoleTextTable {
+  templates: readonly AgentTemplate[];
+  retiredRoleTexts: readonly string[];
+}
+
+/** 担当が役割表の書き出しのままか（いまは無い役割も含む、どの役割・どの言語でも。Rust の is_default_role_text と同じ） */
+function isDefaultRoleText({ templates, retiredRoleTexts }: RoleTextTable, text: string): boolean {
   const trimmed = text.trim();
-  return templates.some((template) => template.roleTexts.includes(trimmed));
+  return retiredRoleTexts.includes(trimmed) || templates.some((template) => template.roleTexts.includes(trimmed));
 }
 
 /** 見せる担当。役割表の書き出しのままなら、そのチャンネルでの役割の文に替える（役割なしは空。Rust の role_text_in と同じ） */
 export function roleTextIn(
   channel: Pick<Channel, 'roles'> | null,
   agent: Pick<Agent, 'id' | 'tags' | 'role'>,
-  templates: readonly AgentTemplate[],
+  table: RoleTextTable,
 ): string {
-  if (!isDefaultRoleText(templates, agent.role)) return agent.role;
+  if (!isDefaultRoleText(table, agent.role)) return agent.role;
+  const { templates } = table;
   const role = roleNameIn(channel, agent, templates);
   return role === null ? '' : (templateOfRole(templates, role)?.defaults.role ?? '');
 }

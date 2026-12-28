@@ -82,7 +82,7 @@ export const en: Messages<typeof ja> = {
   roleSection: 'Role',
   roleQuestion: 'What role will it take on?',
   roleHelp:
-    'Start with a single Worker. Add members when you need ideas, expert review, or project management. What it can do is set by its role. Built-in skills that fit the role are added when you create it; you can remove the ones you do not need later. You can change the role for each channel later in the list on the left.',
+    'Start with a single Worker. Add members when you need reviews or project management. What it can do is set by its role. Built-in skills that fit the role are added when you create it; you can remove the ones you do not need later. You can change the role for each channel later in the list on the left.',
   templateReplaced: 'What you entered will be replaced with the selected template’s values',
   personaExampleLabel: 'Persona examples',
   personaExampleHint: 'Fills in a starting point for the name, responsibility, and more.',

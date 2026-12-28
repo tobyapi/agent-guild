@@ -16,9 +16,9 @@ const PREFIX: &str = "role-";
 /// 本文をプロンプトのどこに入れるか
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CardPlacement {
-    /// 仕事の節の直後に足す（相談への答え方・割り振りの節は今までどおり）
+    /// 仕事の節の直後に足す（割り振りの節は今までどおり）
     AfterWork,
-    /// 仕事の節の直後に入れ、相談への答え方・割り振りの節の代わりにする（専門家）
+    /// 仕事の節の直後に入れ、割り振りの節の代わりにする（レビュアー。相談・レビューへの答え方もカードが持つ）
     ReplacesCollaboration,
 }
 
@@ -28,7 +28,7 @@ struct Source {
     placement: CardPlacement,
 }
 
-const SOURCES: [Source; 4] = [
+const SOURCES: [Source; 3] = [
     Source {
         name: "role-manager",
         markdown: include_str!("../../../../../src/shared/assets/roles/role-manager/ROLE.md"),
@@ -43,11 +43,6 @@ const SOURCES: [Source; 4] = [
         name: "role-expert",
         markdown: include_str!("../../../../../src/shared/assets/roles/role-expert/ROLE.md"),
         placement: CardPlacement::ReplacesCollaboration,
-    },
-    Source {
-        name: "role-ideator",
-        markdown: include_str!("../../../../../src/shared/assets/roles/role-ideator/ROLE.md"),
-        placement: CardPlacement::AfterWork,
     },
 ];
 
@@ -102,7 +97,8 @@ pub fn role_cards() -> &'static [RoleCard] {
     &CARDS
 }
 
-/// 役割の名前からカードを引く。段1 の行に入っている役割表の ID（"manager" など）もカード名に読み替える
+/// 役割の名前からカードを引く。段1 の行に入っている役割表の ID（"manager" など）もカード名に読み替える。
+/// いまは無い役割（旧版の行に残る発案者など）は None で、役割なしとして動く（行は書き換えない）
 pub fn find_role_card(role: &str) -> Option<&'static RoleCard> {
     let role = role.trim();
     let name = if role.starts_with(PREFIX) { role.to_owned() } else { format!("{PREFIX}{role}") };

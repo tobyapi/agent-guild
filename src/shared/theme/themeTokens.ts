@@ -15,13 +15,14 @@ const roles: Record<string, [string, string]> = {
   danger: ['#ff9da0', '#a01e2b'],
   warning: ['#fcae6e', '#863e08'],
   success: ['#80e899', '#1a5f30'],
-  'kind-ideator': ['#cbe97b', '#455a08'],
   'kind-worker': ['#7ce8c6', '#115d4b'],
   'kind-manager': ['#aabdff', '#414b9d'],
   'kind-expert': ['#ccb3fb', '#643f98'],
   'kind-human': ['#f4c875', '#774801'],
   autonomous: ['#f3d268', '#6b4e03'],
 };
+/** コードの文字列（若葉）。役割の色を借りない */
+const syntaxString: [string, string] = ['#cbe97b', '#455a08'];
 export function paletteTokens(p: Palette, scheme: Scheme, override: AccentId | null) {
   const idx = scheme === 'dark' ? 0 : 1;
   const accent = override ? accents[override][idx] : p.accent;
@@ -45,6 +46,7 @@ export function paletteTokens(p: Palette, scheme: Scheme, override: AccentId | n
     'text-muted': p.muted,
     'text-link': p.text,
     'accent-text': accent,
+    'syntax-string': syntaxString[idx],
   };
   for (const [role, pair] of Object.entries(roles)) {
     inks[role] = pair[idx];
@@ -76,7 +78,6 @@ export function paletteTokens(p: Palette, scheme: Scheme, override: AccentId | n
     comment: 'text-muted',
     keyword: 'kind-manager',
     number: 'kind-human',
-    string: 'kind-ideator',
     title: 'kind-worker',
     type: 'kind-expert',
   }))

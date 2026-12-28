@@ -33,9 +33,9 @@ async fn every_role_starts_with_linked_builtin_skills() {
 #[tokio::test]
 async fn saving_never_brings_back_a_removed_skill_or_overwrites_a_custom_one() {
     let app = TestApp::new();
-    let agent = app.services.agents.create(input("ideator", "ヒラメ")).unwrap();
+    let agent = app.services.agents.create(input("manager", "ヒラメ")).unwrap();
     let skills = app.services.skills.list(&agent.id).unwrap();
-    let linked = skills.iter().find(|skill| skill.name == "introspection").unwrap();
+    let linked = skills.iter().find(|skill| skill.name == "reflection").unwrap();
     app.services.skills.delete(&linked.id).unwrap();
     let custom = app
         .services
@@ -49,12 +49,12 @@ async fn saving_never_brings_back_a_removed_skill_or_overwrites_a_custom_one() {
         })
         .unwrap();
     // 違う役割のタグが届いても、スキルは足さない・上書きしない
-    for template in ["ideator", "expert", "manager"] {
+    for template in ["worker", "expert", "manager"] {
         app.services.agents.update(&agent.id, input(template, "ヒラメ")).unwrap();
         let skills = app.services.skills.list(&agent.id).unwrap();
         let mut names: Vec<_> = skills.iter().map(|skill| skill.name.as_str()).collect();
         names.sort_unstable();
-        assert_eq!(names, ["concept-shift", "universal-critique"], "{template}");
+        assert_eq!(names, ["eli5", "universal-critique", "universal-manager"], "{template}");
         assert_eq!(skills.iter().find(|skill| skill.name == "universal-critique"), Some(&custom));
     }
 }
@@ -110,8 +110,8 @@ async fn leaving_expert_role_keeps_the_link_in_the_editor_only() {
     let builtin = find_builtin_skill("expert-collaboration").unwrap();
     let agent = app.services.agents.create(input("expert", "担当")).unwrap();
     let channel = app.channel("相談", &[&agent]);
-    for role in ["worker", "ideator", "manager"] {
-        // 先頭タグは専門家のまま、このチャンネルの役割だけを変える
+    for role in ["worker", "manager"] {
+        // 先頭タグはレビュアーのまま、このチャンネルの役割だけを変える
         let channel = app.services.channels.set_role(&channel.id, &agent.id, Some(&format!("role-{role}"))).unwrap();
         assert!(app.services.skills.list(&agent.id).unwrap().iter().any(|s| s.name == builtin.name));
         let request = request_for(&app, &agent, &channel).await;
@@ -129,19 +129,22 @@ async fn unedited_copy_is_deduplicated_but_custom_expert_skill_still_runs() {
     let request = request_for(&app, &agent, &channel).await;
     assert_eq!(request.system_prompt.matches(&copy.body).count(), 1);
     assert!(request.skills.is_empty());
-    app.services
-        .skills
-        .save(SkillInput {
-            id: Some(copy.id.clone()),
-            agent_id: agent.id.clone(),
-            name: "my-collaboration".into(),
-            description: copy.description.clone(),
-            body: copy.body.clone(),
-        })
-        .unwrap();
-    let renamed = request_for(&app, &agent, &channel).await;
-    assert_eq!(renamed.system_prompt.matches(&copy.body).count(), 1);
-    assert!(renamed.skills.is_empty());
+    // 名前だけを替えたコピーと、役割が「専門家」だった版のコピー
+    for body in [copy.body.clone(), copy.body.replace("レビュアー", "専門家")] {
+        app.services
+            .skills
+            .save(SkillInput {
+                id: Some(copy.id.clone()),
+                agent_id: agent.id.clone(),
+                name: "my-collaboration".into(),
+                description: copy.description.clone(),
+                body: body.clone(),
+            })
+            .unwrap();
+        let renamed = request_for(&app, &agent, &channel).await;
+        assert_eq!(renamed.system_prompt.matches(&copy.body).count(), 1);
+        assert!(renamed.skills.is_empty(), "{body}");
+    }
     let custom = app
         .services
         .skills

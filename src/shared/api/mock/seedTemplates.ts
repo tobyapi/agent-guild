@@ -37,42 +37,8 @@ export const MOCK_TEMPLATES: AgentTemplate[] = [
     },
   },
   {
-    id: 'ideator',
-    roleTags: ['発案者', 'Ideator', '创意者', '發想者', '아이디어담당', '発想役'],
-    roleTexts: [
-      '目的に合う複数のアイデアや別の切り口を考える。案ごとの狙いと違いを示し、未確認の仮説は事実と区別して、選べる形でまとめて返す',
-      "Come up with multiple ideas and alternative angles that fit the goal. Show each idea's aim and how they differ, keep unverified hypotheses apart from facts, and return them in a form that is easy to choose from",
-      '构思符合目的的多个创意和不同切入点。说明每个方案的意图与差异，把未经确认的假设与事实区分开，整理成便于选择的形式返回',
-      '構思符合目的的多個點子和不同切入點。說明每個方案的用意與差異，把未經確認的假設與事實區分開，整理成便於選擇的形式回覆',
-      '목적에 맞는 여러 아이디어와 다른 관점을 생각한다. 안마다 노림수와 차이를 보여 주고, 확인되지 않은 가설은 사실과 구분하여, 고를 수 있는 형태로 정리해 답한다',
-    ],
-    builtinSkills: ['concept-shift', 'introspection'],
-    label: '発案者',
-    description: '複数のアイデアや別の切り口を提案します。呼ばれたときに案をまとめて返します。',
-    accent: 'ideator',
-    defaults: {
-      tags: ['発案者'],
-      role: '目的に合う複数のアイデアや別の切り口を考える。案ごとの狙いと違いを示し、未確認の仮説は事実と区別して、選べる形でまとめて返す',
-      expertise: '',
-      permissions: {
-        webSearch: true,
-        webFetch: true,
-        readFiles: true,
-        readAnywhere: true,
-        writeFiles: true,
-        writeAnywhere: false,
-        runCommands: true,
-        skills: true,
-      },
-      unmentioned: 'ignore',
-      consultable: true,
-      canDelegate: false,
-      autonomyEnabled: false,
-    },
-  },
-  {
     id: 'expert',
-    roleTags: ['専門家', 'Expert', '专家', '專家', '전문가'],
+    roleTags: ['レビュアー', 'Reviewer', '评审者', '審查者', '리뷰어', '専門家', 'Expert', '专家', '專家', '전문가'],
     roleTexts: [
       '専門知識や指定された目線で相談とレビューに答え、完成条件を満たすかを根拠とともに確認し、改善案を示す',
       'Answer consultations and reviews with expert knowledge or a given perspective, check with evidence whether the completion criteria are met, and suggest improvements',
@@ -81,11 +47,11 @@ export const MOCK_TEMPLATES: AgentTemplate[] = [
       '전문 지식이나 지정된 관점으로 상담과 리뷰에 답하고, 완성 조건을 충족하는지 근거와 함께 확인하며, 개선안을 제시한다',
     ],
     builtinSkills: ['expert-collaboration', 'universal-critique'],
-    label: '専門家',
+    label: 'レビュアー',
     description: '専門知識や指定された目線で案・成果物を評価し、根拠と改善案を返します。',
     accent: 'expert',
     defaults: {
-      tags: ['専門家'],
+      tags: ['レビュアー'],
       role: '専門知識や指定された目線で相談とレビューに答え、完成条件を満たすかを根拠とともに確認し、改善案を示す',
       expertise: '',
       permissions: {
@@ -138,4 +104,13 @@ export const MOCK_TEMPLATES: AgentTemplate[] = [
       autonomyEnabled: false,
     },
   },
+];
+
+/** いまは無い役割の担当の書き出し（Rust の retired_role_texts と同じ） */
+export const MOCK_RETIRED_ROLE_TEXTS: string[] = [
+  '目的に合う複数のアイデアや別の切り口を考える。案ごとの狙いと違いを示し、未確認の仮説は事実と区別して、選べる形でまとめて返す',
+  "Come up with multiple ideas and alternative angles that fit the goal. Show each idea's aim and how they differ, keep unverified hypotheses apart from facts, and return them in a form that is easy to choose from",
+  '构思符合目的的多个创意和不同切入点。说明每个方案的意图与差异，把未经确认的假设与事实区分开，整理成便于选择的形式返回',
+  '構思符合目的的多個點子和不同切入點。說明每個方案的用意與差異，把未經確認的假設與事實區分開，整理成便於選擇的形式回覆',
+  '목적에 맞는 여러 아이디어와 다른 관점을 생각한다. 안마다 노림수와 차이를 보여 주고, 확인되지 않은 가설은 사실과 구분하여, 고를 수 있는 형태로 정리해 답한다',
 ];

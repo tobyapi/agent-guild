@@ -121,17 +121,12 @@ const enabledPermissions = () =>
     .filter((item) => item.querySelector('[id$="-hint"]')?.textContent === 'オン・使用可能')
     .map((item) => item.querySelector('[id$="-label"]')?.textContent);
 
-it('役割は4つで、発案者を作ると左の発案者の区分に入る。編集画面に役割の選択もスイッチも無い', SLOW, async () => {
+it('役割は3つで、レビュアーを作ると左の同じ区分に入る。編集画面に役割の選択もスイッチも無い', SLOW, async () => {
   fireEvent.click(screen.getByRole('button', { name: 'エージェントを追加' }));
   const roles = within(openDialog()).getByRole('radiogroup', { name: 'どんな役割を任せますか' });
   const cards = within(roles).getAllByRole('radio');
-  expect(cards.map((card) => card.querySelector('b')?.textContent)).toEqual([
-    '作業者',
-    '発案者',
-    '専門家',
-    'マネージャー',
-  ]);
-  fireEvent.click(within(roles).getByRole('radio', { name: /^発案者/ }));
+  expect(cards.map((card) => card.querySelector('b')?.textContent)).toEqual(['作業者', 'レビュアー', 'マネージャー']);
+  fireEvent.click(within(roles).getByRole('radio', { name: /^レビュアー/ }));
   fireEvent.click(within(openDialog()).getByRole('tab', { name: '振る舞い' }));
   // 役割（名前なしで返事・相談相手・割り振り）は左のサイドバーでチャンネルごとに変える
   expect(within(openDialog()).queryByRole('radiogroup', { name: 'メンションのない発言には' })).toBeNull();
@@ -140,18 +135,16 @@ it('役割は4つで、発案者を作ると左の発案者の区分に入る。
   expect(within(openDialog()).queryByText(/メンションのない発言/)).toBeNull();
   fireEvent.click(within(openDialog()).getByRole('tab', { name: '基本' }));
   fireEvent.change(within(openDialog()).getByRole('combobox', { name: /^人格の例/ }), {
-    target: { value: 'idea-maker' },
+    target: { value: 'editor' },
   });
-  expect(nameField().value).toBe('ヒラメ');
-  await submitName('ヒラメ');
-  expect(within(openDialog()).getByRole('heading', { name: 'ヒラメ を編集' })).toBeTruthy();
-  expect(within(openDialog()).queryByRole('radio', { name: /^発案者/ })).toBeNull();
-  // 新しく作った人は先頭タグの役割（発案者）で、今のチャンネルの左の区分に入る
-  expect(document.querySelector('[data-role="role-ideator"]')?.textContent).toContain('ヒラメ');
-  expect(screen.getByRole('button', { name: '発案者を作成' })).toBeTruthy();
+  expect(nameField().value).toBe('アカペン');
+  await submitName('アカペン');
+  expect(within(openDialog()).getByRole('heading', { name: 'アカペン を編集' })).toBeTruthy();
+  expect(within(openDialog()).queryByRole('radio', { name: /^レビュアー/ })).toBeNull();
+  // 新しく作った人は先頭タグの役割（レビュアー）で、今のチャンネルの左の区分に入る
+  expect(document.querySelector('[data-role="role-expert"]')?.textContent).toContain('アカペン');
+  expect(screen.getByRole('button', { name: 'レビュアーを作成' })).toBeTruthy();
   expect(enabledPermissions()).toEqual([
-    'Web 検索',
-    'Web ページを読む',
     'ファイルを読む',
     '作業フォルダの外も読む',
     'ファイルを書く',

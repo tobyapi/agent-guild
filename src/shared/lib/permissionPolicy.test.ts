@@ -81,6 +81,8 @@ it('applies the saved search destination to the permission shown in the editor',
 
 describe('役割で決まる権限と、バックエンドで使える操作（Rust・ランナーと共有の実例）', () => {
   const templates = snapshot.templates as AgentTemplate[];
+  /** レビュアーの権限に Web を足した人（いまは無い発案者の保存値と同じ組み合わせ） */
+  const withWeb = () => ({ ...rolePermissions(templates, ['レビュアー']), webSearch: true, webFetch: true });
   for (const example of cases)
     it(example.name, () => {
       const backend = snapshot.backends.find((item) => item.id === example.backend) as BackendInfo;
@@ -95,15 +97,15 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
       for (const other of same) expect(other.permissions).toEqual(example.permissions);
     }
   });
-  it('発案者の Web は Claude と Codex で使えるが、Claude のコマンドは使えない', () => {
-    const permissions = rolePermissions(templates, ['発案者']);
+  it('Web も許したレビュアーの Web は Claude と Codex で使えるが、Claude のコマンドは使えない', () => {
+    const permissions = withWeb();
     const claude = snapshot.backends.find((item) => item.id === 'claude') as BackendInfo;
     const codex = snapshot.backends.find((item) => item.id === 'codex') as BackendInfo;
     const usableClaude = supportedPermissions(permissions, claude);
     expect(usableClaude).toMatchObject({ webSearch: true, webFetch: true, readAnywhere: true, runCommands: false });
     expect(permissionRuleProblem(claude, permissions)).toBeNull();
     expect(permissionRuleProblem(claude, usableClaude)).toBeNull();
-    // 1.0.26 から発案者も外を読めるので、Web 閲覧とそろって Claude でも持ち出せる形として知らせる
+    // 外も読めるので、Web 閲覧とそろって Claude でも持ち出せる形として知らせる
     expect(leakRisk(claude, usableClaude)).toBeTruthy();
     const usableCodex = supportedPermissions(permissions, codex);
     expect(usableCodex).toEqual(permissions);
@@ -112,7 +114,7 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
   });
   it('使わない操作には理由を付け、権限を増やす案内はしない', () => {
     const claude = snapshot.backends.find((item) => item.id === 'claude') as BackendInfo;
-    const expert = rolePermissions(templates, ['専門家']);
+    const expert = rolePermissions(templates, ['レビュアー']);
     const unusable = unusablePermissions(expert, claude, '', {});
     expect(unusable.map((item) => item.key)).toEqual(['runCommands']);
     expect(unusable[0]?.reason).toContain('Claudeには、この操作の道具がありません');
@@ -130,14 +132,14 @@ describe('役割で決まる権限と、バックエンドで使える操作（R
   it('役割で許可していないのに止められない操作を、バックエンドの申告から挙げる', () => {
     const codex = snapshot.backends.find((item) => item.id === 'codex') as BackendInfo;
     const claude = snapshot.backends.find((item) => item.id === 'claude') as BackendInfo;
-    // 作業者・発案者の初期値は外の読み取りも許すので、Codex で制限できない操作は残らない
-    expect(unrestrictedPermissions(rolePermissions(templates, ['発案者']), codex)).toEqual([]);
+    // 外の読み取りも許していれば、Codex で制限できない操作は残らない
+    expect(unrestrictedPermissions(withWeb(), codex)).toEqual([]);
     // 書き込みを許していなければ Codex は read-only で動くので、書き込みは止められる操作に入らない
     expect(unrestrictedPermissions(rolePermissions(templates, []), codex)).toEqual(['readAnywhere', 'runCommands']);
-    expect(unrestrictedPermissions(rolePermissions(templates, ['専門家']), codex)).toEqual([]);
+    expect(unrestrictedPermissions(rolePermissions(templates, ['レビュアー']), codex)).toEqual([]);
     expect(unrestrictedPermissions(rolePermissions(templates, ['作業者']), codex)).toEqual([]);
-    expect(unrestrictedPermissions(rolePermissions(templates, ['発案者']), claude)).toEqual([]);
-    expect(unrestrictedPermissions(rolePermissions(templates, ['発案者']), undefined)).toEqual([]);
+    expect(unrestrictedPermissions(withWeb(), claude)).toEqual([]);
+    expect(unrestrictedPermissions(withWeb(), undefined)).toEqual([]);
   });
   it('依存が連鎖していても、許可範囲を拡大せず解決する', () => {
     const backend = {

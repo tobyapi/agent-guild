@@ -84,7 +84,7 @@
       "color": "#c6aafa",
       "frame": "custom:f0000000-0000-4000-8000-000000000001",
       "tags": [
-        "専門家",
+        "レビュアー",
         "レビュー"
       ],
       "role": "文章と企画のレビュー担当",
@@ -340,7 +340,10 @@
           "url": "https://platform.claude.com/keys/api-keys"
         },
         "authMode": "desktop",
-        "update": { "cli": "Claude Code", "signal": "claude-update" }
+        "update": {
+          "cli": "Claude Code",
+          "signal": "claude-update"
+        }
       },
       "strictPermissionRules": [
         {
@@ -644,59 +647,13 @@
       ]
     },
     {
-      "id": "ideator",
-      "label": "発案者",
-      "description": "複数のアイデアや別の切り口を提案します。呼ばれたときに案をまとめて返します。",
-      "accent": "ideator",
-      "defaults": {
-        "tags": [
-          "発案者"
-        ],
-        "role": "目的に合う複数のアイデアや別の切り口を考える。案ごとの狙いと違いを示し、未確認の仮説は事実と区別して、選べる形でまとめて返す",
-        "expertise": "",
-        "permissions": {
-          "webSearch": true,
-          "webFetch": true,
-          "readFiles": true,
-          "readAnywhere": true,
-          "writeFiles": true,
-          "writeAnywhere": false,
-          "runCommands": true,
-          "skills": true
-        },
-        "unmentioned": "ignore",
-        "consultable": true,
-        "canDelegate": false,
-        "autonomyEnabled": false
-      },
-      "builtinSkills": [
-        "concept-shift",
-        "introspection"
-      ],
-      "roleTags": [
-        "発案者",
-        "Ideator",
-        "创意者",
-        "發想者",
-        "아이디어담당",
-        "発想役"
-      ],
-      "roleTexts": [
-        "目的に合う複数のアイデアや別の切り口を考える。案ごとの狙いと違いを示し、未確認の仮説は事実と区別して、選べる形でまとめて返す",
-        "Come up with multiple ideas and alternative angles that fit the goal. Show each idea's aim and how they differ, keep unverified hypotheses apart from facts, and return them in a form that is easy to choose from",
-        "构思符合目的的多个创意和不同切入点。说明每个方案的意图与差异，把未经确认的假设与事实区分开，整理成便于选择的形式返回",
-        "構思符合目的的多個點子和不同切入點。說明每個方案的用意與差異，把未經確認的假設與事實區分開，整理成便於選擇的形式回覆",
-        "목적에 맞는 여러 아이디어와 다른 관점을 생각한다. 안마다 노림수와 차이를 보여 주고, 확인되지 않은 가설은 사실과 구분하여, 고를 수 있는 형태로 정리해 답한다"
-      ]
-    },
-    {
       "id": "expert",
-      "label": "専門家",
+      "label": "レビュアー",
       "description": "専門知識や指定された目線で案・成果物を評価し、根拠と改善案を返します。",
       "accent": "expert",
       "defaults": {
         "tags": [
-          "専門家"
+          "レビュアー"
         ],
         "role": "専門知識や指定された目線で相談とレビューに答え、完成条件を満たすかを根拠とともに確認し、改善案を示す",
         "expertise": "",
@@ -720,6 +677,11 @@
         "universal-critique"
       ],
       "roleTags": [
+        "レビュアー",
+        "Reviewer",
+        "评审者",
+        "審查者",
+        "리뷰어",
         "専門家",
         "Expert",
         "专家",
@@ -780,6 +742,13 @@
         "목적과 완성 조건을 정리하고 분담이 필요한지 판단한다. 이어지는 일은 한 사람에게 맡기고, 독립적으로 진행할 수 있는 부분만 나누며, 결과를 검증해 정리한다"
       ]
     }
+  ],
+  "retiredRoleTexts": [
+    "目的に合う複数のアイデアや別の切り口を考える。案ごとの狙いと違いを示し、未確認の仮説は事実と区別して、選べる形でまとめて返す",
+    "Come up with multiple ideas and alternative angles that fit the goal. Show each idea's aim and how they differ, keep unverified hypotheses apart from facts, and return them in a form that is easy to choose from",
+    "构思符合目的的多个创意和不同切入点。说明每个方案的意图与差异，把未经确认的假设与事实区分开，整理成便于选择的形式返回",
+    "構思符合目的的多個點子和不同切入點。說明每個方案的用意與差異，把未經確認的假設與事實區分開，整理成便於選擇的形式回覆",
+    "목적에 맞는 여러 아이디어와 다른 관점을 생각한다. 안마다 노림수와 차이를 보여 주고, 확인되지 않은 가설은 사실과 구분하여, 고를 수 있는 형태로 정리해 답한다"
   ],
   "frames": [
     {

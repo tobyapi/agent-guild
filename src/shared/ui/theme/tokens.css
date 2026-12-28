@@ -68,14 +68,12 @@
   --focus-ring: 0 0 0 2px var(--bg-app), 0 0 0 4px var(--focus-color);
 
   /* 役割の色 --kind-<テンプレートの accent>。暖色側（赤〜金）は人と状態に取っておき、役割は寒色側に
-     金（あなた）に近い順に並べる: 若葉 → 若竹 → 群青 → 藤。文字にも点にも使える明度 */
-  --kind-ideator: #bfdc73; /* 若葉: 発案者 */
-  --kind-ideator-soft: rgba(191, 220, 115, 0.14);
+     金（あなた）に近い順に並べる: 若竹 → 群青 → 藤。文字にも点にも使える明度 */
   --kind-worker: #67dab2; /* 若竹: 作業者 */
   --kind-worker-soft: rgba(103, 218, 178, 0.14);
   --kind-manager: #98afff; /* 群青: マネージャー */
   --kind-manager-soft: rgba(152, 175, 255, 0.14);
-  --kind-expert: #c6aafa; /* 藤: 専門家 */
+  --kind-expert: #c6aafa; /* 藤: レビュアー */
   --kind-expert-soft: rgba(198, 170, 250, 0.14);
   --kind-neutral: var(--text-secondary); /* テンプレートに無いタグ・タグなし */
   --kind-neutral-soft: var(--bg-active);
@@ -89,9 +87,9 @@
   --autonomous: #f3d268; /* 山吹：💡 自発 */
   --autonomous-soft: rgba(243, 210, 104, 0.14);
 
-  /* コードの色分け（面は --bg-sunken）。新しい色相は足さず、役割と人の色を借りる。ライトでも元の色に追従する */
+  /* コードの色分け（面は --bg-sunken）。文字列の若葉のほかは、役割と人の色を借りる（ライトでも元の色に追従する） */
   --syntax-keyword: var(--kind-manager);
-  --syntax-string: var(--kind-ideator);
+  --syntax-string: #bfdc73; /* 若葉 */
   --syntax-number: var(--kind-human);
   --syntax-title: var(--kind-worker);
   --syntax-type: var(--kind-expert);

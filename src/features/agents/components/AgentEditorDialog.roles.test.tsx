@@ -63,7 +63,7 @@ describe('編集画面', () => {
     open([agent], () => openAgentEditor(agent.id));
     expect(screen.queryByRole('textbox', { name: /タグ/ })).toBeNull();
     expect(screen.queryByText('#古い タグ')).toBeNull();
-    expect(screen.queryAllByRole('radio', { name: /専門家|作業者|発案者|マネージャー/ })).toHaveLength(0);
+    expect(screen.queryAllByRole('radio', { name: /レビュアー|専門家|作業者|発案者|マネージャー/ })).toHaveLength(0);
     tab(/AI と権限/);
     expect(toggle('コマンドを実行')).toBeTruthy();
     expect(screen.queryByRole('button', { name: '役割の初期値に戻す' })).toBeNull();
@@ -101,8 +101,8 @@ describe('作成画面', () => {
     expect(isOn('隔離なし Bash')).toBe(true);
 
     tab(/基本/);
-    fireEvent.click(card(/専門家/));
-    expect(card(/専門家/).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(card(/レビュアー/));
+    expect(card(/レビュアー/).getAttribute('aria-checked')).toBe('true');
     tab(/AI と権限/);
     expect(isOn('コマンドを実行')).toBe(true);
     expect(isOn('隔離なし Bash')).toBe(false);

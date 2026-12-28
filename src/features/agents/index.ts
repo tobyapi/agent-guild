@@ -5,7 +5,7 @@ export { AgentSections } from './components/AgentSections';
 export { ChannelRoleBadge, RoleBadge } from './components/RoleBadge';
 export { AvatarPresetPicker } from './components/editor/AvatarPresetPicker';
 export { AVATAR_PRESETS, avatarGalleryUrl, type AvatarPresetId } from './model/avatarPresets';
-export { useActiveAgents, useAllAgents, useTemplates } from './hooks/useAgents';
+export { useActiveAgents, useAllAgents, useRoleTextTable, useTemplates } from './hooks/useAgents';
 export { HUMAN_ACCENT } from './model/accent';
 export type { MemberAccent } from './model/accent';
 export { groupByRole } from './model/groups';

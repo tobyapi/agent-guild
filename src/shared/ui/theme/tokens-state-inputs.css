@@ -16,9 +16,6 @@
   --raw-selection-bg: rgba(240, 186, 95, 0.3);
   --raw-selection-bg-ink: rgb(240 186 95);
   --raw-selection-bg-weight: 30%;
-  --raw-kind-ideator-soft: rgba(191, 220, 115, 0.14);
-  --raw-kind-ideator-soft-ink: rgb(191 220 115);
-  --raw-kind-ideator-soft-weight: 14%;
   --raw-kind-worker-soft: rgba(103, 218, 178, 0.14);
   --raw-kind-worker-soft-ink: rgb(103 218 178);
   --raw-kind-worker-soft-weight: 14%;
@@ -55,9 +52,6 @@
   --raw-selection-bg: rgba(241, 176, 71, 0.35);
   --raw-selection-bg-ink: rgb(241 176 71);
   --raw-selection-bg-weight: 35%;
-  --raw-kind-ideator-soft: rgba(73, 96, 9, 0.1);
-  --raw-kind-ideator-soft-ink: rgb(73 96 9);
-  --raw-kind-ideator-soft-weight: 10%;
   --raw-kind-worker-soft: rgba(19, 106, 85, 0.1);
   --raw-kind-worker-soft-ink: rgb(19 106 85);
   --raw-kind-worker-soft-weight: 10%;

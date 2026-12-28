@@ -108,7 +108,34 @@
     }
   },
   {
-    "name": "専門家 / claude",
+    "name": "レビュアー / claude",
+    "tags": [
+      "レビュアー"
+    ],
+    "backend": "claude",
+    "permissions": {
+      "webSearch": false,
+      "webFetch": false,
+      "readFiles": true,
+      "readAnywhere": true,
+      "writeFiles": true,
+      "writeAnywhere": false,
+      "runCommands": true,
+      "skills": true
+    },
+    "usable": {
+      "webSearch": false,
+      "webFetch": false,
+      "readFiles": true,
+      "readAnywhere": true,
+      "writeFiles": true,
+      "writeAnywhere": false,
+      "runCommands": false,
+      "skills": true
+    }
+  },
+  {
+    "name": "専門家（レビュアーの旧名のタグ）/ claude",
     "tags": [
       "専門家"
     ],
@@ -135,36 +162,63 @@
     }
   },
   {
-    "name": "発案者 / claude",
+    "name": "Expert（レビュアーの旧名のタグ）/ claude",
+    "tags": [
+      "Expert"
+    ],
+    "backend": "claude",
+    "permissions": {
+      "webSearch": false,
+      "webFetch": false,
+      "readFiles": true,
+      "readAnywhere": true,
+      "writeFiles": true,
+      "writeAnywhere": false,
+      "runCommands": true,
+      "skills": true
+    },
+    "usable": {
+      "webSearch": false,
+      "webFetch": false,
+      "readFiles": true,
+      "readAnywhere": true,
+      "writeFiles": true,
+      "writeAnywhere": false,
+      "runCommands": false,
+      "skills": true
+    }
+  },
+  {
+    "name": "発案者（いまは無い役割のタグ）/ claude",
     "tags": [
       "発案者"
     ],
     "backend": "claude",
     "permissions": {
-      "webSearch": true,
-      "webFetch": true,
+      "webSearch": false,
+      "webFetch": false,
       "readFiles": true,
-      "readAnywhere": true,
-      "writeFiles": true,
+      "readAnywhere": false,
+      "writeFiles": false,
       "writeAnywhere": false,
-      "runCommands": true,
+      "runCommands": false,
       "skills": true
     },
     "usable": {
-      "webSearch": true,
-      "webFetch": true,
+      "webSearch": false,
+      "webFetch": false,
       "readFiles": true,
-      "readAnywhere": true,
-      "writeFiles": true,
+      "readAnywhere": false,
+      "writeFiles": false,
       "writeAnywhere": false,
       "runCommands": false,
       "skills": true
     }
   },
   {
-    "name": "専門家 / codex",
+    "name": "レビュアー / codex",
     "tags": [
-      "専門家"
+      "レビュアー"
     ],
     "backend": "codex",
     "permissions": {
@@ -189,36 +243,36 @@
     }
   },
   {
-    "name": "発案者 / codex",
+    "name": "発案者（いまは無い役割のタグ）/ codex",
     "tags": [
       "発案者"
     ],
     "backend": "codex",
     "permissions": {
-      "webSearch": true,
-      "webFetch": true,
+      "webSearch": false,
+      "webFetch": false,
       "readFiles": true,
-      "readAnywhere": true,
-      "writeFiles": true,
+      "readAnywhere": false,
+      "writeFiles": false,
       "writeAnywhere": false,
-      "runCommands": true,
+      "runCommands": false,
       "skills": true
     },
     "usable": {
-      "webSearch": true,
-      "webFetch": true,
+      "webSearch": false,
+      "webFetch": false,
       "readFiles": true,
-      "readAnywhere": true,
-      "writeFiles": true,
+      "readAnywhere": false,
+      "writeFiles": false,
       "writeAnywhere": false,
-      "runCommands": true,
+      "runCommands": false,
       "skills": true
     }
   },
   {
-    "name": "専門家 / ollama",
+    "name": "レビュアー / ollama",
     "tags": [
-      "専門家"
+      "レビュアー"
     ],
     "backend": "ollama",
     "permissions": {
@@ -243,19 +297,19 @@
     }
   },
   {
-    "name": "発案者 / ollama",
+    "name": "発案者（いまは無い役割のタグ）/ ollama",
     "tags": [
       "発案者"
     ],
     "backend": "ollama",
     "permissions": {
-      "webSearch": true,
-      "webFetch": true,
+      "webSearch": false,
+      "webFetch": false,
       "readFiles": true,
-      "readAnywhere": true,
-      "writeFiles": true,
+      "readAnywhere": false,
+      "writeFiles": false,
       "writeAnywhere": false,
-      "runCommands": true,
+      "runCommands": false,
       "skills": true
     },
     "usable": {
@@ -263,7 +317,7 @@
       "webFetch": false,
       "readFiles": true,
       "readAnywhere": false,
-      "writeFiles": true,
+      "writeFiles": false,
       "writeAnywhere": false,
       "runCommands": false,
       "skills": true
@@ -431,9 +485,9 @@
     }
   },
   {
-    "name": "専門家 / grok",
+    "name": "レビュアー / grok",
     "tags": [
-      "専門家"
+      "レビュアー"
     ],
     "backend": "grok",
     "permissions": {
@@ -458,26 +512,26 @@
     }
   },
   {
-    "name": "発案者 / grok",
+    "name": "発案者（いまは無い役割のタグ）/ grok",
     "tags": [
       "発案者"
     ],
     "backend": "grok",
     "permissions": {
-      "webSearch": true,
-      "webFetch": true,
+      "webSearch": false,
+      "webFetch": false,
       "readFiles": true,
-      "readAnywhere": true,
-      "writeFiles": true,
+      "readAnywhere": false,
+      "writeFiles": false,
       "writeAnywhere": false,
-      "runCommands": true,
+      "runCommands": false,
       "skills": true
     },
     "usable": {
-      "webSearch": true,
-      "webFetch": true,
+      "webSearch": false,
+      "webFetch": false,
       "readFiles": true,
-      "readAnywhere": true,
+      "readAnywhere": false,
       "writeFiles": false,
       "writeAnywhere": false,
       "runCommands": false,

@@ -8,7 +8,7 @@ const agent = (id: string, name: string, tags: string[], deletedAt: number | nul
 
 const templates = [
   { id: 'worker', accent: 'worker', roleTags: ['作業者', 'Worker'], defaults: { tags: ['作業者'] } },
-  { id: 'expert', accent: 'expert', roleTags: ['専門家', 'Expert'], defaults: { tags: ['専門家'] } },
+  { id: 'expert', accent: 'expert', roleTags: ['レビュアー', '専門家', 'Expert'], defaults: { tags: ['レビュアー'] } },
   { id: 'plain', accent: null, roleTags: ['記録'], defaults: { tags: ['記録'] } },
 ] as AgentTemplate[];
 

@@ -1,9 +1,9 @@
 //! 役割カード（段2）を入れても、初日のシステムプロンプトは段1 と1文字も変わらない。
-//! golden は段1（c07b9b2a）の文面に、「タグ」を外して「役割」の行を足した変更を入れたもの。`GUILD_WRITE_GOLDEN=1` で書き直せる（文面を意図して変えたときだけ）。
+//! golden は段1（c07b9b2a）の文面に、「タグ」を外して「役割」の行を足した変更、発案者の廃止とレビュアーへの改名を入れたもの。`GUILD_WRITE_GOLDEN=1` で書き直せる（文面を意図して変えたときだけ）。
 
 use std::path::PathBuf;
 
-use guild_domain::agent::{effective_permissions, Agent};
+use guild_domain::agent::{effective_permissions, retired_role_texts, Agent, Permissions};
 use guild_domain::channel::Channel;
 use guild_domain::locale::Language;
 use guild_domain::profile::Profile;
@@ -14,11 +14,16 @@ use super::support::{agent_at, channel};
 fn cast() -> Vec<Agent> {
     let mut free = agent_at("free", "worker", "フリー", 4);
     free.tags = vec!["研究".to_owned(), "作業者".to_owned()];
+    // 1.0.34 までの発案者のまま残っている人（いまは役割なし。担当の書き出しは本人の文として出さない）
+    let mut idea = agent_at("idea", "worker", "アイデア", 3);
+    idea.tags = vec!["発案者".to_owned()];
+    idea.role = retired_role_texts().remove(0);
+    idea.permissions = Permissions { write_anywhere: false, ..idea.permissions };
     vec![
         agent_at("boss", "manager", "ボス", 0),
         agent_at("haru", "worker", "ハル", 1),
         agent_at("logica", "expert", "ロジカ", 2),
-        agent_at("idea", "ideator", "アイデア", 3),
+        idea,
         free,
     ]
 }
