@@ -6,6 +6,8 @@ export const zhHans: Messages<typeof ja> = {
   close: '关闭',
   optional: '可选',
   add: '添加',
+  groupRunning: '（内部运行中）',
+  groupWaiting: '（内部等待中）',
   notifications: '通知',
   dismissNotification: '关闭通知',
   colorLabel: '个人颜色',

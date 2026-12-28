@@ -44,6 +44,14 @@ export function useChannelQueue(channelId: string): ChannelQueue | undefined {
   return useActivityStore((state) => state.activity.queues.find((queue) => queue.channelId === channelId));
 }
 
+/** どこかのチャンネルでジョブが実行中か、待機だけか（どちらもなければ null） */
+export function useQueuesActivity(): 'running' | 'waiting' | null {
+  return useActivityStore(({ activity: { queues } }) => {
+    if (queues.some((queue) => queue.running > 0)) return 'running';
+    return queues.some((queue) => queue.pending > 0) ? 'waiting' : null;
+  });
+}
+
 export function useAgentActivity(agentId: string): AgentActivity | undefined {
   return useActivityStore((state) => state.activity.activities.find((item) => item.agentId === agentId));
 }

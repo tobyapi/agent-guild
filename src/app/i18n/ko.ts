@@ -7,6 +7,7 @@ export const ko: Messages<typeof ja> = {
   noChannelBody: '주제별로 채널을 나누면 에이전트가 문맥을 혼동하기 어려워집니다.',
   sidebar: '사이드바',
   navigation: '채널과 에이전트',
+  members: '멤버',
   preparing: 'AI 길드를 준비하고 있습니다…',
   startFailed: '시작할 수 없습니다',
   retry: '다시 시도',

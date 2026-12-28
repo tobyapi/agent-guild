@@ -15,6 +15,7 @@ export {
   useChannelQueue,
   useCheckingBackends,
   useLoggingIn,
+  useQueuesActivity,
   useRuntimeStatus,
 } from './hooks/useRuntime';
 export { backendStatusWord } from './model/status';

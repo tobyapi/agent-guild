@@ -5,6 +5,7 @@ export const ja = {
   noChannelBody: '話題ごとにチャンネルを分けると、エージェントが文脈を取り違えにくくなります。',
   sidebar: 'サイドバー',
   navigation: 'チャンネルとエージェント',
+  members: 'メンバー',
   preparing: 'AIギルドを準備しています…',
   startFailed: '起動できませんでした',
   retry: '再試行',

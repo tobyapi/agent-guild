@@ -1,27 +1,36 @@
-import { useChannelQueue } from '@/features/runtime';
+import { useChannelQueue, useQueuesActivity } from '@/features/runtime';
 import { channelMark } from '@/shared/lib/channelIcon';
-import { Lamp, SideRow, SideSection, VisuallyHidden } from '@/shared/ui';
+import { Lamp, SideGroup, SideList, SideRow, VisuallyHidden } from '@/shared/ui';
 import type { Channel } from '@/shared/types/domain';
 import { useActiveChannelId, useChannels } from '../hooks/useChannels';
 import { openChannelCreator, selectChannel } from '../store';
 import { t } from '../i18n';
 
-/** サイドバーのチャンネルの区画 */
-export function ChannelList() {
+export interface ChannelListProps {
+  open: boolean;
+  onToggle: () => void;
+}
+
+/** サイドバーのチャンネルのまとまり（見出しで開閉する。閉じても「＋」で作れる） */
+export function ChannelList({ open, onToggle }: ChannelListProps) {
   const channels = useChannels();
   const activeId = useActiveChannelId();
+  const activity = useQueuesActivity();
   return (
-    <SideSection
+    <SideGroup
       title={t('channels')}
+      open={open}
+      onToggle={onToggle}
+      activity={activity}
       onAdd={openChannelCreator}
       addLabel={t('createChannel')}
-      emptyText={t('noChannels')}
-      isEmpty={channels.length === 0}
     >
-      {channels.map((channel) => (
-        <ChannelRow key={channel.id} channel={channel} current={channel.id === activeId} />
-      ))}
-    </SideSection>
+      <SideList emptyText={t('noChannels')} isEmpty={channels.length === 0}>
+        {channels.map((channel) => (
+          <ChannelRow key={channel.id} channel={channel} current={channel.id === activeId} />
+        ))}
+      </SideList>
+    </SideGroup>
   );
 }
 

@@ -7,10 +7,14 @@
   color: var(--text-secondary);
 }
 
-/* 役割の区画（ドラッグの落とし先）。区画どうし・チャンネルの区画との間は SideSection と同じだけ空ける */
+/* 役割の区画（ドラッグの落とし先）。区画どうしの間は広く空け、最初の区画は「メンバー」の見出しに寄せる */
 .dropZone {
-  margin-block-start: var(--space-5);
+  margin-block-start: var(--space-1);
   border-radius: var(--radius-md);
+}
+
+.dropZone + .dropZone {
+  margin-block-start: var(--space-5);
 }
 
 /* 落とせる区画の上にいる間だけ、区画を囲む（枠は内側に引き、隣の区画の見出しにかけない） */

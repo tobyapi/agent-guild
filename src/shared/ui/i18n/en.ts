@@ -6,6 +6,8 @@ export const en: Messages<typeof ja> = {
   close: 'Close',
   optional: 'Optional',
   add: 'Add',
+  groupRunning: ' (running inside)',
+  groupWaiting: ' (waiting inside)',
   notifications: 'Notifications',
   dismissNotification: 'Dismiss notification',
   colorLabel: 'Personal color',

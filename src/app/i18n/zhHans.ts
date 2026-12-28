@@ -7,6 +7,7 @@ export const zhHans: Messages<typeof ja> = {
   noChannelBody: '按话题分开频道，智能体就不容易弄混上下文。',
   sidebar: '侧边栏',
   navigation: '频道和智能体',
+  members: '成员',
   preparing: '正在准备 AI 公会…',
   startFailed: '无法启动',
   retry: '重试',

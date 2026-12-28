@@ -4,6 +4,8 @@ export const ja = {
   close: '閉じる',
   optional: '任意',
   add: '追加',
+  groupRunning: '（中で実行中）',
+  groupWaiting: '（中で待機中）',
   notifications: '通知',
   dismissNotification: '通知を閉じる',
   colorLabel: '個人色',

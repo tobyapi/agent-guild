@@ -31,9 +31,47 @@
   opacity: 0;
 }
 
-.section:hover .add,
+.section:hover > .head .add,
 .add:focus-visible {
   opacity: 1;
+}
+
+.groupHead {
+  padding-inline-start: 0;
+}
+
+.groupTitle {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: inherit;
+}
+
+/* 開閉の見出し: 名前の右の余白も押せる（「＋」は別のボタン） */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  inline-size: 100%;
+  block-size: var(--control-sm);
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  text-align: start;
+  outline-offset: -2px;
+}
+
+.toggle:hover {
+  --glass-ink-weight: 0%;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.chevron {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.toggle[aria-expanded='false'] .chevron {
+  transform: rotate(-90deg);
 }
 
 .list {

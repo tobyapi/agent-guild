@@ -6,6 +6,8 @@ export const ko: Messages<typeof ja> = {
   close: '닫기',
   optional: '선택',
   add: '추가',
+  groupRunning: ' (안에서 실행 중)',
+  groupWaiting: ' (안에서 대기 중)',
   notifications: '알림',
   dismissNotification: '알림 닫기',
   colorLabel: '개인 색상',

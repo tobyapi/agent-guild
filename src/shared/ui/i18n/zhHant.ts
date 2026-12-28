@@ -6,6 +6,8 @@ export const zhHant: Messages<typeof ja> = {
   close: '關閉',
   optional: '選填',
   add: '新增',
+  groupRunning: '（內部執行中）',
+  groupWaiting: '（內部等待中）',
   notifications: '通知',
   dismissNotification: '關閉通知',
   colorLabel: '個人顏色',

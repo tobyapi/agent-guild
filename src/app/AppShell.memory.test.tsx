@@ -28,7 +28,8 @@ it('places the blackboard in the channel header without duplicate keys', () => {
 
 it('has no right member panel and no header toggle for it', () => {
   expect(screen.queryByRole('complementary', { name: 'チャンネルのメンバー' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'メンバー' })).toBeNull();
+  // 左のサイドバーの「メンバー」は開閉の見出し。チャンネル側（ヘッダーを含む）に切り替えのボタンはない
+  expect(within(screen.getByRole('main')).queryByRole('button', { name: 'メンバー' })).toBeNull();
 });
 
 it('opens an agent’s memory notebook from the agent editor and adds a memory', async () => {

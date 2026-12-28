@@ -20,16 +20,16 @@ export interface SideSectionProps {
   children?: ReactNode;
 }
 
-/** サイドバーの区画（docs/ui-design.md §5.2） */
+/** サイドバーのまとまり（SideGroup）の中の区画（docs/ui-design.md §5.2） */
 export function SideSection({ title, mark, count, onAdd, addLabel, emptyText, isEmpty, children }: SideSectionProps) {
   const headingId = useId();
   return (
     <section className={styles.section} aria-labelledby={headingId}>
       <div className={styles.head}>
         {mark}
-        <h2 id={headingId} className={styles.title}>
+        <h3 id={headingId} className={styles.title}>
           {title}
-        </h2>
+        </h3>
         {count !== undefined && <span className={styles.count}>{count}</span>}
         {onAdd && (
           <IconButton className={styles.add} label={addLabel ?? t('add')} onClick={onAdd}>
@@ -37,9 +37,21 @@ export function SideSection({ title, mark, count, onAdd, addLabel, emptyText, is
           </IconButton>
         )}
       </div>
-      {isEmpty && emptyText ? <p className={styles.empty}>{emptyText}</p> : <ul className={styles.list}>{children}</ul>}
+      <SideList emptyText={emptyText} isEmpty={isEmpty}>
+        {children}
+      </SideList>
     </section>
   );
+}
+
+/** 行の一覧（空なら1行の文） */
+export function SideList({
+  emptyText,
+  isEmpty,
+  children,
+}: Pick<SideSectionProps, 'emptyText' | 'isEmpty' | 'children'>) {
+  if (isEmpty && emptyText) return <p className={styles.empty}>{emptyText}</p>;
+  return <ul className={styles.list}>{children}</ul>;
 }
 
 export interface SideRowProps extends ButtonHTMLAttributes<HTMLButtonElement> {

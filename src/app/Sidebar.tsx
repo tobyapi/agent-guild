@@ -6,8 +6,9 @@ import { useAnyoneWorking } from '@/features/runtime';
 import { openSettings } from '@/features/settings';
 import { UpdateButton } from '@/features/update';
 import type { RoleName } from '@/shared/types/domain';
-import { Crest, reportError } from '@/shared/ui';
+import { Crest, reportError, SideGroup } from '@/shared/ui';
 import { t } from './i18n';
+import { toggleSidebarGroup, useSidebarGroups } from './sidebarGroupsStore';
 import styles from './Sidebar.module.css';
 
 /** 役割を変える。失敗は知らせるだけ（区分は保存された行のまま） */
@@ -19,12 +20,13 @@ async function changeRole(channelId: string, agentId: string, role: RoleName | n
   }
 }
 
-/** 左のサイドバー: 紋の行・チャンネル・今のチャンネルでの役割ごとのエージェント・自分のプロフィール */
+/** 左のサイドバー: 紋の行・チャンネルとメンバー（今のチャンネルでの役割ごと）の開閉できるまとまり・自分のプロフィール */
 export function Sidebar() {
   const channel = useActiveChannel();
   const working = useAnyoneWorking();
   const crest = useGuildCrest();
   const name = useGuildName();
+  const open = useSidebarGroups();
   return (
     <aside className={styles.sidebar} aria-label={t('sidebar')}>
       <div className={styles.brand}>
@@ -34,11 +36,18 @@ export function Sidebar() {
         </span>
       </div>
       <nav className={styles.scroll} aria-label={t('navigation')}>
-        <ChannelList />
-        <AgentSections
-          channel={channel}
-          onChangeRole={channel ? (agentId, role) => changeRole(channel.id, agentId, role) : undefined}
-        />
+        <ChannelList open={open.channels} onToggle={() => toggleSidebarGroup('channels')} />
+        <SideGroup
+          title={t('members')}
+          open={open.members}
+          onToggle={() => toggleSidebarGroup('members')}
+          activity={working ? 'running' : null}
+        >
+          <AgentSections
+            channel={channel}
+            onChangeRole={channel ? (agentId, role) => changeRole(channel.id, agentId, role) : undefined}
+          />
+        </SideGroup>
       </nav>
       <div className={styles.footer}>
         <ProfileCard onOpenSettings={() => openSettings()} />

@@ -7,6 +7,7 @@ export const en: Messages<typeof ja> = {
   noChannelBody: 'Keeping a channel per topic helps agents keep the context straight.',
   sidebar: 'Sidebar',
   navigation: 'Channels and agents',
+  members: 'Members',
   preparing: 'Getting AI Guild ready…',
   startFailed: 'Couldn’t start',
   retry: 'Retry',
